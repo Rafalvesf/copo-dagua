@@ -1268,14 +1268,18 @@ Pranchetas «Fluxo novo» do canvas. Peças em `shared/widgets/flow_kit.dart`
   opcional) e «Tudo pronto, Nome!» com «Começar» (vai ao Explorar) e «Criar o
   meu evento». As permissões pedem-se ao entrar na app logo a seguir a criar
   a conta (`/permissoes`), nunca dentro do criar evento.
-- **Criar evento** (o «+» de Meus eventos, `/novo-evento`): um só ecrã
-  «Que evento vais criar?» (tipo, «Como vai ser?» Comer fora / Num espaço /
-  Em casa, nome e **«Dia e hora» numa só pílula** — abre «Quando é?»: o
-  calendário do mês e a roda «A QUE HORAS?» no mesmo popup, o botão com o
-  que ficou («Dom, 14 mar · 20:00») e «Só o dia»; `showOnbDayTimeSheet`,
-  pedido 2026-11-28), «Confirmar evento», e «Evento feito!» com
-  «Convidar» (a página Convidar: por link ou a pessoas da app). O «Como vai
-  ser?» fica em `events.event_format` (migração 245).
+- **Criar evento** (o «+» de Meus eventos, `/novo-evento`), em **dois
+  ecrãs** (pedido 2026-11-28): 1 «Que evento vais criar?» — o tipo em
+  mosaicos 82, **3 por linha e todos da mesma largura** (na última linha os
+  lugares vazios guardam a largura) e «Como vai ser?» (Comer fora / Num
+  espaço / Em casa), «Continuar»; 2 «Como se chama?» — o nome e «Que dia?»
+  (só o dia, no calendário do mês), com a nota «A hora escolhes ao reservar
+  ou mais tarde, no painel.» e «Confirmar evento». **A hora não se pede ao
+  criar**: pede-se ao reservar um parceiro (só as horas em que está aberto)
+  ou no painel («A que horas»). Depois «Evento feito!» com «Convidar» (a
+  página Convidar: por link ou a pessoas da app). O «Como vai ser?» fica em
+  `events.event_format` (migração 245). O popup «Quando é?» (dia e hora
+  juntos, `showOnbDayTimeSheet`) fica para quem precisar dos dois de uma vez.
 - **Painel do evento acabado de criar** (sem convidados nem reservas;
   `FreshEventPanel`): cartão azul com a capa por pôr, o dia, o nome 28 e
   «Convidar» 52; «A seguir» com «Quantas pessoas» e «A que horas» (pessoas

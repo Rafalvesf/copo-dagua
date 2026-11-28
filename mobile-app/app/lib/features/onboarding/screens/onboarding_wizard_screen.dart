@@ -18,7 +18,7 @@ import '../../../shared/hero_icons.dart';
 import '../../../shared/widgets/estrela.dart';
 import '../../../shared/widgets/flow_kit.dart';
 import '../../../shared/widgets/line_icon.dart';
-import '../../../shared/widgets/onb_kit.dart' show onbTypeIcons, showOnbDayTimeSheet;
+import '../../../shared/widgets/onb_kit.dart' show onbTypeIcons, showOnbDateSheet;
 import '../../../shared/widgets/onboarding_exit.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/snappy_tap.dart';
@@ -37,15 +37,19 @@ import '../../partner_onboarding/screens/partner_welcome_screen.dart';
 ///   4. «Evento feito!» — convidar (por link ou a pessoas da app) ou ver o painel.
 /// Em `/novo-evento` ([newEvent]) abre logo no 3. As pessoas e o resto
 /// pedem-se depois, no painel do evento.
-enum _Stage { profile, ready, create, done }
+enum _Stage { profile, ready, create, details, done }
 
 /// «Como vai ser?» (`events.event_format`, migração 245).
 const _formats = {'Comer fora': 'fora', 'Num espaço': 'espaco', 'Em casa': 'casa'};
 
 /// Os sete tipos, em duas filas (4 + 3), como na prancheta.
+/// Três por linha e todos da mesma largura (pedido 2026-11-28: as linhas de
+/// 4 e 3 ficavam desalinhadas); na última linha os lugares vazios guardam a
+/// largura.
 const _typeRows = [
-  [EventType.birthday, EventType.wedding, EventType.party, EventType.corporate],
-  [EventType.baptism, EventType.newYear, EventType.other],
+  [EventType.birthday, EventType.wedding, EventType.party],
+  [EventType.corporate, EventType.baptism, EventType.newYear],
+  [EventType.other],
 ];
 
 String _typeLabel(EventType t) => t == EventType.corporate ? 'Empresa' : t.label;
@@ -293,28 +297,24 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     return WordFilter.allowed(_name.text) ? null : WordFilter.message;
   }
 
-  bool get _canCreate =>
-      _type != null &&
-      (_type != EventType.other || (_otherLabel.text.trim().isNotEmpty && _otherError == null)) &&
-      _name.text.trim().isNotEmpty &&
-      _nameFieldError == null;
+  /// 1.º passo: o tipo (e o «Que evento é?» do Outro).
+  bool get _canGoDetails =>
+      _type != null && (_type != EventType.other || (_otherLabel.text.trim().isNotEmpty && _otherError == null));
 
-  /// O dia e a hora de uma vez (pedido 2026-11-28).
-  Future<void> _pickWhen() async {
+  bool get _canCreate => _canGoDetails && _name.text.trim().isNotEmpty && _nameFieldError == null;
+
+  /// Só o dia (pedido 2026-11-28): a hora pede-se ao reservar um parceiro
+  /// (só as horas em que ele está aberto) ou no painel, em «A que horas».
+  Future<void> _pickDay() async {
     final now = DateTime.now();
-    final r = await showOnbDayTimeSheet(
+    final d = await showOnbDateSheet(
       context,
       initial: _date,
-      initialTime: _time,
       first: DateTime(now.year, now.month, now.day),
       last: DateTime(now.year + 5, 12, 31),
+      title: 'Que dia é?',
     );
-    if (r != null) {
-      setState(() {
-        _date = r.$1;
-        _time = r.$2;
-      });
-    }
+    if (d != null) setState(() => _date = d);
   }
 
   String _whenLabel() {
@@ -443,6 +443,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       _Stage.profile => _profilePage(),
       _Stage.ready => _readyPage(),
       _Stage.create => _createPage(),
+      _Stage.details => _detailsPage(),
       _Stage.done => _donePage(),
     };
     return StepSlide(id: _stage, order: _stage.index, child: page);
@@ -510,13 +511,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         ),
       );
 
+  /// 1 · «Que evento vais criar?»: o tipo e como vai ser.
   Widget _createPage() {
     final other = _type == EventType.other;
     return FlowPage(
       key: const ValueKey('create'),
       brand: 'Novo evento',
       tint: FlowTint.blue,
-      dashCount: 2,
+      dashCount: 3,
       dashOn: 0,
       trailingLabel: 'Fechar',
       onTrailing: _saving ? null : _closeCreate,
@@ -527,14 +529,16 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             for (var r = 0; r < _typeRows.length; r++) ...[
               if (r > 0) const SizedBox(height: 8),
               Row(children: [
-                for (var k = 0; k < _typeRows[r].length; k++) ...[
+                for (var k = 0; k < 3; k++) ...[
                   if (k > 0) const SizedBox(width: 8),
                   Expanded(
-                    child: _TypeTile(
-                      type: _typeRows[r][k],
-                      selected: _type == _typeRows[r][k],
-                      onTap: () => setState(() => _type = _typeRows[r][k]),
-                    ),
+                    child: k < _typeRows[r].length
+                        ? _TypeTile(
+                            type: _typeRows[r][k],
+                            selected: _type == _typeRows[r][k],
+                            onTap: () => setState(() => _type = _typeRows[r][k]),
+                          )
+                        : const SizedBox.shrink(),
                   ),
                 ],
               ]),
@@ -550,7 +554,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             ],
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         FlowBlock(
           label: 'Como vai ser?',
           child: FlowPillGrid(
@@ -559,33 +563,50 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             onTap: (v) => setState(() => _format = _format == v ? null : v),
           ),
         ),
-        const SizedBox(height: 12),
-        FlowBlock(
-          label: 'Nome',
-          child: FlowField(controller: _name, hint: 'Os 30 da Rita', error: _nameFieldError),
-        ),
-        const SizedBox(height: 12),
-        FlowBlock(
-          label: 'Quando',
-          child: _PickPill(
-            icon: Hi.calendar,
-            label: _date == null ? 'Dia e hora' : _whenLabel(),
-            onTap: _pickWhen,
-          ),
-        ),
       ]),
       title: 'Que evento\nvais criar?',
-      cta: FlowCta(label: 'Confirmar evento', loading: _saving, onPressed: _canCreate && !_saving ? _create : null),
+      cta: FlowCta(label: 'Continuar', onPressed: _canGoDetails ? () => _go(_Stage.details) : null),
       footer: FlowFooterLink(prefix: 'Recebeste um convite?', action: 'Usar código', onTap: _saving ? null : _useCode),
     );
   }
 
+  /// 2 · «Como se chama?»: o nome e o dia.
+  Widget _detailsPage() => FlowPage(
+        key: const ValueKey('details'),
+        brand: 'Novo evento',
+        tint: FlowTint.blue,
+        dashCount: 3,
+        dashOn: 1,
+        trailingLabel: 'Voltar',
+        onTrailing: _saving ? null : () => _go(_Stage.create),
+        content: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          FlowBlock(
+            label: 'Nome',
+            child: FlowField(controller: _name, hint: 'Os 30 da Rita', error: _nameFieldError),
+          ),
+          const SizedBox(height: 16),
+          FlowBlock(
+            label: 'Que dia?',
+            child: _PickPill(
+              icon: Hi.calendar,
+              label: _date == null ? 'Escolher o dia' : _whenLabel(),
+              onTap: _pickDay,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text('A hora escolhes ao reservar ou mais tarde, no painel.',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
+        ]),
+        title: 'Como se\nchama?',
+        cta: FlowCta(label: 'Confirmar evento', loading: _saving, onPressed: _canCreate && !_saving ? _create : null),
+      );
+
   Widget _donePage() => FlowPage(
         key: const ValueKey('done'),
-      brand: 'Novo evento',
+        brand: 'Novo evento',
         tint: FlowTint.green,
-        dashCount: 2,
-        dashOn: 1,
+        dashCount: 3,
+        dashOn: 2,
         trailingLabel: 'Fechar',
         onTrailing: _saving ? null : () => _finish('/evento'),
         centerContent: true,
@@ -596,7 +617,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       );
 }
 
-/// Mosaico do tipo (72, cantos 22, ícone 22 + nome 12); escolhido a preto.
+/// Mosaico do tipo (82, cantos 22, ícone 22 + nome 12); escolhido a preto.
 class _TypeTile extends StatelessWidget {
   final EventType type;
   final bool selected;
@@ -613,7 +634,7 @@ class _TypeTile extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         curve: Curves.easeOut,
-        height: 72,
+        height: 82,
         padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: ShapeDecoration(
           color: selected ? AppTheme.ink : Colors.white,
