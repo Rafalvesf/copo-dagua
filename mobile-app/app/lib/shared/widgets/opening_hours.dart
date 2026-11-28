@@ -66,15 +66,15 @@ class OpeningHours {
       final from = _min(today.$1);
       var to = _min(today.$2);
       if (to <= from) to += 24 * 60; // fecha depois da meia-noite
-      if (m >= from && m < to) return 'Aberto agora · fecha às ${today.$2}';
-      if (m < from) return 'Fechado agora · abre às ${today.$1}';
+      if (m >= from && m < to) return 'Aberto agora, fecha às ${today.$2}';
+      if (m < from) return 'Fechado agora, abre às ${today.$1}';
     }
     for (var i = 1; i <= 7; i++) {
       final d = (now.weekday - 1 + i) % 7 + 1;
       final h = days[d];
       if (h != null) {
         final when = i == 1 ? 'amanhã' : weekdayNamesPt[d - 1].toLowerCase();
-        return 'Fechado agora · abre $when às ${h.$1}';
+        return 'Fechado agora, abre $when às ${h.$1}';
       }
     }
     return 'Fechado agora';
@@ -374,7 +374,7 @@ Future<void> showOpeningHoursSheet(BuildContext context, OpeningHours h) {
                   decoration: BoxDecoration(border: d == 7 ? null : const Border(bottom: BorderSide(color: Color(0xFFD9D9D9)))),
                   child: Row(children: [
                     Expanded(
-                      child: Text('${weekdayNamesPt[d - 1]}${d == today ? ' · hoje' : ''}',
+                      child: Text('${weekdayNamesPt[d - 1]}${d == today ? ', hoje' : ''}',
                           style: TextStyle(fontSize: 14, fontWeight: d == today ? FontWeight.w700 : FontWeight.w600, color: AppTheme.ink)),
                     ),
                     Text(

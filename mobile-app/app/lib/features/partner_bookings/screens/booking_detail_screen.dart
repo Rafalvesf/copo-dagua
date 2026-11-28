@@ -139,7 +139,7 @@ Expanded(child: ScrollingHeader(
                   // Mockup «Parceiro · Pedido / Reserva» (2026-11-25): título 28,
                   // o estado, o resumo «Faltam» e cada secção numa moldura.
                   KitTitle(booking.clientName,
-                      subtitle: [booking.eventType.label, dateLabel, if (booking.city.isNotEmpty) booking.city].join(' · ')),
+                      subtitle: [booking.eventType.label, dateLabel, if (booking.city.isNotEmpty) booking.city].join(', ')),
                   const SizedBox(height: 12),
                   _StatusLine(booking: booking),
                   // Pedido de um pacote (188): o que escolheram, tal como
@@ -163,7 +163,7 @@ Expanded(child: ScrollingHeader(
                       if (booking.city.isNotEmpty) KitSetRow(label: 'Local', value: booking.city),
                       KitSetRow(
                         label: 'Serviço',
-                        value: [booking.category ?? 'Serviço', if (booking.packageLabel.isNotEmpty) booking.packageLabel].join(' · '),
+                        value: [booking.category ?? 'Serviço', if (booking.packageLabel.isNotEmpty) booking.packageLabel].join(', '),
                       ),
                     ]),
                   ]),
@@ -293,7 +293,7 @@ Expanded(child: ScrollingHeader(
                               '${wd[d.weekday - 1]}, ${d.day} ${mo[d.month - 1]}',
                               if ((booking.people ?? 0) > 0) '${booking.people} pessoas',
                               if (booking.city.isNotEmpty) booking.city,
-                            ].join(' · '),
+                            ].join(', '),
                             requestMessage: booking.messageFromCouple,
                           );
                           if (!sent || !context.mounted) return;
@@ -399,7 +399,7 @@ Expanded(child: ScrollingHeader(
                                   final reason = await showPartnerCancelSheet(
                                     context,
                                     clientName: booking.clientName,
-                                    subtitle: '${booking.clientName} · ${booking.eventType.label} · ${d.day} ${months[d.month - 1]}',
+                                    subtitle: '${booking.clientName}, ${booking.eventType.label}, ${d.day} ${months[d.month - 1]}',
                                     state: state,
                                     onTalkToTeam: () => context.push('/support'),
                                     onOtherDay: () async {
@@ -411,7 +411,7 @@ Expanded(child: ScrollingHeader(
                                       context,
                                       bookingId: booking.id,
                                       otherName: booking.clientName,
-                                      subtitle: 'Reserva · ${booking.clientName}',
+                                      subtitle: 'Reserva, ${booking.clientName}',
                                       currentPeople: booking.people ?? 1,
                                     ),
                                   );
@@ -538,7 +538,7 @@ class BookingChoicesSummary extends ConsumerWidget {
             ],
             if (allergies.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text('Alergias: ${allergies.join(' · ')}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              Text('Alergias: ${allergies.join(', ')}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
             ],
           ]),
         ),
@@ -558,7 +558,7 @@ class BookingChoicesSummary extends ConsumerWidget {
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
         child: Column(children: [
           if (booking.eachChooses) line('Total até agora', euros(sum), bold: true) else line('Total', euros(booking.totalAmount ?? 0), bold: true),
-          if (booking.eachPays) line('Já pago', '${euros(paid.amount)} · ${paid.count} ${paid.count == 1 ? 'pessoa' : 'pessoas'}'),
+          if (booking.eachPays) line('Já pago', '${euros(paid.amount)}, ${paid.count} ${paid.count == 1 ? 'pessoa' : 'pessoas'}'),
         ]),
       ),
       Padding(
@@ -640,7 +640,7 @@ class _ChosenPackageCard extends StatelessWidget {
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
           ]),
           if ((e['details'] as List?)?.isNotEmpty == true)
-            Text((e['details'] as List).join(' · '), style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+            Text((e['details'] as List).join(', '), style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
         ],
         if (!starting && booking.totalAmount != null) ...[
           Container(height: 1, margin: const EdgeInsets.symmetric(vertical: 10), color: const Color(0xFFD9D9D9)),

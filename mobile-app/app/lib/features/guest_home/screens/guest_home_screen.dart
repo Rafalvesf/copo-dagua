@@ -304,11 +304,11 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
     final (label, big, unit) = dashWhen(event);
     final title = isToday ? 'É hoje!' : event.displayNames;
     final meta = isToday
-        ? [event.displayNames, if (place.isNotEmpty) place].join(' · ')
+        ? [event.displayNames, if (place.isNotEmpty) place].join(', ')
         : [
             if (date != null) (isPast ? 'Foi a ${date.day} ${monthNamesPt[date.month - 1].substring(0, 3).toLowerCase()} ${date.year}' : '${formatShortDatePt(date)} ${date.year}'),
             if (place.isNotEmpty) place,
-          ].join(' · ');
+          ].join(', ');
 
     final presents = show(GuestSection.presentes)
         // «Oferece um presente», como no «Não vou»; dentro de «Mais» (2026-11-21).
@@ -379,7 +379,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       // «Para fazer» sempre (regra 2026-11-21): as tarefas, «Está tudo
       // tratado» ou «Aparecem aqui as tuas tarefas».
       if (going && hasTodo) {
-        body.addAll([KeyedSubtree(key: _todoKey, child: KitCaps(isToday ? 'Para fazer' : 'Para fazer · ${tables.where((t) => t.needsAction).length}')), GuestTablesAlerts(eventId: id)]);
+        body.addAll([KeyedSubtree(key: _todoKey, child: KitCaps(isToday ? 'Para fazer' : 'Para fazer (${tables.where((t) => t.needsAction).length})')), GuestTablesAlerts(eventId: id)]);
       } else if (going && tables.isNotEmpty) {
         body.addAll([KeyedSubtree(key: _todoKey, child: const KitCaps('Para fazer')), const DashAllDone()]);
       } else {
@@ -523,7 +523,7 @@ class GuestHomeEventCard extends StatelessWidget {
                 [
                   if (dateLabel != null) dateLabel,
                   if (event.venue != null) event.venue!,
-                ].join(' · '),
+                ].join(', '),
                 style: TextStyle(color: AppTheme.inkMuted, fontSize: AppFontSize.md),
               ),
             ],

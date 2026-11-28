@@ -154,7 +154,7 @@ class GuestTableScreen extends ConsumerWidget {
                             sub: [
                               if (mate.group.isNotEmpty) mate.group,
                               if (mate.plusOneName?.isNotEmpty == true) 'com ${mate.plusOneName}',
-                            ].join(' · '),
+                            ].join(', '),
                             trailing: mate.plusOneAllowed ? const V2Chip('+1') : null,
                           ),
                         ),

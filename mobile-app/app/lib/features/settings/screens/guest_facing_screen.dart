@@ -172,7 +172,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
     _venueName.text = widget.event.venue ?? '';
     // Dress code "Estilo · nota" (2026-11-08, como no mockup).
     final dc = _dressCode.text.trim();
-    final style = _dressStyles.where((st) => dc == st || dc.startsWith('$st · ')).firstOrNull;
+    final style = _dressStyles.where((st) => dc == st || dc.startsWith('$st, ')).firstOrNull;
     _dressStyle = style;
     _dressNote.text = style == null ? dc : dc.substring(style.length).replaceFirst(RegExp(r'^\s*·\s*'), '');
     _ibanOn = _iban.text.trim().isNotEmpty;
@@ -433,7 +433,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
     final moments = _moments.where((m) => m.title.text.trim().isNotEmpty || m.time.text.trim().isNotEmpty).toList();
     final firstTime = moments.map((m) => m.time.text.trim()).firstWhere((x) => x.isNotEmpty, orElse: () => '');
     final address = t(_address.text);
-    final dress = t([?_dressStyle, if (_dressNote.text.trim().isNotEmpty) _dressNote.text.trim()].join(' · '));
+    final dress = t([?_dressStyle, if (_dressNote.text.trim().isNotEmpty) _dressNote.text.trim()].join(', '));
     final iban = _ibanOn ? t(_iban.text) : null;
     final giftUrl = _giftUrlOn ? t(_giftUrl.text) : null;
     return [
@@ -462,7 +462,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
         status: _info.programAvailable
             ? (moments.isEmpty
                 ? 'Falta juntar os momentos'
-                : '${moments.length} ${moments.length == 1 ? 'momento' : 'momentos'}${firstTime.isEmpty ? '' : ' · começa às $firstTime'}')
+                : '${moments.length} ${moments.length == 1 ? 'momento' : 'momentos'}${firstTime.isEmpty ? '' : ', começa às $firstTime'}')
             : (t(_time.text) == null ? 'Falta a hora' : 'Às ${_time.text.trim()}'),
         missing: _info.programAvailable ? moments.isEmpty : t(_time.text) == null,
         onOpen: _openProgram,
@@ -488,15 +488,15 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
           icon: Hi.gift,
           title: 'Presentes',
           section: GuestSection.presentes,
-          status: [if (iban != null) 'IBAN para envelopes', if (giftUrl != null) 'lista noutra loja'].join(' · ').isEmpty
+          status: [if (iban != null) 'IBAN para envelopes', if (giftUrl != null) 'lista noutra loja'].join(', ').isEmpty
               ? 'Lista na app'
-              : ['Lista na app', if (iban != null) 'IBAN para envelopes', if (giftUrl != null) 'lista noutra loja'].join(' · '),
+              : ['Lista na app', if (iban != null) 'IBAN para envelopes', if (giftUrl != null) 'lista noutra loja'].join(', '),
           onOpen: () => _openPart('Presentes', () => [
                 _PreviewButton(
                   onTap: () => context.push('/gift-list'),
                   icon: Hi.clipboardDocumentList,
                   title: 'Lista na app',
-                  subtitle: 'Desejos e produtos das lojas parceiras · Gerir',
+                  subtitle: 'Desejos e produtos das lojas parceiras, Gerir',
                 ),
                 const SizedBox(height: 6),
                 SwitchListTile.adaptive(
@@ -679,7 +679,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Escolhido na app · ${venue.name}', style: const TextStyle(fontSize: AppFontSize.md, fontWeight: FontWeight.w700, color: _olive)),
+                    Text('Escolhido na app, ${venue.name}', style: const TextStyle(fontSize: AppFontSize.md, fontWeight: FontWeight.w700, color: _olive)),
                     Text(
                       venue.address ?? 'Este parceiro ainda não indicou a morada.',
                       style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted),
@@ -760,7 +760,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
           ),
       ]),
       const SizedBox(height: 14),
-      _Field(controller: _dressNote, label: 'Nota para os convidados', hint: 'Ex: Evita branco · sapatos rasos para o jardim'),
+      _Field(controller: _dressNote, label: 'Nota para os convidados', hint: 'Ex: Evita branco, sapatos rasos para o jardim'),
       const SizedBox(height: 14),
       Row(
         children: [
@@ -817,7 +817,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
       if (_colors.isNotEmpty) ...[
         const SizedBox(height: 10),
         Text(
-          _colors.map((h) => pastelName(h) ?? h).join(' · '),
+          _colors.map((h) => pastelName(h) ?? h).join(', '),
           style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted),
         ),
       ],
@@ -1416,7 +1416,7 @@ class _CompanionsSectionState extends ConsumerState<_CompanionsSection> {
     final v = _value;
     final sub = v == null
         ? 'A carregar…'
-        : '${v == 0 ? 'Só o convidado' : 'Até $v por convidado'} · editar por pessoa';
+        : '${v == 0 ? 'Só o convidado' : 'Até $v por convidado'}, editar por pessoa';
     return Container(
       decoration: _whiteCard(),
       clipBehavior: Clip.antiAlias,
@@ -2129,7 +2129,7 @@ class _CodeHero extends ConsumerWidget {
         ]),
         const SizedBox(height: 6),
         Text(
-          isPublic ? 'Aparece a todos em Eventos · público' : 'Quem tem o código ou o link entra · privado',
+          isPublic ? 'Aparece a todos em Eventos, público' : 'Quem tem o código ou o link entra, privado',
           style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
         ),
         const SizedBox(height: 14),

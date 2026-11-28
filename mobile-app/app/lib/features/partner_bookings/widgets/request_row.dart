@@ -100,7 +100,7 @@ class RequestRow extends StatelessWidget {
     final meta = [
       requestDateLabel(booking.eventDate),
       if (booking.city.isNotEmpty) booking.city,
-    ].join(' · ');
+    ].join(', ');
     if (flat) {
       return KitRow(
         lead: V2Avatar(booking.clientName, imageUrl: booking.clientAvatarUrl),
@@ -109,7 +109,7 @@ class RequestRow extends StatelessWidget {
         sub: [
           meta,
           if (booking.canAcceptTable) ...[
-            'Mesa · cada um escolhe',
+            'Mesa, cada um escolhe',
             if (booking.people != null) '${booking.people} p.',
           ] else if (booking.isPackageRequest) ...[
             'Pacote ${booking.packageSnapshot!['name']}',
@@ -119,7 +119,7 @@ class RequestRow extends StatelessWidget {
             'Orçamento'
           else if (booking.packageLabel.isNotEmpty)
             booking.packageLabel,
-        ].join(' · '),
+        ].join(', '),
         trailing: _tag,
         onTap: onTap,
       );
@@ -194,7 +194,7 @@ class RequestRow extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${booking.eventType.label} · ${booking.packageLabel.isEmpty ? (booking.category ?? 'Serviço') : booking.packageLabel}',
+                            '${booking.eventType.label}, ${booking.packageLabel.isEmpty ? (booking.category ?? 'Serviço') : booking.packageLabel}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

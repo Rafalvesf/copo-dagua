@@ -683,7 +683,7 @@ class _DateSheetState extends State<_DateSheet> {
         const SizedBox(height: 14),
         if (widget.withTime)
           OnbButton(
-            label: p == null ? 'Escolhe o dia' : '${_weekdays[p.weekday - 1]}, ${p.day} ${_monthsShort[p.month - 1]} · $_time',
+            label: p == null ? 'Escolhe o dia' : '${_weekdays[p.weekday - 1]}, ${p.day} ${_monthsShort[p.month - 1]}, $_time',
             onPressed: p == null ? null : () => Navigator.of(context).pop((p, _timeOfDay)),
           )
         else

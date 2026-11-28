@@ -802,7 +802,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
               metaLine: [
                 partner.primaryCategoryLabel,
                 if (partner.location.isNotEmpty) partner.location.split(', ').first,
-              ].join(' · '),
+              ].join(', '),
               favorited: favorited,
               publicView: pub,
               ownerActions: widget.ownerView ? widget.ownerActions : null,
@@ -1296,7 +1296,7 @@ class ExtraChoiceRow extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(extra.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                   if (extra.details.isNotEmpty)
-                    Text(extra.details.join(' · '), style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                    Text(extra.details.join(', '), style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                 ]),
               ),
               const SizedBox(width: 10),
@@ -1605,7 +1605,7 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
       p.primaryCategoryLabel,
       if (p.location.isNotEmpty) p.location,
       if (travel != null && travel > 0) 'até $travel km',
-    ].join(' · ');
+    ].join(', ');
     final bio = p.description.trim();
     final long = bio.length > 200;
     final hasAchievements = ref.watch(partnerAchievementsProvider(p.id)).isNotEmpty;
@@ -1703,7 +1703,7 @@ class _PackageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = package;
     final desc = p.description.trim().split('\n').first;
-    final meta = desc.isNotEmpty ? desc : p.includes.take(2).join(' · ');
+    final meta = desc.isNotEmpty ? desc : p.includes.take(2).join(', ');
     final price = '${p.isStartingPrice ? 'desde ' : ''}${euros(p.price)}${priceUnitSuffix(p.priceUnit)}';
     return Semantics(
       button: onTap != null,

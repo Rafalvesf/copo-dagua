@@ -181,7 +181,7 @@ class _GuestProfileBody extends ConsumerWidget {
             ? profile.email
             : [
                 if (guest.group.isNotEmpty) guest.group,
-              ].where((t) => t.isNotEmpty).join(' · ');
+              ].where((t) => t.isNotEmpty).join(', ');
         // Mesmo estilo dos perfis do organizador e do parceiro
         // (pedido 2026-10-17): título grande, foto redonda com câmara,
         // e secções com títulos em maiúsculas e linhas com divisórias.
@@ -260,7 +260,7 @@ class _GuestProfileBody extends ConsumerWidget {
                   }
                 },
               ),
-              KitCaps('Quem vai contigo · ${1 + (companions.isNotEmpty ? companions.length : (guest.plusOneName?.isNotEmpty == true ? 1 : 0))}'),
+              KitCaps('Quem vai contigo (${1 + (companions.isNotEmpty ? companions.length : (guest.plusOneName?.isNotEmpty == true ? 1 : 0))})'),
               // Mockup «A tua resposta» (2026-11-21): linhas no fundo, «Editar»
               // com contorno, «+ Juntar alguém» por baixo e a nota.
               KitGroup([
@@ -277,7 +277,7 @@ class _GuestProfileBody extends ConsumerWidget {
                   _PersonLine(
                     initials: _initialsOf(c.name),
                     color: AppTheme.accentTint,
-                    name: [c.name, if (c.isChild && c.childAge != null) '${c.childAge} anos', if (c.isChild && c.highChair) 'cadeirinha'].join(' · '),
+                    name: [c.name, if (c.isChild && c.childAge != null) '${c.childAge} anos', if (c.isChild && c.highChair) 'cadeirinha'].join(', '),
                     detail: c.allergies.isEmpty ? 'Sem alergias' : c.allergies.join(', '),
                     status: c.phone?.isNotEmpty == true ? 'Telemóvel ${c.phone}' : 'Sem contacto',
                     muted: c.phone?.isNotEmpty != true,
@@ -488,7 +488,7 @@ class _PersonLine extends StatelessWidget {
     return KitRow(
       lead: V2Avatar(initials.isEmpty ? name : initials, size: 44),
       title: name,
-      sub: muted ? '$detail · $status' : detail,
+      sub: muted ? '$detail, $status' : detail,
       trailing: onTap == null
           ? null
           : SnappyTap(

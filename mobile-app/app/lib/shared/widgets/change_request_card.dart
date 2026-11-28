@@ -164,7 +164,7 @@ class _ChangeRequestCardState extends State<ChangeRequestCard> {
       'accepted' => ('Aceite', ChatCardTone.doneLine),
       'declined' => ('Recusado', ChatCardTone.neutral),
       'cancelled' => ('Cancelado', ChatCardTone.neutral),
-      _ => (widget.mine ? 'Enviado · à espera' : 'Por responder', widget.mine ? ChatCardTone.neutral : ChatCardTone.pending),
+      _ => (widget.mine ? 'Enviado, à espera' : 'Por responder', widget.mine ? ChatCardTone.neutral : ChatCardTone.pending),
     };
     final id = widget.changeRequestId;
     final open = status == 'open';

@@ -120,8 +120,8 @@ class _ChooseMenuScreenState extends ConsumerState<ChooseMenuScreen> {
         children: [
         const KitHeader(),
         KitTitle('O teu menu',
-            subtitle: [t.partnerName, if (deadline != null) 'escolhe até ${shortDate(deadline)}'].join(' · ')),
-        KitCaps('A carta · ${packages.length}'),
+            subtitle: [t.partnerName, if (deadline != null) 'escolhe até ${shortDate(deadline)}'].join(', ')),
+        KitCaps('A carta (${packages.length})'),
         for (var i = 0; i < packages.length; i++)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
@@ -160,7 +160,7 @@ class _ChooseMenuScreenState extends ConsumerState<ChooseMenuScreen> {
             child: Row(children: [
               Expanded(
                 child: Text(
-                  [pkg.name, if (_extras.isNotEmpty) '+ ${_extras.length} extra'].join(' · '),
+                  [pkg.name, if (_extras.isNotEmpty) '+ ${_extras.length} extra'].join(', '),
                   style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
                 ),
               ),
@@ -179,7 +179,7 @@ class _ChooseMenuScreenState extends ConsumerState<ChooseMenuScreen> {
           child: Text(pkg == null
               ? 'Escolhe um menu'
               : t.eachPays
-                  ? 'Escolher e pagar · ${euros(amount)}'
+                  ? 'Escolher e pagar ${euros(amount)}'
                   : 'Guardar escolha'),
         )),
         const SizedBox(height: 8),

@@ -78,7 +78,7 @@ class OrganizersBody extends ConsumerWidget {
                 _InviteCard(event: event!),
               ],
               const SizedBox(height: 14),
-              _caps('A ORGANIZAR CONTIGO · ${others.length}'),
+              _caps('A ORGANIZAR CONTIGO (${others.length})'),
               const SizedBox(height: 6),
               if (others.isEmpty)
                 const _Message('Ainda não há mais ninguém a organizar.')

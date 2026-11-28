@@ -178,7 +178,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                             handleLine: [
                               if (p.username?.isNotEmpty == true) '@${p.username}',
                               if (p.city?.isNotEmpty == true) p.city!,
-                            ].join(' · '),
+                            ].join(', '),
                             bio: p.bio,
                             events: p.events,
                             followers: p.followers,
@@ -250,7 +250,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                       meta: [
                         if (p.username?.isNotEmpty == true) '@${p.username}',
                         if (p.city?.isNotEmpty == true) p.city!,
-                      ].join(' · '),
+                      ].join(', '),
                       actions: [
                         ReducedTopAction(Hi.arrowUpOnSquare, label: 'Partilhar perfil', onTap: () => _share(p)),
                         if (!p.isMe)

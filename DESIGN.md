@@ -1361,6 +1361,13 @@ Pranchetas «Fluxo novo» do canvas. Peças em `shared/widgets/flow_kit.dart`
 ## 8. Texto e tom
 
 - Português de Portugal. "Taxa de serviço", nunca "comissão".
+- **Nunca o «·» no texto da app** (regra do Rafael, 2026-11-28: «sem estes
+  · regra!»): partes de uma linha separam-se com **vírgula** («Casamento,
+  Sáb, 12 jun 2027», «Fotografia, Porto»); contadores entre **parênteses**
+  («PARA FAZER (2)», «Programa (5)»); o valor num botão só com um espaço
+  («Pagar 120,00 €», «Continuar 98 €»); números de conta «terminado em
+  1234». Os exemplos com «·» que ainda aparecem neste documento leem-se
+  assim.
 - **Eventos e organizadores, nunca «casal»/«noivos»** (pedido 2026-11-23):
   «Código do evento», «aguarda aprovação dos organizadores», «Os
   organizadores ainda não indicaram…».

@@ -125,7 +125,7 @@ class _NewGroupSheetState extends ConsumerState<NewGroupSheet> {
             decoration: const InputDecoration(labelText: 'Nome do grupo', hintText: 'Ex: Padrinhos, Família'),
           ),
           const SizedBox(height: 4),
-          Text('Pessoas do evento${_picked.isEmpty ? '' : ' · ${_picked.length} escolhidas'}',
+          Text('Pessoas do evento${_picked.isEmpty ? '' : ', ${_picked.length} escolhidas'}',
               style: const TextStyle(fontSize: AppFontSize.sm, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
           const SizedBox(height: 6),
           Expanded(
@@ -473,7 +473,7 @@ class _GroupThreadScreenState extends ConsumerState<GroupThreadScreen> {
                       row,
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(seenBy > 0 ? '$hhmm · Visto por $seenBy' : hhmm,
+                        child: Text(seenBy > 0 ? '$hhmm, Visto por $seenBy' : hhmm,
                             style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
                       ),
                     ]);

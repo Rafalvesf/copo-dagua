@@ -148,7 +148,7 @@ class _PartnerChatThreadScreenState
       context,
       bookingId: b['id'] as String,
       otherName: widget.conversation.name,
-      subtitle: 'Reserva · ${widget.conversation.name}',
+      subtitle: 'Reserva, ${widget.conversation.name}',
       currentPeople: (b['people'] as num?)?.toInt() ?? 1,
     );
   }
@@ -334,7 +334,7 @@ class _PartnerProposalCardState extends State<_PartnerProposalCard> {
         [q!['start_time'], if ((q['end_time'] as String?)?.isNotEmpty ?? false) q['end_time']].join(' – '),
       if (q?['people'] != null) '${q!['people']} pessoas',
       if ((q?['location'] as String?)?.isNotEmpty ?? false) q!['location'] as String,
-    ].join(' · ');
+    ].join(', ');
     final changed = await showProposalSheet(
       context,
       quoteRequestId: '${p['quote_request_id']}',
@@ -374,7 +374,7 @@ class _PartnerProposalCardState extends State<_PartnerProposalCard> {
         eyebrow: 'Reserva confirmada',
         status: 'Dia reservado na tua agenda',
         tone: ChatCardTone.doneLine,
-        title: '${widget.clientName} · $title',
+        title: '${widget.clientName}, $title',
         price: null,
         deposit: null,
         rows: [if (m.proposalDepositAmount != null) ('Sinal', euros(m.proposalDepositAmount!))],
@@ -388,7 +388,7 @@ class _PartnerProposalCardState extends State<_PartnerProposalCard> {
         eyebrow: 'Reserva cancelada',
         status: 'Cancelada',
         tone: ChatCardTone.neutral,
-        title: '${widget.clientName} · $title',
+        title: '${widget.clientName}, $title',
         price: null,
         deposit: null,
       );
@@ -396,7 +396,7 @@ class _PartnerProposalCardState extends State<_PartnerProposalCard> {
     if (_status == 'accepted') {
       return ChatProposalCard(
         eventLabel: widget.eventLabel,
-        status: 'Aceite · à espera do sinal',
+        status: 'Aceite, à espera do sinal',
         tone: ChatCardTone.pending,
         title: title,
         price: null,
@@ -420,7 +420,7 @@ class _PartnerProposalCardState extends State<_PartnerProposalCard> {
     }
     return ChatProposalCard(
       eventLabel: widget.eventLabel,
-      status: 'Enviada · à espera da resposta',
+      status: 'Enviada, à espera da resposta',
       tone: ChatCardTone.neutral,
       title: title,
       price: m.proposalPrice,

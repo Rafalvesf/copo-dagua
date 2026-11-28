@@ -132,7 +132,7 @@ class _Tooltip extends StatelessWidget {
             ),
           ),
           Text(
-            previous == null ? title : '$title · antes $previous',
+            previous == null ? title : '$title, antes $previous',
             style: const TextStyle(color: Color(0xFFD9D6CF), fontSize: AppFontSize.xs),
           ),
         ],

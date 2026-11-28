@@ -128,7 +128,7 @@ class PartnerReviewsScreen extends ConsumerWidget {
                         ('Respondidas', reviews.where((r) => r.response != null).toList()),
                       ])
                         if (list.isNotEmpty)
-                          SectionFrame(title: '$label · ${list.length}', children: [
+                          SectionFrame(title: '$label (${list.length})', children: [
                             for (final (i, r) in list.indexed) ...[
                               if (i > 0) const SizedBox(height: 12),
                               ReviewTile(

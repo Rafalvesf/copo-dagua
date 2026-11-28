@@ -89,12 +89,19 @@ class _RequestCardState extends State<RequestCard> {
     }
   }
 
+  /// O dia (ou, sem dia, o local) — o 1.º pedaço de `_line`.
+  String _lineFirst(Map<String, dynamic> q) {
+    final d = DateTime.tryParse('${q['event_date'] ?? ''}');
+    if (d != null) return '${_wd[d.weekday - 1]}, ${d.day} ${_mo[d.month - 1]}';
+    return (q['location'] as String?)?.trim() ?? '';
+  }
+
   String _line(Map<String, dynamic> q) {
     final d = DateTime.tryParse('${q['event_date'] ?? ''}');
     return [
       if (d != null) '${_wd[d.weekday - 1]}, ${d.day} ${_mo[d.month - 1]}',
       if ((q['location'] as String?)?.trim().isNotEmpty ?? false) (q['location'] as String).trim(),
-    ].join(' · ');
+    ].join(', ');
   }
 
   @override
@@ -125,7 +132,7 @@ class _RequestCardState extends State<RequestCard> {
             'declined' || 'expired' => (widget.partnerSide ? 'Recusado' : 'Sem resposta ou recusado', ChatCardTone.neutral),
             _ => widget.partnerSide
                 ? ('Por responder', ChatCardTone.pending)
-                : (isPackage ? 'À espera do parceiro · até 48 h' : 'Enviado · à espera da resposta', isPackage ? ChatCardTone.pending : ChatCardTone.neutral),
+                : (isPackage ? 'À espera do parceiro, até 48 h' : 'Enviado, à espera da resposta', isPackage ? ChatCardTone.pending : ChatCardTone.neutral),
           };
 
     final actions = <ChatCardAction>[];
@@ -140,9 +147,9 @@ class _RequestCardState extends State<RequestCard> {
             quoteRequestId: id,
             eventId: widget.eventId,
             clientName: widget.otherName,
-            eventLabel: _line(q).split(' · ').first,
+            eventLabel: _lineFirst(q),
             requestTitle: title,
-            requestLine: [_line(q), ?hour, if (people != null) '$people pessoas'].where((x) => x.isNotEmpty).join(' · '),
+            requestLine: [_line(q), ?hour, if (people != null) '$people pessoas'].where((x) => x.isNotEmpty).join(', '),
             requestMessage: msg,
           );
           if (sent) await _load();

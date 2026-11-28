@@ -272,7 +272,7 @@ String bookingRef(Object? number, String partnerName, {Object? reference}) {
   final ref = (reference ?? '').toString();
   final n = ref.isNotEmpty ? ref : (number ?? '').toString();
   if (n.isEmpty) return partnerName;
-  return partnerName.isEmpty ? n : '$n · $partnerName';
+  return partnerName.isEmpty ? n : '$n, $partnerName';
 }
 
 ReportData _assemble(String owner, String title, List<Map<String, dynamic>> rows, List<Map<String, dynamic>> pays, {required bool partnerSide}) {

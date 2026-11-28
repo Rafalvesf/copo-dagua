@@ -221,7 +221,7 @@ class PartnerBigCard extends ConsumerWidget {
     final meta = [
       if (area.isNotEmpty) area,
       if (years != null && years > 0) '$years ${years == 1 ? 'ano' : 'anos'} de experiência',
-    ].join(' · ');
+    ].join(', ');
     // Sem «Em destaque» na foto (pedido 2026-11-22): já está na secção
     // «Em destaque», era repetido. Fica só «Novo».
     // Canto da foto: as conquistas (Fundador, Modo Pro, Mais ativo — forma
@@ -310,7 +310,7 @@ class PartnerHighlight extends ConsumerWidget {
 /// «Fotografia · Lisboa»: categoria e a primeira zona.
 String _meta(Partner p) {
   final area = p.location.split(', ').first;
-  return [p.primaryCategoryLabel, if (area.isNotEmpty) area].join(' · ');
+  return [p.primaryCategoryLabel, if (area.isNotEmpty) area].join(', ');
 }
 
 /// Linha de parceiro num grupo de linhas (DESIGN.md §4): avatar 44, nome
@@ -354,7 +354,7 @@ class PartnerListRow extends StatelessWidget {
                 badges ?? PartnerBadges(partner),
               ]),
               const SizedBox(height: 2),
-              Text([_meta(partner), if (rating != null) '★ $rating'].join(' · '),
+              Text([_meta(partner), if (rating != null) '★ $rating'].join(', '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),

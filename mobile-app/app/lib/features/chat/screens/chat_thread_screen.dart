@@ -151,7 +151,7 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
       final (String? label, ChatCardTone tone) = status == 'sent'
           ? ('Por responder', ChatCardTone.pending)
           : status == 'accepted' && (booking == null || booking == 'deposit_due')
-              ? ('Aceite · falta o sinal', ChatCardTone.pending)
+              ? ('Aceite, falta o sinal', ChatCardTone.pending)
               : status == 'accepted' && booking == 'final_due'
                   ? ('Falta pagar o resto', ChatCardTone.pending)
                   : (null, ChatCardTone.neutral);
@@ -216,7 +216,7 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
       context,
       bookingId: b['id'] as String,
       otherName: widget.conversation.name,
-      subtitle: 'Reserva · ${widget.conversation.name}',
+      subtitle: 'Reserva, ${widget.conversation.name}',
       currentPeople: (b['people'] as num?)?.toInt() ?? 1,
     );
   }
@@ -243,7 +243,7 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
     return [
       if (d != null) '${wd[d.weekday - 1]}, ${d.day} ${mo[d.month - 1]}',
       if ((e.venue ?? '').trim().isNotEmpty) e.venue!.trim() else if ((e.location ?? '').trim().isNotEmpty) e.location!.trim(),
-    ].join(' · ');
+    ].join(', ');
   }
 
   /// Resumo dos trabalhos com este parceiro, em todos os meus eventos.
@@ -281,7 +281,7 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
         : [
             if (evDate != null) '${weekdays[evDate.weekday - 1]}, ${evDate.day} ${months[evDate.month - 1]}',
             if ((ev.venue ?? '').trim().isNotEmpty) ev.venue!.trim() else if ((ev.location ?? '').trim().isNotEmpty) ev.location!.trim(),
-          ].join(' · ');
+          ].join(', ');
     final partnerId = widget.conversation.partnerId;
     final online = partnerId != null && ref.watch(isOnlineProvider(partnerId));
     final responds = partnerId == null ? null : responseLabel(ref.watch(partnerPublicStatsProvider(partnerId)).value?.responseMinutes);
@@ -310,12 +310,12 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
               // Online agora (presença) e "responde em ~1 h" (184).
               // Pílula verde por baixo do nome (prancheta «Conversa»):
               // «Online» ou «Responde em ~1 h».
-              pill: online ? (respondsLower == null ? 'Online' : 'Online · $respondsLower') : responds,
+              pill: online ? (respondsLower == null ? 'Online' : 'Online, $respondsLower') : responds,
               verified: partner != null,
               subtitle: partner == null
                   ? null
                   : [if (partner.categoryLabels.isNotEmpty) partner.categoryLabels.first, if ((partner.location ?? '').isNotEmpty) partner.location!]
-                      .join(' · '),
+                      .join(', '),
               // Tocar no topo: o resumo dos trabalhos com este parceiro
               // (prancheta «Conversa única com o parceiro · resumo»).
               onOpenProfile: widget.conversation.partnerId == null ? null : () => _openSummary(events),
@@ -698,7 +698,7 @@ class _ProposalCardState extends ConsumerState<_ProposalCard> {
     const months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     final heading = date == null
         ? null
-        : '${event!.eventType.label} · ${date.day} ${months[date.month - 1]} ${date.year}';
+        : '${event!.eventType.label}, ${date.day} ${months[date.month - 1]} ${date.year}';
     final pct = (widget.fee(ref, watch: true) ?? const FeeConfig())
         .effectivePct(message.proposalPrice ?? 0);
     double withFee(double v) => amountWithCommission(v, pct);
@@ -713,7 +713,7 @@ class _ProposalCardState extends ConsumerState<_ProposalCard> {
                 'paid' => ('Tudo pago', ChatCardTone.doneLine),
                 'completed' => ('Concluído', ChatCardTone.done),
                 'cancelled' => ('Reserva cancelada', ChatCardTone.neutral),
-                _ => ('Aceite · falta o sinal', ChatCardTone.pending),
+                _ => ('Aceite, falta o sinal', ChatCardTone.pending),
               };
     // Cada estado como na prancheta «Todos os cartões» (2026-11-24/25).
     final title = (message.proposalTitle ?? '').trim().isEmpty ? 'Proposta' : message.proposalTitle!.trim();
@@ -744,7 +744,7 @@ class _ProposalCardState extends ConsumerState<_ProposalCard> {
         imageUrl: widget.imageUrl,
         status: _bookingState == 'completed' ? 'Concluído' : (_bookingState == 'paid' ? 'Tudo pago' : 'Reservado'),
         tone: _bookingState == 'completed' ? ChatCardTone.done : ChatCardTone.doneLine,
-        title: '${widget.partnerName} · ${event?.eventType.label ?? 'Evento'}',
+        title: '${widget.partnerName}, ${event?.eventType.label ?? 'Evento'}',
         subtitle: date == null ? null : '${date.day} ${months[date.month - 1]} ${date.year}',
         price: null,
         deposit: null,
@@ -760,7 +760,7 @@ class _ProposalCardState extends ConsumerState<_ProposalCard> {
         imageUrl: widget.imageUrl,
         status: 'Cancelada',
         tone: ChatCardTone.neutral,
-        title: '${widget.partnerName} · ${event?.eventType.label ?? 'Evento'}',
+        title: '${widget.partnerName}, ${event?.eventType.label ?? 'Evento'}',
         price: null,
         deposit: null,
         actions: [ChatCardAction('Nova proposta', widget.onRequestNew)],
@@ -784,7 +784,7 @@ class _ProposalCardState extends ConsumerState<_ProposalCard> {
         note: payDue ? 'Sem o sinal, o parceiro pode aceitar outro pedido.' : 'Sem o pagamento, a reserva é cancelada.',
         actions: [
           ChatCardAction(
-            payDue ? (sinal == null ? 'Pagar' : 'Pagar sinal · ${euros(sinal)}') : 'Pagar',
+            payDue ? (sinal == null ? 'Pagar' : 'Pagar sinal, ${euros(sinal)}') : 'Pagar',
             () => _openPay(pct),
             primary: true,
           ),

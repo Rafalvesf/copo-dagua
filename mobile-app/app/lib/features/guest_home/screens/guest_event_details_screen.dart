@@ -51,7 +51,7 @@ class GuestEventDetailsScreen extends ConsumerWidget {
             bottom: false,
             child: ScrollingHeader(
  header: [SizedBox(height: MediaQuery.paddingOf(context).top),
-                PageHeader(title: 'Programa', subtitle: preview ? 'Pré-visualização · como os convidados veem' : null)
+                PageHeader(title: 'Programa', subtitle: preview ? 'Pré-visualização, como os convidados veem' : null)
  ],
  body: ListView(
                     padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 120),

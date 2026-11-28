@@ -1543,7 +1543,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       ]),
       _methodRow(),
       if (_error != null) _errorLine(_error),
-      ReserveButton('Pagar · $amount', onTap: _payNow, busy: _busy),
+      ReserveButton('Pagar, $amount', onTap: _payNow, busy: _busy),
       ReserveGreyText('Pagar mais tarde', light: true, onTap: _busy ? null : () => Navigator.of(context).pop(ReserveOutcome(_event!))),
     ];
   }

@@ -87,7 +87,7 @@ class PublicProfile {
   String get handleLine => [
         if (username != null && username!.isNotEmpty) '@$username',
         if (city != null && city!.isNotEmpty) city!,
-      ].join(' · ');
+      ].join(', ');
 }
 
 /// null antes da migração 183 (ou se a pessoa não existe).

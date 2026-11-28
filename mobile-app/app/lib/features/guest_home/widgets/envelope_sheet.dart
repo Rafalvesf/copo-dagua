@@ -188,7 +188,7 @@ class _EnvelopeSheetState extends ConsumerState<_EnvelopeSheet> {
           PressScale(child: FilledButton(
             onPressed: valid ? () => setState(() => _step2 = true) : null,
             style: FilledButton.styleFrom(backgroundColor: AppTheme.action, minimumSize: const Size.fromHeight(50), shape: const StadiumBorder()),
-            child: Text(valid ? 'Continuar · ${envelopeEuros(v)}' : 'Continuar'),
+            child: Text(valid ? 'Continuar, ${envelopeEuros(v)}' : 'Continuar'),
           )),
         ] else ...[
           _copyRow('IBAN', _iban, 'IBAN'),

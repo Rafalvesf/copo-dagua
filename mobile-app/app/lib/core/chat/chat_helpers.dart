@@ -113,7 +113,7 @@ Future<void> sendQuoteRequestMessage({
     details.add(location);
   }
   if (details.isNotEmpty) {
-    body += ' Casamento: ${details.join(' · ')}.';
+    body += ' Casamento: ${details.join(', ')}.';
   }
   if (message != null && message.isNotEmpty) {
     body += '\n"$message"';

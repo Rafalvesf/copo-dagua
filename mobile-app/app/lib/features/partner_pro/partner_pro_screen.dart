@@ -77,7 +77,7 @@ class _PartnerProScreenState extends ConsumerState<PartnerProScreen> {
       partnerName: 'À Nossa!',
       kind: 'pro',
       amount: 0,
-      titleOverride: 'Premium · $months ${months == 1 ? 'mês' : 'meses'} grátis',
+      titleOverride: 'Premium, $months ${months == 1 ? 'mês' : 'meses'} grátis',
       actionLabel: 'Começar $months ${months == 1 ? 'mês' : 'meses'} grátis',
       methods: const [PayMethod.card],
       // Cria primeiro o método de pagamento com o cartão escrito.
@@ -210,13 +210,13 @@ class _PartnerProScreenState extends ConsumerState<PartnerProScreen> {
         ),
         const SizedBox(height: 16),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          KitPill(label: 'Mensal · ${giftEuros(pro.priceMonthly)}', selected: !_yearly, onTap: () => setState(() => _yearly = false)),
-          KitPill(label: 'Anual · ${giftEuros(pro.priceYearly)}', selected: _yearly, onTap: () => setState(() => _yearly = true)),
+          KitPill(label: 'Mensal ${giftEuros(pro.priceMonthly)}', selected: !_yearly, onTap: () => setState(() => _yearly = false)),
+          KitPill(label: 'Anual ${giftEuros(pro.priceYearly)}', selected: _yearly, onTap: () => setState(() => _yearly = true)),
         ]),
         if (_yearly && yearSaving > 0)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('${giftEuros(monthlyOfYear)}/mês · poupas ${giftEuros(yearSaving.toDouble())} por ano',
+            child: Text('${giftEuros(monthlyOfYear)}/mês, poupas ${giftEuros(yearSaving.toDouble())} por ano',
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
           ),
         const KitCaps('Sem e com Premium'),
@@ -265,7 +265,7 @@ class _PartnerProScreenState extends ConsumerState<PartnerProScreen> {
                     ? 'Renova em'
                     : 'Premium ainda',
             number: '$days',
-            unit: '${days == 1 ? 'dia' : 'dias'} · até ${_date(until)}',
+            unit: '${days == 1 ? 'dia' : 'dias'}, até ${_date(until)}',
             line: pro.interval == 'gift'
                 ? 'Oferta da À Nossa!.'
                 : (pro.hasSubscription && !_cancelling)

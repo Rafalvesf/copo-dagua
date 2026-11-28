@@ -77,15 +77,15 @@ class _InviteEnvelopeScreenState extends State<InviteEnvelopeScreen> with Single
     final place = ev.location ?? ev.venue;
     if (_isWedding) {
       return [
-        if (d != null) '${d.day} · ${_monthsRoman[d.month - 1]} · ${d.year}',
+        if (d != null) '${d.day}, ${_monthsRoman[d.month - 1]}, ${d.year}',
         ?place,
-      ].join(' · ');
+      ].join(', ');
     }
     return [
       if (d != null) '${_weekdays[d.weekday - 1]}, ${d.day} de ${_months[d.month - 1]}',
       ?ev.time,
       ?place,
-    ].join(' · ');
+    ].join(', ');
   }
 
   @override
@@ -307,7 +307,7 @@ class _Card extends StatelessWidget {
                     style: const TextStyle(fontSize: 28, height: 1.05, fontWeight: FontWeight.w700, color: _ink)),
                 if (event.date != null) ...[
                   const SizedBox(height: 8),
-                  Text('${event.date!.day} · ${_monthsRoman[event.date!.month - 1]} · ${event.date!.year}',
+                  Text('${event.date!.day}, ${_monthsRoman[event.date!.month - 1]}, ${event.date!.year}',
                       style: const TextStyle(fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w700, color: Color(0xFF5E5D52))),
                 ],
               ],

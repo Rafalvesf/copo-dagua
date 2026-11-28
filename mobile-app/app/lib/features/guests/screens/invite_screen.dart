@@ -133,11 +133,11 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
       const SizedBox(height: 16),
       SearchPill(controller: _search, hint: 'Pesquisar quem segues'),
       if (mutual.isNotEmpty)
-        SectionFrame(title: 'Seguem-se um ao outro · ${mutual.length}', children: [
+        SectionFrame(title: 'Seguem-se um ao outro (${mutual.length})', children: [
           KitGroup([for (final p in mutual) row(p)]),
         ]),
       if (onlyMe.isNotEmpty)
-        SectionFrame(title: 'Só tu segues · ${onlyMe.length}', children: [
+        SectionFrame(title: 'Só tu segues (${onlyMe.length})', children: [
           KitGroup([for (final p in onlyMeShown) row(p)]),
           if (onlyMeShown.length < onlyMe.length)
             MoreFacesRow(
@@ -172,7 +172,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     String contact(Guest g) => g.phone?.isNotEmpty == true
         ? g.phone!
         : (g.email?.isNotEmpty == true ? 'só email' : 'sem contacto');
-    String meta(Guest g) => [if (g.group.isNotEmpty) g.group, contact(g)].join(' · ');
+    String meta(Guest g) => [if (g.group.isNotEmpty) g.group, contact(g)].join(', ');
 
     String doneMeta(Guest g) {
       if (g.rsvpStatus != RsvpStatus.pending && g.rsvpRespondedAt != null) return 'Respondeu ${_ago(g.rsvpRespondedAt!)}';
@@ -239,7 +239,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
 
           // Já convidados — só o RSVP
           if (toSend.isNotEmpty)
-            SectionFrame(title: 'Por enviar · ${toSend.length}', children: [
+            SectionFrame(title: 'Por enviar (${toSend.length})', children: [
               KitGroup([
                 for (final g in toSend)
                   KitRow(
@@ -251,7 +251,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
               ]),
             ]),
           if (done.isNotEmpty)
-            SectionFrame(title: 'Já convidados · ${done.length}', children: [
+            SectionFrame(title: 'Já convidados (${done.length})', children: [
               KitGroup([
                 for (final g in done)
                   KitRow(
@@ -283,7 +283,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     }
     final place = (w.venue?.isNotEmpty == true) ? w.venue! : (w.location ?? '');
     if (place.isNotEmpty) parts.add(place);
-    return parts.isEmpty ? 'Sem data definida' : parts.join(' · ');
+    return parts.isEmpty ? 'Sem data definida' : parts.join(', ');
   }
 
   Future<void> _copyEventLink(Event w) async {
@@ -379,7 +379,7 @@ class _SendSheet extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Enviar a $first', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                Text([if (guest.group.isNotEmpty) guest.group, 'link só para $first'].join(' · '),
+                Text([if (guest.group.isNotEmpty) guest.group, 'link só para $first'].join(', '),
                     style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               ]),
             ),
@@ -406,7 +406,7 @@ class _SendSheet extends StatelessWidget {
               label: 'Email',
               value: hasEmail ? guest.email : 'sem email',
               onTap: hasEmail
-                  ? () => open(Uri(scheme: 'mailto', path: guest.email, query: 'subject=${Uri.encodeComponent('Convite · $eventName')}&body=${Uri.encodeComponent(text)}'))
+                  ? () => open(Uri(scheme: 'mailto', path: guest.email, query: 'subject=${Uri.encodeComponent('Convite, $eventName')}&body=${Uri.encodeComponent(text)}'))
                   : null,
             ),
             KitSetRow(
@@ -414,7 +414,7 @@ class _SendSheet extends StatelessWidget {
               value: 'Partilhar…',
               onTap: () async {
                 final nav = Navigator.of(context);
-                final r = await SharePlus.instance.share(ShareParams(text: text, subject: 'Convite · $eventName'));
+                final r = await SharePlus.instance.share(ShareParams(text: text, subject: 'Convite, $eventName'));
                 if (r.status == ShareResultStatus.success) nav.pop(true);
               },
             ),

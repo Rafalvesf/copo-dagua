@@ -119,14 +119,14 @@ class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
     final hour = (_event?['ceremony_time'] as String?)?.trim();
     final venue = (_event?['venue'] as String?)?.trim() ?? '';
     final loc = (_event?['location'] as String?)?.trim() ?? '';
-    final place = [venue, loc].where((s) => s.isNotEmpty).join(' · ');
+    final place = [venue, loc].where((s) => s.isNotEmpty).join(', ');
     final people = (b['people'] as num?)?.toInt();
     final total = ((b['total_amount'] as num?) ?? 0).toDouble();
     final finAmount = ((_final?['amount'] as num?) ?? 0).toDouble();
     final finDue = DateTime.tryParse('${_final?['due_at'] ?? ''}')?.toLocal();
     final finPaid = _final?['status'] == 'paid';
     final other = widget.otherName;
-    final dayHour = date == null ? '' : '${_day(date)}${hour == null || hour.isEmpty ? '' : ' · $hour'}';
+    final dayHour = date == null ? '' : '${_day(date)}${hour == null || hour.isEmpty ? '' : ', $hour'}';
 
     switch (widget.kind) {
       case 'reminder':
@@ -135,7 +135,7 @@ class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
           eyebrow: 'Amanhã',
           status: dayHour.isEmpty ? 'Amanhã' : dayHour,
           tone: ChatCardTone.neutral,
-          title: widget.partnerSide ? '$type${people == null ? '' : ' · $people pessoas'}' : '$other · $type',
+          title: widget.partnerSide ? '$type${people == null ? '' : ', $people pessoas'}' : '$other, $type',
           subtitle: place.isEmpty ? null : place,
           price: null,
           deposit: null,
@@ -156,7 +156,7 @@ class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
             status: rating == null ? 'À espera da avaliação' : 'Recebeste $rating ${rating == 1 ? 'estrela' : 'estrelas'}',
             tone: rating == null ? ChatCardTone.neutral : ChatCardTone.done,
             title: other,
-            subtitle: date == null ? type : '$type · ${_day(date)}',
+            subtitle: date == null ? type : '$type, ${_day(date)}',
             price: null,
             deposit: null,
             eventLabel: widget.eventLabel,
@@ -172,7 +172,7 @@ class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
               : (until == null ? 'Por avaliar' : 'Avalia até ${until.day} ${_mo[until.month - 1]}'),
           tone: rating != null ? ChatCardTone.done : ChatCardTone.pending,
           title: other,
-          subtitle: date == null ? type : '$type · ${_day(date)}',
+          subtitle: date == null ? type : '$type, ${_day(date)}',
           price: null,
           deposit: null,
           eventLabel: widget.eventLabel,
@@ -182,7 +182,7 @@ class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
       case 'final_due':
         final now = DateTime.now();
         final left = finDue == null ? null : DateTime(finDue.year, finDue.month, finDue.day).difference(DateTime(now.year, now.month, now.day)).inDays;
-        final due = finDue == null ? '' : ' · até ${finDue.day} ${_mo[finDue.month - 1]}';
+        final due = finDue == null ? '' : ', até ${finDue.day} ${_mo[finDue.month - 1]}';
         if (widget.partnerSide) {
           return ChatProposalCard(
             icon: Hi.creditCard,
@@ -231,7 +231,7 @@ class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
           status: widget.partnerSide ? 'Prontos' : 'Enviado ao parceiro',
           tone: ChatCardTone.done,
           title: people == null ? 'Menus escolhidos' : 'Menus de $people pessoas',
-          subtitle: dayHour.isEmpty ? type : '$type · $dayHour',
+          subtitle: dayHour.isEmpty ? type : '$type, $dayHour',
           price: null,
           deposit: null,
           eventLabel: widget.eventLabel,
@@ -250,7 +250,7 @@ class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
               ? (byPartner ? 'Cancelaste' : 'Cancelada pelo organizador')
               : (byPartner ? 'Cancelada pelo parceiro' : 'Cancelaste'),
           tone: ChatCardTone.neutral,
-          title: '$other · $type',
+          title: '$other, $type',
           subtitle: widget.partnerSide
               ? (date == null ? null : 'O dia ${date.day} ${_mo[date.month - 1]} ficou livre')
               : (at == null ? null : 'Cancelada a ${at.day} ${_mo[at.month - 1]}'),

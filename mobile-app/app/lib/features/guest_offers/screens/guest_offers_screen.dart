@@ -131,7 +131,7 @@ class _OfferCard extends ConsumerWidget {
                   children: [
                     Text(o.title, style: const TextStyle(fontSize: AppFontSize.base + 1, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                     const SizedBox(height: 2),
-                    Text([o.partnerName, if (when != null) when].join(' · '),
+                    Text([o.partnerName, if (when != null) when].join(', '),
                         style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted)),
                   ],
                 ),
@@ -361,7 +361,7 @@ class _MyReservationCard extends StatelessWidget {
               children: [
                 Text(r.offerTitle, style: const TextStyle(fontSize: AppFontSize.base, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 const SizedBox(height: 2),
-                Text(paid ? r.summary : '${r.summary} · a aguardar pagamento',
+                Text(paid ? r.summary : '${r.summary}, a aguardar pagamento',
                     style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted)),
               ],
             ),

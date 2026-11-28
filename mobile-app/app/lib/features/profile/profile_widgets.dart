@@ -368,9 +368,9 @@ class _FollowingSectionState extends ConsumerState<FollowingSection> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
         child: Row(children: [
-          _chip('Amigos · ${widget.people}', !_partners, () => setState(() => _partners = false)),
+          _chip('Amigos, ${widget.people}', !_partners, () => setState(() => _partners = false)),
           const SizedBox(width: 8),
-          _chip('Parceiros · ${widget.partners}', _partners, () => setState(() => _partners = true)),
+          _chip('Parceiros, ${widget.partners}', _partners, () => setState(() => _partners = true)),
         ]),
       ),
       const SizedBox(height: 12),

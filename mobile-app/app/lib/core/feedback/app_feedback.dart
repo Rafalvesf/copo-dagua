@@ -129,7 +129,7 @@ class _BugReportFormState extends ConsumerState<_BugReportForm> {
     final description = [
       what,
       if (steps.isNotEmpty) '\nO que estava a fazer:\n$steps',
-      '\n— Ecrã: ${widget.where.isEmpty ? '?' : widget.where} · Plataforma: ${_platform()}',
+      '\n— Ecrã: ${widget.where.isEmpty ? '?' : widget.where}, Plataforma: ${_platform()}',
     ].join('\n');
     try {
       final attachments = _photos.isEmpty ? const <String>[] : await _uploadPhotos();

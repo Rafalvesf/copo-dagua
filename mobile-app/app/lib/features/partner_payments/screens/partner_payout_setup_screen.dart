@@ -208,7 +208,7 @@ class _SetupState extends ConsumerState<PartnerPayoutSetupScreen> {
             child: Row(children: [
               const Text('Conta', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
               const Spacer(),
-              Text('IBAN ···· ${s.bankLast4}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.ink)),
+              Text('IBAN terminado em ${s.bankLast4}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.ink)),
             ]),
           ),
         ],

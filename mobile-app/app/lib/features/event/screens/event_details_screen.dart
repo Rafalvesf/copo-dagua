@@ -249,7 +249,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
             meta: [
               event.eventType.label,
               if (event.eventDate != null) formatShortDatePt(event.eventDate!),
-            ].join(' · '),
+            ].join(', '),
             actions: [
               ReducedTopAction(Hi.chatBubbleOvalLeft,
                   label: 'Grupo do evento',
@@ -319,7 +319,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                       const Text('Aparência do menu',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                      Text('${layout.label} · ${color.label}',
+                      Text('${layout.label}, ${color.label}',
                           textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted)),
                     ],
                   ),
@@ -1206,7 +1206,7 @@ Widget _namesAndDate(Event w, _Look look, {double size = 20}) => Column(
         ),
         const SizedBox(height: 4),
         Text(
-          [if (w.eventDate != null) formatEventDateCaps(w.eventDate!), if (w.location?.isNotEmpty == true) w.location!].join(' · '),
+          [if (w.eventDate != null) formatEventDateCaps(w.eventDate!), if (w.location?.isNotEmpty == true) w.location!].join(', '),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted),
         ),
@@ -1819,7 +1819,7 @@ List<(Expense, String?)> _duePayments(WidgetRef ref) {
           Expense(
             id: 'booking:${b.id}:deposit',
             eventId: b.eventId,
-            title: 'Sinal · ${b.partnerName}',
+            title: 'Sinal, ${b.partnerName}',
             amount: amountWithCommission(b.depositAmount ?? 0, orgFee.effectivePct(b.amount)),
             dueDate: b.pendingDepositDueAt ?? DateTime.now(),
           ),
@@ -1830,7 +1830,7 @@ List<(Expense, String?)> _duePayments(WidgetRef ref) {
           Expense(
             id: 'booking:${b.id}:final',
             eventId: b.eventId,
-            title: 'Restante · ${b.partnerName}',
+            title: 'Restante, ${b.partnerName}',
             amount: amountWithCommission(b.finalPaymentAmount ?? 0, orgFee.effectivePct(b.amount)),
             dueDate: b.finalPaymentDueAt ?? b.serviceDate,
           ),
@@ -1950,7 +1950,7 @@ class _EventSettingsPageState extends ConsumerState<_EventSettingsPage> {
                                   Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                                   Text(
-                                    o.isOwner ? 'Anfitrião · tudo' : (o.status == 'pending' ? 'Convite por aceitar' : 'Ajuda a organizar'),
+                                    o.isOwner ? 'Anfitrião, tudo' : (o.status == 'pending' ? 'Convite por aceitar' : 'Ajuda a organizar'),
                                     style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
                                   ),
                                 ]),
@@ -2262,7 +2262,7 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
     final place = [
       if (w.eventDate != null) '${w.eventDate!.day} ${monthNamesPt[w.eventDate!.month - 1].toLowerCase()} ${w.eventDate!.year}',
       if (w.venue?.isNotEmpty == true) w.venue! else if (w.location?.isNotEmpty == true) w.location!,
-    ].join(' · ');
+    ].join(', ');
     // Altura das horas e da bateria: a capa começa por trás delas.
     final inset = MediaQuery.paddingOf(context).top;
     // Capa como a do painel do convidado (mockups «Painel do organizador»,
@@ -2590,7 +2590,7 @@ class _OrgBody extends ConsumerWidget {
       onChange = () => context.push(photos.isEmpty ? '/guests' : '/gallery');
     } else {
       who = '${going.length} ${going.length == 1 ? 'vai' : 'vão'}';
-      whoSub = [pending > 0 ? '$pending por responder' : 'Todos responderam', if (notGoing > 0) '$notGoing não ${notGoing == 1 ? 'vai' : 'vão'}'].join(' · ');
+      whoSub = [pending > 0 ? '$pending por responder' : 'Todos responderam', if (notGoing > 0) '$notGoing não ${notGoing == 1 ? 'vai' : 'vão'}'].join(', ');
       change = pending > 0 ? 'Lembrar' : 'Ver';
       onChange = pending > 0 ? () => _openRemind(context, ref) : () => context.push('/guests');
     }
@@ -2626,7 +2626,7 @@ class _OrgBody extends ConsumerWidget {
           context,
           title: name,
           // Numa linha só (pedido 2026-11-22): «Sinal 1 386 € · até 30 nov».
-          sub: menus ? 'Menus e pagar · $when' : '$what ${euros(e.amount, cents: payId != null)} · $when',
+          sub: menus ? 'Menus e pagar, $when' : '$what ${euros(e.amount, cents: payId != null)}, $when',
           action: menus ? 'Escolher' : 'Pagar',
           urgent: toneForDue(e.dueDate) == AlertTone.urgent,
           lead: V2Avatar(name, size: 44, imageUrl: booking?.partnerLogoUrl),
@@ -2651,7 +2651,7 @@ class _OrgBody extends ConsumerWidget {
           sub: [
             !t.chose ? (pays ? 'Menus e pagar' : 'Menus') : 'A tua parte ${euros(t.myAmount ?? 0)}',
             if (d != null) 'até ${_shortDay(d)}',
-          ].join(' · '),
+          ].join(', '),
           action: !t.chose ? 'Escolher' : 'Pagar',
           urgent: d != null && toneForDue(d) == AlertTone.urgent,
           lead: V2Avatar(t.partnerName, size: 44, imageUrl: booking?.partnerLogoUrl),
@@ -2663,7 +2663,7 @@ class _OrgBody extends ConsumerWidget {
         tasks.add(_orgTaskRow(
           context,
           title: p.partnerName,
-          sub: ['Proposta ${euros(p.price)}', if (p.category?.isNotEmpty == true) p.category!].join(' · '),
+          sub: ['Proposta ${euros(p.price)}', if (p.category?.isNotEmpty == true) p.category!].join(', '),
           action: 'Ver',
           lead: V2Avatar(p.partnerName, size: 44),
           onTap: () => context.push('/bookings'),
@@ -2681,7 +2681,7 @@ class _OrgBody extends ConsumerWidget {
             'Pediu para entrar',
             days <= 0 ? 'hoje' : days == 1 ? 'ontem' : 'há $days dias',
             if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}',
-          ].join(' · '),
+          ].join(', '),
           action: 'Ver',
           lead: V2Avatar(r.name, size: 44),
           onTap: () => context.push('/guests/pedidos?id=${r.id}'),
@@ -2724,7 +2724,7 @@ class _OrgBody extends ConsumerWidget {
       body.add(KeyedSubtree(
         key: sectionKeys?['todo'],
         child: SectionFrame(
-          title: tasks.isNotEmpty ? 'Para fazer · ${tasks.length}' : 'Para fazer',
+          title: tasks.isNotEmpty ? 'Para fazer (${tasks.length})' : 'Para fazer',
           children: [
             if (tasks.isNotEmpty)
               ...tasks
@@ -2805,14 +2805,14 @@ class _OrgNumbers extends ConsumerWidget {
       add('Orçamento', euros(0), 'ainda sem teto', '/budget');
     }
     if (guests.isNotEmpty) {
-      add('Convidados', '$going / ${guests.length}', pending > 0 ? '${going == 1 ? 'vai' : 'vão'} · $pending por responder' : going == 1 ? 'vai' : 'vão', '/guests');
+      add('Convidados', '$going / ${guests.length}', pending > 0 ? '${going == 1 ? 'vai' : 'vão'}, $pending por responder' : going == 1 ? 'vai' : 'vão', '/guests');
     } else {
       add('Convidados', '0', 'ainda sem convidados', '/guests');
     }
     final others = bookings.length - reserved;
     add('Reservas', '$reserved', bookings.isEmpty
         ? 'ainda sem parceiros'
-        : [reserved == 1 ? 'reservada' : 'reservadas', if (others > 0) '$others por fechar'].join(' · '), '/bookings');
+        : [reserved == 1 ? 'reservada' : 'reservadas', if (others > 0) '$others por fechar'].join(', '), '/bookings');
     // Mesas: só num espaço com mesas separadas, e com mais de uma mesa.
     if (seating.hasVenue && seating.venueTypes.isNotEmpty && seating.tables.length > 1) {
       final seated = seating.tables.fold<int>(0, (n, t) => n + t.guestIds.length);
@@ -2926,7 +2926,7 @@ class _OrgBookings extends ConsumerWidget {
               if (b.category?.isNotEmpty == true) b.category!,
               day(b),
               if (b.status == BookingStatus.aceite) b.depositIsFull ? 'por pagar' : 'falta o sinal',
-            ].join(' · '),
+            ].join(', '),
             trailing: trailing(b),
             onTap: () => context.push('/bookings'),
           ),
@@ -2949,7 +2949,7 @@ class _OrgInvite extends StatelessWidget {
         // pedido 2026-11-23.
         KitRow(
           title: code ?? 'O convite',
-          sub: code == null ? 'Convida pela app ou por link' : 'Código para entrar · convida pela app ou por link',
+          sub: code == null ? 'Convida pela app ou por link' : 'Código para entrar, convida pela app ou por link',
           trailing: DashButton36('Convidar', onTap: () => context.push('/guests/convidar')),
           onTap: () => context.push('/guests/convidar'),
         ),

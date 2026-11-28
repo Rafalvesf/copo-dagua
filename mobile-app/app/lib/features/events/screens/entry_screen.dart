@@ -220,7 +220,7 @@ class _PartnerEntryState extends State<_PartnerEntry> with WidgetsBindingObserve
             _thinLine,
             _TodayRow(
               title: b.event,
-              meta: [?b.number, if (b.people != null) b.people == 1 ? '1 pessoa' : '${b.people} pessoas'].join(' · '),
+              meta: [?b.number, if (b.people != null) b.people == 1 ? '1 pessoa' : '${b.people} pessoas'].join(', '),
               tag: b.people != null
                   ? (b.arrived > 0 ? '${b.arrived} de ${b.people} chegaram' : '0 de ${b.people}')
                   : (b.arrived == 1 ? '1 chegou' : '${b.arrived} chegaram'),
@@ -427,7 +427,7 @@ class _EntryRow extends StatelessWidget {
       ?e.location,
       if (e.table != null) 'Mesa ${e.table}',
       if (!e.organizer && e.isPaid && e.ticketStatus == 'paid') e.quantity == 1 ? 'bilhete para 1' : 'bilhete para ${e.quantity}',
-    ].join(' · ');
+    ].join(', ');
     final arrived = e.arrivals.isEmpty ? null : e.arrivals.last;
     final (String tag, bool green) = e.checkedInAt != null
         ? ('Entrou às ${_hhmm(e.checkedInAt!)}', true)

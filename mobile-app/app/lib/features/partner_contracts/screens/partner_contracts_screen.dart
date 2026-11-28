@@ -169,7 +169,7 @@ class PartnerContractsScreen extends ConsumerWidget {
                             }),
                             for (final (title, group) in _groups(list))
                               if (group.isNotEmpty)
-                                SectionFrame(title: '$title · ${group.length}', children: [
+                                SectionFrame(title: '$title (${group.length})', children: [
                                   for (final (i, c) in group.indexed) ...[
                                     if (i > 0) const Divider(height: 20, color: AppTheme.line),
                                     _ContractCard(contract: c),
@@ -218,7 +218,7 @@ class _ContractCard extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              [c.title, if (c.date != null) formatEventDateCaps(c.date!)].join(' · '),
+              [c.title, if (c.date != null) formatEventDateCaps(c.date!)].join(', '),
               style: const TextStyle(fontSize: AppFontSize.md, color: AppTheme.inkMuted),
             ),
             const SizedBox(height: 12),

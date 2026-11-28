@@ -84,7 +84,7 @@ class PartnerEventBrief extends ConsumerWidget {
             ],
           ]),
           if (program.isNotEmpty)
-            SectionFrame(title: 'Programa · ${program.length}', children: [
+            SectionFrame(title: 'Programa (${program.length})', children: [
               for (final (i, m) in program.indexed)
                 _ProgramRow(
                   time: '${m['time'] ?? ''}',
@@ -95,7 +95,7 @@ class PartnerEventBrief extends ConsumerWidget {
                 ),
             ]),
           if (extras.isNotEmpty)
-            SectionFrame(title: 'Extras da reserva · ${extras.length}', children: [
+            SectionFrame(title: 'Extras da reserva (${extras.length})', children: [
               for (final (i, e) in extras.indexed)
                 _Row('${e['name']}', e['price_unit'] == 'person' ? 'Por pessoa' : 'Incluído', last: i == extras.length - 1),
             ]),
@@ -136,18 +136,18 @@ class PartnerEventBrief extends ConsumerWidget {
                 for (final (i, e) in guestExtras.indexed) _Row('${e['name']}', '${e['count']}', last: i == guestExtras.length - 1),
               ]),
             if (orders.isNotEmpty)
-              SectionFrame(title: 'Quem pediu o quê · ${orders.length}', children: [
+              SectionFrame(title: 'Quem pediu o quê (${orders.length})', children: [
                 for (final (i, o) in orders.take(6).indexed) _OrderRow(o, last: i == (orders.length > 6 ? 5 : orders.length - 1)),
                 if (orders.length > 6)
                   FrameButton44('Ver todos (${orders.length})', outlined: true, onTap: () => _showOrders(context, orders)),
               ]),
-            SectionFrame(title: dietary.isEmpty ? 'Alergias' : 'Alergias · ${dietary.length}', children: [
+            SectionFrame(title: dietary.isEmpty ? 'Alergias' : 'Alergias (${dietary.length})', children: [
               if (dietary.isEmpty) const FrameNote('Nenhuma indicada.'),
               for (final (i, d) in dietary.indexed)
-                _Row('${d['name']}${d['table'] != null ? ' · ${d['table']}' : ''}', '${d['restriction']}', last: i == dietary.length - 1),
+                _Row('${d['name']}${d['table'] != null ? ', ${d['table']}' : ''}', '${d['restriction']}', last: i == dietary.length - 1),
             ]),
             if (tables.isNotEmpty)
-              SectionFrame(title: 'Mesas · ${tables.length}', children: [
+              SectionFrame(title: 'Mesas (${tables.length})', children: [
                 for (final t in tables)
                   Theme(
                     data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -163,7 +163,7 @@ class PartnerEventBrief extends ConsumerWidget {
                             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Expanded(child: Text('${g['name']}', style: const TextStyle(fontSize: 14, color: AppTheme.ink))),
                               Flexible(
-                                child: Text([if (g['menu'] != null) g['menu'], if (g['high_chair'] == true) 'Cadeirinha', if (g['dietary'] != null) 'Alergia: ${g['dietary']}'].join(' · '),
+                                child: Text([if (g['menu'] != null) g['menu'], if (g['high_chair'] == true) 'Cadeirinha', if (g['dietary'] != null) 'Alergia: ${g['dietary']}'].join(', '),
                                     textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                               ),
                             ]),
@@ -205,7 +205,7 @@ class _OrderRow extends StatelessWidget {
       if (order['menu'] != null) '${order['menu']}',
       if (extras.isNotEmpty) '+ ${extras.join(', ')}',
       if (order['table'] != null) '${order['table']}',
-    ].join(' · ');
+    ].join(', ');
     return Container(
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -231,7 +231,7 @@ void _showOrders(BuildContext context, List<Map> orders) {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
           child: Row(children: [
             Expanded(
-              child: Text('Quem pediu o quê · ${orders.length}',
+              child: Text('Quem pediu o quê (${orders.length})',
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
             ),
             GestureDetector(

@@ -537,7 +537,7 @@ class _GuestOnboardingWizardScreenState extends ConsumerState<GuestOnboardingWiz
         final sub = [
             if (_event?.eventDate != null) formatEventDateCaps(_event!.eventDate!),
             if (_event?.venue?.isNotEmpty == true) _event!.venue!,
-          ].join(' · ');
+          ].join(', ');
         // Já indicado como acompanhante por outra pessoa (093): os dados
         // vêm preenchidos, só falta confirmar.
         final prefilled = widget.guest.rsvpStatus == RsvpStatus.confirmed && widget.guest.onboardingCompletedAt == null;
@@ -567,9 +567,9 @@ class _GuestOnboardingWizardScreenState extends ConsumerState<GuestOnboardingWiz
                   initials: _initials(c.name),
                   name: c.name,
                   subtitle: [
-                    c.isChild ? 'Criança${c.age != null ? ' · ${c.age} anos' : ''}${c.highChair ? ' · cadeirinha' : ''}' : ageGroupLabel(c.ageGroup),
+                    c.isChild ? 'Criança${c.age != null ? ', ${c.age} anos' : ''}${c.highChair ? ', cadeirinha' : ''}' : ageGroupLabel(c.ageGroup),
                     if (c.ageGroup != 'adult' && c.accompaniedBy != null) 'vai com ${c.accompaniedBy == _me.name ? 'contigo' : c.accompaniedBy}',
-                  ].join(' · '),
+                  ].join(', '),
                   onEdit: () => _editCompanion(c),
                 ),
               // Crianças à parte: dá para juntar mais e o limite conta só

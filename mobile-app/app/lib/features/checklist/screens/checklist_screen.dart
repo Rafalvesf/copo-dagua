@@ -225,7 +225,7 @@ class _StatusGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KitCaps('$title · ${sorted.length}', top: 24),
+        KitCaps('$title (${sorted.length})', top: 24),
         KitGroup([
           for (final item in visible)
             _TaskTile(

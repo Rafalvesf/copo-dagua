@@ -88,7 +88,7 @@ class CoupleBookingDetailScreen extends ConsumerWidget {
               subtitle: [
                 if (booking.category != null) booking.category!,
                 if (eventName != null) eventName,
-              ].join(' · '),
+              ].join(', '),
             ),
             KitSummary(
               kicker: 'Pago',
@@ -99,13 +99,13 @@ class CoupleBookingDetailScreen extends ConsumerWidget {
             ),
             if (toPay.isNotEmpty)
               SectionFrame(
-                title: 'Para fazer · ${toPay.length}',
+                title: 'Para fazer (${toPay.length})',
                 children: [
                   for (final (i, (id, what, amount, due, open, opensAt)) in toPay.indexed) ...[
                     if (i > 0) const SizedBox(height: 10),
                     FrameTaskRow(
                       lead: V2Avatar(booking.partnerName, size: 44, imageUrl: booking.partnerLogoUrl),
-                      title: '$what · ${money(amount)}',
+                      title: '$what, ${money(amount)}',
                       sub: open
                           ? (due != null ? 'até ${due.day}/${due.month}' : 'Por pagar')
                           : 'Paga-se a partir de ${payDay(opensAt!)}',

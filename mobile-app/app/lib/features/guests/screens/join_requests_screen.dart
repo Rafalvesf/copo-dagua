@@ -102,13 +102,13 @@ class _JoinRequestsScreenState extends ConsumerState<JoinRequestsScreen> {
               onReview: (approve) => _review(current, approve, eventId!),
             ),
             if (others.isNotEmpty)
-              SectionFrame(title: 'Outros pedidos · ${others.length}', children: [
+              SectionFrame(title: 'Outros pedidos (${others.length})', children: [
                 KitGroup([
                   for (final r in others)
                     KitRow(
                       lead: _Photo(request: r, size: 44),
                       title: r.name,
-                      sub: [_ago(r.createdAt), if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}'].join(' · '),
+                      sub: [_ago(r.createdAt), if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}'].join(', '),
                       trailing: FrameButton36('Ver', onTap: () => setState(() {
                         _selected = r.id;
                         _category = null;
@@ -215,7 +215,7 @@ class _RequestProfile extends ConsumerWidget {
             ),
           ]),
         ],
-        if (r.answerSummary != null) FrameNote('${r.answerSummary!} · ${_ago(r.createdAt)}', top: 10)
+        if (r.answerSummary != null) FrameNote('${r.answerSummary!}, ${_ago(r.createdAt)}', top: 10)
         else FrameNote(_ago(r.createdAt)[0].toUpperCase() + _ago(r.createdAt).substring(1), top: 10),
         const SizedBox(height: 12),
         const Text('Quem é para vocês?', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),

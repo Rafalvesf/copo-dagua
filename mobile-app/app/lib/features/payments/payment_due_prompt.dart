@@ -97,10 +97,10 @@ class _PaymentDueSheet extends StatelessWidget {
                 ? 'Falta pagar o sinal'
                 : 'Já podes pagar o resto';
     final sub = urgent
-        ? 'Até ${payDay(due.due)} · senão a reserva é cancelada'
+        ? 'Até ${payDay(due.due)}, senão a reserva é cancelada'
         : due.deposit && !full && days > 6
-            ? 'Até ${payDay(due.due)} · a data só fica tua quando pagares'
-            : 'Até ${payDay(due.due)} · faltam $days ${days == 1 ? 'dia' : 'dias'}';
+            ? 'Até ${payDay(due.due)}, a data só fica tua quando pagares'
+            : 'Até ${payDay(due.due)}, faltam $days ${days == 1 ? 'dia' : 'dias'}';
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
