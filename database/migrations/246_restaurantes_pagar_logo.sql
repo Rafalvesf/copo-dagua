@@ -9,6 +9,8 @@
 --   pagamento feito, nem o organizador nem o parceiro cancelam a reserva;
 --   só a equipa (admin). O valor pago não é devolvido.
 -- - Como já não se devolve, o pagamento já não fica cativo: cobra-se logo.
+-- - Sem sinal também se pode pagar ao pedir (tudo), cativo até o parceiro
+--   aceitar; se recusar, devolve-se.
 -- Corre depois da 245.
 begin;
 
@@ -111,6 +113,48 @@ begin
   return now();
 end;
 $$;
+
+-- ---------- Pagar ao pedir também sem sinal ----------
+-- O fim do popup de reservar tem «Pagar» e «Pagar mais tarde» (pedido
+-- 2026-11-28): sem sinal paga-se tudo; fica cativo até o parceiro aceitar.
+create or replace function public.prepay_request_deposit(p_quote_request_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  q public.quote_requests%rowtype;
+  v_pct numeric;
+  v_id uuid;
+  v_window integer;
+begin
+  select * into q from public.quote_requests where id = p_quote_request_id for update;
+  if not found then raise exception 'not_found' using errcode = 'P0002'; end if;
+  if q.couple_id <> auth.uid() then raise exception 'forbidden' using errcode = '42501'; end if;
+  if q.status not in ('pending', 'viewed') then raise exception 'invalid_state' using errcode = 'P0001'; end if;
+  if q.package_snapshot is null or q.total_amount is null or q.total_amount <= 0 or q.payer_mode = 'each' then
+    raise exception 'no_deposit' using errcode = 'P0001';
+  end if;
+  v_pct := public.partner_deposit_pct(q.partner_id);
+  -- 246: sem sinal (100 %) também se paga ao pedir — tudo, cativo até o
+  -- parceiro responder.
+
+  select id into v_id from public.payments
+   where quote_request_id = p_quote_request_id and booking_id is null and status in ('pending', 'paid')
+   order by created_at desc limit 1;
+  if v_id is not null then return v_id; end if;
+
+  select coalesce(deposit_refund_window_hours, 48) into v_window from public.platform_settings where id = 1;
+  insert into public.payments (booking_id, quote_request_id, payer_id, partner_id, type, amount, due_at, status)
+  values (null, p_quote_request_id, q.couple_id, q.partner_id, 'deposit',
+          round(q.total_amount * (v_pct / 100.0), 2), now() + make_interval(hours => coalesce(v_window, 48)), 'pending')
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke execute on function public.prepay_request_deposit(uuid) from public, anon;
+grant execute on function public.prepay_request_deposit(uuid) to authenticated;
 
 create table if not exists public.applied_migrations (id text primary key, applied_at timestamptz not null default now());
 alter table public.applied_migrations enable row level security;

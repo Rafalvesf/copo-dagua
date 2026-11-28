@@ -29,7 +29,8 @@ import 'reserve_pieces.dart';
 /// pedido do Rafael, 2026-11-27): Para que evento? (ou criar um novo aqui)
 /// · Que dia? · Para que horas? · o que falta saber da categoria · extras
 /// · «Está certo?» com o valor, o dia, a hora, as pessoas, quem paga e
-/// «Desliza para pagar» · «Pedido enviado e sinal pago». Sem barra de
+/// «Pedir reserva» (com «Voltar») · no fim, «Pagar» e «Pagar mais tarde»
+/// (cinza claro), já sem «Voltar» (pedido 2026-11-28). Sem barra de
 /// progresso nem vistos: a escolha vê-se pela linha cinzenta ou pelo verde.
 
 /// Que perguntas faz o passo «o que falta saber», conforme a categoria.
@@ -321,6 +322,9 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
   bool _paid = false;
   double? _paidAmount;
 
+  /// O pedido feito (para pagar no fim).
+  String? _quoteId;
+
   @override
   void initState() {
     super.initState();
@@ -422,6 +426,9 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
 
   /// Paga-se o sinal já (ou mais tarde): pacote com preço, quem reserva paga.
   bool get _paysDeposit => !widget.quote && widget.package != null && !_each && !_noDeposit && (_total ?? 0) > 0;
+
+  /// Há o que pagar no fim (o sinal, ou tudo nas categorias sem sinal).
+  bool get _paysNow => !widget.quote && widget.package != null && !_each && (_total ?? 0) > 0;
   double get _deposit => double.parse(((_total ?? 0) * widget.depositPct / 100).toStringAsFixed(2));
 
   FeeConfig? get _fee => ref.read(organizerFeeForPartnerProvider(widget.partnerId)).value;
@@ -645,7 +652,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
 
   // ---------- pagar ----------
   Future<void> _prepareWallet() async {
-    if (!_paysDeposit || !_stripe.supported) return;
+    if (!_paysNow || !_stripe.supported) return;
     final cents = (_payNowWithFee * 100).round();
     if (_walletCents == cents) return;
     _walletCents = cents;
@@ -664,26 +671,22 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
     return id;
   }
 
-  /// «Desliza para pagar»: pede a reserva e paga o sinal. Com Apple Pay /
-  /// Google Pay a janela do telemóvel abre logo no gesto e o pedido só é
-  /// criado quando se autoriza.
-  void _slidePay() {
-    if (_busy || _event == null) return;
+  /// «Pagar» no fim (pedido do Rafael, 2026-11-28): a reserva já foi
+  /// pedida; paga-se o sinal (ou tudo, sem sinal), que fica cativo até o
+  /// parceiro responder. Com Apple Pay / Google Pay a janela abre no toque.
+  void _payNow() {
+    if (_busy || _quoteId == null) return;
     setState(() {
       _busy = true;
       _error = null;
     });
-    final r = _result(payNow: true);
     if (_wallet.isNotEmpty && _useWallet) {
-      var sent = false;
       String? payId;
       int? cents;
       Object? err;
       _stripe.payWallet(() async {
         try {
-          final quoteId = await widget.onRequest(r);
-          sent = true;
-          payId = await _prepay(quoteId);
+          payId = await _prepay(_quoteId);
           final info = await createPaymentIntent(payId!, PayMethod.wallet);
           cents = info.amountCents;
           return info.clientSecret;
@@ -693,20 +696,17 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
         }
       }).then((res) async {
         if (!mounted) return;
-        if (!sent) {
-          setState(() {
-            _busy = false;
-            _error = err is ReserveRequestError ? '$err' : (err != null ? 'Não foi possível enviar o pedido.' : res['error'] as String?);
-          });
-          return;
-        }
         var paid = res['status'] == 'succeeded';
         if (!paid && payId != null && res['error'] == null && res['cancelled'] != true) paid = await _waitPaid(payId!);
         if (paid && payId != null) await paymentState(payId!);
-        _finish(paid: paid, amount: cents == null ? null : cents! / 100);
+        if (paid) {
+          _finish(paid: true, amount: cents == null ? null : cents! / 100);
+        } else {
+          _fail(err is ReserveRequestError ? '$err' : (res['error'] as String? ?? (res['cancelled'] == true ? '' : 'O pagamento não passou.')));
+        }
       });
     } else {
-      _payCard(r);
+      _payCard();
     }
   }
 
@@ -719,37 +719,32 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
     return false;
   }
 
-  Future<void> _payCard(ReserveFlowResult r) async {
-    String? quoteId;
-    try {
-      quoteId = await widget.onRequest(r);
-    } on ReserveRequestError catch (e) {
-      _fail(e.message);
-      return;
-    } catch (_) {
-      _fail('Não foi possível enviar o pedido.');
-      return;
-    }
+  Future<void> _payCard() async {
     var paid = false;
     try {
-      final payId = await _prepay(quoteId);
+      final payId = await _prepay(_quoteId);
       if (!mounted) return;
       await openPaymentFlow(context, ref, payId, onPaid: (c) => Navigator.of(c).pop(), methods: const [PayMethod.card]);
       final (s, _) = await paymentState(payId);
       paid = s == 'paid';
     } catch (_) {}
-    _finish(paid: paid);
+    if (paid) {
+      _finish(paid: true);
+    } else {
+      _fail('');
+    }
   }
 
   void _fail(String message) {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _error = message;
+      _error = message.isEmpty ? null : message;
     });
   }
 
-  /// «Pedir sem pagar agora» e os pedidos sem nada a pagar já.
+  /// «Pedir reserva» / «Pedir orçamento»: pede e passa ao fim, onde se
+  /// paga (ou se paga mais tarde).
   Future<void> _requestOnly() async {
     if (_busy || _event == null) return;
     setState(() {
@@ -757,8 +752,9 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       _error = null;
     });
     try {
-      await widget.onRequest(_result(payNow: false));
+      _quoteId = await widget.onRequest(_result(payNow: false));
       _finish(paid: false);
+      _prepareWallet();
     } on ReserveRequestError catch (e) {
       _fail(e.message);
     } catch (_) {
@@ -1457,18 +1453,9 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
           ),
         ),
       ],
-      if (_paysDeposit) ...[
-        _methodRow(),
-        if (_error != null) _errorLine(_error),
-        SlideToPay(onComplete: d == null || (_needsTime && _time == null) ? null : _slidePay, busy: _busy),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          ReserveGreyText('Voltar', onTap: _busy ? null : _pop),
-          ReserveGreyText('Pedir sem pagar agora', onTap: _busy ? null : _requestOnly),
-        ]),
-      ] else ...[
-        if (_error != null) _errorLine(_error),
-        _bottom(widget.quote ? 'Pedir orçamento' : 'Pedir reserva', d == null ? null : _requestOnly),
-      ],
+      if (_error != null) _errorLine(_error),
+      _bottom(widget.quote ? 'Pedir orçamento' : 'Pedir reserva',
+          d == null || (_needsTime && _time == null) ? null : _requestOnly),
     ];
   }
 
@@ -1530,6 +1517,37 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
     );
   }
 
+  /// Fim com o pagamento por fazer: só «Pagar» e «Pagar mais tarde» (cinza
+  /// claro) — o fluxo já acabou, por isso sem «Voltar».
+  List<Widget> _payStep() {
+    final name = widget.partnerName;
+    final line = [_what, '$_people ${_people == 1 ? 'pessoa' : 'pessoas'}', ?_time].join(', ');
+    final amount = euros(_payNowWithFee, cents: true);
+    return [
+      const Padding(
+        padding: EdgeInsets.only(top: 8),
+        child: Center(child: EstrelaMascot(Estrela.contente, size: 120)),
+      ),
+      Text(_noDeposit ? 'Reserva feita' : 'Pedido enviado',
+          textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+      Text(
+        _noDeposit
+            ? 'Paga agora para a garantir. Fica cativo até $name aceitar; se recusar, devolvemos tudo. Depois de aceite, já não se cancela.'
+            : 'Paga o sinal para garantir o dia. Fica cativo até $name aceitar; se recusar, devolvemos tudo no mesmo dia.',
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 14, height: 1.4, color: AppTheme.inkMuted),
+      ),
+      ReserveGroup([
+        _row(line, _total == null ? 'Por confirmar' : euros(_total!), big: false),
+        _row(_noDeposit ? 'A pagar agora' : 'Sinal de ${widget.depositPct.round()} %', amount, big: false),
+      ]),
+      _methodRow(),
+      if (_error != null) _errorLine(_error),
+      ReserveButton('Pagar · $amount', onTap: _payNow, busy: _busy),
+      ReserveGreyText('Pagar mais tarde', light: true, onTap: _busy ? null : () => Navigator.of(context).pop(ReserveOutcome(_event!))),
+    ];
+  }
+
   List<Widget> _doneStep() {
     final name = widget.partnerName;
     final responds = widget.responds == null ? 'responde em até 48 h' : widget.responds!.replaceFirst('Responde', 'responde');
@@ -1541,7 +1559,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       title = 'Orçamento pedido';
       text = '$name responde com uma proposta e avisamos-te. Não pagas nada agora.';
     } else if (_paid) {
-      title = 'Pedido enviado e sinal pago';
+      title = _noDeposit ? 'Reserva feita e paga' : 'Pedido enviado e sinal pago';
       text = '$name $responds. Se recusar, devolvemos os ${euros(_paidAmount ?? _payNowWithFee, cents: true)} no mesmo dia.';
     } else {
       title = 'Pedido enviado';
@@ -1595,7 +1613,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       _S.detalhes => _detalhesStep(),
       _S.extras => _extrasStep(),
       _S.confirm => _confirmStep(),
-      _S.done => _doneStep(),
+      _S.done => !_paid && _paysNow && _quoteId != null ? _payStep() : _doneStep(),
     };
     if (st == _S.pessoas && (_loadingPeople || _eventTotal == null) && _event != null) {
       body
