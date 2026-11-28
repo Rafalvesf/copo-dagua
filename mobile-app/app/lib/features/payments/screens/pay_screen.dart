@@ -1225,13 +1225,16 @@ final _freeUntilProvider = FutureProvider.autoDispose.family<DateTime?, String>(
   }
 });
 
-/// Restaurantes (migração 246): 48 h para cancelar com tudo devolvido.
-final _restaurantProvider = FutureProvider.autoDispose.family<bool, String>((ref, paymentId) async {
+/// Sem sinal (migração 246): depois de pagar já não se cancela.
+final _noDepositProvider = FutureProvider.autoDispose.family<bool, String>((ref, paymentId) async {
   try {
     final p = await supabase.from('payments').select('booking_id').eq('id', paymentId).maybeSingle();
     final bookingId = p?['booking_id'] as String?;
     if (bookingId == null) return false;
-    return await supabase.rpc('booking_is_restaurant', params: {'p_booking_id': bookingId}) == true;
+    final b = await supabase.from('bookings').select('partner_id').eq('id', bookingId).maybeSingle();
+    final partner = b?['partner_id'] as String?;
+    if (partner == null) return false;
+    return await supabase.rpc('partner_takes_deposit', params: {'p_partner_id': partner}) == false;
   } catch (_) {
     return false;
   }
@@ -1244,12 +1247,12 @@ class _CancelNote extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final restaurant = ref.watch(_restaurantProvider(paymentId)).value ?? false;
-    final until = restaurant ? null : ref.watch(_freeUntilProvider(paymentId)).value;
+    final noDeposit = ref.watch(_noDepositProvider(paymentId)).value ?? false;
+    final until = noDeposit ? null : ref.watch(_freeUntilProvider(paymentId)).value;
     final free = until != null && until.isAfter(DateTime.now());
     String two(int n) => n.toString().padLeft(2, '0');
-    final text = restaurant
-        ? 'Podes cancelar nas primeiras 48 h e recebes tudo. Depois, o valor não é devolvido.'
+    final text = noDeposit
+        ? 'Depois de pagares, a reserva já não pode ser cancelada e o valor não é devolvido.'
         : free
         ? 'Cancelamento grátis até ${two(until.day)}/${two(until.month)} às ${two(until.hour)}:${two(until.minute)}. '
             'Com cartão, Apple Pay ou Google Pay, o valor fica cativo e só é cobrado mais tarde.'

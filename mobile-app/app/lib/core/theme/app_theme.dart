@@ -28,9 +28,9 @@ class AppTheme {
   static const background = Color(0xFFF2F2F2);
   static const ink = Color(0xFF171713);
 
-  /// Botões principais (pedido 2026-11-28: «botões com 4F6B4A»). Os redondos
-  /// (voltar, sino, ⋯) e o «Continuar com Apple» ficam pretos.
-  static const action = Color(0xFF4F6B4A);
+  /// Botões principais: pretos (pedido 2026-11-28 à noite; o verde da tarde
+  /// saiu).
+  static const action = Color(0xFF171713);
 
   /// Linha fina (1 px) entre elementos da mesma secção — linhas de uma lista
   /// (pedido 2026-11-21).
