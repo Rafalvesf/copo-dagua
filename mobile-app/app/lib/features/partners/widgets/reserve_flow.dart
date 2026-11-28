@@ -1143,10 +1143,15 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
             ),
           ],
         ),
-      if (range != null)
-        _note('${widget.partnerName} abre das ${_hhmm(range.$1)} às ${_hhmm(range.$2)}. A roda só mostra as horas em que está aberto.')
-      else if (!dayOpen)
-        _note('${widget.partnerName} costuma estar fechado ${_onDay(d.weekday)}. Confirma na conversa.'),
+      _note([
+        if (range != null)
+          '${widget.partnerName} abre das ${_hhmm(range.$1)} às ${_hhmm(range.$2)}. A roda só mostra as horas em que está aberto.'
+        else if (!dayOpen)
+          '${widget.partnerName} costuma estar fechado ${_onDay(d.weekday)}. Confirma na conversa.',
+        // Pedido 2026-11-28: com sinal, o parceiro tem 48 h para aceitar;
+        // nos restaurantes fica só marcada a hora.
+        _paysDeposit || widget.quote ? 'Tem 48 h para aceitar a hora.' : 'Fica marcada para a hora que escolheres.',
+      ].join(' ')),
       _bottom('Escolher $chosen', () {
         setState(() {
           _time = chosen;

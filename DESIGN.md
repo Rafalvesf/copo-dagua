@@ -766,8 +766,12 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   3. **«Que dia?»**: calendário do mês; o dia escolhido num círculo verde;
      os dias em que o parceiro não pode (fecha, já reservado, menos de 7
      dias) riscados a `#CFCFCF`. Salta se o evento já tem dia.
-  4. **«Para que horas queres reservar?»**: a roda do iPhone, só com as horas
-     em que o parceiro está aberto. Salta se o evento já tem hora.
+  4. **«Para que horas queres reservar?»**: a roda do iPhone, **sempre só
+     com as horas em que o parceiro está aberto**, de 15 em 15 minutos
+     (pedido 2026-11-28). Salta se a hora do evento cabe no horário; se não,
+     abre com o aviso amarelo e pede outra. Na nota: com sinal, «Tem 48 h
+     para aceitar a hora.»; nos restaurantes, «Fica marcada para a hora que
+     escolheres.».
   5. As perguntas da categoria e os extras, só quando existem.
   6. **«Está certo?»**: a linha do parceiro, o valor 40 («sinal de 30 %,
      total …»), o dia com o calendário pequeno (faixa do mês `#8A8580`), a
