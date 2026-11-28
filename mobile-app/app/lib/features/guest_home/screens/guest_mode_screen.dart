@@ -106,13 +106,7 @@ class _GuestModeSheetState extends ConsumerState<_GuestModeSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
+              const SizedBox.shrink(),
               const SizedBox(height: 18),
               const Text(
                 'Entrar num evento',

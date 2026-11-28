@@ -119,9 +119,7 @@ class _EnvelopeSheetState extends ConsumerState<_EnvelopeSheet> {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(
-          child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2))),
-        ),
+        const SizedBox.shrink(),
         const SizedBox(height: 14),
         Row(children: [
           // Voltar sempre em cima, à esquerda do título (DESIGN.md §6.1).

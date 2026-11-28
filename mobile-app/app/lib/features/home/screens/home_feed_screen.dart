@@ -333,14 +333,7 @@ class _NotificationsSheetState extends ConsumerState<_NotificationsSheet> {
             child: Column(
               children: [
               const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppTheme.borderMuted,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-              ),
+              const SizedBox.shrink(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                 child: Row(

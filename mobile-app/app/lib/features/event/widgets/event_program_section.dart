@@ -620,7 +620,7 @@ class _Sheet extends StatelessWidget {
       child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFFD8D3C8), borderRadius: BorderRadius.circular(999))),
+            const SizedBox.shrink(),
             const SizedBox(height: 14),
           child,
         ],
