@@ -910,6 +910,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
         partnerName: widget.partner.name,
         partnerImage: widget.partner.imageUrl,
         kind: kind,
+        restaurant: widget.partner.primaryCategorySlug == 'restaurants',
         package: package,
         events: events,
         extras: extras,

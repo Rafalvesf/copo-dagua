@@ -64,7 +64,10 @@ class CancellationRule {
   }
 
   /// Uma linha para mostrar aos clientes.
-  String summary(String? slug) => switch (kind) {
+  /// Restaurantes (migração 246): vale sempre a regra das 48 h.
+  String summary(String? slug) => slug == 'restaurants'
+      ? 'Pagas ao escolher os menus; 48 h para cancelar com tudo devolvido'
+      : switch (kind) {
         CancellationKind.standard => 'Sinal devolvido nas 48 h após pagar; restante até 30 dias antes',
         CancellationKind.hours => 'Cancelamento grátis até ${hoursLabel(hours ?? 2)} antes',
         CancellationKind.untilPurchase => 'Cancela até à compra; depois, segundo o parceiro',

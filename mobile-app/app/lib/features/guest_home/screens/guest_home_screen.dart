@@ -385,6 +385,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       } else {
         body.addAll([KeyedSubtree(key: _todoKey, child: const KitCaps('Para fazer')), DashTasksEmpty(star: !nothing)]);
       }
+      if (going) body.add(GuestPaidTables(eventId: id));
       if (nothing) {
         // Linha antes da estrela «à espera» (2026-11-21).
         body.addAll([
