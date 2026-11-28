@@ -147,7 +147,7 @@ class _Dashboard extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('RECEITA · RESERVAS CONFIRMADAS',
+              const Text('RECEITA, RESERVAS CONFIRMADAS',
                   style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
               const SizedBox(height: 4),
               Text(_eur(a.revenue), style: const TextStyle(fontSize: 40, height: 1.1, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -305,7 +305,7 @@ class _FunnelRow extends StatelessWidget {
                 ),
               ),
               Text(
-                ' · ${(pct * 100).round()}%',
+                ', ${(pct * 100).round()}%',
                 style: const TextStyle(fontSize: AppFontSize.md, color: AppTheme.inkMuted),
               ),
             ],
@@ -375,7 +375,7 @@ class _ProInsights extends ConsumerWidget {
         Row(children: [
           Icon(Hi.trophy, size: 18, color: green),
           const SizedBox(width: 6),
-          const Text('Premium · últimos 30 dias', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          const Text('Premium, últimos 30 dias', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
         ]),
         const SizedBox(height: 12),
         Row(children: [

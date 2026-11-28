@@ -115,7 +115,7 @@ class _TicketRow extends StatelessWidget {
     final sub = [
       if (ticket.category == SupportTicketCategory.disputeDelay) 'Disputa / atraso',
       if (ticket.resolutionNote != null) 'Equipa: ${ticket.resolutionNote}' else if (ticket.description.isNotEmpty) ticket.description,
-    ].join(' · ');
+    ].join(', ');
     return KitRow(title: ticket.subject, sub: sub.isEmpty ? null : sub, trailing: tag);
   }
 }

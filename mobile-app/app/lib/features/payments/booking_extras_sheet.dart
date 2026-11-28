@@ -167,7 +167,7 @@ class _ExtrasSheetState extends State<_ExtrasSheet> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                           Text(o['name'] as String, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                           if (((o['details'] as List?) ?? const []).isNotEmpty)
-                            Text(((o['details'] as List).join(' · ')),
+                            Text(((o['details'] as List).join(', ')),
                                 style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                         ]),
                       ),
@@ -224,7 +224,7 @@ class _ExtrasSheetState extends State<_ExtrasSheet> {
                 height: 52,
                 alignment: Alignment.center,
                 decoration: const ShapeDecoration(color: AppTheme.action, shape: StadiumBorder()),
-                child: Text('Continuar · ${euros(now, cents: true)}',
+                child: Text('Continuar ${euros(now, cents: true)}',
                     maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
             ),

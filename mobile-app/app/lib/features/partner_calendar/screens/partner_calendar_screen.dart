@@ -82,7 +82,7 @@ class _PartnerCalendarScreenState
                 onMonthChanged: (month) => setState(() => _visibleMonth = month),
               ),
             ]),
-            SectionFrame(title: dayBookings.isEmpty ? _dayTitle(_selected) : '${_dayTitle(_selected)} · ${dayBookings.length}', children: [
+            SectionFrame(title: dayBookings.isEmpty ? _dayTitle(_selected) : '${_dayTitle(_selected)} (${dayBookings.length})', children: [
               if (bookingsAsync.isLoading && bookings.isEmpty)
                 const SkeletonList(count: 2, padding: EdgeInsets.zero)
               else if (dayBookings.isEmpty)
@@ -94,7 +94,7 @@ class _PartnerCalendarScreenState
                 ]),
             ]),
             if (upcoming.isNotEmpty)
-              SectionFrame(title: 'A seguir · ${upcoming.length}', children: [
+              SectionFrame(title: 'A seguir (${upcoming.length})', children: [
                 KitGroup([
                   for (final booking in upcoming.take(5))
                     RequestRow(booking: booking, flat: true, onTap: () => context.push('/partner-requests/${booking.id}', extra: booking)),

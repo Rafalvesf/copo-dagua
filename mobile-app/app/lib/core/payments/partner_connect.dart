@@ -221,9 +221,9 @@ Future<ConnectPayout> requestPayout({int? amountCents}) async {
 /// Modos de levantamento que o parceiro pode escolher.
 enum PayoutMode {
   manual('manual', 'Manual', 'Levantas quando quiseres, com o botão Levantar'),
-  daily('daily', 'Automático · diário', 'A Stripe envia o saldo disponível todos os dias'),
-  weekly('weekly', 'Automático · semanal', 'Todas as sextas-feiras'),
-  monthly('monthly', 'Automático · mensal', 'No dia 1 de cada mês');
+  daily('daily', 'Automático, diário', 'A Stripe envia o saldo disponível todos os dias'),
+  weekly('weekly', 'Automático, semanal', 'Todas as sextas-feiras'),
+  monthly('monthly', 'Automático, mensal', 'No dia 1 de cada mês');
 
   final String code;
   final String label;

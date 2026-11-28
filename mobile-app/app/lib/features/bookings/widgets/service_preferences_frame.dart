@@ -126,7 +126,7 @@ class _ServicePreferencesFrameState extends ConsumerState<ServicePreferencesFram
     final total = categories.length - skipped;
 
     return SectionFrame(
-      title: 'Já têm tratado? · $done de $total',
+      title: 'Já têm tratado?, $done de $total',
       children: [
         const FrameNote('Diz-nos o que já resolveram (na app ou fora dela) e deixamos de o sugerir.'),
         const SizedBox(height: 4),
@@ -136,9 +136,9 @@ class _ServicePreferencesFrameState extends ConsumerState<ServicePreferencesFram
             label: c.label,
             meta: switch (stateOf(c.slug)) {
               'already_booked' => (booked[c.slug] ?? const []).isNotEmpty
-                  ? 'Na app · ${booked[c.slug]!.join(', ')}'
+                  ? 'Na app, ${booked[c.slug]!.join(', ')}'
                   : _external[c.slug] != null
-                      ? 'Fora da app · ${_external[c.slug]}'
+                      ? 'Fora da app, ${_external[c.slug]}'
                       : 'Fora da app',
               'not_needed' => 'Não precisam',
               _ => 'Ainda precisam',

@@ -219,7 +219,7 @@ class _SeatingScreenState extends ConsumerState<SeatingScreen> {
                               else ...[
                                 if (invited.isNotEmpty)
                                   SectionFrame(
-                                    title: unseated.isEmpty ? 'Por sentar' : 'Por sentar · ${unseated.length}',
+                                    title: unseated.isEmpty ? 'Por sentar' : 'Por sentar (${unseated.length})',
                                     children: [
                                       _UnseatedStrip(
                                         guests: unseated,
@@ -231,7 +231,7 @@ class _SeatingScreenState extends ConsumerState<SeatingScreen> {
                                   SectionFrame(title: 'Por sentar', children: const [
                                     FrameNote('Quando os convidados disserem que vão, aparecem aqui para sentar.'),
                                   ]),
-                                SectionFrame(title: 'Mesas · $total', children: [
+                                SectionFrame(title: 'Mesas ($total)', children: [
                                   _ShapeCategories(
                                     state: state,
                                     selected: _shape,
@@ -326,7 +326,7 @@ class _StatsHero extends StatelessWidget {
       footer: [
         hasVenue ? '$totalTables ${totalTables == 1 ? 'mesa' : 'mesas'}' : 'Sem espaço reservado',
         left == 0 ? 'ninguém por sentar' : '$left por sentar',
-      ].join(' · '),
+      ].join(', '),
     );
   }
 }
@@ -786,7 +786,7 @@ class _TableListView extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    '${state.nameFor(index)} · ${state.shapeFor(index).label}',
+                                    '${state.nameFor(index)}, ${state.shapeFor(index).label}',
                                     style: const TextStyle(fontSize: AppFontSize.base, fontWeight: FontWeight.w700),
                                   ),
                                 ),
@@ -976,7 +976,7 @@ class _SelectedTableCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(state.nameFor(index), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    Text('${state.shapeFor(index).label} · ${seated.length} de $seatsPerTable lugares',
+                    Text('${state.shapeFor(index).label}, ${seated.length} de $seatsPerTable lugares',
                         style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted)),
                   ],
                 ),

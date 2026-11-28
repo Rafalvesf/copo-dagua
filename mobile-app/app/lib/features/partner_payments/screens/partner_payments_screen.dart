@@ -243,8 +243,8 @@ class _PartnerPaymentsScreenState extends ConsumerState<PartnerPaymentsScreen> {
           Text(
             [
               if (s.pendingCents > 0) 'A chegar ${_eur(s.pendingCents)}.',
-              if (!s.manualPayouts && s.bankLast4 != null) 'Vai sozinho para a conta ···· ${s.bankLast4} ${_nextAuto(s.payoutSchedule)}.',
-              if (s.manualPayouts && s.bankLast4 != null) 'Levantas para a conta ···· ${s.bankLast4}.',
+              if (!s.manualPayouts && s.bankLast4 != null) 'Vai sozinho para a conta terminada em ${s.bankLast4} ${_nextAuto(s.payoutSchedule)}.',
+              if (s.manualPayouts && s.bankLast4 != null) 'Levantas para a conta terminada em ${s.bankLast4}.',
             ].join(' '),
             style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
           ),
@@ -291,7 +291,7 @@ class _PartnerPaymentsScreenState extends ConsumerState<PartnerPaymentsScreen> {
           for (final p in s.payouts) _RowData(euros(p.amountCents / 100, cents: true), _payoutDate(p), p.statusLabel),
       ])]),
       SectionFrame(title: 'Conta', children: [_Rows([
-        _RowData('Dados e IBAN', null, s.bankLast4 == null ? (s.needsData ? 'Em falta' : '') : '···· ${s.bankLast4}',
+        _RowData('Dados e IBAN', null, s.bankLast4 == null ? (s.needsData ? 'Em falta' : '') : 'terminado em ${s.bankLast4}',
             onTap: () => context.push('/partner-payments/setup')),
         _RowData('Modo de levantamento', null, PayoutMode.of(s.payoutSchedule).label, onTap: () => _pickMode(s)),
       ])]),
@@ -374,8 +374,8 @@ class _Incoming extends ConsumerWidget {
         _RowData(
           p.client,
           p.deposit
-              ? (p.releaseAt == null ? 'Sinal · liberta em 48 h' : 'Sinal · liberta a ${date(p.releaseAt!.toLocal())}')
-              : (p.releaseAt == null ? 'Resto · 3 dias depois do evento' : 'Resto · liberta a ${date(p.releaseAt!.toLocal())}'),
+              ? (p.releaseAt == null ? 'Sinal, liberta em 48 h' : 'Sinal, liberta a ${date(p.releaseAt!.toLocal())}')
+              : (p.releaseAt == null ? 'Resto, 3 dias depois do evento' : 'Resto, liberta a ${date(p.releaseAt!.toLocal())}'),
           euros(p.amount, cents: true),
         ),
     ]);

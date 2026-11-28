@@ -135,7 +135,7 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
   // reserva; os outros pagam a sua parte.
   bool organizerBill() => !t.eachPays && anyIPay;
   final deadline = t.choiceDeadline;
-  final sub = [t.partnerName, if (deadline != null) 'escolhe até ${shortDate(deadline)}'].join(' · ');
+  final sub = [t.partnerName, if (deadline != null) 'escolhe até ${shortDate(deadline)}'].join(', ');
   var stage = 0; // 0 menus · 1 extras · 2 guardar e pagar
   while (context.mounted) {
     anyIPay = anyIPayNow();
@@ -553,7 +553,7 @@ class _MenusStepState extends State<_MenusStep> {
           _label(x),
           if (x.key != _cur && picks[x.key]!.packageId != null)
             _shortMenu(widget.packages.firstWhere((k) => k.id == picks[x.key]!.packageId).name),
-        ].join(' · ');
+        ].join(', ');
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
@@ -572,8 +572,8 @@ class _MenusStepState extends State<_MenusStep> {
                     const Text('Nós pagamos por', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                     Text(
                       widget.paidForCount == 0
-                          ? 'Ninguém · cada convite paga o seu'
-                          : '${widget.paidForCount} ${widget.paidForCount == 1 ? 'pessoa' : 'pessoas'} · escolhes o menu delas',
+                          ? 'Ninguém, cada convite paga o seu'
+                          : '${widget.paidForCount} ${widget.paidForCount == 1 ? 'pessoa' : 'pessoas'}, escolhes o menu delas',
                       style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
                     ),
                   ]),
@@ -598,7 +598,7 @@ class _MenusStepState extends State<_MenusStep> {
         if (many) ...[
           const _Caps('PARA QUEM'),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            if (_menuPeople.length > 1) _Pill('Todos · ${_menuPeople.length}', on: all, onTap: () => _select(_kAll)),
+            if (_menuPeople.length > 1) _Pill('Todos (${_menuPeople.length})', on: all, onTap: () => _select(_kAll)),
             for (final x in widget.people)
               if (!collapsed || x.isMe || x.key == _cur) _Pill(pillFor(x), on: x.key == _cur, onTap: () => _select(x.key)),
             if (collapsed)
@@ -606,13 +606,13 @@ class _MenusStepState extends State<_MenusStep> {
           ]),
           if (p != null && p.ownerName != null && !p.isMe) ...[
             const SizedBox(height: 8),
-            Text('Vem com ${_firstName(p.ownerName!)}${p.iPay && p.menu ? ' · pagas tu' : ''}',
+            Text('Vem com ${_firstName(p.ownerName!)}${p.iPay && p.menu ? ', pagas tu' : ''}',
                 style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
           ],
           const SizedBox(height: 16),
         ],
         if (all) ...[
-          _Caps('MENU PARA TODOS · ${_menuPeople.length}'),
+          _Caps('MENU PARA TODOS (${_menuPeople.length})'),
           _Group([
             for (final k in widget.packages)
               _Row(
@@ -664,7 +664,7 @@ class _MenusStepState extends State<_MenusStep> {
                       : k.price < pick.basePrice!
                           ? 'Mais barato: não dá para trocar'
                           : k.price > pick.basePrice!
-                              ? '+ ${euros(k.price - pick.basePrice!)} · pagas tu'
+                              ? '+ ${euros(k.price - pick.basePrice!)}, pagas tu'
                               : k.description,
                   trailing: euros(k.price),
                   on: pick.packageId == k.id,
@@ -805,7 +805,7 @@ class _ExtrasStepState extends State<_ExtrasStep> {
   Widget build(BuildContext context) {
     final add = widget.extras.where((e) => _on.contains(e.id)).fold<double>(0, (s, e) => s + e.price);
     final last = !widget.payAfterMenus && _on.isEmpty;
-    final go = last ? 'Guardar' : 'Continuar · ${euros(widget.base + add)}';
+    final go = last ? 'Guardar' : 'Continuar ${euros(widget.base + add)}';
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -820,7 +820,7 @@ class _ExtrasStepState extends State<_ExtrasStep> {
           for (final e in widget.extras)
             _Row(
               title: e.name,
-              meta: e.details.join(' · '),
+              meta: e.details.join(', '),
               trailing: '+ ${euros(e.price)}',
               on: _on.contains(e.id),
               onTap: () => setState(() => _on.contains(e.id) ? _on.remove(e.id) : _on.add(e.id)),
@@ -831,7 +831,7 @@ class _ExtrasStepState extends State<_ExtrasStep> {
           Expanded(
             child: Text(
                 widget.base <= 0
-                    ? (_on.isEmpty ? 'Sem extras' : '${_on.length} ${_on.length == 1 ? 'extra' : 'extras'} · pagas tu')
+                    ? (_on.isEmpty ? 'Sem extras' : '${_on.length} ${_on.length == 1 ? 'extra' : 'extras'}, pagas tu')
                     : _on.isEmpty
                         ? 'Menus'
                         : 'Menus + ${_on.length} ${_on.length == 1 ? 'extra' : 'extras'}',

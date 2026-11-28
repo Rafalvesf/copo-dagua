@@ -193,7 +193,7 @@ class JoinRequest {
       comps.isEmpty ? 'Vai sozinho/a' : 'Vai com ${comps.map((c) => c['name']).join(', ')}',
       if (a['menu'] != null) a['menu'] as String,
       dietary == null || dietary.isEmpty ? 'sem alergias' : dietary,
-    ].join(' · ');
+    ].join(', ');
   }
 }
 

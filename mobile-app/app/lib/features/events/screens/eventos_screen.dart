@@ -251,7 +251,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
               : '${_weekdaysShort[hero.date!.weekday - 1]}, ${hero.date!.day} ${_monthsShort[hero.date!.month - 1]}',
           rightTag: hero.isPaid ? hero.priceLabel.replaceAll(' por pessoa', '') : 'Grátis',
           title: capFirst(hero.displayNames),
-          meta: [?hero.place, if (hero.location?.isNotEmpty == true) hero.location!].join(' · '),
+          meta: [?hero.place, if (hero.location?.isNotEmpty == true) hero.location!].join(', '),
           onTap: () => context.push('/evento/${hero.eventId}'),
         ))
       else if (heroReal != null)
@@ -260,7 +260,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
           leftTag: '${_weekdaysShort[heroReal.startsOn.weekday - 1]}, ${heroReal.startsOn.day} ${_monthsShort[heroReal.startsOn.month - 1]}',
           rightTag: heroReal.isFree ? 'Grátis' : externalEventPrice(heroReal).$2,
           title: heroReal.title,
-          meta: [?heroReal.venue, heroReal.city].join(' · '),
+          meta: [?heroReal.venue, heroReal.city].join(', '),
           onTap: () => context.push('/evento-real/${heroReal.id}'),
         )),
       if (hero != null || heroReal != null) const SizedBox(height: 16),
@@ -491,7 +491,7 @@ class _PosterCard extends StatelessWidget {
     final date = e.date;
     final when = date == null
         ? null
-        : '${_weekdaysShort[date.weekday - 1]} ${date.day} ${_monthsShort[date.month - 1]}${e.time?.isNotEmpty == true ? ' · ${e.time}' : ''}';
+        : '${_weekdaysShort[date.weekday - 1]} ${date.day} ${_monthsShort[date.month - 1]}${e.time?.isNotEmpty == true ? ', ${e.time}' : ''}';
     final price = e.isPaid ? e.priceLabel.replaceAll(' por pessoa', '') : 'Grátis';
     // Cartão com foto (DESIGN.md §4, 2026-11-22): sem caixa nem sombra.
     return PhotoCard(
@@ -517,7 +517,7 @@ class _PosterCard extends StatelessWidget {
         [
           ?e.place,
           if (e.venue?.isNotEmpty == true && e.location?.isNotEmpty == true) e.location!,
-        ].join(' · '),
+        ].join(', '),
       ],
       // Quem confirmou (mockup «Quem vai nos eventos», D, 2026-11-22).
       footerLeft: _Attendees(
@@ -548,8 +548,8 @@ class _RealEventCard extends StatelessWidget {
       rightTag: PhotoPill('${e.startsOn.day} ${_monthsShort[e.startsOn.month - 1]}'),
       title: e.title,
       meta: [
-        [externalEventWhen(e), ?e.timeLabel].join(' · '),
-        [?e.venue, e.city].join(' · '),
+        [externalEventWhen(e), ?e.timeLabel].join(', '),
+        [?e.venue, e.city].join(', '),
       ],
       footerLeft: InfoTag(e.isFree ? 'Grátis' : 'Bilhetes no site', green: e.isFree),
       footerRight: PriceBox(label, value, outlined: true),
@@ -587,7 +587,7 @@ class _RowLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin + 2, 4, AppTheme.screenMargin, 10),
-        child: Text('${text.toUpperCase()} · $count',
+        child: Text('${text.toUpperCase()} ($count)',
             style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
       );
 }
@@ -915,7 +915,7 @@ class _TaskPill extends StatelessWidget {
           AlertDot(tone),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(more > 0 ? '$task · +$more' : task,
+            child: Text(more > 0 ? '$task, +$more' : task,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -1013,10 +1013,10 @@ class _MyEventCard extends ConsumerWidget {
     for (final b in ref.watch(coupleBookingsProvider).value ?? const <CoupleBooking>[]) {
       if (b.eventId != event.id || b.status == BookingStatus.recusado) continue;
       if (b.pendingDepositPaymentId != null) {
-        items.add((b.depositIsFull ? 'Pagar · ${b.partnerName}' : 'Pagar o sinal · ${b.partnerName}', b.pendingDepositDueAt, 'Pagar'));
+        items.add((b.depositIsFull ? 'Pagar, ${b.partnerName}' : 'Pagar o sinal, ${b.partnerName}', b.pendingDepositDueAt, 'Pagar'));
       }
       if (b.pendingFinalPaymentId != null && (b.isRestaurant || (_daysTo(b.finalPaymentDueAt) ?? 0) <= 6)) {
-        items.add(('Pagar o restante · ${b.partnerName}', b.finalPaymentDueAt, 'Pagar'));
+        items.add(('Pagar o restante, ${b.partnerName}', b.finalPaymentDueAt, 'Pagar'));
       }
     }
     for (final p in ref.watch(pendingProposalsProvider).value ?? const <ReceivedProposal>[]) {
@@ -1058,7 +1058,7 @@ class _MyEventCard extends ConsumerWidget {
         [
           ?place,
           if (summary.guests > 0) '${summary.guests} ${summary.guests == 1 ? 'convidado' : 'convidados'}',
-        ].join(' · '),
+        ].join(', '),
       ],
       // Sempre as 3 fotos (pedido 2026-11-22): quem confirmou ou, sem
       // ninguém, os 3 círculos cinzentos.
@@ -1136,7 +1136,7 @@ class _InvitedEventCard extends ConsumerWidget {
       title: capFirst(event.displayNames),
       meta: [
         event.eventType.label,
-        [?place, if (event.ceremonyTime?.isNotEmpty == true) event.ceremonyTime!].join(' · '),
+        [?place, if (event.ceremonyTime?.isNotEmpty == true) event.ceremonyTime!].join(', '),
       ],
       // Quem vai (pedido 2026-11-22, mockup «Os meus eventos · cartões
       // brancos»): as 3 fotos, como no organizador; o que falta fazer vai
@@ -1308,7 +1308,7 @@ class _InviteNoticeState extends ConsumerState<_InviteNotice> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(more > 0 ? 'CONVITES POR RESPONDER · ${more + 1}' : 'CONVITE POR RESPONDER',
+              Text(more > 0 ? 'CONVITES POR RESPONDER (${more + 1})' : 'CONVITE POR RESPONDER',
                   style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w700, color: Color(0xFF3F7A4F))),
               Text('${capFirst(event.displayNames)} ${two ? 'convidaram' : 'convidou'}-te para $what',
                   maxLines: 2,

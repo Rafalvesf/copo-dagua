@@ -88,7 +88,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       context: context,
       isScrollControlled: true,
       builder: (context) => _AddExpenseSheet(
-        subtitle: [?evName, if (ceiling != null && ceiling > 0) 'teto de ${eur(ceiling)}'].join(' · '),
+        subtitle: [?evName, if (ceiling != null && ceiling > 0) 'teto de ${eur(ceiling)}'].join(', '),
         ceiling: ceiling != null && ceiling > 0 ? ceiling : null,
         spent: spent,
       ),
@@ -148,7 +148,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       ...expenseState.paid,
       for (final b in active)
         if (b.paidAmount > 0)
-          Expense(id: 'booking:${b.id}:paid', eventId: b.eventId, title: 'Pago · ${b.partnerName}', amount: fee(b.paidAmount, b.amount), paid: true),
+          Expense(id: 'booking:${b.id}:paid', eventId: b.eventId, title: 'Pago, ${b.partnerName}', amount: fee(b.paidAmount, b.amount), paid: true),
     ];
     final pending = [
       ...expenseState.pending,
@@ -157,7 +157,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           Expense(
             id: 'booking:${b.id}:pay:${b.pendingDepositPaymentId}',
             eventId: b.eventId,
-            title: 'Sinal · ${b.partnerName}',
+            title: 'Sinal, ${b.partnerName}',
             amount: fee(b.depositAmount ?? 0, b.amount),
             dueDate: b.pendingDepositDueAt,
           ),
@@ -165,7 +165,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           Expense(
             id: 'booking:${b.id}:pay:${b.pendingFinalPaymentId}',
             eventId: b.eventId,
-            title: 'Restante · ${b.partnerName}',
+            title: 'Restante, ${b.partnerName}',
             amount: fee(b.finalPaymentAmount ?? 0, b.amount),
             dueDate: b.finalPaymentDueAt,
           ),
@@ -327,7 +327,7 @@ class _SummaryCard extends StatelessWidget {
         value: '—',
         unit: 'por definir',
         progress: 0,
-        footer: budget.spent > 0 ? 'Gastos ${euros(budget.spent)} · diz quanto querem gastar' : 'Diz quanto querem gastar e vês quanto falta.',
+        footer: budget.spent > 0 ? 'Gastos ${euros(budget.spent)}, diz quanto querem gastar' : 'Diz quanto querem gastar e vês quanto falta.',
         extra: FrameButton44('Definir o teto', onTap: onEdit),
       );
     }
@@ -341,7 +341,7 @@ class _SummaryCard extends StatelessWidget {
         value: euros(budget.remaining.abs()),
         unit: 'de ${euros(budget.total)}',
         progress: budget.progress,
-        footer: 'Gastos ${euros(budget.spent)} · $pct% do teto',
+        footer: 'Gastos ${euros(budget.spent)}, $pct% do teto',
         extra: const Padding(
           padding: EdgeInsets.only(top: 8),
           child: Text('Mudar o teto ›', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -402,7 +402,7 @@ class _CategoryRow extends ConsumerWidget {
     if (allocated == 0) {
       return KitRow(
         title: category.name,
-        sub: '${euros(category.amount)} gastos · sem teto',
+        sub: '${euros(category.amount)} gastos, sem teto',
         onTap: open,
         trailing: FrameButton36('Pôr teto', outlined: true, onTap: () => _editCategoryCap(context, ref, category.name, 0)),
       );
@@ -466,7 +466,7 @@ class _BookedPartnerCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      partner.total > 0 ? '${partner.statusLabel} · ${euros(partner.total)}' : partner.statusLabel,
+                      partner.total > 0 ? '${partner.statusLabel}, ${euros(partner.total)}' : partner.statusLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: AppFontSize.sm + 1, fontWeight: FontWeight.w600, color: green),
@@ -514,9 +514,9 @@ class _ExpenseList extends ConsumerWidget {
       // Reservas por pagar: o aviso com «Pagar» (abre o pagamento).
       if (expense.id.startsWith('booking:') && !expense.paid && i > 0) {
         rows.add(FrameTaskRow(
-          lead: V2Avatar(expense.title.split(' · ').last, size: 44),
-          title: expense.title.split(' · ').last,
-          sub: '${expense.title.split(' · ').first} ${euros(expense.amount)}${expense.dueDate == null ? '' : ' · até ${_dm(expense.dueDate!)}'}',
+          lead: V2Avatar(_after(expense.title), size: 44),
+          title: _after(expense.title),
+          sub: '${_before(expense.title)} ${euros(expense.amount)}${expense.dueDate == null ? '' : ', até ${_dm(expense.dueDate!)}'}',
           action: 'Pagar',
           urgent: toneForDue(expense.dueDate) == AlertTone.urgent,
           onTap: () => openPaymentFlow(context, ref, expense.id.substring(i + 5)),
@@ -559,7 +559,7 @@ class _ExpenseRow extends StatelessWidget {
       sub: [
         euros(expense.amount),
         if (!expense.paid && due != null) 'até ${_dm(due)}',
-      ].join(' · '),
+      ].join(', '),
       trailing: expense.paid
           ? const KitTag('Pago')
           : onMarkPaid != null
@@ -820,7 +820,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
                 shape: const StadiumBorder(),
                 textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
-              child: Text(ok ? 'Guardar · ${_eur(v)}' : 'Guardar'),
+              child: Text(ok ? 'Guardar, ${_eur(v)}' : 'Guardar'),
             )),
           ),
         ),
@@ -877,7 +877,7 @@ class _CategorySheet extends ConsumerWidget {
                   child: SnappyTap(
                     onTap: () => _editCategoryCap(context, ref, live.name, live.allocated),
                     child: _SheetStat(
-                      label: 'Teto · tocar para mudar',
+                      label: 'Teto, tocar para mudar',
                       value: live.allocated == 0 ? 'Definir' : euros(live.allocated),
                     ),
                   ),
@@ -994,7 +994,7 @@ class _AllEventsBudget extends ConsumerWidget {
             value: euros(spent),
             unit: total > 0 ? 'de ${euros(total)}' : 'gastos',
             progress: total > 0 ? (spent / total).clamp(0.0, 1.0).toDouble() : 0,
-            footer: '${lines.length} ${lines.length == 1 ? 'evento' : 'eventos'}${total > 0 ? ' · ${(spent / total * 100).round()}% dos tetos' : ''}',
+            footer: '${lines.length} ${lines.length == 1 ? 'evento' : 'eventos'}${total > 0 ? ', ${(spent / total * 100).round()}% dos tetos' : ''}',
           ),
           SectionFrame(title: 'Números', children: [
             FrameNumbers([
@@ -1002,7 +1002,7 @@ class _AllEventsBudget extends ConsumerWidget {
               FrameNumber('Por pagar', euros(toPay), 'em todos os eventos'),
             ]),
           ]),
-          SectionFrame(title: 'Por evento · ${lines.length}', children: [
+          SectionFrame(title: 'Por evento (${lines.length})', children: [
             for (final (i, l) in lines.indexed) ...[
               if (i > 0) const Divider(height: 1, thickness: 1, color: AppTheme.line),
               SnappyTap(
@@ -1023,7 +1023,7 @@ class _AllEventsBudget extends ConsumerWidget {
                           [
                             l.total > 0 ? 'Teto ${euros(l.total)}' : 'Sem teto',
                             if (l.unpaidByHand + toPayOf(l.eventId) > 0) 'por pagar ${euros(l.unpaidByHand + toPayOf(l.eventId))}',
-                          ].join(' · '),
+                          ].join(', '),
                           style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
                         ),
                       ]),
@@ -1043,4 +1043,17 @@ class _AllEventsBudget extends ConsumerWidget {
       },
     );
   }
+}
+
+/// «Pago, Fotógrafo»: o que vem antes e depois da 1.ª vírgula (sem «·»,
+/// pedido 2026-11-28). Títulos antigos com « · » também.
+String _before(String t) {
+  final i = t.contains(' · ') ? t.indexOf(' · ') : t.indexOf(', ');
+  return i < 0 ? t : t.substring(0, i);
+}
+
+String _after(String t) {
+  final sep = t.contains(' · ') ? ' · ' : ', ';
+  final i = t.indexOf(sep);
+  return i < 0 ? t : t.substring(i + sep.length);
 }

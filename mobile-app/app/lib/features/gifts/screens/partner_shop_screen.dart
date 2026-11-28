@@ -113,7 +113,7 @@ class _PartnerShopScreenState extends ConsumerState<PartnerShopScreen> {
                                       giftEuros(p.price),
                                       if (p.stock != null) (p.stock == 0 ? 'esgotado' : '${p.stock} em stock'),
                                       if (!p.active) 'escondido',
-                                    ].join(' · '),
+                                    ].join(', '),
                                   ),
                                   trailing: const Icon(Hi.chevronRight),
                                   onTap: () => _edit(context, p),
@@ -166,7 +166,7 @@ class _Orders extends ConsumerWidget {
               decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(AppRadius.lg)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('${o.productTitle} × ${o.quantity}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                Text('${giftEuros(o.amount)} · oferecido por ${o.buyerName} a ${o.client}',
+                Text('${giftEuros(o.amount)}, oferecido por ${o.buyerName} a ${o.client}',
                     style: const TextStyle(fontSize: 12.5, color: AppTheme.inkMuted)),
                 const SizedBox(height: 8),
                 const Text('Enviar para', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),

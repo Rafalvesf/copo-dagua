@@ -59,12 +59,12 @@ class ReviewTile extends StatelessWidget {
             if (r.eventDate != null) 'evento a ${_date(r.eventDate!)}',
             if (r.location != null && r.location!.isNotEmpty) r.location!,
             if (r.estimatedGuests != null) '~${r.estimatedGuests} convidados',
-          ].join(' · ')
+          ].join(', ')
         : embedded
             ? [
                 if (r.location != null && r.location!.isNotEmpty) r.location!.split(', ').first,
                 _monthYear(r.eventDate ?? r.createdAt),
-              ].join(' · ')
+              ].join(', ')
             : _date(r.createdAt);
     return Container(
       // Mockup "Perfil do parceiro" (2026-11-12): cartão branco liso.

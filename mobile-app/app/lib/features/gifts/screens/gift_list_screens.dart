@@ -102,7 +102,7 @@ class OrganizerGiftListScreen extends ConsumerWidget {
                       sub: 'Em dinheiro ou por transferência',
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         Text(
-                          iban == null || iban.isEmpty ? 'Por pôr o IBAN' : 'IBAN ···· ${iban.replaceAll(' ', '').substring(iban.replaceAll(' ', '').length < 4 ? 0 : iban.replaceAll(' ', '').length - 4)}',
+                          iban == null || iban.isEmpty ? 'Por pôr o IBAN' : 'IBAN terminado em ${iban.replaceAll(' ', '').substring(iban.replaceAll(' ', '').length < 4 ? 0 : iban.replaceAll(' ', '').length - 4)}',
                           style: const TextStyle(fontSize: 14, color: AppTheme.inkMuted),
                         ),
                         const SizedBox(width: 4),
@@ -117,7 +117,7 @@ class OrganizerGiftListScreen extends ConsumerWidget {
                     _DeliveryAddressCard(eventId: eventId),
                   ],
                 ]),
-                SectionFrame(title: items.isEmpty ? 'A lista' : 'A lista · ${items.length}', children: [
+                SectionFrame(title: items.isEmpty ? 'A lista' : 'A lista (${items.length})', children: [
                   if (items.isEmpty)
                     FrameEmpty(
                       title: 'Ainda sem presentes',
@@ -142,17 +142,17 @@ class OrganizerGiftListScreen extends ConsumerWidget {
                   ],
                 ]),
                 if (givers.isNotEmpty)
-                  SectionFrame(title: 'Quem ofereceu · ${givers.length}', children: [
+                  SectionFrame(title: 'Quem ofereceu (${givers.length})', children: [
                     KitGroup([
                       for (final g in givers)
                         KitRow(
-                          title: '${g.name} · ${g.title}${g.quantity > 1 ? ' × ${g.quantity}' : ''}',
+                          title: '${g.name}, ${g.title}${g.quantity > 1 ? ' × ${g.quantity}' : ''}',
                           sub: [
                             g.kind == 'product'
-                                ? 'Pago na loja${g.shippedAt != null ? ' · enviado pelo parceiro' : ' · o parceiro vai enviar'}'
+                                ? 'Pago na loja${g.shippedAt != null ? ', enviado pelo parceiro' : ', o parceiro vai enviar'}'
                                 : 'Vai comprar fora da app',
                             if (g.message?.isNotEmpty == true) '«${g.message}»',
-                          ].join(' · '),
+                          ].join(', '),
                         ),
                     ]),
                   ]),
@@ -243,7 +243,7 @@ class _OrganizerItemTile extends ConsumerWidget {
                 if (i.isProduct) i.partnerName ?? 'Loja' else 'Desejo',
                 if (i.price != null && i.price! > 0) (i.isProduct ? giftEuros(i.price!) : '~${giftEuros(i.price!)}'),
                 _progress(i),
-              ].join(' · '),
+              ].join(', '),
               style: TextStyle(fontSize: 12.5, color: i.complete ? _green : AppTheme.inkMuted, fontWeight: i.complete ? FontWeight.w700 : FontWeight.w600),
             ),
             if (i.isProduct && !i.available)
@@ -513,7 +513,7 @@ class _GiftShopViewState extends ConsumerState<GiftShopView> {
             ),
           const SizedBox(height: 14),
           Text(p.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.ink)),
-          Text('${p.partnerName}${p.city != null ? ' · ${p.city}' : ''}', style: const TextStyle(fontSize: 13.5, color: AppTheme.inkMuted)),
+          Text('${p.partnerName}${p.city != null ? ', ${p.city}' : ''}', style: const TextStyle(fontSize: 13.5, color: AppTheme.inkMuted)),
           const SizedBox(height: 8),
           Text(giftEuros(p.price), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.ink)),
           if (p.description?.isNotEmpty == true) ...[
@@ -710,7 +710,7 @@ class _ProductRow extends StatelessWidget {
               Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppTheme.ink)),
               const SizedBox(height: 2),
-              Text('${p.partnerName}${p.city != null ? ' · ${p.city}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text('${p.partnerName}${p.city != null ? ', ${p.city}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: AppTheme.inkMuted, fontSize: 12)),
               const SizedBox(height: 6),
               Text(p.inStock ? giftEuros(p.price) : 'Esgotado',
@@ -765,7 +765,7 @@ class _FeaturedProductCard extends StatelessWidget {
             )
           : null,
       title: p.title,
-      subtitle: [p.partnerName, if (p.city?.isNotEmpty == true) p.city!].join(' · '),
+      subtitle: [p.partnerName, if (p.city?.isNotEmpty == true) p.city!].join(', '),
       chips: [
         if (p.deliveryNote?.isNotEmpty == true) p.deliveryNote!,
         if (p.stock != null && p.stock! > 0 && p.stock! <= 5) 'Últimas ${p.stock}',
@@ -830,7 +830,7 @@ class _GuestItemCard extends ConsumerWidget {
                 [
                   if (i.isProduct) i.partnerName ?? 'Loja',
                   if (i.price != null && i.price! > 0) (i.isProduct ? giftEuros(i.price!) : 'cerca de ${giftEuros(i.price!)}'),
-                ].join(' · '),
+                ].join(', '),
                 style: const TextStyle(fontSize: 12.5, color: AppTheme.inkMuted),
               ),
               if (i.note?.isNotEmpty == true) ...[
@@ -872,7 +872,7 @@ class _GuestItemCard extends ConsumerWidget {
                 builder: (_) => _OfferSheet(item: i, eventId: eventId),
               ),
               style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const StadiumBorder()),
-              child: Text(i.isProduct ? 'Oferecer · ${giftEuros(i.price ?? 0)}' : 'Vou oferecer'),
+              child: Text(i.isProduct ? 'Oferecer, ${giftEuros(i.price ?? 0)}' : 'Vou oferecer'),
             )),
         ]),
       ]),

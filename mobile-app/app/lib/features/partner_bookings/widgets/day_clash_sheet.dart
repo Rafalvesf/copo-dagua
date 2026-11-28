@@ -108,7 +108,7 @@ class _ClashSheet extends StatelessWidget {
     final meta = [
       if (request.city.isNotEmpty) request.city,
       if ((request.people ?? 0) > 0) '${request.people} pessoas',
-    ].join(' · ');
+    ].join(', ');
     return SafeArea(
       top: false,
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -120,7 +120,7 @@ class _ClashSheet extends StatelessWidget {
                 Text(sameHour ? 'Já tens uma marcação a essa hora' : 'Já tens uma marcação nesse dia',
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 const SizedBox(height: 2),
-                Text('Pedido de ${request.clientName} · ${request.eventType.label}',
+                Text('Pedido de ${request.clientName}, ${request.eventType.label}',
                     style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               ]),
             ),
@@ -163,10 +163,10 @@ class _ClashSheet extends StatelessWidget {
               const Text('ESTE PEDIDO', style: _caps),
               const SizedBox(height: 8),
               _Group(children: [
-                _Line(title: hour == null ? day : '$day · $hour', meta: meta),
+                _Line(title: hour == null ? day : '$day, $hour', meta: meta),
               ]),
               const SizedBox(height: 16),
-              Text('JÁ MARCADO NESSE DIA · ${clashes.length}', style: _caps),
+              Text('JÁ MARCADO NESSE DIA (${clashes.length})', style: _caps),
               const SizedBox(height: 8),
               _Group(children: [
                 for (final c in clashes)
@@ -177,7 +177,7 @@ class _ClashSheet extends StatelessWidget {
                       c.booking.eventType.label,
                       if (c.hour != null) c.hour!,
                       if (c.booking.city.isNotEmpty) c.booking.city,
-                    ].join(' · '),
+                    ].join(', '),
                     tag: c.booking.status == BookingStatus.confirmado ? 'Confirmada' : 'Aceite',
                   ),
               ]),
@@ -373,7 +373,7 @@ class _ProposeDaySheetState extends State<_ProposeDaySheet> {
     final meta = [
       if (r.city.isNotEmpty) r.city,
       if ((r.people ?? 0) > 0) '${r.people} pessoas',
-    ].join(' · ');
+    ].join(', ');
     return SafeArea(
       top: false,
       child: Padding(
@@ -386,7 +386,7 @@ class _ProposeDaySheetState extends State<_ProposeDaySheet> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Propor outro dia', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                   const SizedBox(height: 2),
-                  Text('Pedido de ${r.clientName} · ${r.eventType.label}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                  Text('Pedido de ${r.clientName}, ${r.eventType.label}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                 ]),
               ),
               const SizedBox(width: 10),
@@ -405,7 +405,7 @@ class _ProposeDaySheetState extends State<_ProposeDaySheet> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('DIA PEDIDO', style: _caps),
                         const SizedBox(height: 2),
-                        Text(widget.hour == null ? _day(r.eventDate) : '${_day(r.eventDate)} · ${widget.hour}',
+                        Text(widget.hour == null ? _day(r.eventDate) : '${_day(r.eventDate)}, ${widget.hour}',
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                         if (meta.isNotEmpty) Text(meta, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                       ]),
@@ -440,7 +440,7 @@ class _ProposeDaySheetState extends State<_ProposeDaySheet> {
                   const Text('PREÇO', style: _caps),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 8, children: [
-                    _pricePill(_current == null ? 'Mesmo preço' : 'Mesmo preço · ${euros(_current!)}', !_otherPrice,
+                    _pricePill(_current == null ? 'Mesmo preço' : 'Mesmo preço, ${euros(_current!)}', !_otherPrice,
                         () => setState(() => _otherPrice = false)),
                     _pricePill('Outro preço', _otherPrice, () => setState(() => _otherPrice = true)),
                   ]),

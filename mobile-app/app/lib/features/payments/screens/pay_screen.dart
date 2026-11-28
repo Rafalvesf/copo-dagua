@@ -136,7 +136,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     final urgent = tone == AlertTone.urgent;
     final (String head, String sub) = a.isGuestShare
         ? (
-            urgent ? '$left · sem pagamento, sais da reserva' : 'Sem pagamento até $when, sais da reserva',
+            urgent ? '$left, sem pagamento, sais da reserva' : 'Sem pagamento até $when, sais da reserva',
             'Tu e quem vem no teu convite. Os outros convidados vão na mesma.',
           )
         : _deposit
@@ -145,7 +145,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                 '${a.partnerName} pode aceitar outro pedido para este dia.',
               )
             : (
-                urgent ? '$left · sem pagamento, perdes a reserva' : 'Sem pagamento até $when, perdes a reserva',
+                urgent ? '$left, sem pagamento, perdes a reserva' : 'Sem pagamento até $when, perdes a reserva',
                 a.kind == 'final_payment'
                     ? 'A reserva é cancelada e o sinal não é devolvido.'
                     : 'A reserva é cancelada e o dia fica livre.',
@@ -179,7 +179,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     final pk = await stripePublishableKey();
     if (pk == null || !mounted) return;
     _pk = pk;
-    final w = await _stripe.wallet(pk, (a.amount * 100).round(), 'À Nossa! · ${a.title} ${a.partnerName}');
+    final w = await _stripe.wallet(pk, (a.amount * 100).round(), 'À Nossa!, ${a.title} ${a.partnerName}');
     if (!mounted || w.isEmpty) return;
     setState(() {
       _wallet = w;
@@ -575,7 +575,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           line(_discountPct > 0
                   ? 'Taxa de serviço (−${_discountPct.toStringAsFixed(0)} %)'
                   : _discountPoints > 0
-                      ? 'Taxa de serviço (${_feeNow ?? '−${_pts(_discountPoints)} %'} · oferta)'
+                      ? 'Taxa de serviço (${_feeNow ?? '−${_pts(_discountPoints)} %'}, oferta)'
                       : 'Taxa de serviço',
               euros(total - base, cents: true)),
           const Divider(height: 8, color: Color(0xFFD9D9D9)),
@@ -776,7 +776,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            '${a.partnerName} · ${_method == PayMethod.wallet ? _walletName : 'Cartão'}',
+            '${a.partnerName}, ${_method == PayMethod.wallet ? _walletName : 'Cartão'}',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
           ),

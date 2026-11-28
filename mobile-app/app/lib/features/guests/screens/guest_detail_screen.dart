@@ -288,7 +288,7 @@ class _GuestDetailBodyState extends ConsumerState<_GuestDetailBody> {
                 Text(guest.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 const SizedBox(height: 4),
                 Text(
-                  [guest.group.isEmpty ? 'Convidado' : guest.group, if (guest.ageGroup != 'adult') ageGroupLabel(guest.ageGroup)].join(' · '),
+                  [guest.group.isEmpty ? 'Convidado' : guest.group, if (guest.ageGroup != 'adult') ageGroupLabel(guest.ageGroup)].join(', '),
                   style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
                 ),
                 const SizedBox(height: 8),

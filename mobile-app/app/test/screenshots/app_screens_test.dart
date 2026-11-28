@@ -250,7 +250,7 @@ final _conversations = [
 ];
 
 final _messages = [
-  ChatMessage(id: 'm1', conversationId: 'cv1', fromPartner: false, isQuoteRequestNotice: true, text: 'Pediu um orçamento para Quinta do Lago Azul. 18/05/2027 · 120 convidados', sentAt: _days(-2)),
+  ChatMessage(id: 'm1', conversationId: 'cv1', fromPartner: false, isQuoteRequestNotice: true, text: 'Pediu um orçamento para Quinta do Lago Azul. 18/05/2027, 120 convidados', sentAt: _days(-2)),
   ChatMessage(id: 'm2', conversationId: 'cv1', fromPartner: false, text: 'Olá! Ainda têm disponibilidade para maio?', sentAt: _days(-2)),
   ChatMessage(id: 'm3', conversationId: 'cv1', fromPartner: true, text: 'Olá Sofia! Temos disponibilidade para essa data!', sentAt: _days(-1)),
   ChatMessage(id: 'm4', conversationId: 'cv1', fromPartner: true, proposalId: 'pr1', proposalTitle: 'Pacote Jardim', proposalPrice: 8500, proposalDepositAmount: 2550, sentAt: _days(0)),

@@ -257,10 +257,10 @@ class _GalleryPostsScreenState extends ConsumerState<GalleryPostsScreen> {
     String? eventName;
     final own = ref.watch(eventControllerProvider).event;
     if (own != null && own.id == widget.eventId) {
-      eventName = '${own.eventType.label} · ${own.displayNames}';
+      eventName = '${own.eventType.label}, ${own.displayNames}';
     } else {
       for (final w in ref.watch(guestEventsProvider).value ?? const <GuestEvent>[]) {
-        if (w.eventId == widget.eventId) eventName = '${w.eventType.label} · ${w.displayNames}';
+        if (w.eventId == widget.eventId) eventName = '${w.eventType.label}, ${w.displayNames}';
       }
     }
     // Sem a parte social (078) ainda ativa, mostra na mesma o autor e as
@@ -423,7 +423,7 @@ class _PostCardState extends ConsumerState<_PostCard> with SingleTickerProviderS
                             ],
                           ),
                           Text(
-                            '${m.authorIsCouple ? 'Anfitrião' : 'Convidado'} · ${_ago(widget.photo.createdAt)}',
+                            '${m.authorIsCouple ? 'Anfitrião' : 'Convidado'}, ${_ago(widget.photo.createdAt)}',
                             style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted),
                           ),
                         ],
@@ -551,7 +551,7 @@ const _monthsCaps = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SE
 String _stamp(DateTime t) {
   final l = t.toLocal();
   String two(int v) => v.toString().padLeft(2, '0');
-  return '${l.day} ${_monthsCaps[l.month - 1]} · ${two(l.hour)}:${two(l.minute)}';
+  return '${l.day} ${_monthsCaps[l.month - 1]}, ${two(l.hour)}:${two(l.minute)}';
 }
 
 /// "Gostado por Sofia e outras 11 pessoas", com até 3 avatares
@@ -970,7 +970,7 @@ class _MemberSheet extends ConsumerWidget {
                               child: Text(
                                 m.isCouple
                                     ? 'Organizador'
-                                    : (m.groupLabel?.isNotEmpty == true ? 'Convidado · ${m.groupLabel}' : 'Convidado'),
+                                    : (m.groupLabel?.isNotEmpty == true ? 'Convidado, ${m.groupLabel}' : 'Convidado'),
                                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.accentOliveDark),
                               ),
                             ),

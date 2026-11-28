@@ -37,7 +37,7 @@ class AttendeesLine extends StatelessWidget {
     // pode ver; o que faltar fica nos círculos cinzentos.
     final shown = [...friends, ...people.where((p) => !friends.contains(p))].take(3).toList();
     final rest = total - friends.length;
-    final tail = suffix == null ? '' : ' · $suffix';
+    final tail = suffix == null ? '' : ', $suffix';
     final InlineSpan text = friends.isNotEmpty
         ? TextSpan(children: [
             TextSpan(

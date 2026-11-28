@@ -183,8 +183,8 @@ class PartnerHomeScreen extends ConsumerWidget {
                       for (final b in thisWeek.take(4))
                         KitRow(
                           lead: V2Avatar(b.clientName, size: 44, imageUrl: b.clientAvatarUrl),
-                          title: '${b.clientName} · ${b.eventType.label}',
-                          sub: [requestDateLabel(b.eventDate), if (b.people != null) '${b.people} pessoas'].join(' · '),
+                          title: '${b.clientName}, ${b.eventType.label}',
+                          sub: [requestDateLabel(b.eventDate), if (b.people != null) '${b.people} pessoas'].join(', '),
                           trailing: FrameButton36('Ver', outlined: true, onTap: () => context.push('/partner-requests/${b.id}', extra: b)),
                           onTap: () => context.push('/partner-requests/${b.id}', extra: b),
                         ),
@@ -331,7 +331,7 @@ class _TodoFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = requests.length + reviews.length;
     return SectionFrame(
-      title: n == 0 ? 'Para fazer' : 'Para fazer · $n',
+      title: n == 0 ? 'Para fazer' : 'Para fazer ($n)',
       children: [
         if (n == 0)
           const FrameEmpty(
@@ -342,8 +342,8 @@ class _TodoFrame extends StatelessWidget {
         for (final b in requests.take(4))
           FrameTaskRow(
             lead: V2Avatar(b.clientName, size: 44, imageUrl: b.clientAvatarUrl),
-            title: '${b.clientName} · ${b.eventType.label}',
-            sub: 'Pedido · ${requestDateLabel(b.eventDate)}',
+            title: '${b.clientName}, ${b.eventType.label}',
+            sub: 'Pedido, ${requestDateLabel(b.eventDate)}',
             action: 'Responder',
             urgent: b.eventDate.difference(DateTime.now()).inDays <= 3,
             onTap: () => context.push('/partner-requests/${b.id}', extra: b),

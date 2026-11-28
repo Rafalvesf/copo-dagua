@@ -75,7 +75,7 @@ class _PartnerBookingsScreenState extends ConsumerState<PartnerBookingsScreen> {
       final to = (c['to_value'] as String?)?.trim() ?? '';
       rows.add(FrameTaskRow(
         lead: V2Avatar(b.clientName, size: 44, imageUrl: b.clientAvatarUrl),
-        title: '${b.clientName} · ${b.eventType.label}',
+        title: '${b.clientName}, ${b.eventType.label}',
         sub: from.isEmpty ? '$kind: $to' : '$kind: $from → $to',
         action: 'Ver',
         urgent: b.eventDate.difference(DateTime.now()).inDays <= 3,
@@ -83,7 +83,7 @@ class _PartnerBookingsScreenState extends ConsumerState<PartnerBookingsScreen> {
       ));
     }
     if (rows.isEmpty) return null;
-    return SectionFrame(title: 'Alterações · ${rows.length}', children: rows);
+    return SectionFrame(title: 'Alterações (${rows.length})', children: rows);
   }
 
   List<Widget> _frames(BuildContext context, List<Booking> bookings) {
@@ -113,29 +113,29 @@ class _PartnerBookingsScreenState extends ConsumerState<PartnerBookingsScreen> {
         final sent = bookings.where((b) => b.proposalSent).toList();
         return [
           if (answer.isNotEmpty)
-            SectionFrame(title: 'Por responder · ${answer.length}', children: [
+            SectionFrame(title: 'Por responder (${answer.length})', children: [
               for (final b in answer)
                 FrameTaskRow(
                   lead: V2Avatar(b.clientName, size: 44, imageUrl: b.clientAvatarUrl),
-                  title: '${b.clientName} · ${b.eventType.label}',
-                  sub: [requestDateLabel(b.eventDate), if (b.people != null) '${b.people} pessoas'].join(' · '),
+                  title: '${b.clientName}, ${b.eventType.label}',
+                  sub: [requestDateLabel(b.eventDate), if (b.people != null) '${b.people} pessoas'].join(', '),
                   action: 'Responder',
                   urgent: b.eventDate.difference(DateTime.now()).inDays <= 3,
                   onTap: () => _open(context, b),
                 ),
             ]),
           ?changes,
-          if (sent.isNotEmpty) SectionFrame(title: 'Proposta enviada · ${sent.length}', children: [_rows(context, sent)]),
+          if (sent.isNotEmpty) SectionFrame(title: 'Proposta enviada (${sent.length})', children: [_rows(context, sent)]),
         ];
       case _BookingSegment.confirmados:
         final waiting = bookings.where((b) => b.status == BookingStatus.aceite).toList();
         final done = bookings.where((b) => b.status == BookingStatus.confirmado).toList();
         return [
-          if (waiting.isNotEmpty) SectionFrame(title: 'À espera do sinal · ${waiting.length}', children: [_rows(context, waiting)]),
-          if (done.isNotEmpty) SectionFrame(title: 'Confirmadas · ${done.length}', children: [_rows(context, done)]),
+          if (waiting.isNotEmpty) SectionFrame(title: 'À espera do sinal (${waiting.length})', children: [_rows(context, waiting)]),
+          if (done.isNotEmpty) SectionFrame(title: 'Confirmadas (${done.length})', children: [_rows(context, done)]),
         ];
       case _BookingSegment.concluidos:
-        return [SectionFrame(title: 'Concluídos · ${bookings.length}', children: [_rows(context, bookings)])];
+        return [SectionFrame(title: 'Concluídos (${bookings.length})', children: [_rows(context, bookings)])];
     }
   }
 

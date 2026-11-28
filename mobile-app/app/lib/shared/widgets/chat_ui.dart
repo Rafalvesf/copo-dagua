@@ -89,7 +89,7 @@ List<Widget> chatTimeline({
           child: Align(
             alignment: me ? Alignment.centerRight : Alignment.centerLeft,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(groupSeen.isEmpty ? _hhmm(local) : '${_hhmm(local)} · $groupSeen', style: meta),
+              Text(groupSeen.isEmpty ? _hhmm(local) : '${_hhmm(local)}, $groupSeen', style: meta),
               if (me && seenLabel == null) ...[
                 const SizedBox(width: 4),
                 Semantics(
@@ -708,7 +708,7 @@ class _PendingTrayState extends State<PendingTray> {
                   height: 44,
                   child: Row(children: [
                     Expanded(
-                      child: Text('POR TRATAR · ${items.length}',
+                      child: Text('POR TRATAR (${items.length})',
                           style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
                     ),
                     Text(_hidden ? 'Mostrar' : 'Esconder',

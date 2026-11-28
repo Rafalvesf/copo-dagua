@@ -271,14 +271,14 @@ class _DashNowState extends State<DashNow> {
           [
             next == null ? 'Desde as ${hm(current.$2)}' : '${hm(current.$2)} – ${hm(next.$2)}',
             if (current.$1.place.isNotEmpty) current.$1.place,
-          ].join(' · '),
+          ].join(', '),
           style: _meta,
         ),
         const SizedBox(height: 8),
         AppProgressBar(value: progress),
         if (next != null) ...[
           const SizedBox(height: 8),
-          Text('A seguir: ${next.$1.title} · ${hm(next.$2)}', style: _meta),
+          Text('A seguir: ${next.$1.title}, ${hm(next.$2)}', style: _meta),
         ],
       ]),
     );
@@ -492,7 +492,7 @@ class DashDressCode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = dressStyleHints.keys.where((st) => text == st || text.startsWith('$st · ')).firstOrNull;
+    final style = dressStyleHints.keys.where((st) => text == st || text.startsWith('$st, ')).firstOrNull;
     final note = style == null ? text : text.substring(style.length).replaceFirst(RegExp(r'^\s*·\s*'), '');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -649,7 +649,7 @@ Widget _big(String label, VoidCallback onTap, {bool outlined = false}) => Snappy
   final days = DateTime(date.year, date.month, date.day).difference(DateTime(today.year, today.month, today.day)).inDays;
   final day = formatShortDatePt(date).toLowerCase().replaceFirstMapped(RegExp(r'^.'), (m) => m[0]!.toUpperCase());
   final start = time?.isNotEmpty == true ? time! : null;
-  if (days < 0) return ('Foi há', '${-days}', [-days == 1 ? 'dia' : 'dias', day].join(' · '));
+  if (days < 0) return ('Foi há', '${-days}', [-days == 1 ? 'dia' : 'dias', day].join(', '));
   if (days == 1) return ('Amanhã', start ?? day, start == null ? '' : day);
   if (days == 0) {
     final m = start == null ? null : programMinutes(start);
@@ -660,5 +660,5 @@ Widget _big(String label, VoidCallback onTap, {bool outlined = false}) => Snappy
     }
     return ('Hoje', start ?? '—', day);
   }
-  return ('Faltam', '$days', [days == 1 ? 'dia' : 'dias', day, if (start != null) 'começa às $start'].join(' · '));
+  return ('Faltam', '$days', [days == 1 ? 'dia' : 'dias', day, if (start != null) 'começa às $start'].join(', '));
 }

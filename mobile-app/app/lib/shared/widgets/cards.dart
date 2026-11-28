@@ -157,7 +157,7 @@ class GuestListItem extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${guest.group.isEmpty ? 'Sem grupo' : guest.group} · $_adultsLabel',
+                    '${guest.group.isEmpty ? 'Sem grupo' : guest.group}, $_adultsLabel',
                     style: const TextStyle(color: AppTheme.inkMuted, fontSize: AppFontSize.sm),
                   ),
                 ],

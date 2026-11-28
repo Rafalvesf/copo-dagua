@@ -68,7 +68,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
       final evName = ref.read(eventControllerProvider).event?.displayNames;
       final result = await showGuestFormSheet(
         context,
-        subtitle: [?evName, if (added > 0) (added == 1 ? '1 adicionado agora' : '$added adicionados agora')].join(' · '),
+        subtitle: [?evName, if (added > 0) (added == 1 ? '1 adicionado agora' : '$added adicionados agora')].join(', '),
       );
       if (result == null) return;
       await ref
@@ -127,7 +127,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
           sub: [
             guest.group.isEmpty ? 'Convidado' : guest.group,
             if (guest.maxCompanions > 0) 'pode trazer ${guest.maxCompanions}',
-          ].join(' · '),
+          ].join(', '),
           trailing: switch (guest.rsvpStatus) {
             RsvpStatus.confirmed => const KitTag('Vai'),
             RsvpStatus.declined => const KitTag('Não vai', kind: KitTagKind.neutral),
@@ -139,7 +139,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
       final open = _expanded.contains(key);
       final shown = open ? list : list.take(kListPreview).toList();
       void toggle() => setState(() => open ? _expanded.remove(key) : _expanded.add(key));
-      return SectionFrame(title: '$title · ${list.length}', children: [
+      return SectionFrame(title: '$title (${list.length})', children: [
         KitGroup([for (final g in shown) guestRow(g)]),
         // Mais de 4: as fotos dos seguintes, «+X pessoas» e «Ver todos».
         if (list.length > kListPreview && !open)
@@ -162,7 +162,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
                   KitAddButton(tooltip: 'Adicionar convidado', onTap: _addGuest),
                 ]),
                 KitTitle('Convidados',
-                    subtitle: total == 0 ? 'Ainda sem convidados' : '$total ${total == 1 ? 'convidado' : 'convidados'} · ${state.confirmedCount} ${state.confirmedCount == 1 ? 'vai' : 'vão'}'),
+                    subtitle: total == 0 ? 'Ainda sem convidados' : '$total ${total == 1 ? 'convidado' : 'convidados'}, ${state.confirmedCount} ${state.confirmedCount == 1 ? 'vai' : 'vão'}'),
                 if (total > 0) ...[
                   Padding(padding: const EdgeInsets.only(top: 16), child: SearchPill(controller: _search, hint: 'Pesquisar convidados')),
                   if (groups.isNotEmpty)
@@ -182,7 +182,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
                     value: '$total',
                     unit: cap != null && cap > 0
                         ? 'de $cap convidados'
-                        : '${total == 1 ? 'convidado' : 'convidados'} · sem teto',
+                        : '${total == 1 ? 'convidado' : 'convidados'}, sem teto',
                     progress: total == 0 ? 0 : state.confirmedCount / total,
                     legend: total == 0
                         ? const []
@@ -205,7 +205,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
                 // Pedidos para entrar: até 4 com «Ver»; mais, «+X pedidos».
                 if (requests.isNotEmpty)
                   SectionFrame(
-                    title: 'Pedidos para entrar · ${requests.length}',
+                    title: 'Pedidos para entrar (${requests.length})',
                     trailing: SnappyTap(
                       onTap: () => context.push('/guests/pedidos'),
                       semanticLabel: 'Ver todos os pedidos',
@@ -216,7 +216,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
                         FrameTaskRow(
                           lead: V2Avatar(r.name, size: 44),
                           title: r.name,
-                          sub: [_ago(r.createdAt), if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}'].join(' · '),
+                          sub: [_ago(r.createdAt), if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}'].join(', '),
                           action: 'Ver',
                           onTap: () => context.push('/guests/pedidos?id=${r.id}'),
                         ),

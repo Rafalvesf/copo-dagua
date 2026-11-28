@@ -278,7 +278,7 @@ class _MyEnvelopes extends ConsumerWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${envelopeEuros(e.amount)} · ${e.received ? 'recebido pelos anfitriões' : 'enviado'}',
+                  '${envelopeEuros(e.amount)}, ${e.received ? 'recebido pelos anfitriões' : 'enviado'}',
                   style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
                 ),
               ),

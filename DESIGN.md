@@ -789,6 +789,9 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
      salta para o fim.
   8. **«Pedido enviado e sinal pago»** / «Reserva feita e paga»: estrela a
      piscar o olho 120, resumo, «Ver conversa» (contorno) + «OK».
+     **Sem nada a pagar** (pedido 2026-11-28): «Reserva feita», estrela
+     contente 120, a frase e o resumo, só **«Ver reserva»** (contorno, abre
+     as Reservas) + **«OK!»** (preto).
   **«Voltar» só nos passos antes do fim** (pedido 2026-11-28): no passo de
   pagar e no fim já não aparece.
   **Escolher sem certinhos:** o escolhido fica branco com a linha de dentro
@@ -1361,6 +1364,13 @@ Pranchetas «Fluxo novo» do canvas. Peças em `shared/widgets/flow_kit.dart`
 ## 8. Texto e tom
 
 - Português de Portugal. "Taxa de serviço", nunca "comissão".
+- **Nunca o «·» no texto da app** (regra do Rafael, 2026-11-28: «sem estes
+  · regra!»): partes de uma linha separam-se com **vírgula** («Casamento,
+  Sáb, 12 jun 2027», «Fotografia, Porto»); contadores entre **parênteses**
+  («PARA FAZER (2)», «Programa (5)»); o valor num botão só com um espaço
+  («Pagar 120,00 €», «Continuar 98 €»); números de conta «terminado em
+  1234». Os exemplos com «·» que ainda aparecem neste documento leem-se
+  assim.
 - **Eventos e organizadores, nunca «casal»/«noivos»** (pedido 2026-11-23):
   «Código do evento», «aguarda aprovação dos organizadores», «Os
   organizadores ainda não indicaram…».

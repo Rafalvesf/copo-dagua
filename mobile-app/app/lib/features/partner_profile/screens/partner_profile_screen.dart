@@ -226,7 +226,7 @@ class _BusinessHeaderState extends ConsumerState<_BusinessHeader> {
       if (handle != null && handle.isNotEmpty) '@$handle',
       if (p.category != null) p.category!.label,
       if (p.location != null && p.location!.isNotEmpty) p.location!,
-    ].join(' · ');
+    ].join(', ');
     final stats = ref.watch(partnerPublicStatsProvider(p.id)).value;
     final follow = ref.watch(partnerFollowInfoProvider(p.id)).value;
     final pub = ref.watch(publicProfileProvider(p.id)).value;

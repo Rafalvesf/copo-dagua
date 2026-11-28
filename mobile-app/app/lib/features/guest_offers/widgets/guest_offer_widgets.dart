@@ -65,7 +65,7 @@ String? offerWhen(GuestOffer o) {
   }
   final d = o.departureAt;
   if (d == null) return null;
-  return '${shortDate(d)} · ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  return '${shortDate(d)}, ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }
 
 /// Cartão "Em breve" com cadeado, igual para convidados e organizadores.

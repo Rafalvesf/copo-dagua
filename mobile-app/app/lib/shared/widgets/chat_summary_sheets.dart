@@ -171,9 +171,10 @@ Widget _jobGroup(List<_JobRow> rows, {required void Function(_JobRow) onTap}) =>
     );
 
 _JobRow _jobFrom(String label, Map<String, dynamic>? booking, Map<String, dynamic>? quote) {
-  final parts = label.split(' · ');
-  final title = parts.first;
-  final meta = parts.skip(1).join(' · ');
+  // «Casamento, Sáb, 12 jun 2027»: o tipo antes da primeira vírgula.
+  final cut = label.indexOf(', ');
+  final title = cut < 0 ? label : label.substring(0, cut);
+  final meta = cut < 0 ? '' : label.substring(cut + 2);
   if (booking != null) {
     return switch (booking['status'] as String? ?? '') {
       'confirmed' => _JobRow(title, meta, 'Reservado', _greenBg, _greenFg),
@@ -335,7 +336,7 @@ class _PartnerSummaryState extends ConsumerState<_PartnerSummary> {
       if ((_username ?? '').isNotEmpty) '@$_username',
       if (p != null && p.categoryLabels.isNotEmpty) p.categoryLabels.first,
       if (p != null && p.location.isNotEmpty) p.location,
-    ].join(' · ');
+    ].join(', ');
     final rating = p?.rating;
     return _sheet(context, [
       _top(widget.name, widget.avatarUrl, meta, verified: p != null),
@@ -346,7 +347,7 @@ class _PartnerSummaryState extends ConsumerState<_PartnerSummary> {
       ]),
       if (d != null && d.rows.isNotEmpty)
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('TRABALHOS CONVOSCO · ${d.rows.length}', style: _caps),
+          Text('TRABALHOS CONVOSCO (${d.rows.length})', style: _caps),
           const SizedBox(height: 8),
           _jobGroup(d.rows, onTap: (r) {
             Navigator.of(context).pop();
@@ -430,7 +431,7 @@ class _ClientSummaryState extends ConsumerState<_ClientSummary> {
       ]),
       if (d != null && d.rows.isNotEmpty)
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('EVENTOS CONTIGO · ${d.rows.length}', style: _caps),
+          Text('EVENTOS CONTIGO (${d.rows.length})', style: _caps),
           const SizedBox(height: 8),
           _jobGroup(d.rows, onTap: (r) {
             final router = GoRouter.of(context);
@@ -536,7 +537,7 @@ class _GroupSummaryState extends ConsumerState<_GroupSummary> {
       if (date != null) '${wd[date.weekday - 1]}, ${date.day} ${mo[date.month - 1]} ${date.year}',
       if ((e?['ceremony_time'] as String?)?.trim().isNotEmpty ?? false) (e!['ceremony_time'] as String).trim(),
       if ((e?['venue'] as String?)?.trim().isNotEmpty ?? false) (e!['venue'] as String).trim(),
-    ].join(' · ');
+    ].join(', ');
     final now = DateTime.now();
     final days = date == null ? null : DateTime(date.year, date.month, date.day).difference(DateTime(now.year, now.month, now.day)).inDays;
     final cover = (e?['cover_photo_url'] as String?) ?? g.photoUrl;
@@ -592,7 +593,7 @@ class _GroupSummaryState extends ConsumerState<_GroupSummary> {
         (_going == null ? '—' : '$_going', 'vão'),
       ]),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('QUEM ESTÁ NO GRUPO · ${people.length}', style: _caps),
+        Text('QUEM ESTÁ NO GRUPO (${people.length})', style: _caps),
         const SizedBox(height: 8),
         // Tocar numa pessoa abre o perfil dela (pedido 2026-11-25).
         for (final p in shown)
@@ -780,7 +781,7 @@ class _PersonSummaryState extends ConsumerState<_PersonSummary> {
       ]),
       if (common.isNotEmpty)
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('EVENTOS EM COMUM · ${common.length}', style: _caps),
+          Text('EVENTOS EM COMUM (${common.length})', style: _caps),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

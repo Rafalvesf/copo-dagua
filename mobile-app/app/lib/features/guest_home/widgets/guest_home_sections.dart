@@ -97,7 +97,7 @@ class GuestHero extends StatelessWidget {
       if (date != null) '${date.day} ${monthNamesPt[date.month - 1].substring(0, 3).toLowerCase()} ${date.year}',
       if (event.ceremonyTime?.isNotEmpty == true) event.ceremonyTime!,
       if (place.isNotEmpty) place,
-    ].join(' · ');
+    ].join(', ');
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(event.eventType.label.toUpperCase(),
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppTheme.inkMuted)),
@@ -107,7 +107,7 @@ class GuestHero extends StatelessWidget {
       if (when.isNotEmpty) ...[
         const SizedBox(height: 6),
         Text(
-          [when, if (days != null && days > 0) days == 1 ? 'falta 1 dia' : 'faltam $days dias', ?goingWith].join(' · '),
+          [when, if (days != null && days > 0) days == 1 ? 'falta 1 dia' : 'faltam $days dias', ?goingWith].join(', '),
           style: const TextStyle(fontSize: 13, height: 1.4, color: AppTheme.inkMuted),
         ),
       ],
@@ -486,7 +486,7 @@ class GuestTodayHero extends StatelessWidget {
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Color(0xCCFFFFFF))),
             const SizedBox(height: 4),
             Text('É hoje!', style: AppTypography.displaySerif(fontSize: 40, fontWeight: FontWeight.w800, color: Colors.white)),
-            Text([weekday, if (place.isNotEmpty) place].join(' · '),
+            Text([weekday, if (place.isNotEmpty) place].join(', '),
                 style: const TextStyle(fontSize: 14, color: Color(0xE6FFFFFF))),
           ]),
         ),
@@ -555,7 +555,7 @@ class _GuestNowCardState extends State<GuestNowCard> {
             [
               next == null ? 'Desde as ${hm(current.$2)}' : '${hm(current.$2)} – ${hm(next.$2)}',
               if (current.$1.place.isNotEmpty) current.$1.place,
-            ].join(' · '),
+            ].join(', '),
             style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
           ),
           const SizedBox(height: 12),
@@ -566,7 +566,7 @@ class _GuestNowCardState extends State<GuestNowCard> {
           Row(children: [
             const Text('A SEGUIR  ', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppTheme.inkMuted)),
             Expanded(
-              child: Text('${next.$1.title} · ${hm(next.$2)}',
+              child: Text('${next.$1.title}, ${hm(next.$2)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -685,7 +685,7 @@ class GuestTimeline extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(
-                      i == cur ? '${program[i].title} · agora' : program[i].title,
+                      i == cur ? '${program[i].title}, agora' : program[i].title,
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
@@ -788,18 +788,18 @@ class GuestTablesAlerts extends ConsumerWidget {
         title = t.eachPays ? 'Menus e a tua parte' : (many ? 'Os menus do teu convite' : 'Escolhe o teu menu');
         cta = t.eachPays ? 'Escolher e pagar' : 'Escolher';
       }
-      sub = [?until, t.partnerName].join(' · ');
+      sub = [?until, t.partnerName].join(', ');
       onTap = () => chooseMenuAndPay(context, ref, eventId, t);
     } else if (t.eachChooses) {
       caps = 'FALTA PAGAR';
-      title = 'A tua parte · ${euros(t.myAmount ?? 0)}';
-      sub = [?until, (t.myChoice?['package_snapshot'] as Map?)?['name'] as String? ?? t.partnerName].join(' · ');
+      title = 'A tua parte, ${euros(t.myAmount ?? 0)}';
+      sub = [?until, (t.myChoice?['package_snapshot'] as Map?)?['name'] as String? ?? t.partnerName].join(', ');
       cta = 'Pagar';
       onTap = () => _payChoice(context, ref, t);
     } else {
       caps = 'FALTA PAGAR';
-      title = 'A tua parte · ${euros(t.myAmount ?? 0)}';
-      sub = [?until, (t.package?['name'] as String?) ?? t.partnerName].join(' · ');
+      title = 'A tua parte, ${euros(t.myAmount ?? 0)}';
+      sub = [?until, (t.package?['name'] as String?) ?? t.partnerName].join(', ');
       cta = 'Pagar';
       onTap = () => _pay(context, ref, t);
     }

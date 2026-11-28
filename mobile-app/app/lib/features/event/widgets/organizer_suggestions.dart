@@ -218,7 +218,7 @@ class OrgSuggestions extends ConsumerWidget {
             icon: _categoryIcon(m.$1),
             sale: true,
             title: m.$2,
-            sub: bookings.isEmpty ? 'Começa por aqui · ver parceiros' : 'Ainda sem ${m.$2.toLowerCase()} · ver parceiros',
+            sub: bookings.isEmpty ? 'Começa por aqui, ver parceiros' : 'Ainda sem ${m.$2.toLowerCase()}, ver parceiros',
             onTap: () => context.push('/partners', extra: PartnerPickerArgs(categorySlug: m.$1)),
           ));
         }

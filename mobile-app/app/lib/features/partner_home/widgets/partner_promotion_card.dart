@@ -147,14 +147,14 @@ class _PartnerPromotionCardState extends ConsumerState<PartnerPromotionCard> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(color: AppTheme.accentTint, borderRadius: BorderRadius.circular(999)),
-              child: Text(p.status == 'active' ? 'Ativo' : 'Na fila · ${p.queuePosition ?? 1}.º',
+              child: Text(p.status == 'active' ? 'Ativo' : 'Na fila, ${p.queuePosition ?? 1}.º',
                   style: TextStyle(fontSize: AppFontSize.sm, fontWeight: FontWeight.w800, color: green)),
             ),
         ]),
         const SizedBox(height: 6),
         Text(
           p.on
-              ? '${p.categoryLabel ?? ''} · $zone. As reservas que vierem do destaque pagam +${_pct(p.extraPct)}% de taxa de serviço.'
+              ? '${p.categoryLabel ?? ''}, $zone. As reservas que vierem do destaque pagam +${_pct(p.extraPct)}% de taxa de serviço.'
               : 'Aparece primeiro a quem procura o teu serviço. Sem mensalidade: só pagas +${_pct(p.extraPct)}% nas reservas que vierem do destaque.',
           style: const TextStyle(fontSize: AppFontSize.sm + 1, height: 1.4, color: AppTheme.inkMuted),
         ),

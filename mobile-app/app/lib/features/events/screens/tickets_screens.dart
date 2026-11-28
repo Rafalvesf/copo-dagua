@@ -124,7 +124,7 @@ class _BuyTicketSheetState extends State<_BuyTicketSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Bilhetes · ${e.displayNames}',
+            Text('Bilhetes, ${e.displayNames}',
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
             const SizedBox(height: 4),
             Text('${euroLabel(unit)} por pessoa', style: const TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
@@ -444,7 +444,7 @@ class _OrganizerTicketsScreenState extends ConsumerState<OrganizerTicketsScreen>
                 padding: const EdgeInsets.all(16),
                 decoration: softCard(),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('VENDAS · ${event!.displayNames.toUpperCase()}',
+                  Text('VENDAS, ${event!.displayNames.toUpperCase()}',
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppTheme.inkMuted)),
                   const SizedBox(height: 8),
                   _line('Bilhetes vendidos', '${summary.sold}'),
@@ -541,7 +541,7 @@ class _TicketList extends ConsumerWidget {
                         color: t.refunded ? AppTheme.inkMuted : AppTheme.ink,
                         decoration: t.refunded ? TextDecoration.lineThrough : null,
                       )),
-                  Text('${t.quantity} × · ${euroLabel(t.amount)}${t.refunded ? ' · reembolsado' : ''}${t.checkedInAt != null ? ' · entrou às ${t.checkedInAt!.hour.toString().padLeft(2, '0')}:${t.checkedInAt!.minute.toString().padLeft(2, '0')}' : ''}',
+                  Text('${t.quantity} ×, ${euroLabel(t.amount)}${t.refunded ? ', reembolsado' : ''}${t.checkedInAt != null ? ', entrou às ${t.checkedInAt!.hour.toString().padLeft(2, '0')}:${t.checkedInAt!.minute.toString().padLeft(2, '0')}' : ''}',
                       style: const TextStyle(fontSize: 12.5, color: AppTheme.inkMuted)),
                 ]),
               ),

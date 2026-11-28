@@ -254,7 +254,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ] else ...[
             _DetailRow('Bilhete',
                 trailing: i.ticketStatus == 'paid'
-                    ? _Tag(i.quantity == 1 ? 'Pago · 1 pessoa' : 'Pago · ${i.quantity} pessoas', green: true)
+                    ? _Tag(i.quantity == 1 ? 'Pago, 1 pessoa' : 'Pago, ${i.quantity} pessoas', green: true)
                     : const _Tag('Sem bilhete pago')),
             _DetailRow('Entrada',
                 trailing: registered ? _Tag('Registada às ${_hhmm(at)}', green: true) : const _Tag('Por registar')),
@@ -738,7 +738,7 @@ class _ChargeScreenState extends State<ChargeScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
               ),
-              if (open) ...[const SizedBox(height: 10), const _Tag('Uso único · só uma pessoa pode pagar', green: true)],
+              if (open) ...[const SizedBox(height: 10), const _Tag('Uso único, só uma pessoa pode pagar', green: true)],
             ]),
           ),
           const SizedBox(height: 14),

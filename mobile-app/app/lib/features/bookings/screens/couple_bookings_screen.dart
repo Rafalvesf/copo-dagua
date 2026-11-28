@@ -195,13 +195,13 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
                               : [
                                   if (toPay.isNotEmpty) '${toPay.length} ${toPay.length == 1 ? 'pagamento por fazer' : 'pagamentos por fazer'}',
                                   if (shownProposals.isNotEmpty) '${shownProposals.length} ${shownProposals.length == 1 ? 'proposta' : 'propostas'}',
-                                ].join(' · '),
+                                ].join(', '),
                         );
                       }),
                       // Pagamentos e propostas recebidas no «Para fazer»
                       // (pedido 2026-11-22).
                       if (toPay.isNotEmpty || shownProposals.isNotEmpty)
-                        SectionFrame(title: 'Para fazer · ${toPay.length + shownProposals.length}', children: [
+                        SectionFrame(title: 'Para fazer (${toPay.length + shownProposals.length})', children: [
                           for (final (b, id, what, due) in toPay)
                             FrameTaskRow(
                               lead: V2Avatar(b.partnerName, size: 44, imageUrl: b.partnerLogoUrl),
@@ -210,7 +210,7 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
                                 if (names[b.eventId] != null && eventIds.length > 1) names[b.eventId]!,
                                 what,
                                 if (due != null) 'até ${due.day}/${due.month}',
-                              ].join(' · '),
+                              ].join(', '),
                               action: 'Pagar',
                               urgent: toneForDue(due) == AlertTone.urgent,
                               onTap: () async {
@@ -228,7 +228,7 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
                                 if (names[proposal.eventId] != null && eventIds.length > 1) names[proposal.eventId]!,
                                 'Proposta',
                                 euros(proposal.price),
-                              ].join(' · '),
+                              ].join(', '),
                               action: 'Ver',
                               onTap: () => showIslandSheet<void>(
                                 context: context,
@@ -309,7 +309,7 @@ class _CoupleBookingRowState extends ConsumerState<_CoupleBookingRow> {
     final reason = await showCoupleCancelSheet(
       context,
       partnerName: booking.partnerName,
-      subtitle: '${booking.partnerName} · ${d.day} ${months[d.month - 1]} ${d.year}',
+      subtitle: '${booking.partnerName}, ${d.day} ${months[d.month - 1]} ${d.year}',
       state: state,
       rest: deposit > 0 && booking.amount > deposit ? booking.amount - deposit : null,
       onTalkToTeam: () => context.push('/support'),
@@ -442,7 +442,7 @@ class _CoupleBookingRowState extends ConsumerState<_CoupleBookingRow> {
                           ?widget.eventName,
                           dateLabel,
                           euros(totalWithCommission(booking.amount, booking.depositAmount, commissionPct)),
-                        ].join(' · '),
+                        ].join(', '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -500,7 +500,7 @@ class _CoupleBookingRowState extends ConsumerState<_CoupleBookingRow> {
               const SizedBox(height: 6),
               Text(
                 booking.remainingAmount > 0.009
-                    ? 'Pago ${euros(amountWithCommission(booking.paidAmount, commissionPct), cents: true)} · falta ${euros(amountWithCommission(booking.remainingAmount, commissionPct), cents: true)}'
+                    ? 'Pago ${euros(amountWithCommission(booking.paidAmount, commissionPct), cents: true)}, falta ${euros(amountWithCommission(booking.remainingAmount, commissionPct), cents: true)}'
                         '${needsFinalPayment ? '' : ' (pede-se depois do serviço)'}'
                     : 'Pago na totalidade',
                 style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted),
@@ -692,7 +692,7 @@ class _ProposalRowState extends ConsumerState<_ProposalRow> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.eventName == null ? 'Proposta de ${proposal.partnerName}' : 'Proposta de ${proposal.partnerName} · ${widget.eventName}',
+            widget.eventName == null ? 'Proposta de ${proposal.partnerName}' : 'Proposta de ${proposal.partnerName}, ${widget.eventName}',
             style: const TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: AppFontSize.base,
@@ -708,8 +708,8 @@ class _ProposalRowState extends ConsumerState<_ProposalRow> {
           Text(
             [
               if (dateLabel != null) dateLabel,
-              '${euros(amountWithCommission(proposal.price, fee))} · sinal ${euros(amountWithCommission(proposal.depositAmount, fee))} (com taxa de serviço)',
-            ].join(' · '),
+              '${euros(amountWithCommission(proposal.price, fee))}, sinal ${euros(amountWithCommission(proposal.depositAmount, fee))} (com taxa de serviço)',
+            ].join(', '),
             style: const TextStyle(color: AppTheme.inkMuted, fontSize: AppFontSize.sm),
           ),
           const SizedBox(height: 6),

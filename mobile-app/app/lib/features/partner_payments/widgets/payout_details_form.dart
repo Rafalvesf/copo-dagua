@@ -454,7 +454,7 @@ class _PayoutDetailsFormState extends State<PayoutDetailsForm> {
         return [
           OnbField(controller: _description, label: 'Descrição', hint: 'Ex.: fotografia de casamentos em Lisboa'),
           _gap(),
-          OnbField(controller: _url, label: 'Site ou Instagram · opcional', hint: 'oteusite.pt', keyboardType: TextInputType.url),
+          OnbField(controller: _url, label: 'Site ou Instagram, opcional', hint: 'oteusite.pt', keyboardType: TextInputType.url),
         ];
       case _Step.bank:
         return [

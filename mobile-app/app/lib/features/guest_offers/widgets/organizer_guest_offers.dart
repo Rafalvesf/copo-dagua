@@ -206,7 +206,7 @@ class _ReservationRow extends StatelessWidget {
               children: [
                 Text(name, style: const TextStyle(fontSize: AppFontSize.base, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 const SizedBox(height: 2),
-                Text('${r.offerTitle} · ${r.summary}',
+                Text('${r.offerTitle}, ${r.summary}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted)),
@@ -255,7 +255,7 @@ class _OfferCardState extends State<_OfferCard> {
                     Text(o.title, style: const TextStyle(fontSize: AppFontSize.base + 1, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                     const SizedBox(height: 2),
                     Text(
-                      [o.kind.label, o.partnerName, if (when != null) when].join(' · '),
+                      [o.kind.label, o.partnerName, if (when != null) when].join(', '),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted),
@@ -274,7 +274,7 @@ class _OfferCardState extends State<_OfferCard> {
           Row(
             children: [
               Expanded(
-                child: Text('${o.kind.count(o.remaining)} livres · ${euros(o.price, cents: true)} $per',
+                child: Text('${o.kind.count(o.remaining)} livres, ${euros(o.price, cents: true)} $per',
                     style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted)),
               ),
             ],
@@ -458,7 +458,7 @@ class _NewOfferSheetState extends ConsumerState<_NewOfferSheet> {
       final text = value == null
           ? label
           : withTime
-              ? '${shortDate(value)} · ${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}'
+              ? '${shortDate(value)}, ${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}'
               : shortDate(value);
       return Expanded(
         child: PressScale(child: OutlinedButton.icon(

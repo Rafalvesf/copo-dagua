@@ -180,7 +180,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final typeLabel = type == null ? null : (type == TaskDisplayType.suggestion ? 'Sugestão' : 'Para concluir');
     final desc = task.description?.split(RegExp(r'(?<=[.!?])\s')).first.trim();
     final parts = [?typeLabel, if (desc != null && desc.isNotEmpty) desc];
-    return parts.isEmpty ? null : parts.join(' · ');
+    return parts.isEmpty ? null : parts.join(', ');
   }
 
   Future<void> _showNewTaskSheet(BuildContext context, WidgetRef ref) async {

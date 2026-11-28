@@ -197,7 +197,7 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
                         ])
                       else ...[
                         SectionFrame(
-                          title: packages.isEmpty ? 'Pacotes' : 'Pacotes · ${packages.length}',
+                          title: packages.isEmpty ? 'Pacotes' : 'Pacotes (${packages.length})',
                           top: 0,
                           children: [
                             if (packages.isEmpty)
@@ -211,7 +211,7 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
                                       '${pkg.isStartingPrice ? 'Desde ' : ''}${euros(pkg.price)}${priceUnitSuffix(pkg.priceUnit)}',
                                       if (pkg.includes.isNotEmpty) '${pkg.includes.length} ${pkg.includes.length == 1 ? 'coisa incluída' : 'coisas incluídas'}',
                                       if (pkg.description.trim().isNotEmpty) pkg.description.trim(),
-                                    ].join(' · '),
+                                    ].join(', '),
                                     onTap: _busy ? null : () => _editPackage(pkg),
                                     trailing: IslandMenuButton<String>(
                                       tooltip: 'Mais opções',
@@ -260,7 +260,7 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
                             String where(ServiceExtra e) => e.packageIds.isEmpty
                                 ? 'Em todos os pacotes'
                                 : packages.where((p) => e.packageIds.contains(p.id)).map((p) => p.name).join(', ');
-                            return SectionFrame(title: extras.isEmpty ? 'Extras' : 'Extras · ${extras.length}', children: [
+                            return SectionFrame(title: extras.isEmpty ? 'Extras' : 'Extras (${extras.length})', children: [
                               const FrameNote('Aparecem ao cliente só depois de escolher um dos pacotes que marcares.'),
                               if (extras.isNotEmpty)
                                 KitGroup([

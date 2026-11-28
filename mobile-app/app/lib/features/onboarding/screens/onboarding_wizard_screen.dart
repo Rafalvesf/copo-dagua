@@ -329,7 +329,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     final d = _date!;
     final t = _time;
     final day = '${wd[d.weekday - 1]}, ${d.day} ${mo[d.month - 1]}${d.year != DateTime.now().year ? ' ${d.year}' : ''}';
-    return t == null ? day : '$day · ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    return t == null ? day : '$day, ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   }
 
   void _useCode() {

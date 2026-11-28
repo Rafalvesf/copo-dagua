@@ -450,7 +450,7 @@ class _EditRequestState extends State<_EditRequest> {
                 : '$_people de $ev do evento';
     return _sheet(
       context,
-      head: _Head('Editar pedido', 'Pedido de orçamento · ${widget.partnerName}'),
+      head: _Head('Editar pedido', 'Pedido de orçamento, ${widget.partnerName}'),
       body: [
         if (widget.hasProposal)
           _Alert('Já tem uma proposta',
@@ -715,7 +715,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
         head: const _Head('Juntar linha', 'O que inclui a proposta'),
         body: [
           _section('O QUÊ', _Box(name, hint: 'Reportagem do dia todo')),
-          _section('DETALHE (OPCIONAL)', _Box(meta, hint: '14:00 – 00:00 · 2 fotógrafos')),
+          _section('DETALHE (OPCIONAL)', _Box(meta, hint: '14:00 – 00:00, 2 fotógrafos')),
           _section('VALOR', _Box(value, hint: '0 €', keyboard: const TextInputType.numberWithOptions(decimal: true))),
         ],
         buttons: _Buttons(
@@ -834,10 +834,10 @@ class _ProposalSheetState extends State<_ProposalSheet> {
         );
     return _sheet(
       context,
-      head: _Head(editing ? 'Editar proposta' : 'Enviar proposta', 'Para ${widget.clientName} · ${widget.eventLabel}'),
+      head: _Head(editing ? 'Editar proposta' : 'Enviar proposta', 'Para ${widget.clientName}, ${widget.eventLabel}'),
       body: [
         if (editing)
-          _Alert('Enviada${sent == null ? '' : ' a ${sent.day} ${months[sent.month - 1]}'} · por responder',
+          _Alert('Enviada${sent == null ? '' : ' a ${sent.day} ${months[sent.month - 1]}'}, por responder',
               'Ao guardar, $_first recebe a versão nova no lugar da antiga.'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -852,7 +852,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
         ),
         _section('TÍTULO', _Box(_title, hint: 'Reportagem completa + álbum')),
         _section(
-          'O QUE INCLUI · ${_lines.length}',
+          'O QUE INCLUI (${_lines.length})',
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
@@ -918,7 +918,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
       buttons: _Buttons(
         outline: editing ? 'Retirar' : null,
         onOutline: _busy ? null : _withdraw,
-        main: editing ? 'Guardar e reenviar' : 'Enviar proposta · ${euros(_total)}',
+        main: editing ? 'Guardar e reenviar' : 'Enviar proposta, ${euros(_total)}',
         onMain: _busy ? null : _save,
         mainFlex: 2,
       ),
@@ -1061,7 +1061,7 @@ class _EditOtherDayState extends State<_EditOtherDay> {
       context,
       head: _Head('Editar outro dia', widget.subtitle),
       body: [
-        _Alert('Enviado · por responder', 'Enquanto $first não responder, podes mudar o dia ou cancelar.'),
+        _Alert('Enviado, por responder', 'Enquanto $first não responder, podes mudar o dia ou cancelar.'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
@@ -1122,7 +1122,7 @@ class _EditOtherDayState extends State<_EditOtherDay> {
           'PREÇO',
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _Pills(
-              labels: [widget.currentPrice == null ? 'Mesmo preço' : 'Mesmo preço · ${euros(widget.currentPrice!)}', 'Outro preço'],
+              labels: [widget.currentPrice == null ? 'Mesmo preço' : 'Mesmo preço, ${euros(widget.currentPrice!)}', 'Outro preço'],
               selected: _other ? 1 : 0,
               onPick: (i) => setState(() => _other = i == 1),
             ),
@@ -1292,7 +1292,7 @@ class _ChangeSheetState extends State<_ChangeSheet> {
       head: _Head(editing ? 'Editar alteração' : 'Pedir alteração', widget.subtitle),
       body: [
         if (editing)
-          _Alert('Enviado · por responder', 'Enquanto ${widget.otherName} não responder, podes mudar ou cancelar.'),
+          _Alert('Enviado, por responder', 'Enquanto ${widget.otherName} não responder, podes mudar ou cancelar.'),
         _section(
           'O QUE MUDA',
           _Pills(
@@ -1302,7 +1302,7 @@ class _ChangeSheetState extends State<_ChangeSheet> {
           ),
         ),
         if (kind == 'people')
-          _Stepper(top: 'Agora ${widget.currentPeople} · passa a', value: _people, note: '', onChanged: (v) => setState(() => _people = v))
+          _Stepper(top: 'Agora ${widget.currentPeople}, passa a', value: _people, note: '', onChanged: (v) => setState(() => _people = v))
         else if (kind == 'time')
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Passa a', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),

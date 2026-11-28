@@ -145,7 +145,7 @@ class _BusinessInfoScreenState extends ConsumerState<BusinessInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final serviceAreas = _profile.serviceAreas.join(' · ');
+    final serviceAreas = _profile.serviceAreas.join(', ');
 
     return GradientScaffold(
       background: AppBackground.feed,
@@ -192,7 +192,7 @@ class _BusinessInfoScreenState extends ConsumerState<BusinessInfoScreen> {
                         label: 'Categoria (até 5)',
                         value: _profile.categoryLabels.isEmpty
                             ? '—'
-                            : _profile.categoryLabels.join(' · '),
+                            : _profile.categoryLabels.join(', '),
                         editable: true,
                         onTap: _editCategories,
                       ),

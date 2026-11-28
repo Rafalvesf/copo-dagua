@@ -109,7 +109,7 @@ class TeamBannerCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('NOVIDADE · EQUIPA À NOSSA!',
+                  const Text('NOVIDADE, EQUIPA À NOSSA!',
                       style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1, color: Colors.white70)),
                   const SizedBox(height: 3),
                   Text(b.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -313,7 +313,7 @@ class _TeamThreadScreenState extends ConsumerState<TeamThreadScreen> {
     final n = DateTime.now();
     final hm = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
     if (d.year == n.year && d.month == n.month && d.day == n.day) return hm;
-    return '${d.day}/${d.month} · $hm';
+    return '${d.day}/${d.month}, $hm';
   }
 
   @override

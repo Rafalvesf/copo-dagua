@@ -130,7 +130,7 @@ class GuestReservation {
       DateTime.now().difference(createdAt) > const Duration(minutes: 35);
 
   String get summary =>
-      kind == GuestOfferKind.lodging ? '${kind.count(quantity)} · $nights ${nights == 1 ? 'noite' : 'noites'}' : kind.count(quantity);
+      kind == GuestOfferKind.lodging ? '${kind.count(quantity)}, $nights ${nights == 1 ? 'noite' : 'noites'}' : kind.count(quantity);
 
   factory GuestReservation.fromRow(Map<String, dynamic> r) {
     final offer = r['guest_offers'] as Map<String, dynamic>?;

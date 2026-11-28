@@ -130,7 +130,7 @@ class GuestEventCard extends ConsumerWidget {
     final meta = [
       if (event.eventDate != null) formatEventDateCaps(event.eventDate!),
       if (event.venue?.isNotEmpty == true) event.venue! else if (event.location?.isNotEmpty == true) event.location!,
-    ].join(' · ');
+    ].join(', ');
     return SnappyTap(
       onTap: () => context.go('/guest-home/${event.eventId}'),
       child: Container(

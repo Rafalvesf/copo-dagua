@@ -124,7 +124,10 @@ class ReserveRequestError implements Exception {
 class ReserveOutcome {
   final Event event;
   final bool openChat;
-  const ReserveOutcome(this.event, {this.openChat = false});
+
+  /// «Ver reserva» no fim sem nada a pagar (pedido 2026-11-28).
+  final bool openBooking;
+  const ReserveOutcome(this.event, {this.openChat = false, this.openBooking = false});
 }
 
 /// Cria o pedido (reserva, mesa ou orçamento) e devolve o
@@ -1543,7 +1546,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       ]),
       _methodRow(),
       if (_error != null) _errorLine(_error),
-      ReserveButton('Pagar · $amount', onTap: _payNow, busy: _busy),
+      ReserveButton('Pagar, $amount', onTap: _payNow, busy: _busy),
       ReserveGreyText('Pagar mais tarde', light: true, onTap: _busy ? null : () => Navigator.of(context).pop(ReserveOutcome(_event!))),
     ];
   }
@@ -1562,7 +1565,8 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       title = _noDeposit ? 'Reserva feita e paga' : 'Pedido enviado e sinal pago';
       text = '$name $responds. Se recusar, devolvemos os ${euros(_paidAmount ?? _payNowWithFee, cents: true)} no mesmo dia.';
     } else {
-      title = 'Pedido enviado';
+      // Sem nada a pagar (pedido 2026-11-28): «Reserva feita», «Ver reserva» + «OK!».
+      title = 'Reserva feita';
       final due = d?.subtract(const Duration(days: 3));
       text = _each
           ? '$name aceita ou recusa e avisamos-te. Cada convite escolhe os menus e paga a sua parte${due != null ? ' até ${reserveShortDay(due).toLowerCase()}' : ''}${widget.restaurant ? '; depois de pagar, já não se cancela' : ''}.'
@@ -1590,11 +1594,18 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
           if (_paid && rest > 0 && restDue != null)
             _row('Falta pagar até ${restDue.day} ${_months[restDue.month - 1]}', euros(rest), big: false),
         ]),
-      Row(children: [
-        Expanded(child: ReserveButton('Ver conversa', outlined: true, onTap: () => Navigator.of(context).pop(ReserveOutcome(_event!, openChat: true)))),
-        const SizedBox(width: 8),
-        Expanded(child: ReserveButton('OK', onTap: () => Navigator.of(context).pop(ReserveOutcome(_event!)))),
-      ]),
+      if (!_paid && !widget.quote)
+        Row(children: [
+          Expanded(child: ReserveButton('Ver reserva', outlined: true, onTap: () => Navigator.of(context).pop(ReserveOutcome(_event!, openBooking: true)))),
+          const SizedBox(width: 8),
+          Expanded(child: ReserveButton('OK!', onTap: () => Navigator.of(context).pop(ReserveOutcome(_event!)))),
+        ])
+      else
+        Row(children: [
+          Expanded(child: ReserveButton('Ver conversa', outlined: true, onTap: () => Navigator.of(context).pop(ReserveOutcome(_event!, openChat: true)))),
+          const SizedBox(width: 8),
+          Expanded(child: ReserveButton('OK', onTap: () => Navigator.of(context).pop(ReserveOutcome(_event!)))),
+        ]),
     ];
   }
 

@@ -240,5 +240,5 @@ String? joinNotificationSubtitle(String? subtitle, String? body) {
   final b = body?.trim() ?? '';
   if (s.isEmpty) return body;
   if (b.isEmpty) return s;
-  return '$s · $b';
+  return '$s, $b';
 }

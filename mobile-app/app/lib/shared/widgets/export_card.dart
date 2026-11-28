@@ -49,7 +49,7 @@ class _ExportCardState extends State<ExportCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Row(
           icon: Hi.document,
-          title: '${widget.reportLabel} · PDF',
+          title: '${widget.reportLabel}, PDF',
           subtitle: 'Resumo, reservas e pagamentos',
           busy: _busy == 'pdf',
           onTap: () => _run('pdf', (r) async => files.deliverFile(await files.reportPdf(r, partnerSide: side), files.reportFileName(r, 'pdf'), files.pdfMime)),
@@ -57,7 +57,7 @@ class _ExportCardState extends State<ExportCard> {
         const Divider(height: 18),
         _Row(
           icon: Hi.tableCells,
-          title: '${widget.reportLabel} · Excel',
+          title: '${widget.reportLabel}, Excel',
           subtitle: 'Uma folha por tabela, pronta a filtrar',
           busy: _busy == 'xlsx',
           onTap: () => _run('xlsx', (r) async => files.deliverFile(files.reportXlsx(r, partnerSide: side), files.reportFileName(r, 'xlsx'), files.xlsxMime)),
@@ -65,7 +65,7 @@ class _ExportCardState extends State<ExportCard> {
         const Divider(height: 18),
         _Row(
           icon: Hi.documentText,
-          title: 'Comprovativos de pagamento · PDF',
+          title: 'Comprovativos de pagamento, PDF',
           subtitle: 'Um por pagamento feito na app (não substitui a fatura)',
           busy: _busy == 'rec',
           onTap: () => _run('rec', (r) async {

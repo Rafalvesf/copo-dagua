@@ -126,7 +126,7 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Hi.userGroup, color: AppTheme.ink),
-              title: Text(events.length == 1 ? 'Novo grupo' : 'Novo grupo · $name', maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(events.length == 1 ? 'Novo grupo' : 'Novo grupo, $name', maxLines: 1, overflow: TextOverflow.ellipsis),
               onTap: () => Navigator.of(sheet).pop('group:$id'),
             ),
         ]),

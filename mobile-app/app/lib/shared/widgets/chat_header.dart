@@ -217,7 +217,7 @@ class _ChatEventIslandState extends State<ChatEventIsland> {
           child: Text.rich(
             TextSpan(children: [
               TextSpan(text: widget.title!, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              if (widget.subtitle != null) TextSpan(text: ' · ${widget.subtitle!}'),
+              if (widget.subtitle != null) TextSpan(text: ', ${widget.subtitle!}'),
             ]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

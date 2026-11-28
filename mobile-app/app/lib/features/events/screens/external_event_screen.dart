@@ -129,7 +129,7 @@ class ExternalEventScreen extends ConsumerWidget {
     }
 
     final (priceLabel, priceValue) = externalEventPrice(e);
-    final place = [?e.venue, e.city].join(' · ');
+    final place = [?e.venue, e.city].join(', ');
     Future<void> open(String url) async {
       final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
       if (!ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível abrir o site.')));
@@ -169,7 +169,7 @@ class ExternalEventScreen extends ConsumerWidget {
                 Text(e.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 const SizedBox(height: 4),
                 Text(place, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-                Text([externalEventWhen(e), ?e.timeLabel].join(' · '),
+                Text([externalEventWhen(e), ?e.timeLabel].join(', '),
                     style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                 if (e.description?.isNotEmpty == true) ...[
                   const SizedBox(height: 12),
@@ -256,7 +256,7 @@ class ExternalEventScreen extends ConsumerWidget {
             background: ExternalEventPhoto(e, iconSize: 24),
             thumb: ExternalEventPhoto(e, iconSize: 16),
             title: e.title,
-            meta: [externalEventWhen(e), e.city].join(' · '),
+            meta: [externalEventWhen(e), e.city].join(', '),
             actions: const [SizedBox(width: 44)],
           ),
         ),
@@ -269,7 +269,7 @@ class ExternalEventScreen extends ConsumerWidget {
             _Round(Hi.chevronLeft, 'Voltar', () => Navigator.of(context).maybePop()),
             const Spacer(),
             _Round(Hi.arrowUpOnSquare, 'Partilhar', () => SharePlus.instance.share(ShareParams(
-                  text: '${e.title} · ${externalEventWhen(e)} · $place${e.sourceUrl != null ? '\n${e.sourceUrl}' : ''}',
+                  text: '${e.title}, ${externalEventWhen(e)}, $place${e.sourceUrl != null ? '\n${e.sourceUrl}' : ''}',
                   subject: e.title,
                 ))),
           ]),
@@ -422,7 +422,7 @@ class _NearPartners extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: KitCaps('Perto deste evento · em destaque'),
+        child: KitCaps('Perto deste evento, em destaque'),
       ),
       PartnerCarousel(
         partners: partners,

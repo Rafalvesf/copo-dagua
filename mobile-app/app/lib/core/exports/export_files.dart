@@ -49,7 +49,7 @@ pw.Widget _header(String title, String owner) => pw.Column(crossAxisAlignment: p
       pw.Text('À Nossa!', style: pw.TextStyle(color: _green, fontWeight: pw.FontWeight.bold, fontSize: 12)),
       pw.SizedBox(height: 4),
       pw.Text(title, style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
-      pw.Text('$owner · gerado a ${_d(DateTime.now())}', style: const pw.TextStyle(color: _muted, fontSize: 10)),
+      pw.Text('$owner, gerado a ${_d(DateTime.now())}', style: const pw.TextStyle(color: _muted, fontSize: 10)),
       pw.SizedBox(height: 16),
     ]);
 
@@ -195,7 +195,7 @@ Future<Uint8List> receiptsPdf(ReportData r, {bool receiptForPartner = false}) as
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(40),
       build: (c) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        _header('Comprovativo de pagamento', 'N.º ${p.bookingNumber} · ${(i + 1).toString().padLeft(2, '0')}'),
+        _header('Comprovativo de pagamento', 'N.º ${p.bookingNumber}, ${(i + 1).toString().padLeft(2, '0')}'),
         pw.Container(
           padding: const pw.EdgeInsets.all(16),
           decoration: pw.BoxDecoration(border: pw.Border.all(color: const PdfColor.fromInt(0xFFDDE5D3)), borderRadius: pw.BorderRadius.circular(10)),
@@ -204,7 +204,7 @@ Future<Uint8List> receiptsPdf(ReportData r, {bool receiptForPartner = false}) as
             row('Pago por', p.payer),
             row('Pago a', p.payee),
             row('Reserva', p.bookingNumber),
-            row('Descrição', [p.type, if (p.service.isNotEmpty) p.service].join(' · ')),
+            row('Descrição', [p.type, if (p.service.isNotEmpty) p.service].join(', ')),
             row('Meio de pagamento', p.provider.isEmpty ? 'Pagamento na app' : (p.provider == 'stripe' ? 'Stripe (cartão, MB WAY ou Multibanco)' : p.provider)),
             pw.Divider(color: const PdfColor.fromInt(0xFFDDE5D3)),
             // Valor do parceiro + comissão da À Nossa! = total pago.

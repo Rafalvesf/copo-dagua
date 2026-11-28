@@ -51,7 +51,7 @@ class ReviewsLeftSection extends ConsumerWidget {
     final list = ref.watch(reviewsLeftProvider(profileId)).value ?? const [];
     if (list.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ProfileSectionTitle('Avaliações que deixou · ${list.length}'),
+      ProfileSectionTitle('Avaliações que deixou (${list.length})'),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
         child: Column(children: [
@@ -94,7 +94,7 @@ class _Row extends ConsumerWidget {
                   '★ ${item.rating}',
                   if (p != null) p.primaryCategoryLabel,
                   '${_months[item.at.month - 1]} ${item.at.year}',
-                ].join(' · '),
+                ].join(', '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
