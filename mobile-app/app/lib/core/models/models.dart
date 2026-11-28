@@ -1501,13 +1501,18 @@ class CoupleBooking {
   bool get organizerChoosesMenus =>
       choiceMode != 'each' && (category == 'Restaurantes' || category == 'Catering');
 
+  /// Restaurantes (migração 246, pedido do Rafael, 2026-11-28): paga-se
+  /// logo, ao escolher os menus — nas primeiras 48 h devolve-se tudo;
+  /// depois, não. Prazo: 3 dias antes do evento.
+  bool get isRestaurant => category == 'Restaurantes';
+
   /// 191: sem sinal nesta categoria — o primeiro pagamento é o valor todo.
   bool get depositIsFull => amount > 0 && (depositAmount ?? 0) >= amount;
 
   /// Sem sinal (pagamento único): só se paga nos 6 dias antes do prazo,
   /// como o resto (migração 205). Com sinal, paga-se quando quiser.
   DateTime? get depositOpensAt =>
-      depositIsFull ? pendingDepositDueAt?.toLocal().subtract(const Duration(days: 6)) : null;
+      depositIsFull && !isRestaurant ? pendingDepositDueAt?.toLocal().subtract(const Duration(days: 6)) : null;
   bool get depositOpen => depositOpensAt == null || !DateTime.now().isBefore(depositOpensAt!);
 
   /// Prazo do sinal pendente (`payments.due_at`) — para os "Pagamentos
@@ -1529,7 +1534,7 @@ class CoupleBooking {
 
   /// O restante só se paga nos 6 dias antes do prazo (fica cativo até ao
   /// prazo, dentro dos 7 dias que a Stripe deixa) — migração 204.
-  DateTime? get finalPaymentOpensAt => finalPaymentDueAt?.subtract(const Duration(days: 6));
+  DateTime? get finalPaymentOpensAt => isRestaurant ? null : finalPaymentDueAt?.subtract(const Duration(days: 6));
   bool get finalPaymentOpen => finalPaymentOpensAt == null || !DateTime.now().isBefore(finalPaymentOpensAt!);
 
   const CoupleBooking({

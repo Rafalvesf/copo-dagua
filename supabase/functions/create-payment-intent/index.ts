@@ -109,7 +109,13 @@ Deno.serve(async (req) => {
       (payment.quote_requests as unknown as { total_amount?: number } | null)?.total_amount ?? 0,
   );
   const payInFull = payment.type === "deposit" && bookingTotal > 0 && Number(payment.amount) >= bookingTotal - 0.005;
-  if ((payment.type === "final_payment" || payInFull) && payment.due_at) {
+  // Restaurantes (246, 2026-11-28): paga-se logo, ao escolher os menus.
+  let restaurant = false;
+  if (payment.booking_id) {
+    const { data: r } = await supabase.rpc("booking_is_restaurant", { p_booking_id: payment.booking_id });
+    restaurant = r === true;
+  }
+  if (!restaurant && (payment.type === "final_payment" || payInFull) && payment.due_at) {
     const opensAt = new Date(payment.due_at as string).getTime() - 6 * 24 * 3600 * 1000;
     if (Date.now() < opensAt) {
       return json({ error: "not_open_yet", opens_at: new Date(opensAt).toISOString() }, 409);

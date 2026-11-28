@@ -51,6 +51,9 @@ Deno.serve(async (req) => {
   }
   const bookingId = typeof body.booking_id === "string" ? body.booking_id : null;
   if (!bookingId) return json({ error: "validation_error" }, 400);
+  // Restaurantes (migração 246): um convidado sai da reserva e devolve-se
+  // o que pagou nas últimas 48 h — `cancel_my_share()` grava quais.
+  const share = body.share === true;
 
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -65,18 +68,20 @@ Deno.serve(async (req) => {
   if (!booking) return json({ error: "not_found" }, 404);
 
   const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (booking.couple_id !== user.id && booking.partner_id !== user.id && isAdmin !== true) {
+  if (!share && booking.couple_id !== user.id && booking.partner_id !== user.id && isAdmin !== true) {
     return json({ error: "forbidden" }, 403);
   }
-  if (booking.status !== "cancelled_by_couple" && booking.status !== "cancelled_by_partner") {
+  if (!share && booking.status !== "cancelled_by_couple" && booking.status !== "cancelled_by_partner") {
     return json({ error: "invalid_state" }, 409);
   }
 
-  const { data: events } = await admin
+  let evq = admin
     .from("booking_events")
     .select("metadata, created_at")
     .eq("booking_id", bookingId)
-    .eq("event_type", booking.status)
+    .eq("event_type", share ? "guest_share_cancelled" : booking.status);
+  if (share) evq = evq.eq("actor_id", user.id);
+  const { data: events } = await evq
     .order("created_at", { ascending: false })
     .limit(1);
   const meta = (events?.[0]?.metadata as Record<string, unknown> | undefined) ?? {};
@@ -92,7 +97,12 @@ Deno.serve(async (req) => {
   // pagar) e o restante (`refund_final`, com 30+ dias de antecedência).
   // Cancelamentos antigos sem esses campos seguem a regra anterior.
   const hasSplit = "refund_deposit" in meta || "refund_final" in meta;
-  const payments = hasSplit
+  // Restaurantes (246): a lista exata do que se devolve (pago há 48 h ou menos).
+  const ids = Array.isArray(meta.refund_payment_ids) ? (meta.refund_payment_ids as string[]) : null;
+  if (share && !ids) return json({ refunded: [], skipped: "not_eligible" });
+  const payments = ids
+    ? (paidRows ?? []).filter((p) => ids.includes(p.id as string))
+    : hasSplit
     ? (paidRows ?? []).filter((p) => (p.type === "deposit" ? meta.refund_deposit === true : meta.refund_final === true))
     : refundRequired
       ? (paidRows ?? [])
@@ -224,7 +234,7 @@ Deno.serve(async (req) => {
     const owner = (priv as { private_owner?: string | null } | null)?.private_owner;
     await admin.from("notifications").insert({
       wedding_id: booking.wedding_id,
-      ...(owner ? { profile_id: owner } : {}),
+      ...(share ? { profile_id: user.id } : owner ? { profile_id: owner } : {}),
       type: "booking_refunded",
       title: released ? "Valor libertado" : "Reembolso enviado",
       body: (released

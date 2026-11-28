@@ -1045,6 +1045,17 @@ Muito semelhante ao painel do convidado (§6.4), com as mesmas peças.
   «Anfitrião»; não se apaga.
 - **Restaurantes não têm sinal** (191): paga-se tudo de uma vez — «Menus e o
   pagamento (300 €)», etiqueta «Por pagar» (nunca «Falta o sinal»).
+- **Restaurantes — pagar logo** (pedido do Rafael, 2026-11-28, migração
+  246): quem reserva escolhe o menu dele e de quem traz e **paga logo** a
+  sua parte (cada convite paga o seu; o organizador, por quem paga), até **3
+  dias antes**. Nas **primeiras 48 h** depois de pagar pode cancelar e
+  recebe tudo (fica cativo); depois, **não é devolvido**. A tarefa de
+  escolher e pagar aparece logo (não espera pelos 6 dias). Antes de pagar,
+  a nota «Podes cancelar nas primeiras 48 h e recebes tudo. Depois, o valor
+  não é devolvido.». O convidado que já pagou vê «A TUA RESERVA» com
+  «Sair» (contorno 36). Se o organizador cancelar a reserva, a parte dos
+  convidados volta-lhes sempre; no popup de cancelar fala-se do «que
+  pagaste», não do sinal.
 - **Ordem:** resumo → PARA FAZER → SUGESTÕES → (no dia e depois) FOTOS →
   PROGRAMA → NÚMEROS → RESERVAS (estado em etiqueta; «Falta o sinal» ou, nos
   restaurantes, «Por pagar») → CONVITE (código, «Partilhar», «Ver como

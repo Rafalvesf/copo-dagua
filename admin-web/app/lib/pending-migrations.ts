@@ -693,6 +693,20 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Nova função profile_event_photos: no perfil de quem publicou, as fotos aprovadas da galeria aparecem só a quem também esteve nesse evento (a mesma regra da galeria). Corre depois da 243.",
     check: { kind: "marker", id: "244" },
   },
+  {
+    file: "245_evento_como_vai_ser.sql",
+    date: "2026-11-27",
+    title: "Criar evento: «Como vai ser?»",
+    what: "Nova coluna events.event_format (comer fora, num espaço ou em casa), escolhida ao criar o evento. Corre depois da 244.",
+    check: { kind: "column", table: "events", column: "event_format" },
+  },
+  {
+    file: "246_restaurantes_pagar_logo.sql",
+    date: "2026-11-28",
+    title: "Restaurantes: pagar logo, 48 h para cancelar",
+    what: "Nos restaurantes paga-se ao escolher os menus (até 3 dias antes). Nas primeiras 48 h depois de pagar, quem cancela recebe tudo (fica cativo); depois, não é devolvido. Se o organizador cancelar, a parte dos convidados volta-lhes sempre. Nova função cancel_my_share para um convidado sair da reserva. Corre depois da 245.",
+    check: { kind: "marker", id: "246" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

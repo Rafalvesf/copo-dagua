@@ -861,7 +861,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           ]);
         }
         extras.add(const _SecureNote('Pagamento seguro pela Stripe, dentro da app.'));
-        if (a.isBooking && !a.isGuestShare) extras.add(_CancelNote(paymentId: a.paymentId, deposit: a.kind == 'deposit' && !_full));
+        if (a.isBooking) extras.add(_CancelNote(paymentId: a.paymentId, deposit: a.kind == 'deposit' && !_full));
       case _Step.card:
         button = _SheetButton(label: a.actionLabel ?? 'Pagar $_amountLabel', onTap: _cardMounted && _card.complete ? _payCard : null);
         extras.add(const _SecureNote('O número do cartão vai direto para a Stripe.'));
@@ -1225,6 +1225,18 @@ final _freeUntilProvider = FutureProvider.autoDispose.family<DateTime?, String>(
   }
 });
 
+/// Restaurantes (migração 246): 48 h para cancelar com tudo devolvido.
+final _restaurantProvider = FutureProvider.autoDispose.family<bool, String>((ref, paymentId) async {
+  try {
+    final p = await supabase.from('payments').select('booking_id').eq('id', paymentId).maybeSingle();
+    final bookingId = p?['booking_id'] as String?;
+    if (bookingId == null) return false;
+    return await supabase.rpc('booking_is_restaurant', params: {'p_booking_id': bookingId}) == true;
+  } catch (_) {
+    return false;
+  }
+});
+
 class _CancelNote extends ConsumerWidget {
   const _CancelNote({required this.paymentId, required this.deposit});
   final String paymentId;
@@ -1232,10 +1244,13 @@ class _CancelNote extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final until = ref.watch(_freeUntilProvider(paymentId)).value;
+    final restaurant = ref.watch(_restaurantProvider(paymentId)).value ?? false;
+    final until = restaurant ? null : ref.watch(_freeUntilProvider(paymentId)).value;
     final free = until != null && until.isAfter(DateTime.now());
     String two(int n) => n.toString().padLeft(2, '0');
-    final text = free
+    final text = restaurant
+        ? 'Podes cancelar nas primeiras 48 h e recebes tudo. Depois, o valor não é devolvido.'
+        : free
         ? 'Cancelamento grátis até ${two(until.day)}/${two(until.month)} às ${two(until.hour)}:${two(until.minute)}. '
             'Com cartão, Apple Pay ou Google Pay, o valor fica cativo e só é cobrado mais tarde.'
         : deposit

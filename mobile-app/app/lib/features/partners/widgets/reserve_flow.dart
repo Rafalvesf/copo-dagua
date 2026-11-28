@@ -209,6 +209,10 @@ class ReserveFlowSheet extends ConsumerStatefulWidget {
   final String? partnerImage;
   final ReserveKind kind;
 
+  /// Restaurantes (migração 246): paga-se logo, ao escolher os menus; 48 h
+  /// para cancelar com tudo devolvido.
+  final bool restaurant;
+
   /// `null` = reservar mesa (cada convidado escolhe o seu menu depois).
   final ServicePackage? package;
   final List<Event> events;
@@ -238,6 +242,7 @@ class ReserveFlowSheet extends ConsumerStatefulWidget {
     required this.partnerName,
     this.partnerImage,
     required this.kind,
+    this.restaurant = false,
     this.package,
     required this.events,
     this.extras = const [],
@@ -1374,6 +1379,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
     final f = _fee;
     final fee = f == null ? null : '+ taxa de serviço de ${_pct(f.effectivePct(total))} % + ${euros(kFixedFee)}';
     if (_each) return (euros(total), 'cada convite paga a sua parte', null);
+    if (_noDeposit && widget.restaurant) return (euros(total), 'pagas tudo ao escolher os menus, 48 h para cancelar', fee);
     if (_noDeposit) return (euros(total), 'sem sinal, pagas tudo de uma vez nos 6 dias antes do prazo', fee);
     return (euros(_deposit, cents: _deposit % 1 != 0), 'sinal de ${widget.depositPct.round()} %, total ${euros(total)}', fee);
   }
@@ -1541,9 +1547,11 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       title = 'Pedido enviado';
       final due = d?.subtract(const Duration(days: 3));
       text = _each
-          ? '$name aceita ou recusa e avisamos-te. Cada convite paga a sua parte${due != null ? ' até ${reserveShortDay(due).toLowerCase()}' : ''}.'
+          ? '$name aceita ou recusa e avisamos-te. Cada convite escolhe os menus e paga a sua parte${due != null ? ' até ${reserveShortDay(due).toLowerCase()}' : ''}${widget.restaurant ? '; nas primeiras 48 h depois de pagar pode cancelar e recebe tudo' : ''}.'
           : widget.package == null
               ? '$name aceita ou recusa e avisamos-te. Depois, cada convidado escolhe o seu menu na app.'
+              : _noDeposit && widget.restaurant
+                  ? '$name aceita ou recusa e avisamos-te. Depois escolhes os menus e pagas logo, até 3 dias antes. Nas primeiras 48 h depois de pagar podes cancelar e recebes tudo; depois, não é devolvido.'
               : _noDeposit
                   ? '$name aceita ou recusa e avisamos-te. Sem sinal: pagas tudo de uma vez, nos 6 dias antes do prazo.'
                   : '$name $responds. Sem o sinal, $name pode aceitar outro pedido para este dia: pagas em Reservas, até 30 dias antes do evento.';

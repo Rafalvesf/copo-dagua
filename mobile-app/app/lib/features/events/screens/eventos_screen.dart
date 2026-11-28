@@ -1015,7 +1015,7 @@ class _MyEventCard extends ConsumerWidget {
       if (b.pendingDepositPaymentId != null) {
         items.add((b.depositIsFull ? 'Pagar · ${b.partnerName}' : 'Pagar o sinal · ${b.partnerName}', b.pendingDepositDueAt, 'Pagar'));
       }
-      if (b.pendingFinalPaymentId != null && (_daysTo(b.finalPaymentDueAt) ?? 0) <= 6) {
+      if (b.pendingFinalPaymentId != null && (b.isRestaurant || (_daysTo(b.finalPaymentDueAt) ?? 0) <= 6)) {
         items.add(('Pagar o restante · ${b.partnerName}', b.finalPaymentDueAt, 'Pagar'));
       }
     }
@@ -1098,21 +1098,21 @@ class _InvitedEventCard extends ConsumerWidget {
     final stepsAsync = ref.watch(_guestStepsProvider(event.eventId));
     final steps = stepsAsync.value?.steps ?? const <(String, String, bool)>[];
     final next = steps.where((s) => !s.$3).firstOrNull;
-    // Mesas (cada um escolhe / cada um paga): escolher conta sempre; pagar
-    // a minha parte só nos 6 dias antes do prazo; vermelho nos últimos 3.
+    // Mesas (restaurantes): escolher e pagar a minha parte contam logo —
+    // paga-se ao escolher os menus (migração 246); vermelho nos últimos 3.
     final tables = ref.watch(myEventTablesProvider(event.eventId)).value ?? const <EventTable>[];
     final dues = <DateTime?>[
       for (final s in steps)
         if (!s.$3) null,
       for (final t in tables)
-        if (t.needsAction && ((t.eachChooses && !t.chose) || (_daysTo(t.choiceDeadline) ?? 0) <= 6)) t.choiceDeadline,
+        if (t.needsAction) t.choiceDeadline,
     ];
     final todo = dues.length;
     final tone = _toneForAll(dues, event.eventDate);
     // A tarefa da pílula: responder primeiro; depois as mesas (escolher e
     // pagar); depois o presente.
     final tableTodo = tables
-        .where((t) => t.needsAction && ((t.eachChooses && !t.chose) || (_daysTo(t.choiceDeadline) ?? 0) <= 6))
+        .where((t) => t.needsAction)
         .toList();
     final (String, String)? first = next?.$1 == 'rsvp'
         ? ('Diz se vais', 'Responder')

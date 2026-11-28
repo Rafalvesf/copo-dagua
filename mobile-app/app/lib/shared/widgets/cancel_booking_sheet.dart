@@ -64,6 +64,7 @@ Future<String?> showCoupleCancelSheet(
   required String subtitle,
   required BookingCancelState state,
   double? rest,
+  bool restaurant = false,
 }) {
   return showIslandSheet<String>(
     context: context,
@@ -75,6 +76,7 @@ Future<String?> showCoupleCancelSheet(
       who: partnerName,
       state: state,
       rest: rest,
+      restaurant: restaurant,
     ),
   );
 }
@@ -115,6 +117,10 @@ class _CancelSheet extends StatefulWidget {
   final double? rest;
   final VoidCallback? onTalkToTeam;
 
+  /// Restaurantes (246): paga-se tudo logo — fala-se do que foi pago, não
+  /// do sinal; os convidados que pagaram a parte deles recebem tudo.
+  final bool restaurant;
+
   /// «O QUE PODES FAZER» do parceiro (mockup «Cancelar reserva ·
   /// parceiro»): «Propor outro dia» e «Pedir alteração» antes de cancelar.
   final VoidCallback? onOtherDay;
@@ -129,6 +135,7 @@ class _CancelSheet extends StatefulWidget {
     required this.who,
     required this.state,
     this.rest,
+    this.restaurant = false,
     this.onTalkToTeam,
   });
 
@@ -170,6 +177,13 @@ class _CancelSheetState extends State<_CancelSheet> {
             ? 'O sinal ainda está cativo (até ${_when(until)}). Se cancelares, o cliente recebe os ${euros(paid, cents: true)} de volta.'
             : 'O cliente ainda não pagou nada. Se cancelares, a reserva fica sem efeito.';
       }
+    } else if (widget.restaurant && lose) {
+      alertTitle = 'Perdes o que pagaste (${euros(paid, cents: true)})';
+      alertBody = 'Pagaste há mais de 48 h: já é de ${widget.who}. Se cancelares, não é devolvido. '
+          'Os convidados que pagaram a parte deles recebem tudo de volta.';
+    } else if (widget.restaurant && paid > 0 && until != null) {
+      alertTitle = 'Ainda recebes tudo de volta';
+      alertBody = 'Pagaste há menos de 48 h. Se cancelares até ${_when(until)}, recebes tudo de volta.';
     } else if (lose) {
       alertTitle = 'Perdes o sinal de ${euros(paid, cents: true)}';
       alertBody = 'Pagaste o sinal há mais de 48 h: já é de ${widget.who}. Se cancelares, não é devolvido.';
@@ -187,11 +201,14 @@ class _CancelSheetState extends State<_CancelSheet> {
         : widget.partnerSide
             ? 'O cliente é avisado na conversa. Esta ação não pode ser desfeita.'
             : (paid > 0 && held && until != null)
-                ? 'Depois dessa hora, o sinal deixa de ser devolvido. Esta ação não pode ser desfeita.'
+                ? (widget.restaurant
+                    ? 'Depois dessa hora, o que pagaste deixa de ser devolvido. Esta ação não pode ser desfeita.'
+                    : 'Depois dessa hora, o sinal deixa de ser devolvido. Esta ação não pode ser desfeita.')
                 : '${widget.who} é avisado na conversa. Esta ação não pode ser desfeita.';
 
     final rows = <(String, String)>[
-      if (paid > 0) (widget.partnerSide ? 'Sinal pago pelo cliente' : 'Sinal pago', euros(paid, cents: true)),
+      if (paid > 0)
+        (widget.partnerSide ? 'Sinal pago pelo cliente' : (widget.restaurant ? 'Pago' : 'Sinal pago'), euros(paid, cents: true)),
       if (widget.partnerSide && paid > 0) ('Devolvido ao cliente', euros(paid, cents: true)),
       if (!widget.partnerSide && (widget.rest ?? 0) > 0) ('Resto (${euros(widget.rest!, cents: true)})', 'Já não pagas'),
     ];
@@ -327,7 +344,7 @@ class _CancelSheetState extends State<_CancelSheet> {
                   label: locked
                       ? 'Falar com a equipa'
                       : lose
-                          ? 'Cancelar e perder o sinal'
+                          ? (widget.restaurant ? 'Cancelar e perder o que pagaste' : 'Cancelar e perder o sinal')
                           : 'Cancelar reserva',
                   outlined: true,
                   onTap: locked
