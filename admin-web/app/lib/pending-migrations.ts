@@ -703,8 +703,8 @@ export const MIGRATIONS: PendingMigration[] = [
   {
     file: "246_restaurantes_pagar_logo.sql",
     date: "2026-11-28",
-    title: "Restaurantes: pagar logo, 48 h para cancelar",
-    what: "Nos restaurantes paga-se ao escolher os menus (até 3 dias antes). Nas primeiras 48 h depois de pagar, quem cancela recebe tudo (fica cativo); depois, não é devolvido. Se o organizador cancelar, a parte dos convidados volta-lhes sempre. Nova função cancel_my_share para um convidado sair da reserva. Corre depois da 245.",
+    title: "Sem sinal: depois de pagar não se cancela",
+    what: "Nas categorias sem sinal (restaurantes, bares, flores, bolos…), assim que há um pagamento feito, nem o organizador nem o parceiro conseguem cancelar a reserva (só a equipa) e o valor não é devolvido; o pagamento é cobrado logo, sem ficar cativo. Nos restaurantes paga-se ao escolher os menus. Corre depois da 245.",
     check: { kind: "marker", id: "246" },
   },
 ];

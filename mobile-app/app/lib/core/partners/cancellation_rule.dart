@@ -64,9 +64,9 @@ class CancellationRule {
   }
 
   /// Uma linha para mostrar aos clientes.
-  /// Restaurantes (migração 246): vale sempre a regra das 48 h.
-  String summary(String? slug) => slug == 'restaurants'
-      ? 'Pagas ao escolher os menus; 48 h para cancelar com tudo devolvido'
+  /// Sem sinal (migração 246): depois de pagar, já não se cancela.
+  String summary(String? slug) => _noDepositSlugs.contains(slug)
+      ? 'Pagas tudo de uma vez; depois de pagar, já não se cancela'
       : switch (kind) {
         CancellationKind.standard => 'Sinal devolvido nas 48 h após pagar; restante até 30 dias antes',
         CancellationKind.hours => 'Cancelamento grátis até ${hoursLabel(hours ?? 2)} antes',
@@ -106,3 +106,10 @@ final partnerCancellationProvider =
 
 /// Slug da primeira categoria a partir do rótulo (perfil do parceiro).
 String? slugForCategoryLabel(String? label) => categorySlugForLabel(label);
+
+/// Categorias sem sinal (migração 191, `partner_takes_deposit`).
+const _noDepositSlugs = {
+  'restaurants', 'bars_nightlife', 'flowers_decor', 'cake', 'invitations',
+  'rentals', 'photobooth_entertainment', 'experiences_tours', 'adventure_activities',
+  'games_escape', 'kids_entertainment', 'spa_wellness', 'transport',
+};

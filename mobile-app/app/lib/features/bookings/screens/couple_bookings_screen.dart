@@ -312,7 +312,7 @@ class _CoupleBookingRowState extends ConsumerState<_CoupleBookingRow> {
       subtitle: '${booking.partnerName} · ${d.day} ${months[d.month - 1]} ${d.year}',
       state: state,
       rest: deposit > 0 && booking.amount > deposit ? booking.amount - deposit : null,
-      restaurant: booking.isRestaurant,
+      onTalkToTeam: () => context.push('/support'),
     );
     if (reason == null || !mounted) return;
 

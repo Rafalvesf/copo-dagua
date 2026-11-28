@@ -34,15 +34,15 @@ cores, sombras ou tamanhos à mão quando já existe um.
 | Erro / recusado | `#C8553D` | `AppStatusColors.declined` |
 | Barra de progresso | `#A9C79A` (verde clarinho, pedido 2026-11-21) | `AppTheme.progress` |
 
-**Verde para os botões principais** (pedido 2026-11-28: «botões com
-4F6B4A», `AppTheme.action`), a seleção e as etiquetas (filtro ativo,
-contadores; e as barras de progresso, verde clarinho, §6). Os botões
-redondos (§2) e o «Continuar com Apple» ficam pretos.
+**Botões principais pretos** `#171713` (`AppTheme.action`; pedido
+2026-11-28 à noite: «muda para preto os botões principais novamente» —
+desfaz o verde da tarde). O verde fica para a seleção e as etiquetas
+(filtro ativo, contadores; e as barras de progresso, verde clarinho, §6).
 
 ## 2. Botões
 
-- **Principal:** fundo verde `#4F6B4A` (`AppTheme.action`), texto branco
-  (pedido 2026-11-28; antes era preto).
+- **Principal:** fundo preto `#171713` (`AppTheme.action`), texto branco
+  (pedido 2026-11-28: voltou ao preto).
 - **Secundário:** fundo branco, contorno preto 1,5 px, texto preto.
 - Sempre em **pílula** (`StadiumBorder`).
 - **Ao carregar, encolhem para 0,97** e voltam em 150 ms (ease-out), sem
@@ -1048,14 +1048,15 @@ Muito semelhante ao painel do convidado (§6.4), com as mesmas peças.
 - **Restaurantes — pagar logo** (pedido do Rafael, 2026-11-28, migração
   246): quem reserva escolhe o menu dele e de quem traz e **paga logo** a
   sua parte (cada convite paga o seu; o organizador, por quem paga), até **3
-  dias antes**. Nas **primeiras 48 h** depois de pagar pode cancelar e
-  recebe tudo (fica cativo); depois, **não é devolvido**. A tarefa de
-  escolher e pagar aparece logo (não espera pelos 6 dias). Antes de pagar,
-  a nota «Podes cancelar nas primeiras 48 h e recebes tudo. Depois, o valor
-  não é devolvido.». O convidado que já pagou vê «A TUA RESERVA» com
-  «Sair» (contorno 36). Se o organizador cancelar a reserva, a parte dos
-  convidados volta-lhes sempre; no popup de cancelar fala-se do «que
-  pagaste», não do sinal.
+  dias antes**. A tarefa de escolher e pagar aparece logo (não espera pelos
+  6 dias).
+- **Sem sinal, depois de pagar não se cancela** (pedido 2026-11-28; em
+  todas as categorias sem sinal — restaurantes, bares, flores, bolos…):
+  assim que alguém paga, nem o organizador nem o parceiro cancelam a
+  reserva (só a equipa) e o valor não é devolvido. Antes de pagar, a nota
+  «Depois de pagares, a reserva já não pode ser cancelada e o valor não é
+  devolvido.»; o popup de cancelar abre «Já não podes cancelar» com «Já
+  está pago», «Falar com a equipa» + «OK».
 - **Ordem:** resumo → PARA FAZER → SUGESTÕES → (no dia e depois) FOTOS →
   PROGRAMA → NÚMEROS → RESERVAS (estado em etiqueta; «Falta o sinal» ou, nos
   restaurantes, «Por pagar») → CONVITE (código, «Partilhar», «Ver como

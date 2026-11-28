@@ -4,9 +4,6 @@ import '../../../shared/widgets/page_kit.dart';
 import '../../../shared/widgets/v2_kit.dart' show V2Avatar, softCard;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'dart:async';
-import '../../../core/supabase/supabase_config.dart';
-import '../../../shared/widgets/island_sheet.dart';
-import '../../../shared/widgets/section_frame.dart' show FrameButton36;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -844,73 +841,3 @@ class GuestTablesAlerts extends ConsumerWidget {
   }
 }
 
-/// «A tua reserva» (restaurantes, migração 246, pedido do Rafael,
-/// 2026-11-28): o que já pagaste e «Sair». Nas primeiras 48 h depois de
-/// pagar recebes tudo de volta; depois, o que pagaste fica para o parceiro.
-class GuestPaidTables extends ConsumerWidget {
-  final String eventId;
-  const GuestPaidTables({super.key, required this.eventId});
-
-  Future<void> _leave(BuildContext context, WidgetRef ref, EventTable t) async {
-    final ok = await showIslandDialog<bool>(
-      context: context,
-      builder: (ctx) => IslandAlert(
-        title: const Text('Sair da reserva?'),
-        content: Text(
-          'Os teus menus e os de quem vem contigo saem da reserva em ${t.partnerName}. '
-          'Se pagaste há menos de 48 h, recebes tudo de volta; depois disso, o que pagaste não é devolvido.',
-          style: const TextStyle(fontSize: 14, height: 1.4, color: AppTheme.inkMuted),
-        ),
-        actions: [
-          PressScale(child: TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Sair'))),
-          PressScale(child: FilledButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Ficar'))),
-        ],
-      ),
-    );
-    if (ok != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final r = await supabase.rpc('cancel_my_share', params: {'p_booking_id': t.bookingId});
-      final ids = r is Map ? (r['refund_payment_ids'] as List? ?? const []) : const [];
-      if (ids.isNotEmpty) {
-        try {
-          await supabase.functions.invoke('refund-cancelled-booking', body: {'booking_id': t.bookingId, 'share': true});
-        } catch (_) {}
-      }
-      ref.invalidate(myEventTablesProvider(eventId));
-      messenger.showSnackBar(SnackBar(
-        content: Text(ids.isNotEmpty ? 'Saíste da reserva. Recebes tudo de volta.' : 'Saíste da reserva.'),
-      ));
-    } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('Não foi possível sair da reserva.')));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tables = ref.watch(myEventTablesProvider(eventId)).value ?? const <EventTable>[];
-    final paid = tables.where((t) => t.paid && t.eachPays && !t.iOrganize).toList();
-    if (paid.isEmpty) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const KitCaps('A tua reserva'),
-      for (final t in paid)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.partnerName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                Text('Pago · ${euros(t.myAmount ?? 0)} · 48 h para cancelar com devolução',
-                    maxLines: 2, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              ]),
-            ),
-            const SizedBox(width: 10),
-            FrameButton36('Sair', outlined: true, onTap: () => _leave(context, ref, t)),
-          ]),
-        ),
-    ]);
-  }
-}
