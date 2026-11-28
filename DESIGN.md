@@ -766,11 +766,12 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   3. **«Que dia?»**: calendário do mês; o dia escolhido num círculo verde;
      os dias em que o parceiro não pode (fecha, já reservado, menos de 7
      dias) riscados a `#CFCFCF`. Salta se o evento já tem dia.
-  4. **«Para que horas queres reservar?»**: a roda do iPhone com **todas as
-     horas, para qualquer parceiro** (pedido 2026-11-28); o horário habitual
-     vai só na nota. Quem recebe sinal tem **48 h para aceitar** a hora; nos
-     restaurantes (sem sinal) fica só marcada a hora que querem. Salta se o
-     evento já tem hora.
+  4. **«Para que horas queres reservar?»**: a roda do iPhone, **sempre só
+     com as horas em que o parceiro está aberto**, de 15 em 15 minutos
+     (pedido 2026-11-28). Salta se a hora do evento cabe no horário; se não,
+     abre com o aviso amarelo e pede outra. Na nota: com sinal, «Tem 48 h
+     para aceitar a hora.»; nos restaurantes, «Fica marcada para a hora que
+     escolheres.».
   5. As perguntas da categoria e os extras, só quando existem.
   6. **«Está certo?»**: a linha do parceiro, o valor 40 («sinal de 30 %,
      total …»), o dia com o calendário pequeno (faixa do mês `#8A8580`), a
@@ -1279,7 +1280,10 @@ Pranchetas «Fluxo novo» do canvas. Peças em `shared/widgets/flow_kit.dart`
   («Dia e hora» numa só pílula, que abre «Quando é?»: o calendário do mês e
   a roda «A QUE HORAS?», com «Só o dia» para quem ainda não sabe a hora;
   `showOnbDayTimeSheet`) e «Confirmar evento». **Ao reservar** (pedido
-  2026-11-28), a hora do evento já vem posta e o passo salta. Depois «Evento
+  2026-11-28), se o parceiro está aberto à hora do evento, a hora já vem
+  posta e o passo salta; se não, o passo «Para que horas queres reservar?»
+  abre com o aviso amarelo «O evento está marcado para as 21:00, mas X só
+  está aberto das 12:00 às 20:00. Escolhe outra hora.» Depois «Evento
   feito!» com «Convidar» (a
   página Convidar: por link ou a pessoas da app). O «Como vai ser?» fica em
   `events.event_format` (migração 245).
