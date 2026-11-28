@@ -776,12 +776,21 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   6. **«Está certo?»**: a linha do parceiro, o valor 40 («sinal de 30 %,
      total …»), o dia com o calendário pequeno (faixa do mês `#8A8580`), a
      hora e as pessoas com «Mudar» / «Editar» (pílulas brancas sem linha),
-     «QUEM PAGA» («Pagamos nós» / «Cada um paga o seu», verde a escolhida),
-     o método de pagamento e **«Desliza para pagar»** (preto). Sem sinal a
-     pagar (restaurantes, «Cada um paga o seu», orçamento): botão preto
-     «Pedir reserva» / «Pedir orçamento».
-  7. **«Pedido enviado e sinal pago»**: estrela a piscar o olho 120, resumo,
-     «Ver conversa» (contorno) + «OK».
+     «QUEM PAGA» («Pagamos nós» / «Cada um paga o seu», verde a escolhida)
+     e o botão preto **«Pedir reserva»** / «Pedir orçamento» com «Voltar»
+     cinzento por baixo.
+  7. **Pagar** (pedido 2026-11-28): o fluxo já acabou, por isso **sem
+     «Voltar»** — estrela contente 120, «Reserva feita» (sem sinal) ou
+     «Pedido enviado» (com sinal), a frase 14, o resumo (o pedido e «A pagar
+     agora» / «Sinal de 30 %»), o método de pagamento, **«Pagar · X €»**
+     (preto) e por baixo **«Pagar mais tarde»** em cinza claro `#A19D98`.
+     Fica cativo até o parceiro aceitar; se recusar, devolve-se. Sem nada a
+     pagar já («Cada um paga o seu», orçamento, mesas com menus por pessoa)
+     salta para o fim.
+  8. **«Pedido enviado e sinal pago»** / «Reserva feita e paga»: estrela a
+     piscar o olho 120, resumo, «Ver conversa» (contorno) + «OK».
+  **«Voltar» só nos passos antes do fim** (pedido 2026-11-28): no passo de
+  pagar e no fim já não aparece.
   **Escolher sem certinhos:** o escolhido fica branco com a linha de dentro
   2 `#8A8580` (cartões e mosaicos) ou verde (pílulas); tocar encolhe para
   0,97 em 150 ms. Botões principais pretos; o resto cinzento.

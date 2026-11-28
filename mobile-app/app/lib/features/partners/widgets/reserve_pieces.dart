@@ -160,7 +160,10 @@ class ReserveButton extends StatelessWidget {
 class ReserveGreyText extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
-  const ReserveGreyText(this.label, {super.key, this.onTap});
+
+  /// Cinza claro («Pagar mais tarde», pedido 2026-11-28).
+  final bool light;
+  const ReserveGreyText(this.label, {super.key, this.onTap, this.light = false});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -171,7 +174,7 @@ class ReserveGreyText extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.center,
-            child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+            child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: light ? const Color(0xFFA19D98) : AppTheme.inkMuted)),
           ),
         ),
       );
