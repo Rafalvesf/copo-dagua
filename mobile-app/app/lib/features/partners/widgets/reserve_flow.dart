@@ -13,6 +13,7 @@ import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/money.dart';
 import '../../../shared/widgets/address_picker.dart' show AddressField;
+import '../../../shared/widgets/alert_outline.dart' show AlertOutline, AlertTone;
 import '../../../shared/widgets/estrela.dart';
 import '../../../shared/widgets/island_sheet.dart' show IslandBackButton, IslandCloseButton, showIslandSheet;
 import '../../../shared/widgets/opening_hours.dart' show OpeningHours, partnerOpeningHoursProvider;
@@ -269,6 +270,10 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
   DateTime? _date;
   String? _time;
   String? _endTime;
+
+  /// A hora do evento quando o parceiro não está aberto a essa hora
+  /// (pedido 2026-11-28): o passo da hora abre com o aviso e pede outra.
+  String? _timeClash;
   DateTime? _dayPick;
   late DateTime _month;
   String? _wheelTime;
@@ -511,6 +516,13 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
   /// O próximo passo que falta (dia, hora, categoria, extras, «Está certo?»).
   void _goNext() {
     if (_date == null) return _push(_S.dia);
+    // A hora do evento só passa se o parceiro estiver aberto a essa hora;
+    // senão o passo da hora abre com o aviso (pedido 2026-11-28).
+    final t = _time;
+    if (_needsTime && t != null && !_fitsOpen(t)) {
+      _timeClash = t;
+      _time = null;
+    }
     if (_needsTime && _time == null) return _push(_S.hora);
     if (_hasDetails && !_visitedDetails) {
       _visitedDetails = true;
@@ -1047,6 +1059,15 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
     return (from, to);
   }
 
+  /// A hora cabe no horário do parceiro nesse dia? Sem horário, cabe.
+  bool _fitsOpen(String hhmm) {
+    final r = _openRange;
+    if (r == null) return true;
+    var t = _mins(hhmm);
+    if (t < r.$1 && t + 24 * 60 < r.$2) t += 24 * 60;
+    return t >= r.$1 && t <= r.$2 - 15;
+  }
+
   List<Widget> _horaStep() {
     final range = _openRange;
     final defaultHour = widget.kind == ReserveKind.mesa ? 20 : 14;
@@ -1091,6 +1112,16 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
     return [
       _partnerRow([_eventLabel, if (d != null) reserveLongDay(d)].join(', ')),
       _title('Para que horas queres reservar?'),
+      if (_timeClash != null && range != null)
+        AlertOutline(
+          tone: AlertTone.pending,
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Text(
+            'O evento está marcado para as $_timeClash, mas ${widget.partnerName} só está aberto das '
+            '${_hhmm(range.$1)} às ${_hhmm(range.$2)}. Escolhe outra hora.',
+            style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: AppTheme.ink),
+          ),
+        ),
       TimeWheels(
         key: ValueKey('hora-$d'),
         columns: [
@@ -1117,6 +1148,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
       _bottom('Escolher $chosen', () {
         setState(() {
           _time = chosen;
+          _timeClash = null;
           _endTime = withEnd ? _wheelEnd : _endTime;
         });
         if (!_creating) _saveToEvent(time: chosen);

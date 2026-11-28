@@ -18,7 +18,7 @@ import '../../../shared/hero_icons.dart';
 import '../../../shared/widgets/estrela.dart';
 import '../../../shared/widgets/flow_kit.dart';
 import '../../../shared/widgets/line_icon.dart';
-import '../../../shared/widgets/onb_kit.dart' show onbTypeIcons, showOnbDateSheet;
+import '../../../shared/widgets/onb_kit.dart' show onbTypeIcons, showOnbDayTimeSheet;
 import '../../../shared/widgets/onboarding_exit.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/snappy_tap.dart';
@@ -303,18 +303,24 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
 
   bool get _canCreate => _canGoDetails && _name.text.trim().isNotEmpty && _nameFieldError == null;
 
-  /// Só o dia (pedido 2026-11-28): a hora pede-se ao reservar um parceiro
-  /// (só as horas em que ele está aberto) ou no painel, em «A que horas».
-  Future<void> _pickDay() async {
+  /// O dia e a hora de uma vez (pedido 2026-11-28: a hora pede-se na
+  /// mesma; ao reservar, se o parceiro não estiver aberto a essa hora, a
+  /// reserva avisa e pede outra).
+  Future<void> _pickWhen() async {
     final now = DateTime.now();
-    final d = await showOnbDateSheet(
+    final r = await showOnbDayTimeSheet(
       context,
       initial: _date,
+      initialTime: _time,
       first: DateTime(now.year, now.month, now.day),
       last: DateTime(now.year + 5, 12, 31),
-      title: 'Que dia é?',
     );
-    if (d != null) setState(() => _date = d);
+    if (r != null) {
+      setState(() {
+        _date = r.$1;
+        _time = r.$2;
+      });
+    }
   }
 
   String _whenLabel() {
@@ -570,7 +576,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     );
   }
 
-  /// 2 · «Como se chama?»: o nome e o dia.
+  /// 2 · «Como se chama?»: o nome, o dia e a hora.
   Widget _detailsPage() => FlowPage(
         key: const ValueKey('details'),
         brand: 'Novo evento',
@@ -586,16 +592,13 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           ),
           const SizedBox(height: 16),
           FlowBlock(
-            label: 'Que dia?',
+            label: 'Quando?',
             child: _PickPill(
               icon: Hi.calendar,
-              label: _date == null ? 'Escolher o dia' : _whenLabel(),
-              onTap: _pickDay,
+              label: _date == null ? 'Dia e hora' : _whenLabel(),
+              onTap: _pickWhen,
             ),
           ),
-          const SizedBox(height: 10),
-          const Text('A hora escolhes ao reservar ou mais tarde, no painel.',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
         ]),
         title: 'Como se\nchama?',
         cta: FlowCta(label: 'Confirmar evento', loading: _saving, onPressed: _canCreate && !_saving ? _create : null),
