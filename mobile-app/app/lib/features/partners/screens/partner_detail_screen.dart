@@ -930,6 +930,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
       ),
     );
     if (outcome != null && outcome.openChat && mounted) await _openChat(event: outcome.event);
+    if (outcome != null && outcome.openBooking && mounted) context.push('/bookings');
   }
 
   /// «Reservar» com o pacote escolhido.
