@@ -437,13 +437,7 @@ class _SinglePermissionSheetState extends State<_SinglePermissionSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-            ),
-          ),
+          const SizedBox.shrink(),
           const SizedBox(height: 18),
           Center(
             child: Container(

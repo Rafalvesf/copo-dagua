@@ -512,13 +512,7 @@ class OnbSheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(
-          child: Container(
-            width: 40,
-            height: 5,
-            decoration: BoxDecoration(color: const Color(0xFFD8D3C9), borderRadius: BorderRadius.circular(3)),
-          ),
-        ),
+        const SizedBox.shrink(),
         const SizedBox(height: 14),
         Row(children: [
           Expanded(child: Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink))),

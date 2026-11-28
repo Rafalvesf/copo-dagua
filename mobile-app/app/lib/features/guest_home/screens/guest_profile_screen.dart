@@ -726,13 +726,7 @@ class _CompanionFormState extends State<_CompanionForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-            ),
-          ),
+          const SizedBox.shrink(),
           const SizedBox(height: 16),
           Text(widget.existing == null ? 'Novo acompanhante' : 'Acompanhante',
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),

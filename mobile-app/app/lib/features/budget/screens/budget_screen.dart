@@ -865,16 +865,7 @@ class _CategorySheet extends ConsumerWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppTheme.borderMuted,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
+            const SizedBox.shrink(),
             const SizedBox(height: 16),
             Text(live.name, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 14),

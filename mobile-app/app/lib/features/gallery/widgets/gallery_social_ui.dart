@@ -762,11 +762,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-            ),
+            const SizedBox.shrink(),
             const SizedBox(height: 12),
             const Text('Comentários', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFontSize.lg)),
             const Divider(height: 24, color: AppTheme.borderMuted),
@@ -953,13 +949,7 @@ class _MemberSheet extends ConsumerWidget {
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
                 children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
+                  const SizedBox.shrink(),
                   const SizedBox(height: 20),
                   Row(
                     children: [

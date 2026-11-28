@@ -708,14 +708,7 @@ class _FavoritesSheet extends ConsumerWidget {
             child: Column(
               children: [
                 const SizedBox(height: 10),
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.borderMuted,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                ),
+                const SizedBox.shrink(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: Row(
@@ -843,13 +836,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
+            const SizedBox.shrink(),
             const SizedBox(height: 14),
             Text('Filtros', style: Theme.of(context).textTheme.titleLarge),
           ]),
@@ -978,9 +965,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              Center(
-                child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2))),
-              ),
+              const SizedBox.shrink(),
               const SizedBox(height: 14),
               const Text('Onde procurar parceiros?', style: TextStyle(fontSize: AppFontSize.h3, fontWeight: FontWeight.w700, color: AppTheme.ink)),
               const SizedBox(height: 8),

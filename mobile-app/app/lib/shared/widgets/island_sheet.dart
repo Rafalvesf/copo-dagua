@@ -457,13 +457,7 @@ class IslandAlert extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
+            const SizedBox.shrink(),
             if (title != null) ...[
               const SizedBox(height: 16),
               DefaultTextStyle(
@@ -547,13 +541,7 @@ class IslandMenuButton<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: AppTheme.borderMuted, borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
+            const SizedBox.shrink(),
             const SizedBox(height: 16),
             DecoratedBox(
               decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
