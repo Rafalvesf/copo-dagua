@@ -788,10 +788,10 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
      pagar já («Cada um paga o seu», orçamento, mesas com menus por pessoa)
      salta para o fim.
   8. **«Pedido enviado e sinal pago»** / «Reserva feita e paga»: estrela a
-     piscar o olho 120, resumo, «Ver conversa» (contorno) + «OK».
-     **Sem nada a pagar** (pedido 2026-11-28): «Reserva feita», estrela
-     contente 120, a frase e o resumo, só **«Ver reserva»** (contorno, abre
-     as Reservas) + **«OK!»** (preto).
+     piscar o olho 120 e o resumo; **sem nada a pagar**, «Reserva feita» com
+     a estrela contente. Em todos (pedido 2026-11-28) só **«Ver reserva»**
+     (contorno, abre as Reservas) + **«OK!»** (preto); no pedido de
+     orçamento, «Ver conversa» + «OK».
   **«Voltar» só nos passos antes do fim** (pedido 2026-11-28): no passo de
   pagar e no fim já não aparece.
   **Escolher sem certinhos:** o escolhido fica branco com a linha de dentro

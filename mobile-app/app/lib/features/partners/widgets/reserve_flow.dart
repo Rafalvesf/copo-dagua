@@ -1594,7 +1594,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
           if (_paid && rest > 0 && restDue != null)
             _row('Falta pagar até ${restDue.day} ${_months[restDue.month - 1]}', euros(rest), big: false),
         ]),
-      if (!_paid && !widget.quote)
+      if (!widget.quote)
         Row(children: [
           Expanded(child: ReserveButton('Ver reserva', outlined: true, onTap: () => Navigator.of(context).pop(ReserveOutcome(_event!, openBooking: true)))),
           const SizedBox(width: 8),
