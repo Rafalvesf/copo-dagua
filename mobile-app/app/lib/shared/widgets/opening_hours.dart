@@ -104,9 +104,9 @@ Future<void> saveMyOpeningHours(OpeningHours hours) async {
   await supabase.from('partner_profiles').update({'opening_hours': hours.isEmpty ? null : hours.toJson()}).eq('id', me);
 }
 
-/// Horas de 30 em 30 minutos para a roda.
+/// Horas de 15 em 15 minutos para a roda (2026-11-28).
 final List<String> _hourOptions = [
-  for (var m = 0; m < 24 * 60; m += 30) '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}',
+  for (var m = 0; m < 24 * 60; m += 15) '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}',
 ];
 
 /// Editor do horário (mockup «Onboarding · Horário»): uma linha por dia com

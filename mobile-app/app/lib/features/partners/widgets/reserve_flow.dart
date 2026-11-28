@@ -177,8 +177,10 @@ int _mins(String hhmm) {
 
 String _hhmm(int m) => '${((m ~/ 60) % 24).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
 
+/// De 15 em 15 minutos (pedido 2026-11-28).
 List<String> _times(int fromHour, int toHour) => [
-      for (var h = fromHour; h <= toHour; h++) ...['${(h % 24).toString().padLeft(2, '0')}:00', '${(h % 24).toString().padLeft(2, '0')}:30'],
+      for (var h = fromHour; h <= toHour; h++)
+        for (final m in const ['00', '15', '30', '45']) '${(h % 24).toString().padLeft(2, '0')}:$m',
     ];
 
 String _pct(double p) => (p % 1 == 0 ? p.toStringAsFixed(0) : p.toStringAsFixed(1)).replaceAll('.', ',');
