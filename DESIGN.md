@@ -765,16 +765,21 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   `ScrollAwareBackButton(rotate: false)` / `KitPage(rotateBack: false)`),
   que também não têm o desvanecer branco em cima e em baixo nem o degradê
   para branco no fundo (fundo liso `#F2F2F2`).
-- **Perfil do parceiro** por baixo da foto (pedido 2026-11-22, mockup
-  «Perfil do parceiro · a página toda», **B**): **sem caixa branca** — as
-  **conquistas** por cima (pílulas e discos brancos, §6; sem nenhuma,
-  nada), o **logótipo 76** e os três números em colunas (nota, seguidores,
-  eventos: 20 negrito + 12), o nome 20 com o visto verde (**sem preço** ao
-  lado: já está na barra de baixo), «categoria · zona» 13, anos de
-  experiência 13 e, à direita, **o mesmo destaque do rodapé do cartão**
-  (`PartnerHighlight`: amigos que seguem · N eventos na À Nossa! ·
-  «Responde em ~1 h» · «Desloca-se até X km» / «Todo o país»), descrição justificada com «Ler
-  mais», etiquetas e «Seguir» + «Mensagem» com contorno.
+- **Perfil do parceiro** por baixo da foto (pedido 2026-11-30, à maneira
+  da página do organizador do Shotgun; antes mockup «a página toda», B):
+  **sem caixa branca** — as **conquistas** por cima (sem nenhuma, nada); o
+  **logótipo quadrado 76** (cantos 22, linha fina) ao lado do **nome 20**
+  com o visto verde e «@, categoria, zona» 13; a linha da **nota** («★ 4,9
+  (32 avaliações), 120 seguidores, 8 eventos» 14); anos de experiência 13 e,
+  à direita, o `PartnerHighlight`; a descrição justificada com «Ler mais»;
+  as etiquetas pretas; os **links** — o site e o **Instagram** em pílulas
+  36 com contorno e a seta ↗, que **abrem sempre fora da app** (nunca uma
+  página web dentro da app, só a sessão da Google); **«Seguir» preto +
+  «Mensagem» com contorno** 52. Mais abaixo, **«EVENTOS QUE VÊM AÍ (N)»** e
+  **«JÁ ESTEVE EM (N)»** (eventos públicos com reserva confirmada ou
+  concluída: capa 64 com cantos 16, nome 16, data 13 e a seta;
+  `PartnerPublicEvents`, migração 247; sem eventos, não aparecem) e «Na À
+  Nossa! desde 2026» 13.
 - **A página do parceiro toda sem caixas brancas** (B): pacotes, «Quanto
   pode custar», «Onde fica» e avaliações direto no fundo, com linhas finas
   `#E3E3E3` entre as linhas dos pacotes. Só a barra fixa de reserva fica
