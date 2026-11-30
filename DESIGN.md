@@ -360,9 +360,13 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   a puxar para a direita (`showSettingsPanel` / `SettingsPushOut`,
   `account_settings_screen.dart`). «Partilhar
   perfil» com contorno.
-- **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30). Em
-  cima a **pesquisa** e, por baixo, a fila de **filtros** em pílulas 38 a
-  deslizar: «Zona ▾», «Por tipo ▾», «Por data ▾» (seta minimalista; cada um
+- **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30, à
+  maneira do Shotgun). Em cima a **localização** (pílula 44 branca com a
+  linha preta 1,5, pino, «Todas as zonas» ou a zona e a seta; verde quando
+  há zona; abre o popup das zonas) e a **saudação** 22 negrito («Bom dia /
+  Boa tarde / Boa noite, Nome», sem emoji); depois a **pesquisa** e, por
+  baixo, a fila de **filtros** em pílulas 38 a deslizar: «Por tipo ▾», «Por
+  data ▾» (seta minimalista; cada um
   abre um popup com «Todas…» e as opções, a escolhida com o visto verde) e
   «Grátis» (liga e desliga); o escolhido **verde** com o nome da escolha.
   Depois o **destaque**: foto **240** com cantos 22, o dia e a entrada em

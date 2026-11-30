@@ -302,11 +302,49 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     ];
 
     final content = mine ? mineContent : <Widget>[
-      // Pesquisa e filtros em cima (pedido 2026-11-30): zona, tipo e data
-      // abrem um popup (seta minimalista); «Grátis» liga e desliga. O
-      // escolhido fica verde.
+      // Em cima a localização (pílula 44 com a linha preta, como nos
+      // Parceiros) e a saudação, depois a pesquisa e os filtros (pedido
+      // 2026-11-30, à maneira do Shotgun).
       Padding(
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: SnappyTap(
+            onTap: () => _pick('Zona', 'Todas as zonas', zones, _zone, (v) => setState(() => _zone = v)),
+            child: Container(
+              height: 44,
+              constraints: const BoxConstraints(maxWidth: 220),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: _zone != null ? AppTheme.accentOliveDark : Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: _zone != null ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Hi.mapPin, size: 16, color: _zone != null ? Colors.white : AppTheme.ink),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(_zone ?? 'Todas as zonas',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _zone != null ? Colors.white : AppTheme.ink)),
+                ),
+                const SizedBox(width: 2),
+                Icon(Hi.chevronDown, size: 14, color: _zone != null ? Colors.white : AppTheme.ink),
+              ]),
+            ),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
+        child: Text(_greeting(ref.watch(authControllerProvider.select((s) => s.profile?.fullName))),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
         child: SearchPill(controller: _search, hint: 'Procurar por nome ou zona'),
       ),
       const SizedBox(height: 12),
@@ -315,12 +353,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
         child: Row(children: [
-          _DropPill(
-            label: _zone ?? 'Zona',
-            on: _zone != null,
-            onTap: () => _pick('Zona', 'Todas as zonas', zones, _zone, (v) => setState(() => _zone = v)),
-          ),
-          const SizedBox(width: 8),
           _DropPill(
             label: _kind ?? 'Por tipo',
             on: _kind != null,
@@ -713,6 +745,15 @@ class _CelebrateCard extends StatelessWidget {
         const SizedBox(width: 10),
         _tile(context, Hi.plus, 'Outro', EventType.other),
       ]);
+}
+
+/// «Bom dia / Boa tarde / Boa noite, Nome» no topo do Explorar (pedido
+/// 2026-11-30); sem emoji (§8).
+String _greeting(String? fullName) {
+  final h = DateTime.now().hour;
+  final hello = h >= 6 && h < 13 ? 'Bom dia' : (h >= 13 && h < 20 ? 'Boa tarde' : 'Boa noite');
+  final first = (fullName ?? '').trim().split(RegExp(r'\s+')).first;
+  return first.isEmpty ? hello : '$hello, $first';
 }
 
 /// Filtro do Explorar (pedido 2026-11-30): pílula 38 com a seta
