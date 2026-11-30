@@ -1,3 +1,4 @@
+import '../../profile/screens/account_settings_screen.dart' show showSettingsPanel;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import '../../payments/payment_due_prompt.dart';
 import 'package:flutter/material.dart';
@@ -131,7 +132,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           children: [
                             Expanded(child: _MyHandle(profileId: profile.id)),
                             const SizedBox(width: 10),
-                            _RoundIcon(icon: const Icon(Hi.cog6Tooth, size: 20, color: Colors.white), tip: 'Definições', onTap: () => context.push('/conta')),
+                            _RoundIcon(icon: const Icon(Hi.bars3, size: 20, color: Colors.white), tip: 'Definições', onTap: () => showSettingsPanel(context)),
                           ],
                         ),
                         ),
