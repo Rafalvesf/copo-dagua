@@ -131,7 +131,7 @@ class _QrScanBoxState extends State<QrScanBox> with WidgetsBindingObserver, Sing
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999), border: Border.all(color: AppTheme.line)),
                   child: const Text('À procura de um QR…',
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 ),

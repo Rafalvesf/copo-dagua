@@ -320,7 +320,7 @@ class _Group extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
         child: Column(children: [
           for (final (i, c) in children.indexed)
             Container(
@@ -403,7 +403,7 @@ class _Pill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? AppTheme.accentOliveDark : AppTheme.background,
+            color: on ? AppTheme.accentOliveDark : AppTheme.inset,
             borderRadius: BorderRadius.circular(19),
           ),
           child: Text(label,

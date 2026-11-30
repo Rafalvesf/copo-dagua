@@ -741,7 +741,7 @@ class _ProSection extends ConsumerWidget {
         meta: pro.interval == 'gift' ? 'Oferta da À Nossa!.' : pro.hasSubscription ? 'Depois $price, até cancelares.' : 'Não é renovado.',
         children: [
           if (saving != null)
-            NumberCard(label: 'Poupaste este mês', number: euros(saving), unit: 'na taxa de serviço', color: AppTheme.background),
+            NumberCard(label: 'Poupaste este mês', number: euros(saving), unit: 'na taxa de serviço', color: AppTheme.inset),
           PillButton('Gerir subscrição', outlined: true, height: 44, onPressed: open),
         ],
       );

@@ -942,7 +942,7 @@ class _CardBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: AppTheme.line)),
         alignment: Alignment.centerLeft,
         child: SizedBox(height: 24, width: double.infinity, child: child),
       );
@@ -956,7 +956,7 @@ class _WhiteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: padding,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
         child: child,
       );
 }
@@ -1070,7 +1070,7 @@ class _MethodRow extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(12)),
               alignment: Alignment.center,
               child: LineIcon(_paths[method]!, size: 20, color: AppTheme.ink),
             ),

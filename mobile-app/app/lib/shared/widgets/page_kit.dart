@@ -430,7 +430,7 @@ class KitSummary extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         // O resumo do topo é o destaque da página: caixa branca com o
         // contorno preto 1,5 (2026-11-21).
-        decoration: ShapeDecoration(color: Colors.white, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22))),
+        decoration: ShapeDecoration(color: Colors.white, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: AppTheme.line))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(kicker.toUpperCase(),
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppTheme.inkMuted)),
@@ -516,7 +516,8 @@ class KitSection extends StatelessWidget {
       );
 }
 
-/// Filtro em pílula 38 (verde quando escolhido) com contador 20.
+/// Filtro em pílula 38 com contador 20: branca com a linha preta 1,5 e,
+/// escolhida, verde com o texto branco (pedido 2026-11-30).
 class KitPill extends StatelessWidget {
   final String label;
   final bool selected;
@@ -537,6 +538,7 @@ class KitPill extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? AppTheme.accentOliveDark : Colors.white,
               borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: selected ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(label,
@@ -723,14 +725,14 @@ class KitTag extends StatelessWidget {
       _ => null,
     };
     final bg = switch (kind) {
-      KitTagKind.green => const Color(0xFFE6EDE1),
-      // Etiqueta neutra: #E6E6E6 (DESIGN.md §1), visível no fundo da página.
-      KitTagKind.neutral => const Color(0xFFE6E6E6),
+      // Etiquetas pretas com o texto branco (regra do Rafael, 2026-11-30).
+      KitTagKind.green => AppTheme.ink,
+      KitTagKind.neutral => AppTheme.ink,
       _ => Colors.white,
     };
     final fg = switch (kind) {
-      KitTagKind.green => const Color(0xFF3F7A4F),
-      KitTagKind.neutral => const Color(0xFF3A3733),
+      KitTagKind.green => Colors.white,
+      KitTagKind.neutral => Colors.white,
       _ => AppTheme.ink,
     };
     return Container(

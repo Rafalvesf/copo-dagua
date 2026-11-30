@@ -22,9 +22,11 @@ const softShadow = [
 
 /// Cartão branco com a sombra suave (DESIGN.md §5). A linha preta 1,5 é só
 /// para o destaque do painel do convidado (2026-11-21).
+/// No fundo branco (2026-11-30) leva também a linha fina `#E3E3E3`.
 BoxDecoration softCard({double radius = 22, Color color = Colors.white}) => BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(radius),
+      border: color == Colors.white ? Border.all(color: const Color(0xFFE3E3E3)) : null,
       boxShadow: softShadow,
     );
 

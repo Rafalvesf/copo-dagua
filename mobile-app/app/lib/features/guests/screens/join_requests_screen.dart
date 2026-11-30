@@ -169,7 +169,7 @@ class _RequestProfile extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(top: 20),
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Center(child: V2Avatar(r.name, size: 76, imageUrl: p?.avatarUrl)),
         const SizedBox(height: 8),
@@ -231,7 +231,7 @@ class _RequestProfile extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(
-                  color: category == c ? AppTheme.accentOliveDark : AppTheme.background,
+                  color: category == c ? AppTheme.accentOliveDark : AppTheme.inset,
                   shape: const StadiumBorder(),
                 ),
                 child: Text(c,

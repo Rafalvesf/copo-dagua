@@ -217,7 +217,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppTheme.line)),
                   child: Row(children: [
                     Expanded(
                       child: Text(event.guestCode!,
@@ -387,7 +387,7 @@ class _SendSheet extends StatelessWidget {
           const KitCaps('Mensagem', top: 20),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(18)),
             child: Text(text, style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.ink)),
           ),
           const KitCaps('Enviar por', top: 20),

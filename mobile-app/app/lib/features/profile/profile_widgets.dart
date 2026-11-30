@@ -385,7 +385,7 @@ class _FollowingSectionState extends ConsumerState<FollowingSection> {
           padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
             child: Column(children: [
               for (var i = 0; i < shown.length; i++)
                 Container(

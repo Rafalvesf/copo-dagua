@@ -503,7 +503,7 @@ class FlowChoiceCard extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: selected ? Colors.white.withValues(alpha: 0.15) : AppTheme.background,
+              color: selected ? Colors.white.withValues(alpha: 0.15) : AppTheme.inset,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,

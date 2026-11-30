@@ -18,26 +18,29 @@ cores, sombras ou tamanhos à mão quando já existe um.
 
 | Uso | Cor | Token |
 |---|---|---|
-| Fundo de **todas** as páginas | `#F2F2F2` (cinzento claro **neutro**, liso, sem degradê — pedido 2026-11-21: «um cinzento não esverdeado»); exceção: os ecrãs dos fluxos novos têm fundos suaves de cor (§6.9) | `AppTheme.background`, `AppBackground.*`, `FlowTint` |
-| Cartões, barras, popups | `#FFFFFF` | — |
+| Fundo de **todas** as páginas | **`#FFFFFF` branco** (regra do Rafael, 2026-11-30; antes `#F2F2F2`) | `AppTheme.background`, `AppBackground.*`, `FlowTint` |
+| Caixas cinzentas dentro de páginas e popups (grupos, rodas, quadrado do QR, resumos dos popups) | `#F2F2F2` | `AppTheme.inset` |
+| Cartões, barras, popups | `#FFFFFF` **com a linha fina `#E3E3E3`** (no fundo branco, sem ela não se veem — 2026-11-30); destaques com a linha preta 1,5 | `softCard`, `AppTheme.line` |
 | Linha entre **secções diferentes** | `#CFCFCF`, **2 px** | `AppTheme.sectionLine` |
 | Linha entre elementos **da mesma secção** (linhas de uma lista) | `#E3E3E3`, 1 px | `AppTheme.line` |
 | Texto principal | `#171713` | `AppTheme.ink` |
 | Texto secundário / ícones inativos | `#57534E` | `AppTheme.inkMuted` |
 | Verde da marca | `#4F6B4A` | `AppTheme.accentOliveDark` |
-| Verde claro (etiquetas "sucesso", "Responde em ~1 h") | fundo `#E6EDE1`, texto `#3F7A4F` | — |
+| Etiquetas (todas, também «sucesso» e por cima das fotos) | **fundo preto `#171713`, texto branco** (regra 2026-11-30; antes verde claro / `#E6E6E6`) | `KitTag`, `InfoTag`, `PhotoPill`, `StatusPill` |
 | Alerta pendente (linha) | `#F2A01B` | `AlertTone.pending` |
 | Alerta urgente (linha) | `#C8553D` | `AlertTone.urgent` |
 | Alerta de convite (linha) | `#4F6B4A` | `AlertTone.invite` |
-| Etiqueta neutra / quadrado de ícone | fundo `#E6E6E6`, texto `#3A3733` | — |
+| Quadrado de ícone | fundo `#E6E6E6`, ícone `#3A3733` | — |
 | Pílula ativa da navbar | `#EBEBEB` | — |
 | Erro / recusado | `#C8553D` | `AppStatusColors.declined` |
 | Barra de progresso | `#A9C79A` (verde clarinho, pedido 2026-11-21) | `AppTheme.progress` |
 
 **Botões principais pretos** `#171713` (`AppTheme.action`; pedido
 2026-11-28 à noite: «muda para preto os botões principais novamente» —
-desfaz o verde da tarde). O verde fica para a seleção e as etiquetas
-(filtro ativo, contadores; e as barras de progresso, verde clarinho, §6).
+desfaz o verde da tarde). **Fundo branco, pílulas pretas com o texto
+branco** (regra 2026-11-30): etiquetas pretas; filtros brancos com a linha
+preta 1,5 e o escolhido **verde** `#4F6B4A`. O verde fica para o visto de verificado, a
+escolha nos popups e as barras de progresso (verde clarinho, §6).
 
 ## 2. Botões
 
@@ -246,8 +249,10 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
 - **Pesquisa:** pílula branca 48, sem sombra, lupa de traço `#57534E` 18,
   texto 15.
 - **Filtros/categorias:** pílula 38, cantos 19, texto 14 negrito. Ativo:
-  verde `#4F6B4A` + texto branco. Inativo: branco, **sem contorno**.
-  Contador dentro: círculo 20 (preto no inativo, branco no ativo).
+  **verde `#4F6B4A` + texto branco**; inativo: **branco com a linha preta
+  1,5** (pedido 2026-11-30). As categorias dos Parceiros continuam pretas
+  quando escolhidas (abaixo). Contador dentro: círculo
+  20 (preto no inativo, branco no ativo).
   **Exceção — Descobrir** (pedido 2026-11-25): «Todos / Hoje / Este mês»
   e, por baixo, «Pago / Grátis» têm a **altura da pesquisa (48, cantos
   24)** e **dividem a largura da pesquisa** pelas pílulas da mesma linha.
@@ -265,8 +270,9 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   crianças (0–17 anos), distância de deslocação (5–500 km) e anos de
   experiência (0–60) — pílula 52 com o rótulo, o valor e a seta; abre a
   roda.
-- **Etiquetas:** pílula, interior 10×5, 12 negrito, **sem contorno**; a
-  neutra é `#E6E6E6` com texto `#3A3733` (nunca a cor do fundo da página).
+- **Etiquetas:** pílula, interior 10×5, 12 negrito, **sem contorno**,
+  **sempre pretas `#171713` com o texto branco** (regra 2026-11-30) — em
+  cima das fotos, nos cartões, nas listas e nos perfis.
 - **Fotos de perfil:** redondas, **planas** (sem aro nem sombra) — `V2Avatar`
   (`flat` é o padrão). **Sem foto:** iniciais **brancas** numa **cor forte**
   fixa por nome (`#4F6B4A`, `#8A4B3C`, `#3E5A7A`, `#6B5A2E`, `#6A4A6E`,

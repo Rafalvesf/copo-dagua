@@ -57,7 +57,7 @@ class TicketPassCard extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppTheme.line)),
               child: const Icon(Hi.qrCode, size: 40, color: AppTheme.ink),
             ),
             const SizedBox(width: 14),

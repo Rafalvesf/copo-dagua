@@ -237,7 +237,7 @@ class OpeningHoursEditor extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: fill == Colors.white ? AppTheme.background : Colors.white,
+                      color: fill == Colors.white ? AppTheme.inset : Colors.white,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Text('${value.days[d]!.$1} – ${value.days[d]!.$2}',
@@ -366,7 +366,7 @@ Future<void> showOpeningHoursSheet(BuildContext context, OpeningHours h) {
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               for (var d = 1; d <= 7; d++)
                 Container(

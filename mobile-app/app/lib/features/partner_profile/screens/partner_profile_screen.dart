@@ -432,7 +432,7 @@ class _MyLinkCard extends StatelessWidget {
       Row(children: [
         Container(
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppTheme.line)),
           child: QrImageView(data: link, size: 64, padding: EdgeInsets.zero, semanticsLabel: 'QR da tua página'),
         ),
         const SizedBox(width: 12),

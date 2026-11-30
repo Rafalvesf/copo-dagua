@@ -315,7 +315,7 @@ class _DeliveryAddressCardState extends ConsumerState<_DeliveryAddressCard> {
           hint: 'Rua, número, código postal, localidade',
           pickerTitle: 'Morada para os presentes',
           fullAddress: true,
-          fill: AppTheme.background,
+          fill: AppTheme.inset,
         ),
         const SizedBox(height: 4),
         Align(

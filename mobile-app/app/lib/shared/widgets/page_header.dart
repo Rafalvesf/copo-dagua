@@ -165,17 +165,17 @@ class StatusPill extends StatelessWidget {
     // Cores pastel (ex: `colorForTagLabel`) como texto ficavam quase
     // invisíveis sobre o cartão — nesse caso a cor passa a ser o fundo
     // e o texto fica escuro.
-    final light = color.computeLuminance() > 0.5;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: light ? color : color.withValues(alpha: 0.18),
+        // Pretas com o texto branco (regra 2026-11-30).
+        color: AppTheme.ink,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: light ? AppTheme.inkMuted : color,
+          color: Colors.white,
           fontSize: AppFontSize.xs,
           fontWeight: FontWeight.w700,
         ),

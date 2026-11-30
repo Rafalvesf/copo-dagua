@@ -67,7 +67,7 @@ class _TimeWheelsState extends State<TimeWheels> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-      decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
       child: Column(children: [
         Row(children: [
           for (final c in widget.columns)
@@ -85,7 +85,7 @@ class _TimeWheelsState extends State<TimeWheels> {
             Center(
               child: Container(
                 height: _item,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppTheme.line)),
               ),
             ),
             Row(children: [

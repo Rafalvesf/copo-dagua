@@ -53,7 +53,7 @@ class InviteBenefitsCard extends ConsumerWidget {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (s.isFounder || s.credits > 0 || s.welcome)
           Padding(
@@ -109,7 +109,7 @@ class InviteBenefitsCard extends ConsumerWidget {
         Container(
           height: 48,
           padding: const EdgeInsets.only(left: 16, right: 4),
-          decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(24)),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(24)),
           child: Row(children: [
             Expanded(
               child: Text(link, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: AppTheme.ink)),

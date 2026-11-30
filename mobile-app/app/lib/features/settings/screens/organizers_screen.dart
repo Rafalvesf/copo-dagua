@@ -398,7 +398,7 @@ class _RemoveButton extends StatelessWidget {
         button: true,
         label: label,
         child: Material(
-          color: AppTheme.background,
+          color: AppTheme.inset,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),

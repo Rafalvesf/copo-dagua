@@ -231,7 +231,7 @@ class _PreferenceSheetState extends State<_PreferenceSheet> {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               for (final (i, (value, title, sub)) in options.indexed) ...[
                 if (i > 0) const Divider(height: 1, thickness: 1, color: Color(0xFFD9D9D9)),

@@ -145,7 +145,7 @@ class _Dashboard extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('RECEITA, RESERVAS CONFIRMADAS',
                   style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
@@ -337,7 +337,7 @@ class _ProInsights extends ConsumerWidget {
           borderRadius: BorderRadius.circular(22),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
             child: Row(children: [
               Icon(Hi.lockClosed, color: green),
               const SizedBox(width: 12),
@@ -360,7 +360,7 @@ class _ProInsights extends ConsumerWidget {
     Widget tile(String label, String value, [String? sub]) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
               const SizedBox(height: 4),
@@ -393,7 +393,7 @@ class _ProInsights extends ConsumerWidget {
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 10),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
             child: SimpleBarChart(
               values: [for (final w in st.viewsByWeek) w.views.toDouble()],
               labels: [for (final w in st.viewsByWeek) '${w.start.day}/${w.start.month}'],

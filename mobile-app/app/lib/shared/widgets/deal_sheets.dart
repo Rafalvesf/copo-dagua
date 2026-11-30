@@ -99,7 +99,7 @@ class _Pills extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: i == selected ? AppTheme.brandGreen : AppTheme.background,
+                color: i == selected ? AppTheme.brandGreen : AppTheme.inset,
                 borderRadius: BorderRadius.circular(19),
               ),
               child: Text(labels[i],
@@ -206,7 +206,7 @@ class _StepperState extends State<_Stepper> {
     const big = TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -459,7 +459,7 @@ class _EditRequestState extends State<_EditRequest> {
           'PARA QUE EVENTO',
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
               child: Row(children: [
@@ -841,7 +841,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
               'Ao guardar, $_first recebe a versão nova no lugar da antiga.'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('O PEDIDO', style: _caps),
             const SizedBox(height: 4),
@@ -855,7 +855,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
           'O QUE INCLUI (${_lines.length})',
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               for (var i = 0; i < _lines.length; i++)
                 Container(
@@ -906,7 +906,7 @@ class _ProposalSheetState extends State<_ProposalSheet> {
         _section('NOTA PARA ${_first.toUpperCase()}', _Box(_note, lines: 3)),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
           child: Column(children: [
             row('Total para $_first', euros(_total)),
             row('Sinal', _deps[_dep] == 0 ? 'Sem sinal' : '${euros(_deposit)} (${_deps[_dep]} %)'),
@@ -1064,7 +1064,7 @@ class _EditOtherDayState extends State<_EditOtherDay> {
         _Alert('Enviado, por responder', 'Enquanto $first não responder, podes mudar o dia ou cancelar.'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1084,7 +1084,7 @@ class _EditOtherDayState extends State<_EditOtherDay> {
           'DIAS LIVRES NA TUA AGENDA',
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               for (var i = 0; i < _days.length; i++)
                 GestureDetector(

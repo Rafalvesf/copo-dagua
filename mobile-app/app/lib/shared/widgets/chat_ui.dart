@@ -259,7 +259,7 @@ class ChatProposalCard extends StatelessWidget {
             Container(
               width: 28,
               height: 28,
-              decoration: const BoxDecoration(color: AppTheme.background, shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: Icon(icon, size: 16, color: const Color(0xFF3A3733)),
             ),
@@ -301,7 +301,7 @@ class ChatProposalCard extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(999)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Hi.calendar, size: 12, color: Color(0xFF3A3733)),
                     const SizedBox(width: 6),
@@ -693,7 +693,7 @@ class _PendingTrayState extends State<PendingTray> {
       child: Container(
         constraints: BoxConstraints(maxHeight: maxH),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Semantics(
@@ -735,7 +735,7 @@ class _PendingTrayState extends State<PendingTray> {
                           Container(
                             width: 32,
                             height: 32,
-                            decoration: const BoxDecoration(color: AppTheme.background, shape: BoxShape.circle),
+                            decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
                             alignment: Alignment.center,
                             child: const LineIcon('M3 3h8l10 10-8 8L3 11V3zM7 6.5a1 1 0 1 0 0 .01', size: 15, color: Color(0xFF3A3733), stroke: 2),
                           ),

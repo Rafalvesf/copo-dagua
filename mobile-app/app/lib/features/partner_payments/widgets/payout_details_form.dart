@@ -535,7 +535,7 @@ class _DocTile extends StatelessWidget {
         child: Container(
           height: 150,
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Container(
               width: 40,

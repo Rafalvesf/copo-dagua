@@ -140,7 +140,7 @@ class _ExtrasSheetState extends State<_ExtrasSheet> {
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
           child: Column(children: [
             for (final (i, o) in widget.options.indexed)
               Semantics(

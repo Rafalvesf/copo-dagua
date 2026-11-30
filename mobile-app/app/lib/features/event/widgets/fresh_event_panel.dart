@@ -610,7 +610,7 @@ class _PeopleSheetState extends State<_PeopleSheet> {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-              decoration: ShapeDecoration(color: AppTheme.background, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22))),
+              decoration: ShapeDecoration(color: AppTheme.inset, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22))),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 _step(Hi.minus, 'Menos', _value > 1 ? () => setState(() => _value -= 1) : null),
                 const SizedBox(width: 16),
