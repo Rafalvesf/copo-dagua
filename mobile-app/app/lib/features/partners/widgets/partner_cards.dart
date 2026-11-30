@@ -1,3 +1,4 @@
+import '../../../shared/widgets/snap_carousel.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -236,7 +237,9 @@ class PartnerBigCard extends ConsumerWidget {
 
     return PhotoCard(
       width: width,
-      height: height,
+      // A altura do conteúdo, como os cartões do Explorar (pedido
+      // 2026-11-30); só com largura fixa fica a altura fixa.
+      height: width == null ? null : height,
       onTap: onTap,
       photo: PartnerPhoto(partner),
       leftTag: badge,
@@ -453,22 +456,18 @@ class PartnerCarousel extends StatelessWidget {
   final Set<String> highlighted;
   const PartnerCarousel({super.key, required this.partners, required this.onTap, this.highlighted = const {}});
 
+  // O mesmo carrossel dos eventos do Explorar (pedido 2026-11-30): a
+  // largura, as margens, a ponta do cartão seguinte e o espaço entre
+  // cartões iguais aos do Explorar.
   @override
-  Widget build(BuildContext context) => SizedBox(
-        // A sombra precisa de espaço por baixo.
-        height: PartnerBigCard.height + 20,
-        child: ListView.separated(
-          physics: const BouncingScrollPhysics(),
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 20),
-          itemCount: partners.length,
-          separatorBuilder: (context, i) => const SizedBox(width: 10),
-          itemBuilder: (context, i) => PartnerBigCard(
-            partner: partners[i],
-            highlighted: highlighted.contains(partners[i].id),
-            onTap: () => onTap(partners[i]),
-          ),
+  Widget build(BuildContext context) => SnapCarousel(
+        peek: true,
+        itemCount: partners.length,
+        itemBuilder: (context, i) => PartnerBigCard(
+          partner: partners[i],
+          width: null,
+          highlighted: highlighted.contains(partners[i].id),
+          onTap: () => onTap(partners[i]),
         ),
       );
 }
