@@ -726,8 +726,11 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
     §4 e o preço (sem caixa).
   - **Secções em carrossel:** «Em destaque (perto de ti)», «Mais bem
     avaliados» e «Novos na À Nossa!». **Sem carrosséis por categoria em
-    «Todos»** (pedido 2026-11-22): as categorias estão nas pílulas de cima. Cartões de **330**, 10 entre eles,
-    12 entre o título e os cartões, 24 entre secções.
+    «Todos»** (pedido 2026-11-22): as categorias estão nas pílulas de cima. **Os cartões e o carrossel são
+    iguais aos do Explorar** (pedido 2026-11-30; `PartnerCarousel` usa o
+    `SnapCarousel(peek: true)`): 86 % da largura com a ponta do seguinte, a
+    margem 20, a altura do conteúdo e os mesmos espaços entre linhas; 12
+    entre o título e os cartões, 24 entre secções.
   - Por baixo, «N parceiros» + «Filtrar» com o **mesmo cartão a toda a
     largura**.
 - **Avaliações no perfil do parceiro** (sem caixa, B; mockup «Avaliações ·
