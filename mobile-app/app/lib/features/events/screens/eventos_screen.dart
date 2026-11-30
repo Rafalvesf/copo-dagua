@@ -125,7 +125,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                     ),
-                    if (o == current) const Icon(Hi.checkCircle, size: 22, color: AppTheme.accentOliveDark),
+                    if (o == current) Icon(Hi.checkCircle, size: 22, color: AppTheme.accentOliveDark),
                   ]),
                 ),
               ),
