@@ -152,7 +152,7 @@ class GuestShortcutsRow extends StatelessWidget {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: const BoxDecoration(color: AppTheme.background, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
                   child: Icon(it.icon, size: 20, color: AppTheme.ink),
                 ),
                 const Spacer(),

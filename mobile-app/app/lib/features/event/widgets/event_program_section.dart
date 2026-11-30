@@ -363,7 +363,7 @@ class _ChooserCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(22),
         child: Container(
-          decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
@@ -527,7 +527,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.background,
+                color: AppTheme.inset,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: pending ? const Color(0xFFF2A01B) : const Color(0xFFD9D9D9), width: pending ? 1.5 : 1),
               ),
@@ -670,7 +670,7 @@ class _PillButton extends StatelessWidget {
         child: Container(
           height: 52,
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(999)),
           child: Row(
             children: [
               Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: AppTheme.ink))),

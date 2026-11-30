@@ -622,7 +622,7 @@ class _CelebrateCard extends StatelessWidget {
           // Da altura da navbar (pedido 2026-11-12).
           child: Container(
             height: 76,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppTheme.line)),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(icon, size: 26, color: _brandGreen),
               const SizedBox(height: 4),
@@ -678,9 +678,11 @@ class _FilterChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            // Verde quando escolhido, branco sem contorno quando não.
-            color: on ? AppTheme.accentOliveDark : Colors.white,
+            // Preto quando escolhido; branco com a linha preta quando não
+            // (regra 2026-11-30).
+            color: on ? AppTheme.ink : Colors.white,
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppTheme.ink, width: 1.5),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
@@ -1570,7 +1572,7 @@ class _MyQrCardState extends State<_MyQrCard> {
             height: 112,
             padding: const EdgeInsets.all(8),
             decoration: ShapeDecoration(
-              color: AppTheme.background,
+              color: AppTheme.inset,
               shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(16)),
             ),
             child: q != null

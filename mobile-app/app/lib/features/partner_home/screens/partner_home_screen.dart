@@ -99,7 +99,7 @@ class PartnerHomeScreen extends ConsumerWidget {
                         child: Container(
                           height: 44,
                           padding: const EdgeInsets.fromLTRB(6, 0, 16, 0),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999), border: Border.all(color: AppTheme.line)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

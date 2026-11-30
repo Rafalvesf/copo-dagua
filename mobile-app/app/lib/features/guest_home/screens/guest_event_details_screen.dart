@@ -63,7 +63,7 @@ class GuestEventDetailsScreen extends ConsumerWidget {
                         // Mockup «Páginas do convidado» → Programa.
                         Container(
                           padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             const Text('DOS ANFITRIÕES',
                                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppTheme.inkMuted)),

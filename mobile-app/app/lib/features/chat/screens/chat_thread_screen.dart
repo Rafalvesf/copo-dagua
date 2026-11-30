@@ -870,7 +870,7 @@ class _PayOrLaterSheet extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.background,
+              color: AppTheme.inset,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

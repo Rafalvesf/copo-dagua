@@ -59,7 +59,7 @@ class _PartnerCalendarScreenState
             // mês numa moldura, o dia escolhido e «A seguir».
             Container(
               padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('ESTE MÊS', style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
                 Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [

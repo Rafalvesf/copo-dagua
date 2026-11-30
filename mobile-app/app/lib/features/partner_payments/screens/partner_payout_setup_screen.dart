@@ -115,7 +115,7 @@ class _SetupState extends ConsumerState<PartnerPayoutSetupScreen> {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: const BoxDecoration(color: AppTheme.background, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: Text('${i + 1}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                   ),
@@ -225,7 +225,7 @@ class _WhiteBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: padding,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
         child: child,
       );
 }

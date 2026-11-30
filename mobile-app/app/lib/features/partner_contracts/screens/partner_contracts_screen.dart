@@ -150,7 +150,7 @@ class PartnerContractsScreen extends ConsumerWidget {
                               final paid = list.fold<double>(0, (a, c) => a + c.paid);
                               return Container(
                                 padding: const EdgeInsets.all(18),
-                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   const Text('CONTRATADO',
                                       style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),

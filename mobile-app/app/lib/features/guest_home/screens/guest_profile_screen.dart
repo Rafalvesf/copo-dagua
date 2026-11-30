@@ -212,7 +212,7 @@ class _GuestProfileBody extends ConsumerWidget {
                 margin: const EdgeInsets.only(top: 16),
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
                 child: isOrganizer
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -585,7 +585,7 @@ class _GuestHeader extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
       child: Row(
         children: [
           Stack(
@@ -761,7 +761,7 @@ class _CompanionFormState extends State<_CompanionForm> {
               min: 0,
               max: 17,
               unit: 'anos',
-              fill: AppTheme.background,
+              fill: AppTheme.inset,
               onChanged: (v) => setState(() => _age.text = '$v'),
             ),
             const SizedBox(height: 4),

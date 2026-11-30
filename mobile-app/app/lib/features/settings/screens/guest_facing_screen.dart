@@ -394,7 +394,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
                             const SizedBox(height: 12),
                             Container(
                               padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppTheme.line)),
                               child: Row(children: [
                                 Expanded(
                                   child: Text(widget.event.guestCode!,
@@ -2096,7 +2096,7 @@ class _CodeHero extends ConsumerWidget {
     const btnText = TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 14, fontWeight: FontWeight.w700);
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('CÓDIGO DO EVENTO',
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppTheme.inkMuted)),

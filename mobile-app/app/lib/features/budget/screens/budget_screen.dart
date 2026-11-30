@@ -743,7 +743,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
                 height: 52,
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 decoration: BoxDecoration(
-                  color: AppTheme.background,
+                  color: AppTheme.inset,
                   borderRadius: BorderRadius.circular(26),
                   border: _tried && _title.text.trim().isEmpty ? Border.all(color: const Color(0xFFC8553D), width: 1.5) : null,
                 ),
@@ -773,7 +773,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
               _caps('ESTADO'),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+                decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
                 child: Column(children: [
                   _state('Por pagar', 'Fica em «Por pagar» até marcares como pago.', !_paid, () => setState(() => _paid = false)),
                   _state('Já está pago', 'Conta logo no «Gasto».', _paid, () => setState(() => _paid = true), line: !_paid),

@@ -1973,7 +1973,7 @@ class _EventSettingsPageState extends ConsumerState<_EventSettingsPage> {
                     Container(
                       margin: const EdgeInsets.only(top: 4),
                       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppTheme.line)),
                       child: Row(children: [
                         Expanded(
                           child: Text(w.guestCode!,
@@ -2287,7 +2287,7 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
                       Container(
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppTheme.line)),
                         child: const Center(
                           widthFactor: 1,
                           child: Text('Pôr foto de capa', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),

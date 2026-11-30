@@ -238,7 +238,7 @@ class _PartnerWelcomeScreenState extends ConsumerState<PartnerWelcomeScreen> {
               ? VenueMap(label: _city, latitude: a!.latitude, longitude: a.longitude, height: 170)
               : Container(
                   height: 170,
-                  color: AppTheme.background,
+                  color: AppTheme.inset,
                   alignment: Alignment.center,
                   child: const Icon(Hi.mapPin, size: 32, color: AppTheme.inkMuted),
                 ),

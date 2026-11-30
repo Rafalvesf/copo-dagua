@@ -422,7 +422,7 @@ class SkeletonProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const SizedBox.expand(
         child: Material(
-        color: AppTheme.background,
+        color: AppTheme.inset,
         child: SafeArea(
           child: SingleChildScrollView(
             physics: NeverScrollableScrollPhysics(),
@@ -727,7 +727,7 @@ class SkeletonEventPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.expand(
         child: Material(
-          color: AppTheme.background,
+          color: AppTheme.inset,
           child: SingleChildScrollView(
             physics: const NeverScrollableScrollPhysics(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

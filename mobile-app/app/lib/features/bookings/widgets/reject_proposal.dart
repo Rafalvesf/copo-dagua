@@ -95,7 +95,7 @@ class _RejectProposalSheetState extends State<RejectProposalSheet> {
                   duration: const Duration(milliseconds: 160),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: _code == code ? AppTheme.accentOliveDark : AppTheme.background,
+                    color: _code == code ? AppTheme.accentOliveDark : AppTheme.inset,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Row(children: [

@@ -219,7 +219,7 @@ class _CategoryPill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: ShapeDecoration(
-            color: selected ? AppTheme.accentOliveDark : AppTheme.background,
+            color: selected ? AppTheme.accentOliveDark : AppTheme.inset,
             shape: const StadiumBorder(),
           ),
           child: Text(label,

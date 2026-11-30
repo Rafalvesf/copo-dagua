@@ -279,7 +279,7 @@ class _ProposeDaySheetState extends State<_ProposeDaySheet> {
             height: 38,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: on ? AppTheme.brandGreen : AppTheme.background, borderRadius: BorderRadius.circular(19)),
+            decoration: BoxDecoration(color: on ? AppTheme.brandGreen : AppTheme.inset, borderRadius: BorderRadius.circular(19)),
             child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
           ),
         ),
@@ -399,7 +399,7 @@ class _ProposeDaySheetState extends State<_ProposeDaySheet> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+                  decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -508,7 +508,7 @@ class _Group extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
       child: Column(children: [
         for (var i = 0; i < children.length; i++)
           DecoratedBox(

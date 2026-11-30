@@ -24,8 +24,13 @@ class AppTheme {
   static const fontFamily = 'LouisGeorgeCafe';
   static const fontFamilyFallback = ['Roboto'];
 
-  // Cinzento claro neutro (pedido 2026-11-21: «um cinzento não esverdeado»).
-  static const background = Color(0xFFF2F2F2);
+  /// Fundo de todas as páginas: branco (pedido do Rafael, 2026-11-30; antes
+  /// o cinzento `#F2F2F2`).
+  static const background = Color(0xFFFFFFFF);
+
+  /// Caixas cinzentas por dentro de páginas e popups brancos (grupos,
+  /// resumos dos popups, rodas, quadrado do QR) — o antigo fundo.
+  static const inset = Color(0xFFF2F2F2);
   static const ink = Color(0xFF171713);
 
   /// Botões principais: pretos (pedido 2026-11-28 à noite; o verde da tarde
@@ -637,7 +642,7 @@ class AppGradients {
   /// Fundo da app toda (pedido 2026-10-25): cinzento claro em cima,
   /// branco em baixo. A barra do telemóvel fica com o cinzento do topo.
   // Mockups (2026-11-12): creme liso #F2F0EB em todas as páginas.
-  static const appTop = Color(0xFFF2F2F2);
+  static const appTop = Color(0xFFFFFFFF);
   static const appBackground = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,

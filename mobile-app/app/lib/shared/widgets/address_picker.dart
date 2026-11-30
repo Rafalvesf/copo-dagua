@@ -356,7 +356,7 @@ class _AddressPickerState extends State<_AddressPicker> {
                     width: 36,
                     height: 36,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(color: AppTheme.background, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
                     child: const Icon(Hi.home, size: 16, color: AppTheme.inkMuted),
                   ),
                   const SizedBox(width: 12),
@@ -401,7 +401,7 @@ class _AddressPickerState extends State<_AddressPicker> {
                               width: 36,
                               height: 36,
                               alignment: Alignment.center,
-                              decoration: const BoxDecoration(color: AppTheme.background, shape: BoxShape.circle),
+                              decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
                               child: const Icon(Hi.mapPin, size: 18, color: AppTheme.inkMuted),
                             ),
                             const SizedBox(width: 12),
@@ -470,7 +470,7 @@ class _AddressPickerState extends State<_AddressPicker> {
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               for (var i = 0; i < rows.length; i++) row(rows[i].$1, rows[i].$2, first: i == 0),
             ]),

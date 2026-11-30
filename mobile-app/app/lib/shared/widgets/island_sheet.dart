@@ -544,7 +544,7 @@ class IslandMenuButton<T> extends StatelessWidget {
             const SizedBox.shrink(),
             const SizedBox(height: 16),
             DecoratedBox(
-              decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+              decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: Column(

@@ -53,7 +53,8 @@ class InfoTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: green ? const Color(0xFFE6EDE1) : (onPhoto ? Colors.white : const Color(0xFFE6E6E6)),
+          // Pretas com o texto branco, em todo o lado (regra 2026-11-30).
+          color: AppTheme.ink,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(text,
@@ -62,7 +63,7 @@ class InfoTag extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: green ? const Color(0xFF3F7A4F) : (onPhoto ? AppTheme.ink : const Color(0xFF3A3733)),
+              color: Colors.white,
             )),
       );
 }
@@ -75,11 +76,11 @@ class RatingPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Hi.star, size: 13, color: AppTheme.ink),
+          const Icon(Hi.star, size: 13, color: Colors.white),
           const SizedBox(width: 4),
-          Text(rating, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          Text(rating, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
         ]),
       );
 }
@@ -387,7 +388,7 @@ class RowGroup extends StatelessWidget {
       : Container(
           margin: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
           child: Column(mainAxisSize: MainAxisSize.min, children: children),
         );
 }

@@ -64,7 +64,7 @@ Widget _stats(List<(String, String)> items) => Row(children: [
         Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(16)),
             child: Column(children: [
               Text(items[i].$1,
                   maxLines: 1,
@@ -125,7 +125,7 @@ const _neutralFg = Color(0xFF3A3733);
 
 Widget _jobGroup(List<_JobRow> rows, {required void Function(_JobRow) onTap}) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
       child: Column(children: [
         for (var i = 0; i < rows.length; i++)
           GestureDetector(
@@ -569,7 +569,7 @@ class _GroupSummaryState extends ConsumerState<_GroupSummary> {
                 top: 14,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999), border: Border.all(color: AppTheme.line)),
                   child: Text(type, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 ),
               ),
@@ -785,7 +785,7 @@ class _PersonSummaryState extends ConsumerState<_PersonSummary> {
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
               for (var i = 0; i < common.length; i++)
                 GestureDetector(

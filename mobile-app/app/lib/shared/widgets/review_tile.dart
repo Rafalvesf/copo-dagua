@@ -71,7 +71,7 @@ class ReviewTile extends StatelessWidget {
       padding: embedded ? const EdgeInsets.only(top: 16) : const EdgeInsets.all(16),
       decoration: embedded
           ? const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFD9D9D9))))
-          : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+          : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           // Tocar em quem avaliou abre o perfil desse organizador (mockup
@@ -297,7 +297,7 @@ class ReviewSummaryCard extends StatelessWidget {
     final counts = {for (var s = 1; s <= 5; s++) s: reviews.where((r) => r.rating == s).length};
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
       child: Row(children: [
         Column(children: [
           Text(avg.toStringAsFixed(1).replaceAll('.', ','),
@@ -347,7 +347,7 @@ class _ReplyBalloon extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppTheme.line)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             V2Avatar(partnerName, size: 24, imageUrl: partnerAvatarUrl, flat: true),

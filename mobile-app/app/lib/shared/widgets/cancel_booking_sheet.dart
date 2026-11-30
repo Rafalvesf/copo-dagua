@@ -264,7 +264,7 @@ class _CancelSheetState extends State<_CancelSheet> {
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+                    decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
                     child: Column(children: [
                       if (widget.onOtherDay != null)
                         _DoRow('Propor outro dia', 'O sinal fica para o dia novo', () {
@@ -287,7 +287,7 @@ class _CancelSheetState extends State<_CancelSheet> {
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+                    decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
                     child: Column(children: [
                       for (var i = 0; i < rows.length; i++)
                         Container(

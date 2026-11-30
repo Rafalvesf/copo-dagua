@@ -1802,7 +1802,7 @@ class _PaidForSheetState extends State<PaidForSheet> {
 
   Widget _group(List<Map<String, dynamic>> rows) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
         child: Column(children: [
           for (final (i, p) in rows.indexed)
             Container(

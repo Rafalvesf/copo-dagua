@@ -516,7 +516,7 @@ class BookingChoicesSummary extends ConsumerWidget {
         const KitCaps('O que escolheram', top: 20),
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text('${choices.length}', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: AppTheme.ink, height: 1)),
@@ -555,7 +555,7 @@ class BookingChoicesSummary extends ConsumerWidget {
       const KitCaps('Valores', top: 20),
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppTheme.line)),
         child: Column(children: [
           if (booking.eachChooses) line('Total até agora', euros(sum), bold: true) else line('Total', euros(booking.totalAmount ?? 0), bold: true),
           if (booking.eachPays) line('Já pago', '${euros(paid.amount)}, ${paid.count} ${paid.count == 1 ? 'pessoa' : 'pessoas'}'),

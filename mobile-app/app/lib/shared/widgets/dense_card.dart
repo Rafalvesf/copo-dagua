@@ -113,15 +113,16 @@ class PhotoPill extends StatelessWidget {
         // 10×5 como as outras etiquetas (DESIGN.md §6) — a mesma altura da
         // etiqueta e da nota por cima da foto.
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: dark ? AppTheme.ink : Colors.white, borderRadius: BorderRadius.circular(999)),
+        // Sempre preta com o texto branco (regra 2026-11-30).
+        decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
             Icon(icon, size: 13, color: const Color(0xFFC9A24A)),
             const SizedBox(width: 3),
           ],
-          Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: dark ? Colors.white : AppTheme.ink)),
+          Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
           if (muted != null)
-            Text(' $muted', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+            Text(' $muted', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFFA19D98))),
         ]),
       );
 }
@@ -329,7 +330,7 @@ class PriceBox extends StatelessWidget {
       // Proporcional à caixa da data (2026-11-12: "um pouco grandes").
       constraints: const BoxConstraints(minWidth: 40),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppTheme.line)),
       child: column,
     );
   }

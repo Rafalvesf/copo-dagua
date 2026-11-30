@@ -110,7 +110,7 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
           child: Container(
             height: 38,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: on ? AppTheme.brandGreen : AppTheme.background, borderRadius: BorderRadius.circular(19)),
+            decoration: BoxDecoration(color: on ? AppTheme.brandGreen : AppTheme.inset, borderRadius: BorderRadius.circular(19)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
               const SizedBox(width: 6),
@@ -309,7 +309,7 @@ class _PushCardState extends State<_PushCard> {
     if (title.isEmpty) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(color: AppTheme.background, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
       child: Row(children: [
         Container(
           width: 44,
