@@ -170,7 +170,8 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   - **Rodapé do parceiro** (no lugar de «Responde em ~1 h», por esta
     ordem): amigos que seguem («Ana e mais 2 seguem», com as fotos 20) ·
     «N eventos na À Nossa!» · «Responde em ~1 h» · «Desloca-se até X km» /
-    «Todo o país».
+    «Todo o país» · e, sem nenhum destes, a etiqueta «Novo na À Nossa!»
+    (pedido 2026-11-30: o rodapé nunca fica vazio).
   - **Quem confirmou** (pedido 2026-11-22, mockup «Quem vai nos eventos»,
     forma D; `AttendeesLine`): fotos 24 sobrepostas (como o «Seguido por»),
     **amigos primeiro e com o nome a negrito** — «**Ana e João** + 10
