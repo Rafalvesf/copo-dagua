@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/services.dart';
 import '../../../shared/public_link.dart';
@@ -24,6 +25,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../../../core/chat/chat_helpers.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/models/models.dart';
+import '../widgets/partner_public_events.dart';
 import '../../../core/partners/favorite_partners_controller.dart';
 import '../../../core/partners/partner_providers.dart';
 import '../../../core/reviews/review_providers.dart';
@@ -635,7 +637,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                         ? null
                         : _PartnerFollow(
                             partnerId: partner.id,
-                            outlined: true,
+                            outlined: false,
                             onNeedAccount: pub ? _needAccount : null,
                             second: ProfileButton(
                               'Mensagem',
@@ -646,6 +648,14 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                 ),
                 // Horário resumido perto da bio (pedido 2026-11-25).
                 OpeningHoursInline(partnerId: partner.id),
+                // Eventos onde vai estar e onde já esteve (migração 247).
+                PartnerPublicEvents(partnerId: partner.id),
+                if (partner.createdAt != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+                    child: Text('Na À Nossa! desde ${partner.createdAt!.year}',
+                        style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                  ),
                 if (onlyMessage || (alreadyRelated && canReserve && relationshipStatus != null))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
@@ -1590,11 +1600,6 @@ class _PartnerHeadCard extends ConsumerStatefulWidget {
 class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
   bool _more = false;
 
-  Widget _stat((String, String) s) => Column(children: [
-        Text(s.$1, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-        Text(s.$2, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
-      ]);
-
   @override
   Widget build(BuildContext context) {
     final p = widget.partner;
@@ -1616,6 +1621,11 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
     ];
     // Sem fundo branco e sem o preço ao lado do nome (já está na barra de
     // baixo) — mockup «Perfil do parceiro · a página toda», B (2026-11-22).
+    // À maneira da página do organizador do Shotgun (pedido 2026-11-30):
+    // logótipo quadrado 76 ao lado do nome, a frase, as etiquetas, a nota,
+    // os links (site e Instagram, abrem fora da app) e Seguir + Mensagem.
+    final site = (p.website ?? '').trim();
+    final insta = (p.instagram ?? '').trim().replaceAll('@', '');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (hasAchievements) ...[
           Align(
@@ -1625,41 +1635,68 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
           const SizedBox(height: 14),
         ],
         Row(children: [
-          V2Avatar(p.name, size: 76, imageUrl: p.imageUrl),
-          const SizedBox(width: 16),
-          for (final s in widget.stats.take(3)) Expanded(child: _stat(s)),
-        ]),
-        const SizedBox(height: 14),
-        Row(children: [
-          Expanded(
-            child: Row(children: [
-              Flexible(
-                child: Text(capFirst(p.name),
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          Container(
+            width: 76,
+            height: 76,
+            decoration: ShapeDecoration(
+              color: AppTheme.ink,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: AppTheme.line),
               ),
-              const SizedBox(width: 4),
-              VerifiedBadge(p),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: p.imageUrl == null || p.imageUrl!.isEmpty
+                ? Center(
+                    child: Text(p.name.trim().isEmpty ? '?' : p.name.trim()[0].toUpperCase(),
+                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Colors.white)),
+                  )
+                : SizedNetworkImage(p.imageUrl!, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(
+                  child: Text(capFirst(p.name),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                ),
+                const SizedBox(width: 4),
+                VerifiedBadge(p),
+              ]),
+              if (meta.isNotEmpty)
+                Text(meta, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
             ]),
           ),
         ]),
-        if (meta.isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Text(meta, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+        const SizedBox(height: 12),
+        // Nota, seguidores e eventos numa linha (no lugar das colunas).
+        Text.rich(
+          TextSpan(children: [
+            if (widget.ratingText != null) ...[
+              const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(Hi.star, size: 16, color: AppTheme.ink)),
+              TextSpan(text: ' ${widget.ratingText}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              TextSpan(text: ' (${widget.reviewCount} ${widget.reviewCount == 1 ? 'avaliação' : 'avaliações'}), '),
+            ],
+            for (final (i, st) in widget.stats.skip(1).indexed) TextSpan(text: '${i > 0 ? ', ' : ''}${st.$1} ${st.$2.toLowerCase()}'),
+          ]),
+          style: const TextStyle(fontSize: 14, color: AppTheme.inkMuted),
+        ),
+        ...[
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(
+              child: p.yearsExperience != null
+                  ? Text('${p.yearsExperience} ${p.yearsExperience == 1 ? 'ano' : 'anos'} de experiência',
+                      style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted))
+                  : const SizedBox.shrink(),
+            ),
+            const SizedBox(width: 8),
+            Flexible(child: Align(alignment: Alignment.centerRight, child: PartnerHighlight(p))),
+          ]),
         ],
-        // Anos de experiência e, ao lado, o mesmo destaque do rodapé do
-        // cartão (amigos que seguem · eventos · tempo de resposta · até onde
-        // se desloca) — pedido 2026-11-22.
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            child: p.yearsExperience != null
-                ? Text('${p.yearsExperience} ${p.yearsExperience == 1 ? 'ano' : 'anos'} de experiência',
-                    style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted))
-                : const SizedBox.shrink(),
-          ),
-          const SizedBox(width: 8),
-          Flexible(child: Align(alignment: Alignment.centerRight, child: PartnerHighlight(p))),
-        ]),
         if (bio.isNotEmpty) ...[
           const SizedBox(height: 8),
           SmoothSize(child: Text(bio,
@@ -1683,9 +1720,60 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
           const SizedBox(height: 12),
           Wrap(spacing: 6, runSpacing: 6, children: tags),
         ],
+        if (site.isNotEmpty || insta.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            if (site.isNotEmpty)
+              _LinkPill(
+                label: site.replaceFirst(RegExp(r'^https?://(www\.)?'), '').replaceFirst(RegExp(r'/$'), ''),
+                url: site.startsWith('http') ? site : 'https://$site',
+              ),
+            if (insta.isNotEmpty)
+              _LinkPill(
+                label: 'Instagram',
+                url: insta.startsWith('http') ? insta : 'https://instagram.com/$insta',
+              ),
+          ]),
+        ],
         if (widget.buttons != null) ...[const SizedBox(height: 14), widget.buttons!],
       ]);
   }
+}
+
+/// Link do parceiro (site, Instagram): pílula 36 com contorno e a seta ↗;
+/// abre sempre fora da app, no navegador ou na app do Instagram — nunca uma
+/// página web dentro da app (pedido 2026-11-30).
+class _LinkPill extends StatelessWidget {
+  final String label;
+  final String url;
+  const _LinkPill({required this.label, required this.url});
+
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: () {
+          final uri = Uri.tryParse(url);
+          if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
+        },
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppTheme.ink, width: 1.5),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Hi.arrowTopRightOnSquare, size: 14, color: AppTheme.ink),
+          ]),
+        ),
+      );
 }
 
 /// Linha de pacote para escolher (mockup): círculo que fica verde com o

@@ -707,6 +707,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Nas categorias sem sinal (restaurantes, bares, flores, bolos…), assim que há um pagamento feito, nem o organizador nem o parceiro conseguem cancelar a reserva (só a equipa) e o valor não é devolvido; o pagamento é cobrado logo, sem ficar cativo. Nos restaurantes paga-se ao escolher os menus. Corre depois da 245.",
     check: { kind: "marker", id: "246" },
   },
+  {
+    file: "247_parceiro_eventos.sql",
+    date: "2026-11-30",
+    title: "Página do parceiro: eventos onde vai estar e onde já esteve",
+    what: "Nova função partner_public_events: a página do parceiro mostra «Eventos que vêm aí» e «Já esteve em», só com eventos públicos com reserva confirmada ou concluída. Sem ela, essas secções não aparecem. Corre depois da 246.",
+    check: { kind: "marker", id: "247" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
