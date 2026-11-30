@@ -334,13 +334,13 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   «Explorar · A»): **Explorar** (o globo; os eventos para descobrir) ·
   Parceiros · **Meus eventos** (bilhete; o painel de cada evento também
   acende este) · Mensagens · Perfil. O parceiro mantém os seus quatro.
-- **Meus eventos** (`/meus-eventos`, `EventosScreen(mine: true)`): título 28
-  com «+» (criar evento) e o sino; em cima o **QR da conta** (cartão branco,
-  QR 112 num quadrado `#F2F2F2`, «O MEU CÓDIGO», «Mostra à entrada», frase 13
-  e «Ampliar» preto 36, que abre «Entrada»); depois os convites por
+- **Meus eventos** (`/meus-eventos`, `EventosScreen(mine: true)`): **sem
+  título** (pedido 2026-11-30); em cima, à esquerda, o **QR** (abre
+  «Entrada») e o **sino** — o sino só existe aqui —, e à direita o
+  **carrinho** (abre as Reservas), todos pretos 44; depois os convites por
   responder, «Recebeste um convite?» e os carrosséis «ORGANIZAS · N» e
-  «CONVIDADO · N».
-- **Explorar** (`/eventos`): título 28 e o sino; o **destaque grande** —
+  «CONVIDADO · N». O cartão do QR e o «+» saíram.
+- **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30); o **destaque grande** —
   foto 340 com cantos 22, o dia e a entrada em pílulas brancas, véu escuro
   em baixo, «DESTAQUE DA SEMANA» 12, o nome 28 a branco, «local · cidade» 13
   e «Ver evento» branco 36 (um evento da À Nossa!, ou o primeiro evento real

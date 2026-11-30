@@ -155,4 +155,5 @@ class Hi {
   static const IconData squareOutline = IconData(0xE08F, fontFamily: 'HeroiconsSolid');
   static const IconData rectangleOutline = IconData(0xE090, fontFamily: 'HeroiconsSolid');
   static const IconData checkDouble = IconData(0xE091, fontFamily: 'HeroiconsSolid');
+  static const IconData shoppingCart = IconData(0xE092, fontFamily: 'HeroiconsSolid');
 }

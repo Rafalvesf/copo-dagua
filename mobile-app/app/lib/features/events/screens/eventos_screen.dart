@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:copo_dagua_app/shared/utils_clipboard.dart';
@@ -48,9 +47,7 @@ import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
 import 'package:copo_dagua_app/core/riverpod_cache.dart';
 import 'package:copo_dagua_app/core/event/recent_events.dart';
-import '../../../core/events/my_qr.dart' show MyQr, fetchMyQr;
 import '../../../core/page_transitions.dart' show ExpandOrigin;
-import 'ticket_pass_screens.dart' show brandQr;
 
 /// Separador "Eventos" (pedido 2026-11): os eventos da conta — o que
 /// organizo e aqueles a que já tenho acesso — e os eventos públicos
@@ -207,8 +204,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final listReal = heroReal == null ? realEvents : realEvents.skip(1).toList();
 
     final mineContent = <Widget>[
-      const _Pad(_MyQrCard()),
-      const SizedBox(height: 16),
       if (pending.isNotEmpty) _Pad(_InviteNotice(event: pending.first, more: pending.length - 1)),
       for (final inv in orgInvites) _Pad(_OrganizerInviteNotice(invite: inv)),
       // Igual ao mockup "Página de eventos" (2026-11-11): o cartão verde
@@ -339,22 +334,23 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
               child: ListView(
                 padding: ( const EdgeInsets.fromLTRB(0, 0, 0, 150)).add(EdgeInsets.only(top: MediaQuery.paddingOf(context).top)),
                 children: [
-                  // Sino com os avisos pessoais (convites, lembretes) — 2026-11-11.
-                  // À esquerda, como Parceiros (pedido 2026-11-12).
-                  PageHeader(
-                    title: mine ? 'Meus eventos' : 'Explorar',
-                    showBack: false,
-                    titleFontSize: 28,
-                    // O QR da conta passou para o topo de «Meus eventos»
-                    // (2026-11-27); lá fica também o «+» de criar evento.
-                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (mine && organizer) ...[
-                        V2RoundButton(icon: Hi.plus, tooltip: 'Criar evento', onTap: () => context.push('/novo-evento')),
+                  // Sem título nas páginas da navbar (pedido 2026-11-30). Em
+                  // «Meus eventos»: o QR e o sino à esquerda, o carrinho (as
+                  // reservas) à direita; o sino só existe aqui.
+                  if (mine)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+                      child: Row(children: [
+                        V2RoundButton(icon: Hi.qrCode, tooltip: 'O meu código', onTap: () => context.push('/entrada')),
                         const SizedBox(width: 10),
-                      ],
-                      const PartnerNotificationBell(),
-                    ]),
-                  ),
+                        const PartnerNotificationBell(),
+                        const Spacer(),
+                        if (organizer)
+                          V2RoundButton(icon: Hi.shoppingCart, tooltip: 'Reservas', onTap: () => context.push('/bookings')),
+                      ]),
+                    )
+                  else
+                    const SizedBox(height: 12),
                   const SizedBox(height: 14),
                   const TeamBannerCard(),
                   // Quem não tem Chat vê aqui a conversa com a equipa.
@@ -1516,93 +1512,3 @@ class _HeroEvent extends StatelessWidget {
       );
 }
 
-/// O QR da conta em cima de «Meus eventos» (prancheta «Meus eventos»,
-/// 2026-11-27): QR 112, «O MEU CÓDIGO», «Mostra à entrada» e «Ampliar»
-/// (abre «Entrada», com o QR grande e os eventos onde dá entrada). O código
-/// muda a cada 30 s, como na Entrada.
-class _MyQrCard extends StatefulWidget {
-  const _MyQrCard();
-
-  @override
-  State<_MyQrCard> createState() => _MyQrCardState();
-}
-
-class _MyQrCardState extends State<_MyQrCard> {
-  MyQr? _qr;
-  bool _loading = true;
-  Timer? _refresh;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
-  void dispose() {
-    _refresh?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    _refresh?.cancel();
-    final q = await fetchMyQr();
-    if (!mounted) return;
-    setState(() {
-      _loading = false;
-      if (q != null) _qr = q;
-    });
-    _refresh = Timer(q?.refreshIn ?? const Duration(seconds: 5), _load);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final q = _qr;
-    return SnappyTap(
-      onTap: () => context.push('/entrada'),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: ShapeDecoration(
-          color: Colors.white,
-          shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22)),
-        ),
-        child: Row(children: [
-          Container(
-            width: 112,
-            height: 112,
-            padding: const EdgeInsets.all(8),
-            decoration: ShapeDecoration(
-              color: AppTheme.inset,
-              shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(16)),
-            ),
-            child: q != null
-                ? brandQr(q.qrData, 96, label: 'Código QR da conta')
-                : _loading
-                    ? const SkeletonBox(width: 96, height: 96, radius: 8)
-                    : const Icon(Hi.signalSlash, size: 28, color: AppTheme.inkMuted),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('O MEU CÓDIGO',
-                  style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
-              const SizedBox(height: 6),
-              const Text('Mostra à entrada', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              const SizedBox(height: 4),
-              const Text('Serve de bilhete e de convite em todos os teus eventos.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              const SizedBox(height: 10),
-              Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                alignment: Alignment.center,
-                decoration: const ShapeDecoration(color: AppTheme.action, shape: StadiumBorder()),
-                child: const Text('Ampliar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
-              ),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-}
