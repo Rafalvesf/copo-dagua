@@ -345,12 +345,13 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   e os favoritos (coração, preto 44) à direita. **Mensagens:** a pesquisa
   com o «+» preto 44 ao lado. **Perfil:** o `@` 20 negrito à esquerda (como
   no Instagram) e, à direita, o **menu ☰** (três traços, preto 44) que abre
-  as **Definições num painel** a entrar da direita com **80 % da largura**
-  (cantos 35 à esquerda, título 22; as linhas só com o nome e a seta, o
-  valor fica na página que abrem; «Terminar sessão» em texto cinzento 14
-  fixo no fundo), com a página por trás **escurecida**
-  (`#171713` a 55 %); fecha ao tocar fora ou a puxar para a direita
-  (`showSettingsPanel`, `account_settings_screen.dart`). «Partilhar
+  a página **Definições** a toda a largura: entra da direita e **empurra o
+  Perfil para fora** (para a esquerda, a escurecer), de forma gradual
+  (520 ms a abrir, 420 a fechar, ease-in-out); voltar preto 44 + título 28,
+  as linhas só com o nome e a seta (o valor fica na página que abrem) e
+  «Terminar sessão» em texto cinzento 14 fixo no fundo; fecha com a seta ou
+  a puxar para a direita (`showSettingsPanel` / `SettingsPushOut`,
+  `account_settings_screen.dart`). «Partilhar
   perfil» com contorno.
 - **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30); o **destaque grande** —
   foto 340 com cantos 22, o dia e a entrada em pílulas brancas, véu escuro

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/motion.dart' show reduceMotion;
+import '../../../shared/hero_icons.dart';
+import '../../../shared/widgets/snappy_tap.dart';
 import '../../../core/models/models.dart';
 import '../../../core/social/social.dart';
 import '../../../core/event/event_controller.dart';
@@ -60,7 +62,20 @@ class AccountSettingsScreen extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, MediaQuery.paddingOf(context).top + 20, AppTheme.screenMargin, 20),
               children: [
-                const Text('Definições', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                Row(children: [
+                  SnappyTap(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
+                      child: const Icon(Hi.chevronLeft, size: 20, color: Colors.white),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text('Definições', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                ]),
                 const SizedBox(height: 6),
                 ...children,
               ],
@@ -77,25 +92,56 @@ class AccountSettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Definições num painel que entra da direita e ocupa 80 % da largura
-/// (pedido 2026-11-30); a página por trás fica mais escura. Fecha ao tocar
-/// fora ou a puxar para a direita.
-Future<void> showSettingsPanel(BuildContext context) {
+/// Definições do Perfil (pedido 2026-11-30): a página entra da direita e
+/// empurra o Perfil para fora, de forma gradual (o Perfil escurece enquanto
+/// sai). [onRoute] recebe a animação, para o Perfil se deslocar com ela.
+/// Fecha com a seta ou a puxar para a direita.
+Future<void> showSettingsPanel(BuildContext context, {ValueChanged<Animation<double>>? onRoute}) {
   final still = reduceMotion(context);
-  return Navigator.of(context).push(PageRouteBuilder<void>(
+  final route = PageRouteBuilder<void>(
     opaque: false,
-    barrierDismissible: true,
-    barrierLabel: 'Fechar definições',
-    barrierColor: const Color(0x8C171713),
-    transitionDuration: still ? Duration.zero : const Duration(milliseconds: 300),
-    reverseTransitionDuration: still ? Duration.zero : const Duration(milliseconds: 180),
+    transitionDuration: still ? Duration.zero : const Duration(milliseconds: 520),
+    reverseTransitionDuration: still ? Duration.zero : const Duration(milliseconds: 420),
     pageBuilder: (context, _, _) => const _SettingsPanel(),
     transitionsBuilder: (context, anim, _, child) => SlideTransition(
       position: Tween(begin: const Offset(1, 0), end: Offset.zero)
-          .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic)),
+          .animate(CurvedAnimation(parent: anim, curve: Curves.easeInOutCubic)),
       child: child,
     ),
-  ));
+  );
+  final nav = Navigator.of(context);
+  final f = nav.push(route);
+  if (route.animation != null) onRoute?.call(route.animation!);
+  return f;
+}
+
+/// O Perfil a sair para a esquerda enquanto as Definições entram.
+class SettingsPushOut extends StatelessWidget {
+  final Animation<double>? animation;
+  final Widget child;
+  const SettingsPushOut({super.key, required this.animation, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = animation;
+    if (a == null) return child;
+    final curved = CurvedAnimation(parent: a, curve: Curves.easeInOutCubic);
+    return AnimatedBuilder(
+      animation: curved,
+      child: child,
+      builder: (context, child) {
+        final t = curved.value;
+        if (t == 0) return child!;
+        return FractionalTranslation(
+          translation: Offset(-t, 0),
+          child: Stack(children: [
+            child!,
+            Positioned.fill(child: IgnorePointer(child: ColoredBox(color: Color.fromRGBO(23, 23, 19, 0.35 * t)))),
+          ]),
+        );
+      },
+    );
+  }
 }
 
 class _SettingsPanel extends StatelessWidget {
@@ -103,26 +149,13 @@ class _SettingsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = MediaQuery.sizeOf(context).width;
-    return Align(
-      alignment: Alignment.centerRight,
-      child: GestureDetector(
-        onHorizontalDragEnd: (d) {
-          if ((d.primaryVelocity ?? 0) > 300) Navigator.of(context).maybePop();
-        },
-        child: Container(
-          width: w * 0.8,
-          height: double.infinity,
-          decoration: const ShapeDecoration(
-            color: Colors.white,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.horizontal(left: Radius.circular(35)),
-            ),
-            shadows: [BoxShadow(color: Color(0x1F171713), blurRadius: 24, offset: Offset(0, 8))],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: const Material(type: MaterialType.transparency, child: AccountSettingsScreen(panel: true)),
-        ),
+    return GestureDetector(
+      onHorizontalDragEnd: (d) {
+        if ((d.primaryVelocity ?? 0) > 300) Navigator.of(context).maybePop();
+      },
+      child: const ColoredBox(
+        color: Colors.white,
+        child: Material(type: MaterialType.transparency, child: AccountSettingsScreen(panel: true)),
       ),
     );
   }
