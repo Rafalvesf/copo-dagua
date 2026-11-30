@@ -572,7 +572,7 @@ class _Tick extends StatelessWidget {
         border: on ? null : Border.all(color: const Color(0xFFC9C3B8), width: 1.5),
       ),
       alignment: Alignment.center,
-      child: on ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
+      child: on ? const Icon(Hi.check, size: 16, color: Colors.white) : null,
     );
   }
 }

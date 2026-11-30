@@ -346,7 +346,7 @@ class _CollaboratorCardState extends ConsumerState<_CollaboratorCard> {
             AnimatedRotation(
               turns: _open ? 0.5 : 0,
               duration: const Duration(milliseconds: 150),
-              child: const Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: AppTheme.inkMuted),
+              child: const Icon(Hi.chevronDown, size: 22, color: AppTheme.inkMuted),
             ),
           ]),
         ),

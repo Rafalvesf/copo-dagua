@@ -1,6 +1,5 @@
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
-import 'line_icon.dart';
 
 import '../../core/theme/app_theme.dart';
 import 'buttons.dart';
@@ -144,7 +143,7 @@ class AddActionButton extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: line
-              ? const LineIcon(LineIcon.plus, color: Colors.white, stroke: 2.4)
+              ? const Icon(Hi.plus, size: 20, color: Colors.white)
               : const Icon(Hi.plus, size: 24, color: Colors.white),
         ),
       ),

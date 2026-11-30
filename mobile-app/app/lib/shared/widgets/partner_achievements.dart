@@ -48,9 +48,6 @@ const _laurelSvg = '<svg viewBox="0 0 24 24"><g fill="#000">'
     '<polygon points="12.00,7.70 13.18,10.68 16.37,10.88 13.90,12.92 14.70,16.02 12.00,14.30 9.30,16.02 10.10,12.92 7.63,10.88 10.82,10.68"/>'
     '</g></svg>';
 
-const _fireSvg = '<svg viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" '
-    'd="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.176 7.547 7.547 0 0 1-1.705-1.715.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248ZM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.546 3.75 3.75 0 0 1 3.255 3.718Z"/></svg>';
-
 /// O ícone de uma conquista, na cor dada.
 class AchievementIcon extends StatelessWidget {
   final PartnerAchievement achievement;
@@ -65,8 +62,7 @@ class AchievementIcon extends StatelessWidget {
       PartnerAchievement.pro => Icon(Hi.star, size: size, color: c),
       PartnerAchievement.founder =>
         SvgPicture.string(_laurelSvg, width: size, height: size, colorFilter: ColorFilter.mode(c, BlendMode.srcIn)),
-      PartnerAchievement.active =>
-        SvgPicture.string(_fireSvg, width: size, height: size, colorFilter: ColorFilter.mode(c, BlendMode.srcIn)),
+      PartnerAchievement.active => Icon(Hi.fire, size: size, color: c),
     };
   }
 }

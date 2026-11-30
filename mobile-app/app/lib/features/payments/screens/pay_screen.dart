@@ -21,7 +21,6 @@ import '../../../shared/money.dart';
 import '../../../shared/widgets/alert_outline.dart';
 import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/pay_later_sheet.dart';
-import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart' show V2Avatar;
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
@@ -667,7 +666,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                       Text(_more ? 'Menos opções' : 'Mais opções',
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                       const SizedBox(width: 6),
-                      LineIcon(_more ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6', size: 16, color: AppTheme.inkMuted),
+                      Icon(_more ? Hi.chevronUp : Hi.chevronDown, size: 16, color: AppTheme.inkMuted),
                     ]),
                   ),
                 ),
@@ -771,7 +770,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               height: 72,
               decoration: const BoxDecoration(color: Color(0xFF4F6B4A), shape: BoxShape.circle),
               alignment: Alignment.center,
-              child: const LineIcon(LineIcon.check, size: 34, color: Colors.white, stroke: 2.6),
+              child: const Icon(Hi.check, size: 34, color: Colors.white),
             ),
           ),
           const SizedBox(height: 10),
@@ -1047,11 +1046,11 @@ class _MethodRow extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _paths = {
-    PayMethod.wallet: 'M4 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4zM4 7l11-3v3M16 13h.01',
-    PayMethod.card: 'M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M7 15h4',
-    PayMethod.mbWay: 'M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
-    PayMethod.multibanco: 'M4 6h16v12H4zM8 10h8M8 14h5',
+  static const _icons = {
+    PayMethod.wallet: Hi.wallet,
+    PayMethod.card: Hi.creditCard,
+    PayMethod.mbWay: Hi.devicePhoneMobile,
+    PayMethod.multibanco: Hi.buildingLibrary,
   };
 
   @override
@@ -1072,7 +1071,7 @@ class _MethodRow extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(12)),
               alignment: Alignment.center,
-              child: LineIcon(_paths[method]!, size: 20, color: AppTheme.ink),
+              child: Icon(_icons[method]!, size: 20, color: AppTheme.ink),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1104,7 +1103,7 @@ class _MethodRow extends StatelessWidget {
                 border: selected ? null : Border.all(color: const Color(0xFFC9C3B8), width: 1.5),
               ),
               alignment: Alignment.center,
-              child: selected ? const LineIcon(LineIcon.check, size: 14, color: Colors.white, stroke: 3) : null,
+              child: selected ? const Icon(Hi.check, size: 14, color: Colors.white) : null,
             ),
           ]),
         ),
@@ -1153,8 +1152,7 @@ class _SecureNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      const LineIcon('M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4',
-          size: 14, color: AppTheme.inkMuted),
+      const Icon(Hi.lockClosed, size: 14, color: AppTheme.inkMuted),
       const SizedBox(width: 6),
       Flexible(
         child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),

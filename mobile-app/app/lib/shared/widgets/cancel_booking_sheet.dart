@@ -391,7 +391,7 @@ class _DoRow extends StatelessWidget {
               Text(meta, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
             ]),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppTheme.inkMuted),
+          const Icon(Hi.chevronRight, color: AppTheme.inkMuted),
         ]),
       ),
     );

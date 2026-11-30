@@ -1,3 +1,4 @@
+import '../hero_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -328,7 +329,7 @@ class _FilterBarChip extends StatelessWidget {
                           borderRadius: BorderRadius.circular(AppRadius.xxl - _inset),
                         ),
                         // Ícone um pouco maior quando escolhido (pedido 2026-10-17).
-                        child: Icon(item.icon ?? Icons.circle_outlined, size: 28, color: Colors.white),
+                        child: Icon(item.icon ?? Hi.circleOutline, size: 28, color: Colors.white),
                       )
                     : Padding(
                         key: const ValueKey('off'),
@@ -336,7 +337,7 @@ class _FilterBarChip extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(item.icon ?? Icons.circle_outlined, size: 22, color: AppTheme.inkMuted),
+                            Icon(item.icon ?? Hi.circleOutline, size: 22, color: AppTheme.inkMuted),
                             const SizedBox(height: 4),
                             // Uma palavra comprida encolhe em vez de cortar.
                             FittedBox(

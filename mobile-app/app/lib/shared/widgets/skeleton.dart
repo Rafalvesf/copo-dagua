@@ -1,3 +1,4 @@
+import '../hero_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -472,7 +473,7 @@ Widget skeletonImageFrame(BuildContext context, Widget child, int? frame, bool w
 Widget skeletonImageError(BuildContext context, Object error, StackTrace? stack) => Container(
       color: skeletonBase,
       alignment: Alignment.center,
-      child: const Icon(Icons.image_not_supported_outlined, color: AppTheme.inkMuted, size: 22),
+      child: const Icon(Hi.photo, color: AppTheme.inkMuted, size: 22),
     );
 
 // ---------------------------------------------------------------------------

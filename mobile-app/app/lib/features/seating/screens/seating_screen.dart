@@ -1300,7 +1300,7 @@ class _GuestPickRow extends StatelessWidget {
               icon: const Icon(Hi.pencil, size: 18, color: AppTheme.inkMuted),
             )),
           Icon(
-            selected ? Hi.checkCircle : Icons.circle_outlined,
+            selected ? Hi.checkCircle : Hi.circleOutline,
             color: selected ? AppStatusColors.confirmed : AppTheme.inkMuted,
           ),
         ],

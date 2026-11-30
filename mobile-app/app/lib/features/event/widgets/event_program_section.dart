@@ -1,3 +1,4 @@
+import '../../../shared/hero_icons.dart';
 import '../../../shared/widgets/time_wheels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -234,7 +235,7 @@ class _ProgramRow extends StatelessWidget {
                 index: index,
                 child: const Padding(
                   padding: EdgeInsets.only(right: 6),
-                  child: Icon(Icons.drag_indicator, size: 22, color: Color(0xFFC9C4B8)),
+                  child: Icon(Hi.bars2, size: 22, color: Color(0xFFC9C4B8)),
                 ),
               ),
               SizedBox(
@@ -287,7 +288,7 @@ class _ProgramRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20, color: AppTheme.inkMuted),
+              const Icon(Hi.chevronRight, size: 20, color: AppTheme.inkMuted),
             ],
           ),
         ),
@@ -378,7 +379,7 @@ class _ChooserCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20, color: AppTheme.inkMuted),
+              const Icon(Hi.chevronRight, size: 20, color: AppTheme.inkMuted),
             ],
           ),
         ),
@@ -513,13 +514,13 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                   border: Border.all(color: AppTheme.ink, width: 1.5),
                 ),
                 child: Row(children: [
-                  const Icon(Icons.person_add_alt_1, size: 20, color: AppTheme.ink),
+                  const Icon(Hi.userPlus, size: 20, color: AppTheme.ink),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text('Adicionar parceiro',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                   ),
-                  const Icon(Icons.chevron_right, size: 20, color: AppTheme.inkMuted),
+                  const Icon(Hi.chevronRight, size: 20, color: AppTheme.inkMuted),
                 ]),
               ),
             )
@@ -555,7 +556,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                 ),
                 PressScale(child: IconButton(
                   onPressed: _removePartner,
-                  icon: const Icon(Icons.close, size: 18, color: Color(0xFFC8553D)),
+                  icon: const Icon(Hi.xMark, size: 18, color: Color(0xFFC8553D)),
                   tooltip: 'Remover parceiro',
                 )),
               ]),
@@ -571,12 +572,12 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
             children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const _Label('DATA'),
-                _PillButton(text: _date.trim().isEmpty ? 'Dia do evento' : _shortDate(_date), icon: Icons.event, onTap: _pickDate),
+                _PillButton(text: _date.trim().isEmpty ? 'Dia do evento' : _shortDate(_date), icon: Hi.calendar, onTap: _pickDate),
               ])),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const _Label('HORA'),
-                _PillButton(text: _time.trim().isEmpty ? '--:--' : _time, icon: Icons.schedule, onTap: _pickTime),
+                _PillButton(text: _time.trim().isEmpty ? '--:--' : _time, icon: Hi.clock, onTap: _pickTime),
               ])),
             ],
           ),
@@ -729,7 +730,7 @@ class _PartnerPicker extends StatelessWidget {
                             ]),
                         ]),
                       ),
-                      const Icon(Icons.chevron_right, size: 20, color: AppTheme.inkMuted),
+                      const Icon(Hi.chevronRight, size: 20, color: AppTheme.inkMuted),
                     ]),
                   ),
                 ),

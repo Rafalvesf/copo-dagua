@@ -592,7 +592,7 @@ class _ChargeScreenState extends State<ChargeScreen> {
                     height: 60,
                     child: Center(
                       child: k == 'del'
-                          ? const Icon(Icons.backspace_outlined, size: 22, color: AppTheme.ink)
+                          ? const Icon(Hi.backspace, size: 22, color: AppTheme.ink)
                           : Text(k, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                     ),
                   ),

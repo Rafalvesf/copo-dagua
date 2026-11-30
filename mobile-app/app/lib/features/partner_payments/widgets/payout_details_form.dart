@@ -1,3 +1,4 @@
+import '../../../shared/hero_icons.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -5,7 +6,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/payments/partner_connect.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/onb_kit.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/address_picker.dart' show AddressField;
@@ -493,8 +493,7 @@ class _LockNote extends StatelessWidget {
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Padding(
           padding: EdgeInsets.only(top: 2),
-          child: LineIcon('M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4',
-              size: 14, color: AppTheme.inkMuted),
+          child: Icon(Hi.lockClosed, size: 14, color: AppTheme.inkMuted),
         ),
         const SizedBox(width: 6),
         Expanded(child: OnbMeta(text)),
@@ -542,7 +541,7 @@ class _DocTile extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(color: file != null ? const Color(0xFF4F6B4A) : AppTheme.ink, shape: BoxShape.circle),
               alignment: Alignment.center,
-              child: LineIcon(file != null ? LineIcon.check : LineIcon.plus, size: 18, color: Colors.white, stroke: file != null ? 2.6 : 2),
+              child: Icon(file != null ? Hi.check : Hi.plus, size: 18, color: Colors.white),
             ),
             const SizedBox(height: 8),
             Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),

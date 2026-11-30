@@ -346,10 +346,16 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   e «Ver evento» branco 36 (um evento da À Nossa!, ou o primeiro evento real
   em Portugal); depois a pesquisa, os filtros e «EM PORTUGAL» / «NA À
   NOSSA!». Cresce até à página como os cartões.
-- **Ícones:** Heroicons Solid na app; nos ecrãs dos mockups (Perfil,
-  Mensagens, Conversa, Definições, Parceiro) os ícones de traço dos mockups
-  (`LineIcon`) — menos dentro dos botões redondos, que levam sempre o ícone
-  branco sólido (§2). Sem emojis (exceção: o "Parabéns! 🎉" do criar evento).
+- **Ícones — uma só fonte** (regra do Rafael, 2026-11-30): **todos** os
+  ícones da app vêm da fonte Heroicons (`Hi`, `shared/hero_icons.dart`) —
+  nunca `Icons.*` do Material, `CupertinoIcons` nem desenhos à mão (o
+  `LineIcon` saiu). Exceções: o logótipo da Apple no «Entrar com a Apple»,
+  a coroa de louros do Fundador e a mascote. Sólidos por omissão; os de
+  traço (`…Outline`) têm a linha **2,25** (o peso do negrito da Louis
+  George Café) e são só para o separador ativo da navbar e estados vazios.
+  **Navbar:** o separador ativo fica **leve** (traço) e os outros
+  **pesados** (sólidos) — também o bilhete de «Meus eventos». Sem emojis
+  (exceção: o "Parabéns! 🎉" do criar evento).
 - **Conversa** (prancheta «Conversa», 2026-11-24: cabeçalho branco com
   cantos 35 em baixo, foto 40, nome 16 com o visto e a pílula verde
   «Responde em ~1 h»; ilha do evento 52 numa linha com o calendário e «Ver

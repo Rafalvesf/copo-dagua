@@ -109,9 +109,9 @@ class _TableTypeCard extends StatelessWidget {
   const _TableTypeCard({required this.table, required this.onEdit, required this.onDelete});
 
   IconData get _icon => switch (table.shape) {
-    TableShape.round => Icons.circle_outlined,
-    TableShape.rectangular => Icons.crop_din,
-    TableShape.square => Icons.crop_square,
+    TableShape.round => Hi.circleOutline,
+    TableShape.rectangular => Hi.rectangleOutline,
+    TableShape.square => Hi.squareOutline,
   };
 
   @override
