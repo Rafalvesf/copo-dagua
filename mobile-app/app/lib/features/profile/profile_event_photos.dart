@@ -60,7 +60,7 @@ class ProfileEventPhotos extends ConsumerWidget {
     if (photos.isEmpty) {
       if (!own) return const SizedBox.shrink();
       return const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ProfileSectionTitle('Fotos dos eventos'),
+        SizedBox(height: 16),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
           child: Text('As fotos que publicares nos eventos aparecem aqui.',
@@ -70,7 +70,9 @@ class ProfileEventPhotos extends ConsumerWidget {
     }
     if (own) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ProfileSectionTitle('Fotos dos eventos', action: '${photos.length}'),
+        // Sem linha nem título por cima (pedido 2026-11-30): as fotos logo
+        // a seguir aos botões, como no Instagram.
+        const SizedBox(height: 16),
         GridView.count(
           crossAxisCount: 3,
           mainAxisSpacing: 2,

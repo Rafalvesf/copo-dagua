@@ -349,8 +349,8 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   e os favoritos (coração, preto 44) à direita. **Mensagens:** a pesquisa
   com o «+» preto 44 ao lado. **Perfil:** em vez de «Os meus eventos», as **minhas «Fotos dos
   eventos»** em grelha de **3 por linha de ponta a ponta** (sem margens nem
-  cantos, 2 entre fotos, como no Instagram; `ProfileEventPhotos(own:
-  true)`). O `@` 20 negrito à esquerda (como
+  cantos, 2 entre fotos, como no Instagram; **sem linha nem título por
+  cima**, logo a seguir aos botões; `ProfileEventPhotos(own: true)`). O `@` 20 negrito à esquerda (como
   no Instagram) e, à direita, o **menu ☰** (três traços, preto 44) que abre
   a página **Definições** a toda a largura: entra da direita e **empurra o
   Perfil para fora** (para a esquerda, a escurecer), de forma gradual
