@@ -344,7 +344,12 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   sino só existe em «Meus eventos». **Parceiros:** a localidade à esquerda
   e os favoritos (coração, preto 44) à direita. **Mensagens:** a pesquisa
   com o «+» preto 44 ao lado. **Perfil:** o `@` 20 negrito à esquerda (como
-  no Instagram) e as Definições à direita; «Partilhar perfil» com contorno.
+  no Instagram) e, à direita, o **menu ☰** (três traços, preto 44) que abre
+  as **Definições num painel** a entrar da direita até **1/3 da largura**
+  (cantos 35 à esquerda, título 22), com a página por trás **escurecida**
+  (`#171713` a 55 %); fecha ao tocar fora ou a puxar para a direita
+  (`showSettingsPanel`, `account_settings_screen.dart`). «Partilhar
+  perfil» com contorno.
 - **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30); o **destaque grande** —
   foto 340 com cantos 22, o dia e a entrada em pílulas brancas, véu escuro
   em baixo, «DESTAQUE DA SEMANA» 12, o nome 28 a branco, «local · cidade» 13
