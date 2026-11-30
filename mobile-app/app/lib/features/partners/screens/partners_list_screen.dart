@@ -234,22 +234,24 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                 else
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
-                    child: Row(children: [
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Flexible(child: SnappyTap(
                     onTap: () => _showLocationPicker(locationOptions),
                     child: Container(
                       height: 44,
                       constraints: const BoxConstraints(maxWidth: 170),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        // Fundo branco (pedido 2026-11-09).
+                        // Branca com a linha preta 1,5 (pedido 2026-11-30).
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(color: AppTheme.ink, width: 1.5),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Hi.mapPin, size: 16, color: AppTheme.inkMuted),
+                          const Icon(Hi.mapPin, size: 16, color: AppTheme.ink),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -257,14 +259,14 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: AppTheme.inkMuted,
+                                color: AppTheme.ink,
                                 fontWeight: FontWeight.w700,
-                                fontSize: AppFontSize.md,
+                                fontSize: 14,
                               ),
                             ),
                           ),
                           const SizedBox(width: 2),
-                          const Icon(Hi.chevronDown, size: 16, color: AppTheme.inkMuted),
+                          const Icon(Hi.chevronDown, size: 14, color: AppTheme.ink),
                         ],
                       ),
                     ),
@@ -523,7 +525,11 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                               radius: 22,
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                const Padding(padding: EdgeInsets.only(top: 6), child: AlertDot(AlertTone.pending)),
+                                // Ícone «!» em vez do ponto (pedido 2026-11-30).
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 1),
+                                  child: Icon(Hi.exclamationCircle, size: 20, color: Color(0xFFF2A01B)),
+                                ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

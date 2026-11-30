@@ -710,11 +710,13 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
 ## 6.2 Parceiros e perfis (mockups «Parceiros e perfis», 2026-11-20)
 
 - **Página Parceiros** (pedido do Rafael, 2026-11-20, mockup «Parceiros ·
-  cartões novos»; topo de 2026-11-30): a localidade à esquerda e os
-  favoritos à direita; **Empresas / Lojas em duas pílulas 38** a dividir a
+  cartões novos»; topo de 2026-11-30): a localidade à esquerda (pílula 44
+  branca com a **linha preta 1,5**, pino, nome 14 negrito e a seta) e os
+  favoritos (preto 44) à direita, alinhados ao centro; **Empresas / Lojas em duas pílulas 38** a dividir a
   largura, **com o ícone** (pasta / presente) para se distinguirem, a
   escolhida preta; a pesquisa; as categorias em pílulas; sem parceiros na
-  zona, o **aviso amarelo** com a linha («Ainda não há parceiros em X» 16 +
+  zona, o **aviso amarelo** com a linha e o **ícone «!»** amarelo 20 (em vez
+  do ponto) («Ainda não há parceiros em X» 16 +
   «Mostramos os parceiros de todo o país.» 13). Os cartões e as secções:
   - **Cartão de parceiro** (`PartnerBigCard`, `partner_cards.dart`): o
     cartão com foto do §4 (**sem caixa nem sombra**, foto toda redonda) —
