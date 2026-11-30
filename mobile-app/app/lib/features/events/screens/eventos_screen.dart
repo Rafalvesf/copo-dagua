@@ -42,6 +42,8 @@ import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
+import '../../../shared/widgets/page_kit.dart' show KitTag;
+import '../../../shared/widgets/line_tabs.dart' show BigTitle;
 import '../../guest_home/screens/guest_mode_screen.dart' show showGuestModeSheet;
 import 'package:copo_dagua_app/shared/widgets/sized_network_image.dart';
 import 'package:copo_dagua_app/shared/widgets/island_sheet.dart';
@@ -230,11 +232,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       for (final e in allPublic) if ((e.location ?? '').trim().isNotEmpty) e.location!.trim(),
     }.toList()
       ..sort();
-    final kinds = <String>{
-      for (final e in allReal) e.categoryLabel,
-      for (final e in allPublic) e.eventType.label,
-    }.toList()
-      ..sort();
     final hasMine = myEvents.isNotEmpty || invited.isNotEmpty;
 
     // Os meus eventos por data: os próximos primeiro, os passados no fim.
@@ -259,12 +256,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     // 202) — aparecem aqui, como os convites de convidado.
     final orgInvites = ref.watch(myOrganizerInvitesProvider).value ?? const <OrganizerInvite>[];
 
-    // Destaque grande do Explorar: um evento da À Nossa! (se houver) ou o
-    // primeiro evento real em Portugal (os grátis primeiro).
-    final hero = filtering || publicEvents.isEmpty ? null : publicEvents.first;
-    final heroReal = filtering || hero != null || realEvents.isEmpty ? null : realEvents.first;
-    final listPublic = hero == null ? publicEvents : publicEvents.skip(1).toList();
-    final listReal = heroReal == null ? realEvents : realEvents.skip(1).toList();
 
     final mineContent = <Widget>[
       if (pending.isNotEmpty) _Pad(_InviteNotice(event: pending.first, more: pending.length - 1)),
@@ -301,135 +292,112 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       const SizedBox(height: 16),
     ];
 
+    // Explorar (mockup 2026-11-30, à maneira do Shotgun): a localização e
+    // a saudação, a pesquisa cinzenta, «PARA TI» num carrossel de cartões
+    // quadrados e «HOJE» com os cartões grandes. Eventos da À Nossa! e
+    // eventos reais juntos, por data.
+    final items = <_ExploreItem>[
+      for (final e in publicEvents) _ExploreItem.public(e),
+      for (final e in realEvents) _ExploreItem.real(e),
+    ]..sort((a, b) => a.day.compareTo(b.day));
+    final day0Explore = DateTime(today.year, today.month, today.day);
+    final todays = [for (final i in items) if (!i.day.isAfter(day0Explore)) i];
+    final forYou = [for (final i in items) if (i.day.isAfter(day0Explore)) i];
+    final loading = publicAsync.isLoading && publicAsync.value == null;
     final content = mine ? mineContent : <Widget>[
-      // Em cima a localização (pílula 44 com a linha preta, como nos
-      // Parceiros) e a saudação, depois a pesquisa e os filtros (pedido
-      // 2026-11-30, à maneira do Shotgun).
       Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: SnappyTap(
-            onTap: () => _pick('Zona', 'Todas as zonas', zones, _zone, (v) => setState(() => _zone = v)),
-            child: Container(
-              height: 44,
-              constraints: const BoxConstraints(maxWidth: 220),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: _zone != null ? AppTheme.accentOliveDark : Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: _zone != null ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 0),
+        child: Row(children: [
+          Flexible(
+            child: SnappyTap(
+              onTap: () => _pick('Zona', 'Todas as zonas', zones, _zone, (v) => setState(() => _zone = v)),
+              semanticLabel: 'Escolher a zona',
+              child: SizedBox(
+                height: 44,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Hi.mapPin, size: 18, color: AppTheme.ink),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(_zone ?? 'Todas as zonas',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                  ),
+                ]),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Hi.mapPin, size: 16, color: _zone != null ? Colors.white : AppTheme.ink),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(_zone ?? 'Todas as zonas',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _zone != null ? Colors.white : AppTheme.ink)),
-                ),
-                const SizedBox(width: 2),
-                Icon(Hi.chevronDown, size: 14, color: _zone != null ? Colors.white : AppTheme.ink),
-              ]),
             ),
           ),
-        ),
+        ]),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
         child: Text(_greeting(ref.watch(authControllerProvider.select((s) => s.profile?.fullName))),
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            style: const TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: AppTheme.ink)),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
         child: SearchPill(controller: _search, hint: 'Procurar por nome ou zona'),
       ),
-      const SizedBox(height: 12),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: Row(children: [
-          _DropPill(
-            label: _kind ?? 'Por tipo',
-            on: _kind != null,
-            onTap: () => _pick('Tipo de evento', 'Todos os tipos', kinds, _kind, (v) => setState(() => _kind = v)),
+      if (loading)
+        const Padding(padding: EdgeInsets.only(top: 24), child: SkeletonPhotoCardList(count: 2, cardHeight: null))
+      else if (items.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 24, AppTheme.screenMargin, 0),
+          child: _EmptyNote(filtering
+              ? 'Nenhum evento com estes filtros.'
+              : 'Ainda não há eventos abertos. Cria o teu e abre-o a todos: aparece aqui para quem procura.'),
+        )
+      else ...[
+        if (forYou.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 26, AppTheme.screenMargin, 14),
+            child: BigTitle('Para ti', size: 30),
           ),
-          const SizedBox(width: 8),
-          _DropPill(
-            label: _when == _When.any ? 'Por data' : _when.label,
-            on: _when != _When.any,
-            onTap: () => _pick('Quando', 'Qualquer dia', [_When.today.label, _When.month.label],
-                _when == _When.any ? null : _when.label,
-                (v) => setState(() => _when = _When.values.firstWhere((w) => w.label == v, orElse: () => _When.any))),
+          SizedBox(
+            height: 262,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+              itemCount: forYou.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => _SquareEventCard(item: forYou[i]),
+            ),
           ),
-          const SizedBox(width: 8),
-          _DropPill(
-            label: 'Grátis',
-            on: _price == 'free',
-            arrow: false,
-            onTap: () => setState(() => _price = _price == 'free' ? null : 'free'),
-          ),
-        ]),
-      ),
-      const SizedBox(height: 16),
-      if (hero != null)
-        _Pad(_HeroEvent(
-          photo: hero.coverPhotoUrl == null
-              ? _PosterPlaceholder(type: hero.eventType, seed: hero.eventId.hashCode)
-              : SizedNetworkImage(hero.coverPhotoUrl!, fit: BoxFit.cover),
-          leftTag: hero.date == null
-              ? hero.eventType.label
-              : '${_weekdaysShort[hero.date!.weekday - 1]} ${hero.date!.day} ${_monthsShort[hero.date!.month - 1]}',
-          rightTag: hero.isPaid ? hero.priceLabel.replaceAll(' por pessoa', '') : 'Grátis',
-          title: capFirst(hero.displayNames),
-          meta: [?hero.place, if (hero.location?.isNotEmpty == true) hero.location!].join(', '),
-          onTap: () => context.push('/evento/${hero.eventId}'),
-        ))
-      else if (heroReal != null)
-        _Pad(_HeroEvent(
-          photo: ExternalEventPhoto.card(heroReal),
-          leftTag: '${_weekdaysShort[heroReal.startsOn.weekday - 1]} ${heroReal.startsOn.day} ${_monthsShort[heroReal.startsOn.month - 1]}',
-          rightTag: heroReal.isFree ? 'Grátis' : externalEventPrice(heroReal).$2,
-          title: heroReal.title,
-          meta: [?heroReal.venue, heroReal.city].join(', '),
-          onTap: () => context.push('/evento-real/${heroReal.id}'),
-        )),
-      if (hero != null || heroReal != null) const SizedBox(height: 8),
-      const SizedBox(height: 18),
-      if (listReal.isNotEmpty) ...[
-        _RowLabel('Em Portugal', listReal.length),
-        SnapCarousel(
-          peek: true,
-          itemCount: listReal.length,
-          itemBuilder: (context, i) => _RealEventCard(event: listReal[i]),
+        ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+          child: Container(height: 2, color: AppTheme.sectionLine),
         ),
-        const SizedBox(height: 16),
-        if (listPublic.isNotEmpty) _RowLabel('Na À Nossa!', listPublic.length),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 20, AppTheme.screenMargin - 10, 14),
+          child: Row(children: [
+            const Expanded(child: BigTitle('Hoje', size: 30)),
+            V2RoundButton(
+              icon: Hi.calendar,
+              tooltip: 'Escolher o dia',
+              onTap: () => _pick('Quando', 'Qualquer dia', [_When.today.label, _When.month.label],
+                  _when == _When.any ? null : _when.label,
+                  (v) => setState(() => _when = _When.values.firstWhere((w) => w.label == v, orElse: () => _When.any))),
+            ),
+          ]),
+        ),
+        if (todays.isEmpty)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 0),
+            child: Text('Hoje não há eventos por aqui. Vê os que vêm aí em «Para ti».',
+                style: TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
+          )
+        else
+          for (final (i, it) in todays.indexed)
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, i == 0 ? 0 : 22, AppTheme.screenMargin, 0),
+              child: _WideEventCard(item: it),
+            ),
+        const SizedBox(height: 24),
       ],
-      if (publicAsync.isLoading && publicAsync.value == null)
-        // Cartões de evento a carregar, com o tamanho dos reais (2026-11-24).
-        const SkeletonPhotoCardList(count: 2, cardHeight: null)
-      else if (listPublic.isEmpty && hero == null)
-        _Pad(_EmptyNote(filtering
-            ? 'Nenhum evento público com estes filtros.'
-            : realEvents.isNotEmpty
-                ? 'Ainda não há eventos abertos na À Nossa!. Cria o teu e abre-o a todos: aparece aqui para quem procura.'
-                : 'Ainda não há eventos abertos. Cria o teu e abre-o a todos: aparece aqui para quem procura.'))
-      else
-        // Cartões empilhados: linha grossa (2 px #CFCFCF) entre eles
-        // (pedido 2026-11-22; só nas listas na vertical, não nos carrosséis).
-        for (final (i, e) in listPublic.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _PublicEventCard(event: e),
-              if (i < listPublic.length - 1) const CardsDivider() else const SizedBox(height: 22),
-            ]),
-          ),
     ];
 
     return GradientScaffold(
@@ -636,35 +604,6 @@ class _PosterCard extends StatelessWidget {
   }
 }
 
-/// Evento real (migração 222) no Descobrir: o mesmo cartão com foto, a
-/// categoria e o dia por cima, a cidade e a entrada (Grátis / DESDE / Paga).
-class _RealEventCard extends StatelessWidget {
-  final ExternalEvent event;
-  const _RealEventCard({required this.event});
-
-  @override
-  Widget build(BuildContext context) {
-    final e = event;
-    final (label, value) = externalEventPrice(e);
-    return PhotoCard(
-      onTap: () => context.push('/evento-real/${e.id}'),
-      photo: ExternalEventPhoto.card(e),
-      leftTag: InfoTag(e.categoryLabel, onPhoto: true),
-      rightTag: PhotoPill('${e.startsOn.day} ${_monthsShort[e.startsOn.month - 1]}'),
-      title: e.title,
-      meta: [
-        [externalEventWhen(e), ?e.timeLabel].join(', '),
-        [?e.venue, e.city].join(', '),
-      ],
-      footerLeft: InfoTag(e.isFree ? 'Grátis' : 'Bilhetes no site', green: e.isFree),
-      footerRight: PriceBox(label, value, outlined: true),
-    );
-  }
-}
-
-const _weekdaysShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-const _monthsShort = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-
 /// Sem foto de capa: fundo de cor com o símbolo do tipo de evento.
 class _PosterPlaceholder extends StatelessWidget {
   final EventType type;
@@ -691,9 +630,9 @@ class _RowLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin + 2, 4, AppTheme.screenMargin, 10),
-        child: Text(count == null ? text.toUpperCase() : '${text.toUpperCase()} ($count)',
-            style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+        // Título grosso 22, sem número (mockup «Meus eventos», 2026-11-30).
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 10, AppTheme.screenMargin, 14),
+        child: BigTitle(text),
       );
 }
 
@@ -750,20 +689,9 @@ class _CelebrateCard extends StatelessWidget {
 /// «Bom dia / Boa tarde / Boa noite, Nome» no topo do Explorar (pedido
 /// 2026-11-30); sem emoji (§8).
 String _greeting(String? fullName) {
-  final h = DateTime.now().hour;
-  final hello = h >= 6 && h < 13 ? 'Bom dia' : (h >= 13 && h < 20 ? 'Boa tarde' : 'Boa noite');
   final first = (fullName ?? '').trim().split(RegExp(r'\s+')).first;
-  return first.isEmpty ? hello : '$hello, $first';
+  return first.isEmpty ? 'O que vamos festejar?' : '$first, o que vamos festejar?';
 }
-
-/// Filtro do Explorar (pedido 2026-11-30): pílula 38 com a seta
-/// minimalista; verde quando escolhido, branca com a linha preta quando não.
-class _DropPill extends StatelessWidget {
-  final String label;
-  final bool on;
-  final bool arrow;
-  final VoidCallback onTap;
-  const _DropPill({required this.label, required this.on, required this.onTap, this.arrow = true});
 
   @override
   Widget build(BuildContext context) {
@@ -810,7 +738,6 @@ class _InviteTile extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              alignment: Alignment.center,
               alignment: Alignment.center,
               child: const Icon(Hi.qrCode, size: 24, color: AppTheme.ink),
             ),
@@ -1556,77 +1483,144 @@ class EventPosterCard extends StatelessWidget {
   Widget build(BuildContext context) => _PublicEventCard(event: event);
 }
 
-/// Destaque grande do Explorar (prancheta «Explorar · A», 2026-11-27): foto
-/// 340 com o dia e a entrada por cima, véu escuro em baixo, «DESTAQUE DA
-/// SEMANA», o nome 28 a branco e «Ver evento». Cresce até à página como os
-/// outros cartões.
-class _HeroEvent extends StatelessWidget {
-  final Widget photo;
-  final String leftTag;
-  final String rightTag;
+
+
+/// Um evento do Explorar: da À Nossa! ou real (migração 222).
+class _ExploreItem {
+  final DateTime day;
+  final String dayTag;
   final String title;
   final String meta;
-  final VoidCallback onTap;
-  const _HeroEvent({required this.photo, required this.leftTag, required this.rightTag, required this.title, required this.meta, required this.onTap});
+  final bool free;
+  final String price;
+  final Widget Function() photo;
+  final String route;
+
+  const _ExploreItem({
+    required this.day,
+    required this.dayTag,
+    required this.title,
+    required this.meta,
+    required this.free,
+    required this.price,
+    required this.photo,
+    required this.route,
+  });
+
+  static String _tag(DateTime d, String? time) {
+    final now = DateTime.now();
+    final today = d.year == now.year && d.month == now.month && d.day == now.day;
+    final t = time == null || time.isEmpty ? '' : ' ${time.substring(0, time.length.clamp(0, 5))}';
+    return today ? 'Hoje$t' : '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
+  }
+
+  factory _ExploreItem.public(PublicEvent e) {
+    final d = e.date ?? DateTime(2100);
+    return _ExploreItem(
+      day: DateTime(d.year, d.month, d.day),
+      dayTag: e.date == null ? e.eventType.label : _tag(d, e.time),
+      title: capFirst(e.displayNames),
+      meta: [?e.place, if (e.location?.isNotEmpty == true && e.location != e.place) e.location!].join(', '),
+      free: !e.isPaid,
+      price: e.isPaid ? e.priceLabel.replaceAll(' por pessoa', '') : 'Grátis',
+      photo: () => e.coverPhotoUrl == null
+          ? _PosterPlaceholder(type: e.eventType, seed: e.eventId.hashCode)
+          : SizedNetworkImage(e.coverPhotoUrl!, fit: BoxFit.cover),
+      route: '/evento/${e.eventId}',
+    );
+  }
+
+  factory _ExploreItem.real(ExternalEvent e) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // Um evento de vários dias que já começou conta como de hoje.
+    final from = e.startsOn.isBefore(today) ? today : e.startsOn;
+    return _ExploreItem(
+      day: DateTime(from.year, from.month, from.day),
+      dayTag: _tag(from, e.timeLabel),
+      title: e.title,
+      meta: [?e.venue, e.city].join(', '),
+      free: e.isFree,
+      price: e.isFree ? 'Grátis' : externalEventPrice(e).$2,
+      photo: () => ExternalEventPhoto.card(e),
+      route: '/evento-real/${e.id}',
+    );
+  }
+}
+
+/// Cartão quadrado de «PARA TI» (mockup 2026-11-30): foto 150 reta com o dia
+/// numa etiqueta preta, o nome 16, o sítio 13 e «Grátis» numa etiqueta.
+class _SquareEventCard extends StatelessWidget {
+  final _ExploreItem item;
+  const _SquareEventCard({required this.item});
 
   @override
   Widget build(BuildContext context) => Builder(
         builder: (context) => SnappyTap(
           onTap: () {
             ExpandOrigin.capture(context);
-            onTap();
+            context.push(item.route);
           },
-          child: ClipRSuperellipse(
-            borderRadius: BorderRadius.circular(22),
-            // 240, tudo foto, com o texto num painel fosco em baixo e «Ver
-            // evento» à direita (pedido 2026-11-30).
-            child: SizedBox(
-              height: 240,
-              child: Stack(fit: StackFit.expand, children: [
-                photo,
-                Positioned(left: 12, top: 12, child: PhotoPill(leftTag)),
-                Positioned(right: 12, top: 12, child: PhotoPill(rightTag)),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: Container(
-                        color: const Color(0x52171713),
-                        padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
-                        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              const Text('DESTAQUE DA SEMANA',
-                                  style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: Colors.white70)),
-                              const SizedBox(height: 4),
-                              Text(title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 22, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
-                              if (meta.isNotEmpty)
-                                Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.white)),
-                            ]),
-                          ),
-                          const SizedBox(width: 10),
-                          Container(
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            alignment: Alignment.center,
-                            decoration: const ShapeDecoration(color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
-                            child: const Text('Ver evento', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                          ),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
+          child: SizedBox(
+            width: 150,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 150,
+                height: 150,
+                child: Stack(fit: StackFit.expand, children: [
+                  item.photo(),
+                  Positioned(left: 8, top: 8, child: PhotoPill(item.dayTag)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Text(item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              if (item.meta.isNotEmpty)
+                Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              const SizedBox(height: 8),
+              KitTag(item.price),
+            ]),
           ),
         ),
       );
 }
 
+/// Cartão grande de «HOJE» (mockup 2026-11-30): foto 200 reta a toda a
+/// largura, o dia e a hora à esquerda e a entrada à direita em etiquetas
+/// pretas, o nome 19 e o sítio 13.
+class _WideEventCard extends StatelessWidget {
+  final _ExploreItem item;
+  const _WideEventCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) => Builder(
+        builder: (context) => SnappyTap(
+          onTap: () {
+            ExpandOrigin.capture(context);
+            context.push(item.route);
+          },
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SizedBox(
+              height: 200,
+              child: Stack(fit: StackFit.expand, children: [
+                item.photo(),
+                Positioned(left: 10, top: 10, child: PhotoPill(item.dayTag)),
+                Positioned(right: 10, top: 10, child: PhotoPill(item.price)),
+              ]),
+            ),
+            const SizedBox(height: 10),
+            Text(item.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            if (item.meta.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              ),
+          ]),
+        ),
+      );
+}

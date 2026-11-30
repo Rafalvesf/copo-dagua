@@ -140,7 +140,6 @@ class _PartnerProfileScreenState extends ConsumerState<PartnerProfileScreen> {
                             width: 44,
                             height: 44,
                             alignment: Alignment.center,
-                            alignment: Alignment.center,
                             child: const Icon(Hi.cog6Tooth, size: 24, color: AppTheme.ink),
                           ),
                         ),

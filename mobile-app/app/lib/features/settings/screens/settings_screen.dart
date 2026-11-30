@@ -107,7 +107,6 @@ class SettingsScaffold extends StatelessWidget {
                 width: 44,
                 height: 44,
                 alignment: Alignment.center,
-                alignment: Alignment.center,
                 child: const Icon(Hi.chevronLeft, size: 24, color: AppTheme.ink),
               ),
             ),
