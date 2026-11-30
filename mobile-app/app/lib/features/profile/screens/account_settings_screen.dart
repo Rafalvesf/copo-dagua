@@ -9,7 +9,7 @@ import '../../../core/social/social.dart';
 import '../../../core/event/event_controller.dart';
 import '../../home/screens/home_feed_screen.dart' show SupportSummaryCard;
 import '../../settings/screens/settings_screen.dart'
-    show CoupleAccountSections, GuestAccountSections, SettingsGroup, SettingsRow, SettingsScaffold, SettingsSectionTitle;
+    show CoupleAccountSections, GuestAccountSections, SettingsGroup, SettingsPanelScope, SettingsRow, SettingsScaffold, SettingsSectionTitle, SettingsSignOutText;
 
 /// Definições num botão (mockup "Definições (botão)", 2026-11-12):
 /// Organização, Perfil ("Quem vê o meu perfil") e Conta, no estilo do
@@ -46,26 +46,38 @@ class AccountSettingsScreen extends ConsumerWidget {
     final hasEvent = organizer && ref.watch(eventControllerProvider).event != null;
     final children = <Widget>[
       const SupportSummaryCard(),
-      if (hasEvent) CoupleAccountSections(afterOrganization: perfil) else ...[
+      if (hasEvent) CoupleAccountSections(afterOrganization: perfil, signOut: !panel) else ...[
         ...perfil,
-        const GuestAccountSections(),
+        GuestAccountSections(signOut: !panel),
       ],
     ];
     if (panel) {
-      return ListView(
-        padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, MediaQuery.paddingOf(context).top + 20, AppTheme.screenMargin, 60),
-        children: [
-          const Text('Definições', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-          const SizedBox(height: 6),
-          ...children,
-        ],
+      // Só o nome e a seta em cada linha; «Terminar sessão» em texto
+      // cinzento fixo no fundo (pedido 2026-11-30).
+      return SettingsPanelScope(
+        child: Column(children: [
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, MediaQuery.paddingOf(context).top + 20, AppTheme.screenMargin, 20),
+              children: [
+                const Text('Definições', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                const SizedBox(height: 6),
+                ...children,
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 12),
+            child: const SettingsSignOutText(),
+          ),
+        ]),
       );
     }
     return SettingsScaffold(title: 'Definições', children: children);
   }
 }
 
-/// Definições num painel que entra da direita e para a 1/3 da largura
+/// Definições num painel que entra da direita e ocupa 80 % da largura
 /// (pedido 2026-11-30); a página por trás fica mais escura. Fecha ao tocar
 /// fora ou a puxar para a direita.
 Future<void> showSettingsPanel(BuildContext context) {
@@ -99,7 +111,7 @@ class _SettingsPanel extends StatelessWidget {
           if ((d.primaryVelocity ?? 0) > 300) Navigator.of(context).maybePop();
         },
         child: Container(
-          width: w * 2 / 3,
+          width: w * 0.8,
           height: double.infinity,
           decoration: const ShapeDecoration(
             color: Colors.white,

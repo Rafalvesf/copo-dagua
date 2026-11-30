@@ -197,6 +197,31 @@ class _Row extends StatelessWidget {
 }
 
 /// Linha de 56: nome à esquerda, valor e seta à direita (mockup).
+/// Dentro do painel das Definições do Perfil (pedido 2026-11-30): as linhas
+/// mostram só o nome e a seta; o valor fica na página que abrem.
+class SettingsPanelScope extends InheritedWidget {
+  const SettingsPanelScope({super.key, required super.child});
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<SettingsPanelScope>() != null;
+  @override
+  bool updateShouldNotify(SettingsPanelScope oldWidget) => false;
+}
+
+/// «Terminar sessão» em texto cinzento, no fundo do painel das Definições.
+class SettingsSignOutText extends ConsumerWidget {
+  const SettingsSignOutText({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SnappyTap(
+        onTap: () => ref.read(authControllerProvider.notifier).logout(),
+        child: const SizedBox(
+          height: 44,
+          child: Center(
+            child: Text('Terminar sessão', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+          ),
+        ),
+      );
+}
+
 class SettingsRow extends StatelessWidget {
   final String label;
   final String? value;
@@ -219,7 +244,7 @@ class SettingsRow extends StatelessWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color ?? AppTheme.ink),
             ),
           ),
-          if (value != null) ...[
+          if (value != null && !SettingsPanelScope.of(context)) ...[
             const SizedBox(width: 12),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
