@@ -39,7 +39,7 @@ cores, sombras ou tamanhos à mão quando já existe um.
 2026-11-28 à noite: «muda para preto os botões principais novamente» —
 desfaz o verde da tarde). **Fundo branco, pílulas pretas com o texto
 branco** (regra 2026-11-30): etiquetas pretas; filtros brancos com a linha
-preta 1,5 e o escolhido preto. O verde fica para o visto de verificado, a
+preta 1,5 e o escolhido **verde** `#4F6B4A`. O verde fica para o visto de verificado, a
 escolha nos popups e as barras de progresso (verde clarinho, §6).
 
 ## 2. Botões
@@ -249,8 +249,9 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
 - **Pesquisa:** pílula branca 48, sem sombra, lupa de traço `#57534E` 18,
   texto 15.
 - **Filtros/categorias:** pílula 38, cantos 19, texto 14 negrito. Ativo:
-  **preto `#171713` + texto branco**; inativo: **branco com a linha preta
-  1,5** (regra 2026-11-30, igual às categorias). Contador dentro: círculo
+  **verde `#4F6B4A` + texto branco**; inativo: **branco com a linha preta
+  1,5** (pedido 2026-11-30). As categorias dos Parceiros continuam pretas
+  quando escolhidas (abaixo). Contador dentro: círculo
   20 (preto no inativo, branco no ativo).
   **Exceção — Descobrir** (pedido 2026-11-25): «Todos / Hoje / Este mês»
   e, por baixo, «Pago / Grátis» têm a **altura da pesquisa (48, cantos

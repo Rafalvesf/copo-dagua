@@ -678,11 +678,11 @@ class _FilterChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            // Preto quando escolhido; branco com a linha preta quando não
-            // (regra 2026-11-30).
-            color: on ? AppTheme.ink : Colors.white,
+            // Verde quando escolhido; branco com a linha preta quando não
+            // (pedido 2026-11-30).
+            color: on ? AppTheme.accentOliveDark : Colors.white,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppTheme.ink, width: 1.5),
+            border: Border.all(color: on ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),

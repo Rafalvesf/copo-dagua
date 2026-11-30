@@ -517,7 +517,7 @@ class KitSection extends StatelessWidget {
 }
 
 /// Filtro em pílula 38 com contador 20: branca com a linha preta 1,5 e,
-/// escolhida, preta com o texto branco (regra 2026-11-30).
+/// escolhida, verde com o texto branco (pedido 2026-11-30).
 class KitPill extends StatelessWidget {
   final String label;
   final bool selected;
@@ -536,9 +536,9 @@ class KitPill extends StatelessWidget {
             height: 38,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: selected ? AppTheme.ink : Colors.white,
+              color: selected ? AppTheme.accentOliveDark : Colors.white,
               borderRadius: BorderRadius.circular(19),
-              border: Border.all(color: AppTheme.ink, width: 1.5),
+              border: Border.all(color: selected ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(label,
@@ -558,7 +558,7 @@ class KitPill extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: selected ? AppTheme.ink : Colors.white)),
+                          color: selected ? AppTheme.accentOliveDark : Colors.white)),
                 ),
               ],
             ]),
