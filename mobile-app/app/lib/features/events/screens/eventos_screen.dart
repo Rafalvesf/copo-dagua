@@ -703,28 +703,34 @@ Widget _coverImage(String id, EventType type, String? photo) => photo != null
         child: Icon(_typeIcon(type), size: 56, color: Colors.white),
       );
 
-/// Pílula branca com o dia, por cima da foto («12 jun»).
-Widget? _datePill(DateTime? d) => d == null ? null : PhotoPill('${d.day} ${_monthsShort[d.month - 1]}');
-
-/// Rodapé com quanto falta: «FALTAM» 9 + «203 dias» 16, sem caixa.
-Widget? _countdownBox(DateTime? d) {
+/// Etiqueta do cartão de «Meus eventos» (mockup 2026-11-30): quanto falta
+/// («Faltam 40 dias», «Hoje», «Amanhã») ou, já passado, o dia.
+Widget? _whenTag(DateTime? d, {bool countdown = true}) {
   if (d == null) return null;
   final now = DateTime.now();
   final n = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inDays;
-  final (label, value) = switch (n) {
-    < 0 => ('FOI HÁ', '${-n} ${n == -1 ? 'dia' : 'dias'}'),
-    0 => ('É', 'Hoje'),
-    1 => ('É', 'Amanhã'),
-    _ => ('FALTAM', '$n dias'),
-  };
-  // Sem caixa branca nem linha preta (pedido 2026-11-22): só o rótulo 9 e
-  // o valor 16, alinhados à direita.
-  return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-    Text(label,
-        style: const TextStyle(fontSize: 9, height: 1.2, letterSpacing: 0.4, fontWeight: FontWeight.w800, color: AppTheme.inkMuted)),
-    Text(value, style: const TextStyle(fontSize: 16, height: 1.1, fontWeight: FontWeight.w800, color: AppTheme.ink)),
-  ]);
+  final day = '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
+  return PhotoPill(switch (n) {
+    0 => 'Hoje',
+    1 => 'Amanhã',
+    > 1 when countdown => 'Faltam $n dias',
+    _ => day,
+  });
 }
+
+/// Por baixo do cartão: quem vai e, com coisas por fazer, a linha fina e
+/// a tarefa com o botão (mockup «Meus eventos», 2026-11-30).
+Widget _cardBelow(Widget attendees, Widget? task) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      attendees,
+      if (task != null) ...[
+        const SizedBox(height: 10),
+        const Divider(height: 1, thickness: 1, color: AppTheme.line),
+        const SizedBox(height: 10),
+        task,
+      ],
+    ]);
+
+String _dayLine(DateTime? d) => d == null ? '' : '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
 
 /// Números de um evento que organizo, para o cartão (cartões densos,
 /// 2026-11-11): convidados, confirmados, reservas e o planeamento.
@@ -886,7 +892,7 @@ class _TaskPill extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         // Sem pílula nem fundo (proposta B, 2026-11-22): a cor do tom está
         // na linha à volta do cartão.
-        padding: const EdgeInsets.fromLTRB(4, 0, 0, 0),
+        padding: EdgeInsets.zero,
         child: Row(children: [
           AlertDot(tone),
           const SizedBox(width: 8),
@@ -902,8 +908,8 @@ class _TaskPill extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.action,
               foregroundColor: Colors.white,
-              minimumSize: const Size(0, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               textStyle: const TextStyle(
@@ -1017,44 +1023,30 @@ class _MyEventCard extends ConsumerWidget {
     // como os parceiros, dentro da moldura. Toque longo: arquivar ou
     // apagar (185).
     return PhotoCard(
-      frameTone: todo > 0 ? tone : null,
-      filled: true,
+      coverHeight: 170,
       onTap: () => _open(context, ref),
       onLongPress: () => showEventActionsSheet(context, ref,
           eventId: event.id,
           name: capFirst(event.displayNames),
           isOwner: event.ownerId == ref.read(authControllerProvider).profile?.id),
       photo: _coverImage(event.id, event.eventType, event.coverPhotoUrl),
-      leftTag: const InfoTag('Organizas', green: true),
-      rightTag: _datePill(event.eventDate),
-      avatar: _HostAvatar(eventId: event.id, fallbackName: event.displayNames),
+      leftTag: _whenTag(event.eventDate),
       title: capFirst(event.displayNames),
       meta: [
-        event.eventType.label,
-        [
-          ?place,
-          if (summary.guests > 0) '${summary.guests} ${summary.guests == 1 ? 'convidado' : 'convidados'}',
-        ].join(', '),
+        [if (event.eventDate != null) _dayLine(event.eventDate), ?place].join(', '),
       ],
-      // Sempre as 3 fotos (pedido 2026-11-22): quem confirmou ou, sem
-      // ninguém, os 3 círculos cinzentos.
-      footerLeft: _Attendees(
-        eventId: event.id,
-        total: summary.confirmed,
-        onWhite: true,
-        emptyText: summary.guests > 0 ? 'Ninguém respondeu ainda' : 'Ainda sem convidados',
+      // Quem confirmou (sempre as 3 fotos) e a tarefa mais urgente.
+      below: _cardBelow(
+        _Attendees(
+          eventId: event.id,
+          total: summary.confirmed,
+          onWhite: true,
+          emptyText: summary.guests > 0 ? 'Ninguém respondeu ainda' : 'Ainda sem convidados',
+        ),
+        first == null
+            ? null
+            : _TaskPill(tone: tone, task: first.$1, more: todo - 1, action: first.$3, onTap: () => _open(context, ref)),
       ),
-      footerRight: _countdownBox(event.eventDate),
-      // A tarefa mais urgente com o botão da ação (2026-11-22).
-      below: first != null
-          ? _TaskPill(
-              tone: tone,
-              task: first.$1,
-              more: todo - 1,
-              action: first.$3,
-              onTap: () => _open(context, ref),
-            )
-          : null,
     );
   }
 }
@@ -1099,36 +1091,33 @@ class _InvitedEventCard extends ConsumerWidget {
                 : null;
     final going = ref.watch(eventGoingCountProvider(event.eventId)).value;
     return PhotoCard(
-      frameTone: todo > 0 ? tone : null,
-      filled: true,
+      coverHeight: 170,
       onTap: () {
         markEventOpened(event.eventId); // o mais recente primeiro (2026-11-26)
         context.push(open);
       },
       photo: _coverImage(event.eventId, event.eventType, event.coverPhotoUrl),
-      leftTag: const InfoTag('Convidado', onPhoto: true),
-      rightTag: _datePill(event.eventDate),
-      avatar: _HostAvatar(eventId: event.eventId, fallbackName: event.displayNames),
+      leftTag: _whenTag(event.eventDate, countdown: false),
       title: capFirst(event.displayNames),
       meta: [
-        event.eventType.label,
-        [?place, if (event.ceremonyTime?.isNotEmpty == true) event.ceremonyTime!].join(', '),
+        [if (event.eventDate != null) _dayLine(event.eventDate), ?place].join(', '),
       ],
       // Quem vai (pedido 2026-11-22, mockup «Os meus eventos · cartões
       // brancos»): as 3 fotos, como no organizador; o que falta fazer vai
       // na tarefa por baixo. Antes da 220 (sem contagem), o estado.
       // Sem a migração 220 conta quem se pode ver (amigos e perfis
       // públicos); os 3 círculos aparecem sempre.
-      footerLeft: _Attendees(
-        eventId: event.eventId,
-        total: going ?? (ref.watch(eventAttendeesProvider(event.eventId)).value?.length ?? 0),
-        onWhite: true,
-        emptyText: 'Ninguém confirmou ainda',
+      below: _cardBelow(
+        _Attendees(
+          eventId: event.eventId,
+          total: going ?? (ref.watch(eventAttendeesProvider(event.eventId)).value?.length ?? 0),
+          onWhite: true,
+          emptyText: 'Ninguém confirmou ainda',
+        ),
+        todo > 0 && first != null
+            ? _TaskPill(tone: tone, task: first.$1, more: todo - 1, action: first.$2, onTap: () => context.go(open))
+            : null,
       ),
-      footerRight: _countdownBox(event.eventDate),
-      below: todo > 0 && first != null
-          ? _TaskPill(tone: tone, task: first.$1, more: todo - 1, action: first.$2, onTap: () => context.go(open))
-          : null,
     );
   }
 }

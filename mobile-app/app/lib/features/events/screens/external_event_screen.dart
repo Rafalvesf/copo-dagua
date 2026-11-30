@@ -16,7 +16,6 @@ import '../../../shared/widgets/page_kit.dart' show KitCaps;
 import '../../../shared/widgets/sized_network_image.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/venue_map.dart';
-import '../../../shared/widgets/reduced_top_bar.dart';
 import '../../partners/widgets/partner_cards.dart' show InfoTag;
 import '../../profile/profile_widgets.dart' show ProfileButton;
 import '../../partners/widgets/partner_cards.dart' show PartnerCarousel;
@@ -152,7 +151,23 @@ class ExternalEventScreen extends ConsumerWidget {
           controller: scroll,
           padding: EdgeInsets.only(bottom: 120 + bottom),
           children: [
-            SizedBox(height: 200 + top, child: ExternalEventPhoto(e, iconSize: 64)),
+            // Mockup «Página do evento» (2026-11-30): voltar e partilhar a
+            // preto em cima; a foto começa por baixo deles, com a margem 20.
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppTheme.screenMargin - 10, top + 6, AppTheme.screenMargin - 10, 8),
+              child: Row(children: [
+                _Round(Hi.chevronLeft, 'Voltar', () => Navigator.of(context).maybePop()),
+                const Spacer(),
+                _Round(Hi.share, 'Partilhar', () => SharePlus.instance.share(ShareParams(
+                      text: '${e.title}, ${externalEventWhen(e)}, $place${e.sourceUrl != null ? '\n${e.sourceUrl}' : ''}',
+                      subject: e.title,
+                    ))),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+              child: SizedBox(height: 230, child: ExternalEventPhoto(e, iconSize: 64)),
+            ),
             if (e.imageUrl != null && e.imageCredit != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 6, AppTheme.screenMargin, 0),
@@ -166,7 +181,7 @@ class ExternalEventScreen extends ConsumerWidget {
                   InfoTag(e.isFree ? 'Grátis' : 'Pago', green: e.isFree),
                 ]),
                 const SizedBox(height: 12),
-                Text(e.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                Text(e.title, style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 const SizedBox(height: 4),
                 Text(place, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                 Text([externalEventWhen(e), ?e.timeLabel].join(', '),
@@ -242,55 +257,17 @@ class ExternalEventScreen extends ConsumerWidget {
               ),
           ],
         ),
-        // Topo reduzido (pedido 2026-11-23): depois da foto, a barra com a
-        // foto escurecida por trás, o nome e a data; a seta e o partilhar
-        // ficam por cima, no mesmo sítio.
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          child: ReducedTopBar(
-            scroll: scroll,
-            showAfter: 140,
-            leftReserve: AppTheme.screenMargin + 44 + 10,
-            background: ExternalEventPhoto(e, iconSize: 24),
-            thumb: ExternalEventPhoto(e, iconSize: 16),
-            title: e.title,
-            meta: [externalEventWhen(e), e.city].join(', '),
-            actions: const [SizedBox(width: 44)],
-          ),
-        ),
-        // Botões redondos pretos com aro branco (fundo escuro), fixos.
+        // Em baixo só o botão preto a toda a largura, com o preço no texto
+        // (mockup 2026-11-30: «Comprar bilhete 15 €»).
         Positioned(
           left: AppTheme.screenMargin,
           right: AppTheme.screenMargin,
-          top: top + 12,
-          child: Row(children: [
-            _Round(Hi.chevronLeft, 'Voltar', () => Navigator.of(context).maybePop()),
-            const Spacer(),
-            _Round(Hi.share, 'Partilhar', () => SharePlus.instance.share(ShareParams(
-                  text: '${e.title}, ${externalEventWhen(e)}, $place${e.sourceUrl != null ? '\n${e.sourceUrl}' : ''}',
-                  subject: e.title,
-                ))),
-          ]),
-        ),
-        // Barra fixa: o preço (sem caixa) e a ação.
-        Positioned(
-          left: AppTheme.screenMargin,
-          right: AppTheme.screenMargin,
-          bottom: bottom > 20 ? bottom : 20,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(35),
-              boxShadow: AppTheme.navBarShadow,
-            ),
-            child: Row(children: [
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: PriceBox(priceLabel, priceValue, outlined: true)),
-              const SizedBox(width: 8),
-              Expanded(child: ProfileButton(action, dark: true, height: 52, onTap: onAction)),
-            ]),
+          bottom: (bottom > 0 ? bottom : 0) + 16,
+          child: ProfileButton(
+            action == 'Comprar bilhetes' && priceLabel != 'ENTRADA' ? 'Comprar bilhetes, desde $priceValue' : action,
+            dark: true,
+            height: 52,
+            onTap: onAction,
           ),
         ),
       ])),
@@ -334,12 +311,8 @@ class _Round extends StatelessWidget {
           width: 44,
           height: 44,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppTheme.ink,
-            shape: BoxShape.circle,
-            // Sem aro nos botões de navegação (pedido 2026-11-25).
-          ),
-          child: Icon(icon, size: 20, color: Colors.white),
+          // Sem círculo, ícone preto (2026-11-30).
+          child: Icon(icon, size: 24, color: AppTheme.ink),
         ),
       );
 }
