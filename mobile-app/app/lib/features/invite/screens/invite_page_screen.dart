@@ -450,7 +450,7 @@ class _InvitePageScreenState extends State<InvitePageScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.blue,
                 foregroundColor: AppTheme.ink,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 16, fontWeight: FontWeight.w700),
               ),
               child: const Text('Continuar aqui'),
@@ -508,7 +508,7 @@ class _InvitePageScreenState extends State<InvitePageScreen> {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppTheme.action,
                       foregroundColor: Colors.white,
-                      shape: const StadiumBorder(),
+                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                       textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                   )),
@@ -624,7 +624,7 @@ class _InvitePageScreenState extends State<InvitePageScreen> {
                     minimumSize: const Size(0, 54),
                     foregroundColor: AppTheme.ink,
                     side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                    shape: const StadiumBorder(),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   ),
                   child: const Text('Não vou poder'),
                 )),
@@ -637,7 +637,7 @@ class _InvitePageScreenState extends State<InvitePageScreen> {
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 54),
                     backgroundColor: AppTheme.action,
-                    shape: const StadiumBorder(),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   ),
                   child: _busy
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
@@ -749,7 +749,7 @@ class _InvitePageScreenState extends State<InvitePageScreen> {
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 44),
                           backgroundColor: AppTheme.action,
-                          shape: const StadiumBorder(),
+                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                         ),
                         child: Text(kIsWeb && !widget.fromInstall ? 'Criar conta aqui' : 'Criar conta'),
                       )),
@@ -763,7 +763,7 @@ class _InvitePageScreenState extends State<InvitePageScreen> {
                             minimumSize: const Size(0, 44),
                             foregroundColor: AppTheme.ink,
                             side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                            shape: const StadiumBorder(),
+                            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                           ),
                           child: const Text('Ter a app'),
                         )),

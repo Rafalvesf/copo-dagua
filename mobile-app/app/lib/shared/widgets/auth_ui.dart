@@ -71,8 +71,8 @@ class AuthBackButton extends StatelessWidget {
         child: Container(
           width: 44,
           height: 44,
-          decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-          child: const Icon(Hi.chevronLeft, size: 20, color: Colors.white),
+          alignment: Alignment.center,
+          child: const Icon(Hi.chevronLeft, size: 24, color: AppTheme.ink),
         ),
       ),
     );
@@ -249,7 +249,7 @@ class AuthPrimaryButton extends StatelessWidget {
           backgroundColor: AppTheme.action,
           disabledBackgroundColor: AppTheme.action.withValues(alpha: 0.45),
           foregroundColor: Colors.white,
-          shape: const StadiumBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
           textStyle: const TextStyle(
             fontFamily: AppTheme.fontFamily,
             fontFamilyFallback: AppTheme.fontFamilyFallback,
@@ -286,7 +286,7 @@ class AuthSocialButton extends StatelessWidget {
             backgroundColor: Colors.white,
             foregroundColor: AppTheme.ink,
             side: const BorderSide(color: AppTheme.borderMuted),
-            shape: const StadiumBorder(),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
             textStyle: const TextStyle(
               fontFamily: AppTheme.fontFamily,
               fontFamilyFallback: AppTheme.fontFamilyFallback,

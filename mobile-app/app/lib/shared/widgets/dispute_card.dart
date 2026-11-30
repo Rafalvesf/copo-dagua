@@ -225,7 +225,7 @@ class _OpenDisputeSheetState extends State<_OpenDisputeSheet> {
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(50),
             backgroundColor: AppTheme.action,
-            shape: const StadiumBorder(),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
           ),
           child: Text(_busy ? 'A enviar…' : 'Enviar disputa'),
         )),

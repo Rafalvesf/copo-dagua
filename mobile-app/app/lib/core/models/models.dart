@@ -1047,7 +1047,7 @@ class Booking {
     if (d == null) return null;
     const w = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     const m = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-    return '${w[d.weekday - 1]}, ${d.day} ${m[d.month - 1]}';
+    return '${w[d.weekday - 1]} ${d.day} ${m[d.month - 1]}';
   }
 
   bool get isPackageRequest => packageSnapshot != null;
@@ -1782,7 +1782,7 @@ String eventLabelOf(EventType type, DateTime? date) {
   if (date == null) return type.label;
   const wd = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   const mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  return '${type.label}, ${wd[date.weekday - 1]}, ${date.day} ${mo[date.month - 1]} ${date.year}';
+  return '${type.label}, ${wd[date.weekday - 1]} ${date.day} ${mo[date.month - 1]} ${date.year}';
 }
 
 /// Mesa da disposição de lugares. A posição da mesa na sequência não é

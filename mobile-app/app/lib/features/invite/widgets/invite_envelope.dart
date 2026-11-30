@@ -82,7 +82,7 @@ class _InviteEnvelopeScreenState extends State<InviteEnvelopeScreen> with Single
       ].join(', ');
     }
     return [
-      if (d != null) '${_weekdays[d.weekday - 1]}, ${d.day} de ${_months[d.month - 1]}',
+      if (d != null) '${_weekdays[d.weekday - 1]} ${d.day} de ${_months[d.month - 1]}',
       ?ev.time,
       ?place,
     ].join(', ');
@@ -254,7 +254,7 @@ class _InviteEnvelopeScreenState extends State<InviteEnvelopeScreen> with Single
                     style: FilledButton.styleFrom(
                       backgroundColor: _paper,
                       foregroundColor: _ink,
-                      shape: const StadiumBorder(),
+                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                       textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                     child: const Text('Abrir convite'),

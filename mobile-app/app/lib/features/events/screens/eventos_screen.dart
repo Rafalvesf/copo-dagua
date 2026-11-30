@@ -383,7 +383,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
               : SizedNetworkImage(hero.coverPhotoUrl!, fit: BoxFit.cover),
           leftTag: hero.date == null
               ? hero.eventType.label
-              : '${_weekdaysShort[hero.date!.weekday - 1]}, ${hero.date!.day} ${_monthsShort[hero.date!.month - 1]}',
+              : '${_weekdaysShort[hero.date!.weekday - 1]} ${hero.date!.day} ${_monthsShort[hero.date!.month - 1]}',
           rightTag: hero.isPaid ? hero.priceLabel.replaceAll(' por pessoa', '') : 'Grátis',
           title: capFirst(hero.displayNames),
           meta: [?hero.place, if (hero.location?.isNotEmpty == true) hero.location!].join(', '),
@@ -392,7 +392,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       else if (heroReal != null)
         _Pad(_HeroEvent(
           photo: ExternalEventPhoto.card(heroReal),
-          leftTag: '${_weekdaysShort[heroReal.startsOn.weekday - 1]}, ${heroReal.startsOn.day} ${_monthsShort[heroReal.startsOn.month - 1]}',
+          leftTag: '${_weekdaysShort[heroReal.startsOn.weekday - 1]} ${heroReal.startsOn.day} ${_monthsShort[heroReal.startsOn.month - 1]}',
           rightTag: heroReal.isFree ? 'Grátis' : externalEventPrice(heroReal).$2,
           title: heroReal.title,
           meta: [?heroReal.venue, heroReal.city].join(', '),
@@ -811,8 +811,8 @@ class _InviteTile extends StatelessWidget {
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-              child: const Icon(Hi.qrCode, size: 20, color: Colors.white),
+              alignment: Alignment.center,
+              child: const Icon(Hi.qrCode, size: 24, color: AppTheme.ink),
             ),
             const SizedBox(width: 12),
             const Expanded(
@@ -1042,7 +1042,7 @@ class _TaskPill extends StatelessWidget {
               foregroundColor: Colors.white,
               minimumSize: const Size(0, 36),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: const StadiumBorder(),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               textStyle: const TextStyle(
                   fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 13, fontWeight: FontWeight.w700),
@@ -1615,7 +1615,7 @@ class _HeroEvent extends StatelessWidget {
                             height: 36,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             alignment: Alignment.center,
-                            decoration: const ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
+                            decoration: const ShapeDecoration(color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
                             child: const Text('Ver evento', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                           ),
                         ]),

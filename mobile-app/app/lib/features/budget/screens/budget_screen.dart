@@ -817,7 +817,7 @@ class _AddExpenseSheetState extends State<_AddExpenseSheet> {
               style: FilledButton.styleFrom(
                 backgroundColor: ok ? AppTheme.action : AppTheme.action.withValues(alpha: 0.35),
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               child: Text(ok ? 'Guardar, ${_eur(v)}' : 'Guardar'),

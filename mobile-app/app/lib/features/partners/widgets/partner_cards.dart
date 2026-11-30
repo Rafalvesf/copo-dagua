@@ -56,7 +56,7 @@ class InfoTag extends StatelessWidget {
         decoration: BoxDecoration(
           // Pretas com o texto branco, em todo o lado (regra 2026-11-30).
           color: AppTheme.ink,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(text,
             maxLines: 1,

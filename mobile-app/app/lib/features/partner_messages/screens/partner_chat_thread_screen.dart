@@ -329,7 +329,7 @@ class _PartnerProposalCardState extends State<_PartnerProposalCard> {
     const wd = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     const mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     final line = [
-      if (d != null) '${wd[d.weekday - 1]}, ${d.day} ${mo[d.month - 1]}',
+      if (d != null) '${wd[d.weekday - 1]} ${d.day} ${mo[d.month - 1]}',
       if ((q?['start_time'] as String?)?.isNotEmpty ?? false)
         [q!['start_time'], if ((q['end_time'] as String?)?.isNotEmpty ?? false) q['end_time']].join(' – '),
       if (q?['people'] != null) '${q!['people']} pessoas',

@@ -428,7 +428,7 @@ class _Btn extends StatelessWidget {
             alignment: Alignment.center,
             decoration: ShapeDecoration(
               color: outlined ? Colors.white : AppTheme.action,
-              shape: StadiumBorder(side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none),
             ),
             child: Text(label,
                 maxLines: 1,
@@ -585,7 +585,7 @@ class _MenusStepState extends State<_MenusStep> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
                     decoration: const ShapeDecoration(
-                      shape: StadiumBorder(side: BorderSide(color: AppTheme.ink, width: 1.5)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
                     ),
                     child: const Text('Escolher', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                   ),

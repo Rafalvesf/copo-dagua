@@ -128,7 +128,7 @@ class InviteBenefitsCard extends ConsumerWidget {
             backgroundColor: AppTheme.action,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(44),
-            shape: const StadiumBorder(),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
             textStyle: const TextStyle(
                 fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 14, fontWeight: FontWeight.w700),
           ),

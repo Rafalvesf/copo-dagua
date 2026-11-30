@@ -145,7 +145,7 @@ class _PaymentDueSheet extends StatelessWidget {
                 height: 52,
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(
-                  shape: const StadiumBorder(side: BorderSide(color: AppTheme.ink, width: 1.5)),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
                   color: Colors.white,
                 ),
                 child: const Text('Mais tarde', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -160,7 +160,7 @@ class _PaymentDueSheet extends StatelessWidget {
               child: Container(
                 height: 52,
                 alignment: Alignment.center,
-                decoration: const ShapeDecoration(shape: StadiumBorder(), color: AppTheme.ink),
+                decoration: const ShapeDecoration(shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))), color: AppTheme.ink),
                 child: Text('Pagar ${euros(total, cents: true)}',
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
               ),

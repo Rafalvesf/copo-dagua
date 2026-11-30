@@ -33,7 +33,7 @@ const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 String externalEventWhen(ExternalEvent e) {
   final a = e.startsOn;
   final b = e.endsOn;
-  if (b == null || b == a) return '${_weekdays[a.weekday - 1]}, ${a.day} ${_months[a.month - 1]}';
+  if (b == null || b == a) return '${_weekdays[a.weekday - 1]} ${a.day} ${_months[a.month - 1]}';
   return '${a.day} ${_months[a.month - 1]} – ${b.day} ${_months[b.month - 1]}';
 }
 

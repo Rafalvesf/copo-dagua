@@ -55,9 +55,8 @@ class OnbBackButton extends StatelessWidget {
           child: Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: const Icon(Hi.chevronLeft, size: 20, color: Colors.white),
+            child: const Icon(Hi.chevronLeft, size: 24, color: AppTheme.ink),
           ),
         ),
       );
@@ -90,7 +89,7 @@ class OnbButton extends StatelessWidget {
                 backgroundColor: Colors.white,
                 foregroundColor: AppTheme.ink,
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: text,
               ),
               child: child,
@@ -102,7 +101,7 @@ class OnbButton extends StatelessWidget {
                 foregroundColor: Colors.white,
                 disabledBackgroundColor: AppTheme.ink.withValues(alpha: 0.35),
                 disabledForegroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: text,
               ),
               child: child,
@@ -285,7 +284,7 @@ class OnbChips extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: selected.contains(i) ? _green : Colors.white,
-              borderRadius: BorderRadius.circular(19),
+              borderRadius: BorderRadius.circular(6),
               border: selected.contains(i) ? null : Border.all(color: AppTheme.ink, width: 1.5),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -680,12 +679,12 @@ class _DateSheetState extends State<_DateSheet> {
         const SizedBox(height: 14),
         if (widget.withTime)
           OnbButton(
-            label: p == null ? 'Escolhe o dia' : '${_weekdays[p.weekday - 1]}, ${p.day} ${_monthsShort[p.month - 1]}, $_time',
+            label: p == null ? 'Escolhe o dia' : '${_weekdays[p.weekday - 1]} ${p.day} ${_monthsShort[p.month - 1]}, $_time',
             onPressed: p == null ? null : () => Navigator.of(context).pop((p, _timeOfDay)),
           )
         else
           OnbButton(
-            label: p == null ? 'Escolher' : 'Escolher ${_weekdays[p.weekday - 1]}, ${p.day} ${_monthsShort[p.month - 1]}',
+            label: p == null ? 'Escolher' : 'Escolher ${_weekdays[p.weekday - 1]} ${p.day} ${_monthsShort[p.month - 1]}',
             onPressed: p == null ? null : () => Navigator.of(context).pop(p),
           ),
         if (widget.withTime) ...[

@@ -61,7 +61,7 @@ const _months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 
 
 /// «qui, 26 nov às 21:30».
 String _when(DateTime d) =>
-    '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]} às '
+    '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]} às '
     '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
 /// O organizador cancela. Devolve o motivo (pode ser vazio) se confirmou;
@@ -421,7 +421,7 @@ class _PillButton extends StatelessWidget {
                 foregroundColor: AppTheme.ink,
                 backgroundColor: Colors.white,
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 textStyle: style,
               ),
@@ -432,7 +432,7 @@ class _PillButton extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 textStyle: style,
               ),

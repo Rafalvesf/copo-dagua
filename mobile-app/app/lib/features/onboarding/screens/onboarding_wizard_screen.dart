@@ -327,7 +327,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
     const mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     final d = _date!;
     final t = _time;
-    final day = '${wd[d.weekday - 1]}, ${d.day} ${mo[d.month - 1]}${d.year != DateTime.now().year ? ' ${d.year}' : ''}';
+    final day = '${wd[d.weekday - 1]} ${d.day} ${mo[d.month - 1]}${d.year != DateTime.now().year ? ' ${d.year}' : ''}';
     return t == null ? day : '$day, ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   }
 
@@ -675,7 +675,7 @@ class _PickPill extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(18, 0, 14, 0),
           decoration: const ShapeDecoration(
             color: Colors.white,
-            shape: StadiumBorder(side: BorderSide(color: AppTheme.ink, width: 1.5)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
           ),
           child: Row(children: [
             Icon(icon, size: 18, color: AppTheme.ink),

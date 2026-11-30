@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../core/page_transitions.dart' show ExpandOrigin;
 import '../../core/theme/app_theme.dart';
-import 'alert_outline.dart';
+import 'alert_outline.dart' show AlertTone;
 import 'snappy_tap.dart';
 
 /// Cartão com foto — **o mesmo em toda a app** para eventos e parceiros
 /// (pedido do Rafael, 2026-11-22; DESIGN.md §4 «Cartões com foto»):
 ///
-/// * **sem caixa nem sombra**: o texto fica direto no fundo `#F2F2F2`;
-/// * foto **150** com os **quatro cantos redondos (22)**;
+/// * **sem caixa, moldura nem sombra** (2026-11-30, à maneira do Shotgun):
+///   o texto fica direto no fundo, alinhado com a foto;
+/// * foto **150** (ou [coverHeight]) com os **cantos retos**;
 /// * por cima da foto: etiqueta à esquerda e pílula branca à direita;
 /// * círculo **44** com aro branco 3 a sobrepor o canto de baixo da foto;
 /// * título **19** negrito (com selos e uma ação à direita), meta **13**;
@@ -76,7 +77,11 @@ class PhotoCard extends StatelessWidget {
     this.onLongPress,
     this.frameTone,
     this.filled = false,
+    this.coverHeight = photoHeight,
   });
+
+  /// Altura da foto (170 em «Meus eventos»).
+  final double coverHeight;
 
   static const double photoHeight = 150;
   static const Color divider = Color(0xFFD9D9D9);
@@ -84,7 +89,7 @@ class PhotoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = Padding(
-      padding: EdgeInsets.fromLTRB(12, avatar != null ? 28 : 12, 12, 0),
+      padding: EdgeInsets.fromLTRB(0, avatar != null ? 28 : 10, 0, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         // O título e os selos ocupam o espaço que houver; a ação (coração,
         // partilhar) fica sempre encostada à direita, seja o nome curto ou
@@ -120,7 +125,7 @@ class PhotoCard extends StatelessWidget {
     final footer = !hasFooter
         ? null
         : Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            padding: const EdgeInsets.only(top: 10),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Divider(height: 1, thickness: 1, color: divider),
               const SizedBox(height: 10),
@@ -132,13 +137,12 @@ class PhotoCard extends StatelessWidget {
           );
 
     final cover = SizedBox(
-      height: photoHeight,
+      height: coverHeight,
       child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
-        // A foto vai até à linha da moldura (proposta B, 2026-11-22), com
-        // os quatro cantos redondos por dentro da linha.
-        ClipRSuperellipse(borderRadius: BorderRadius.circular(21), child: photo),
-        if (leftTag != null) Positioned(left: 12, top: 12, child: leftTag!),
-        if (rightTag != null) Positioned(right: 12, top: 12, child: rightTag!),
+        // Cantos retos (2026-11-30).
+        ClipRect(child: photo),
+        if (leftTag != null) Positioned(left: 10, top: 10, child: leftTag!),
+        if (rightTag != null) Positioned(right: 10, top: 10, child: rightTag!),
         if (photoAction != null) Positioned(right: 12, bottom: 12, child: photoAction!),
         if (avatar != null)
           Positioned(
@@ -158,26 +162,20 @@ class PhotoCard extends StatelessWidget {
             cover,
             Expanded(child: Align(alignment: Alignment.topLeft, child: info)),
             if (footer != null) footer,
-            if (below != null) ...[const SizedBox(height: 10), Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: below!)],
+            if (below != null) ...[const SizedBox(height: 10), below!],
             const SizedBox(height: 8),
           ])
         : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             cover,
             info,
             if (footer != null) footer,
-            if (below != null) ...[const SizedBox(height: 10), Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: below!)],
+            if (below != null) ...[const SizedBox(height: 10), below!],
             const SizedBox(height: 8),
           ]);
 
-    // Moldura: cinzenta 1 sem nada por fazer; com coisas por fazer, a linha
-    // 1,5 da cor do tom, com o brilho só na linha (para dentro).
-    final framed = frameTone == null
-        ? Container(
-            decoration: ShapeDecoration(color: filled ? Colors.white : null, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: AppTheme.line))),
-            child: body,
-          )
-        : AlertOutline(tone: frameTone!, radius: 22, fill: filled ? Colors.white : Colors.transparent, child: body);
-    final card = SizedBox(width: width, height: height, child: framed);
+    // Sem moldura (2026-11-30): o que há por fazer diz-se na tarefa por
+    // baixo ([below]), com o ponto da cor do tom.
+    final card = SizedBox(width: width, height: height, child: body);
     if (onTap == null && onLongPress == null) return card;
     return GestureDetector(
       onLongPress: onLongPress,

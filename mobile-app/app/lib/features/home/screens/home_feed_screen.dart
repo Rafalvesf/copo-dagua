@@ -135,7 +135,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           children: [
                             Expanded(child: _MyHandle(profileId: profile.id)),
                             const SizedBox(width: 10),
-                            _RoundIcon(icon: const Icon(Hi.bars3, size: 20, color: Colors.white), tip: 'Definições', onTap: () => showSettingsPanel(context, onRoute: (a) => setState(() => _settingsAnim = a))),
+                            _RoundIcon(icon: const Icon(Hi.bars3, size: 26, color: AppTheme.ink), tip: 'Definições', onTap: () => showSettingsPanel(context, onRoute: (a) => setState(() => _settingsAnim = a))),
                           ],
                         ),
                         ),
@@ -581,7 +581,6 @@ class _RoundIcon extends StatelessWidget {
             width: 44,
             height: 44,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
             child: icon,
           ),
         ),

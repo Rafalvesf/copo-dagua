@@ -93,7 +93,7 @@ class CtaPill extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(height / 2),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: AppTheme.ink, width: 1.5),
         ),
         child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.ink)),
@@ -114,7 +114,7 @@ class PhotoPill extends StatelessWidget {
         // etiqueta e da nota por cima da foto.
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         // Sempre preta com o texto branco (regra 2026-11-30).
-        decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(999)),
+        decoration: const BoxDecoration(color: AppTheme.ink),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
             Icon(icon, size: 13, color: const Color(0xFFC9A24A)),

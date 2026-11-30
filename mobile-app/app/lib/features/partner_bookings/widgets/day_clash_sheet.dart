@@ -28,7 +28,7 @@ class DayClash {
 
 const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const _months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-String _day(DateTime d) => '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+String _day(DateTime d) => '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 /// «16:00» → minutos desde a meia-noite; `null` se não se percebe.
@@ -600,7 +600,7 @@ class _Pill extends StatelessWidget {
                 foregroundColor: AppTheme.ink,
                 backgroundColor: Colors.white,
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 textStyle: style,
               ),
@@ -611,7 +611,7 @@ class _Pill extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 textStyle: style,
               ),

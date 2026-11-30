@@ -173,7 +173,7 @@ class _ChooseMenuScreenState extends ConsumerState<ChooseMenuScreen> {
             backgroundColor: AppTheme.action,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(52),
-            shape: const StadiumBorder(),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
             textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           child: Text(pkg == null

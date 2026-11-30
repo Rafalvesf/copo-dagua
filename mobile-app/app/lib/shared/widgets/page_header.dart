@@ -132,19 +132,14 @@ class AddActionButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.zero,
         onTap: onTap,
         child: Container(
           width: 44,
           height: 44,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppTheme.ink,
-            shape: BoxShape.circle,
-          ),
-          child: line
-              ? const Icon(Hi.plus, size: 20, color: Colors.white)
-              : const Icon(Hi.plus, size: 24, color: Colors.white),
+          // Sem círculo, «+» preto (2026-11-30).
+          child: const Icon(Hi.plus, size: 26, color: AppTheme.ink),
         ),
       ),
     );

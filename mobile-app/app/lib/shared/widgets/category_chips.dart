@@ -45,7 +45,7 @@ class CategoryPill extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected ? AppTheme.ink : fill,
-              borderRadius: BorderRadius.circular(19),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: AppTheme.ink, width: 1.5),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [

@@ -42,7 +42,7 @@ class AutoBookingCard extends ConsumerStatefulWidget {
 
 const _wd = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const _mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-String _day(DateTime d) => '${_wd[d.weekday - 1]}, ${d.day} ${_mo[d.month - 1]}';
+String _day(DateTime d) => '${_wd[d.weekday - 1]} ${d.day} ${_mo[d.month - 1]}';
 
 class _AutoBookingCardState extends ConsumerState<AutoBookingCard> {
   Map<String, dynamic>? _b;

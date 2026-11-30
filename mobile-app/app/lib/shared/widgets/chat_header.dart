@@ -106,8 +106,7 @@ class ChatHeader extends StatelessWidget {
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              // Botão redondo preto, ícone branco sólido (DESIGN.md §2).
-              decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
+              // Sem círculo, ícone preto (DESIGN.md §2, 2026-11-30).
               child: icon,
             ),
           ),
@@ -123,7 +122,7 @@ class ChatHeader extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(
           children: [
-            roundBtn(const Icon(Hi.arrowLeft, size: 20, color: Colors.white), 'Voltar', () => leave(context)),
+            roundBtn(const Icon(Hi.chevronLeft, size: 24, color: AppTheme.ink), 'Voltar', () => leave(context)),
             const SizedBox(width: 12),
             Expanded(child: onOpenProfile == null ? info : SnappyTap(onTap: onOpenProfile, child: info)),
             if (onReport != null || menu.isNotEmpty) ...[
@@ -148,8 +147,7 @@ class ChatHeader extends StatelessWidget {
                   width: 44,
                   height: 44,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-                  child: const Icon(Hi.ellipsisHorizontal, size: 20, color: Colors.white),
+                  child: const Icon(Hi.ellipsisHorizontal, size: 24, color: AppTheme.ink),
                 ),
               ),
             ],

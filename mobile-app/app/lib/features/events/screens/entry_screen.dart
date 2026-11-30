@@ -293,9 +293,9 @@ class _Pill extends StatelessWidget {
       selected: active,
       child: Material(
         color: active ? AppTheme.accentOliveDark : Colors.white,
-        shape: const StadiumBorder(),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
           onTap: onTap,
           child: SizedBox(
             height: 38,
@@ -423,7 +423,7 @@ class _EntryRow extends StatelessWidget {
     final e = entry;
     final d = e.date;
     final meta = [
-      if (d != null) '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}',
+      if (d != null) '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}',
       ?e.location,
       if (e.table != null) 'Mesa ${e.table}',
       if (!e.organizer && e.isPaid && e.ticketStatus == 'paid') e.quantity == 1 ? 'bilhete para 1' : 'bilhete para ${e.quantity}',

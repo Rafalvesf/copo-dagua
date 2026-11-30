@@ -22,10 +22,9 @@ class SearchPill extends StatelessWidget {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        // Linha preta 1,5 como todas as caixas de escrever (2026-11-28).
-        border: Border.all(color: AppTheme.ink, width: 1.5),
+        // Cinzenta, sem linha, cantos 6 (pedido 2026-11-30).
+        color: AppTheme.inset,
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [

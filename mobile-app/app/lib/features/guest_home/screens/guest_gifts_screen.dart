@@ -205,7 +205,7 @@ class GuestGiftsScreen extends ConsumerWidget {
                                   backgroundColor: AppTheme.action,
                                   foregroundColor: Colors.white,
                                   minimumSize: const Size.fromHeight(48),
-                                  shape: const StadiumBorder(),
+                                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                                 ),
                               )),
                               const SizedBox(height: 10),
