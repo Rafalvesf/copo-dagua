@@ -109,7 +109,7 @@ class PartnerInviteCard extends ConsumerWidget {
         const SizedBox(height: 12),
         PressScale(child: FilledButton.icon(
           onPressed: share,
-          icon: const Icon(Hi.arrowUpOnSquare, size: 18),
+          icon: const Icon(Hi.share, size: 18),
           label: const Text('Partilhar convite'),
           style: FilledButton.styleFrom(
             backgroundColor: AppTheme.action,

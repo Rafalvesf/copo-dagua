@@ -268,7 +268,7 @@ class ExternalEventScreen extends ConsumerWidget {
           child: Row(children: [
             _Round(Hi.chevronLeft, 'Voltar', () => Navigator.of(context).maybePop()),
             const Spacer(),
-            _Round(Hi.arrowUpOnSquare, 'Partilhar', () => SharePlus.instance.share(ShareParams(
+            _Round(Hi.share, 'Partilhar', () => SharePlus.instance.share(ShareParams(
                   text: '${e.title}, ${externalEventWhen(e)}, $place${e.sourceUrl != null ? '\n${e.sourceUrl}' : ''}',
                   subject: e.title,
                 ))),

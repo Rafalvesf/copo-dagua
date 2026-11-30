@@ -1542,7 +1542,7 @@ class _PartnerHero extends StatelessWidget {
                     // 2026-11-23): partilhar e favorito.
                     const SizedBox(width: 10),
                     _GlassButton(
-                      icon: const Icon(Hi.arrowUpOnSquare, size: 24, color: Colors.white, shadows: kPhotoIconShadows),
+                      icon: const Icon(Hi.share, size: 24, color: Colors.white, shadows: kPhotoIconShadows),
                       label: 'Partilhar',
                       onTap: onShare,
                     ),

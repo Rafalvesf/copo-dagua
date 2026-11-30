@@ -496,7 +496,7 @@ class _PostCardState extends ConsumerState<_PostCard> with SingleTickerProviderS
                   tooltip: 'Comentar',
                   onTap: () => showGalleryComments(context, eventId: widget.eventId, photoId: widget.photo.id),
                 ),
-                _Action(icon: Hi.arrowUpOnSquare, tooltip: 'Partilhar', onTap: _share),
+                _Action(icon: Hi.share, tooltip: 'Partilhar', onTap: _share),
                 const Spacer(),
                 _Action(
                   icon: Hi.arrowDownTray,

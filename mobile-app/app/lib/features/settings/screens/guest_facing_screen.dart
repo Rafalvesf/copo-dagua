@@ -993,7 +993,7 @@ class _InviteLinkCard extends ConsumerWidget {
           Expanded(
             child: PressScale(child: FilledButton.icon(
               onPressed: onShare,
-              icon: const Icon(Hi.arrowUpOnSquare, size: 18),
+              icon: const Icon(Hi.share, size: 18),
               label: const Text('Partilhar'),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,

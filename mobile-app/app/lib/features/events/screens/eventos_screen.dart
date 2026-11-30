@@ -27,7 +27,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/events/events_providers.dart';
 import '../../../core/events/external_events.dart';
-import 'external_event_screen.dart' show ExternalEventPhoto, externalEventPrice, externalEventWhen;
+import 'external_event_screen.dart' show ExternalEventPhoto, externalEventPrice;
 import '../../../core/home/home_providers.dart' show coupleBookingsProvider, pendingProposalsProvider;
 import '../../../core/guest_home/event_tables.dart' show EventTable, myEventTablesProvider;
 import '../../../core/guest_home/guest_home_providers.dart';
@@ -52,6 +52,7 @@ import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
 import 'package:copo_dagua_app/core/riverpod_cache.dart';
 import 'package:copo_dagua_app/core/event/recent_events.dart';
 import '../../../core/page_transitions.dart' show ExpandOrigin;
+import '../../../shared/leave.dart';
 
 /// Separador "Eventos" (pedido 2026-11): os eventos da conta — o que
 /// organizo e aqueles a que já tenho acesso — e os eventos públicos
@@ -490,53 +491,9 @@ class _PublicEventCardState extends ConsumerState<_PublicEventCard> {
   bool _busy = false;
 
   Future<void> _join() async {
-    final e = widget.event;
-    if (e.mine) {
-      await ref.read(eventControllerProvider.notifier).select(e.eventId);
-      if (mounted) context.go('/evento');
-      return;
-    }
-    if (e.joined) {
-      context.go('/guest-home/${e.eventId}');
-      return;
-    }
-    // Sem lugares (migração 182).
-    if (e.isFull) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este evento está esgotado.')));
-      return;
-    }
-    // Evento pago: entra-se comprando bilhete (migração 149).
-    if (e.isPaid) {
-      await showBuyTicketSheet(context, e);
-      return;
-    }
-    final ok = await showIslandDialog<bool>(
-      context: context,
-      builder: (ctx) => IslandAlert(
-        title: Text('Entrar em ${e.displayNames}?'),
-        content: Text([
-          'É um evento aberto a todos. Ficas na lista de convidados e vês o programa, a galeria e as novidades.',
-          if (e.isPaid) '\n\nEntrada: ${e.priceLabel}, paga diretamente ao organizador.',
-          if (e.welcomeMessage?.isNotEmpty == true) '\n"${e.welcomeMessage}"',
-        ].join()),
-        actions: [
-          PressScale(child: TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Agora não'))),
-          PressScale(child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Entrar'))),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
     try {
-      await joinPublicEvent(e.eventId);
-      ref.invalidate(guestEventsProvider);
-      ref.invalidate(publicEventsProvider);
-      if (mounted) context.go('/guest-home/${e.eventId}');
-    } catch (err) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(isEventFull(err) ? 'Este evento está esgotado.' : 'Não foi possível entrar no evento. Tenta outra vez.')));
-      if (isEventFull(err)) ref.invalidate(publicEventsProvider);
+      await joinOrOpenPublicEvent(context, ref, widget.event);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -583,7 +540,7 @@ class _PosterCard extends StatelessWidget {
       titleAction: SnappyTap(
         onTap: () => sharePublicEvent(context, e),
         semanticLabel: 'Partilhar',
-        child: const SizedBox(width: 32, height: 32, child: Icon(Hi.arrowUpOnSquare, size: 20, color: AppTheme.ink)),
+        child: const SizedBox(width: 32, height: 32, child: Icon(Hi.share, size: 20, color: AppTheme.ink)),
       ),
       meta: [
         ?when,
@@ -693,30 +650,8 @@ String _greeting(String? fullName) {
   return first.isEmpty ? 'O que vamos festejar?' : '$first, o que vamos festejar?';
 }
 
-  @override
-  Widget build(BuildContext context) {
-    final fg = on ? Colors.white : AppTheme.ink;
-    return SnappyTap(
-      onTap: onTap,
-      child: Container(
-        height: 38,
-        padding: EdgeInsets.only(left: 16, right: arrow ? 12 : 16),
-        decoration: BoxDecoration(
-          color: on ? AppTheme.accentOliveDark : Colors.white,
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: on ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
-          if (arrow) ...[
-            const SizedBox(width: 6),
-            Icon(Hi.chevronDown, size: 14, color: fg),
-          ],
-        ]),
-      ),
-    );
-  }
-}
+const _weekdaysShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const _monthsShort = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 class _InviteTile extends StatelessWidget {
   const _InviteTile();
@@ -1225,44 +1160,170 @@ Future<void> sharePublicEvent(BuildContext context, PublicEvent e) async {
 }
 
 /// Página de um evento público aberta por link partilhado.
-class PublicEventScreen extends ConsumerWidget {
+class PublicEventScreen extends ConsumerStatefulWidget {
   final String id;
   const PublicEventScreen({super.key, required this.id});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PublicEventScreen> createState() => _PublicEventScreenState();
+}
+
+/// Página de um evento público (mockup «Página do evento», 2026-11-30, à
+/// maneira do Shotgun): em cima voltar e partilhar a preto; a foto 230 reta
+/// com a margem 20 começa por baixo deles; o nome 28; as linhas com ícone
+/// (quando, onde, morada, quem vai); «BILHETES» e o botão preto em baixo.
+class _PublicEventScreenState extends ConsumerState<PublicEventScreen> {
+  bool _busy = false;
+
+  Future<void> _go(PublicEvent e) async {
+    setState(() => _busy = true);
+    try {
+      await joinOrOpenPublicEvent(context, ref, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _row(IconData icon, Widget child, {bool last = false}) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: AppTheme.line))),
+        child: Row(children: [
+          Icon(icon, size: 20, color: AppTheme.ink),
+          const SizedBox(width: 14),
+          Expanded(child: child),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
     final async = ref.watch(publicEventsProvider);
-    final e = async.value?.where((x) => x.eventId == id).firstOrNull;
+    final e = async.value?.where((x) => x.eventId == widget.id).firstOrNull;
+    final top = MediaQuery.paddingOf(context).top;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final head = Padding(
+      padding: EdgeInsets.fromLTRB(AppTheme.screenMargin - 10, top + 6, AppTheme.screenMargin - 10, 8),
+      child: Row(children: [
+        V2RoundButton(icon: Hi.chevronLeft, tooltip: 'Voltar', onTap: () => leave(context)),
+        const Spacer(),
+        if (e != null) V2RoundButton(icon: Hi.share, tooltip: 'Partilhar', onTap: () => sharePublicEvent(context, e)),
+      ]),
+    );
+    if (e == null) {
+      return GradientScaffold(
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          head,
+          if (async.isLoading)
+            const SkeletonPhotoCardList(count: 1, cardHeight: null)
+          else
+            const _Pad(_EmptyNote('Este evento já não está disponível ou deixou de ser público.')),
+        ]),
+      );
+    }
+    final d = e.date;
+    final price = e.isPaid ? e.priceLabel.replaceAll(' por pessoa', '') : 'Grátis';
+    final cta = e.mine
+        ? 'Abrir o evento'
+        : e.joined
+            ? 'Ver o evento'
+            : e.isFull
+                ? 'Esgotado'
+                : e.isPaid
+                    ? 'Comprar bilhete $price'
+                    : 'Entrar no evento';
     return GradientScaffold(
-      background: AppBackground.subtle,
-      body: SafeArea(top: false, 
-        child: ListView(
-          padding: ( const EdgeInsets.only(bottom: 40)).add(EdgeInsets.only(top: MediaQuery.paddingOf(context).top)),
+      body: Stack(children: [
+        ListView(
+          padding: EdgeInsets.only(bottom: bottom + 110),
           children: [
-            const PageHeader(title: 'Evento', centered: true),
-            if (async.isLoading && e == null)
-              const SkeletonPhotoCardList(count: 1, cardHeight: null)
-            else if (e == null)
-              const _Pad(_EmptyNote('Este evento já não está disponível ou deixou de ser público.'))
-            else ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 16),
-                child: _PublicEventCard(event: e),
+            head,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+              child: SizedBox(
+                height: 230,
+                child: e.coverPhotoUrl == null
+                    ? _PosterPlaceholder(type: e.eventType, seed: e.eventId.hashCode)
+                    : SizedNetworkImage(e.coverPhotoUrl!, fit: BoxFit.cover),
               ),
-              if (e.welcomeMessage?.isNotEmpty == true)
-                _Pad(Text(e.welcomeMessage!, style: const TextStyle(fontSize: 15, height: 1.5, color: AppTheme.ink))),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 18, AppTheme.screenMargin, 0),
+              child: Text(capFirst(e.displayNames),
+                  style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 10, AppTheme.screenMargin, 0),
+              child: Column(children: [
+                if (d != null)
+                  _row(
+                    Hi.calendar,
+                    Text.rich(TextSpan(children: [
+                      TextSpan(
+                          text: '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}',
+                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.accentOliveDark)),
+                      if (e.time?.isNotEmpty == true) ...[
+                        const TextSpan(text: ', às '),
+                        TextSpan(text: e.time!.substring(0, e.time!.length.clamp(0, 5)), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      ],
+                    ]), style: const TextStyle(fontSize: 15, color: AppTheme.ink)),
+                  ),
+                if (e.place?.isNotEmpty == true)
+                  _row(Hi.homeModern, Text(e.place!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink))),
+                if (e.location?.isNotEmpty == true && e.location != e.place)
+                  _row(Hi.mapPin, Text(e.location!, style: const TextStyle(fontSize: 15, color: AppTheme.ink))),
+                _row(
+                  Hi.userGroup,
+                  _Attendees(eventId: e.eventId, total: e.goingCount, suffix: e.isFull ? 'esgotado' : null, onWhite: true),
+                  last: true,
+                ),
+              ]),
+            ),
+            if (e.welcomeMessage?.isNotEmpty == true)
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 8, AppTheme.screenMargin, 0),
-                child: PressScale(child: TextButton.icon(
-                  onPressed: () => context.go('/eventos'),
-                  icon: const Icon(Hi.globeEuropeAfrica),
-                  label: const Text('Ver mais eventos'),
-                )),
+                child: Text(e.welcomeMessage!,
+                    textAlign: TextAlign.justify, style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.ink)),
               ),
-            ],
+            Container(height: 2, margin: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 20, AppTheme.screenMargin, 16), color: AppTheme.sectionLine),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 12),
+              child: Text('BILHETES', style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(border: Border.all(color: AppTheme.line), borderRadius: BorderRadius.circular(6)),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Entrada geral', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                      if (e.spotsLeft != null)
+                        Text(e.isFull ? 'Esgotado' : 'Restam ${e.spotsLeft}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                    ]),
+                  ),
+                  PriceBox(e.isPaid ? 'DESDE' : 'ENTRADA', price, outlined: true),
+                ]),
+              ),
+            ),
           ],
         ),
-      ),
+        Positioned(
+          left: AppTheme.screenMargin,
+          right: AppTheme.screenMargin,
+          bottom: (bottom > 0 ? bottom : 0) + 16,
+          child: SnappyTap(
+            onTap: _busy || (e.isFull && !e.joined && !e.mine) ? null : () => _go(e),
+            child: Container(
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(6)),
+              child: _busy
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Text(cta, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -1624,3 +1685,65 @@ class _WideEventCard extends StatelessWidget {
         ),
       );
 }
+
+/// Cartão quadrado de um evento público (fora do Explorar: «Vai a» no
+/// perfil de outra pessoa).
+class EventSquareCard extends StatelessWidget {
+  final PublicEvent event;
+  const EventSquareCard({super.key, required this.event});
+
+  @override
+  Widget build(BuildContext context) => _SquareEventCard(item: _ExploreItem.public(event));
+}
+
+/// Entrar num evento público (ou abri-lo, se já é meu ou já vou): pago
+/// compra-se o bilhete, grátis pergunta antes.
+Future<void> joinOrOpenPublicEvent(BuildContext context, WidgetRef ref, PublicEvent e) async {
+  if (e.mine) {
+    await ref.read(eventControllerProvider.notifier).select(e.eventId);
+    if (context.mounted) context.go('/evento');
+    return;
+  }
+  if (e.joined) {
+    context.go('/guest-home/${e.eventId}');
+    return;
+  }
+  // Sem lugares (migração 182).
+  if (e.isFull) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este evento está esgotado.')));
+    return;
+  }
+  // Evento pago: entra-se comprando bilhete (migração 149).
+  if (e.isPaid) {
+    await showBuyTicketSheet(context, e);
+    return;
+  }
+  final ok = await showIslandDialog<bool>(
+    context: context,
+    builder: (ctx) => IslandAlert(
+      title: Text('Entrar em ${e.displayNames}?'),
+      content: Text([
+        'É um evento aberto a todos. Ficas na lista de convidados e vês o programa, a galeria e as novidades.',
+        if (e.isPaid) '\n\nEntrada: ${e.priceLabel}, paga diretamente ao organizador.',
+        if (e.welcomeMessage?.isNotEmpty == true) '\n"${e.welcomeMessage}"',
+      ].join()),
+      actions: [
+        PressScale(child: TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Agora não'))),
+        PressScale(child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Entrar'))),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await joinPublicEvent(e.eventId);
+    ref.invalidate(guestEventsProvider);
+    ref.invalidate(publicEventsProvider);
+    if (context.mounted) context.go('/guest-home/${e.eventId}');
+  } catch (err) {
+    messenger.showSnackBar(SnackBar(
+        content: Text(isEventFull(err) ? 'Este evento está esgotado.' : 'Não foi possível entrar no evento. Tenta outra vez.')));
+    if (isEventFull(err)) ref.invalidate(publicEventsProvider);
+  }
+}
+

@@ -616,7 +616,7 @@ class _InviteCardState extends ConsumerState<_InviteCard> {
           Expanded(
             child: PressScale(child: FilledButton.icon(
               onPressed: _busy ? null : _share,
-              icon: const Icon(Hi.arrowUpOnSquare, size: 18),
+              icon: const Icon(Hi.share, size: 18),
               label: const FittedBox(child: Text('Enviar link', maxLines: 1, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,

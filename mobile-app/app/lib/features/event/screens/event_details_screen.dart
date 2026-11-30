@@ -255,7 +255,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                   label: 'Grupo do evento',
                   onTap: () => _openEventGroup(context, ref, event.id),
                   count: ref.watch(eventGroupUnreadProvider(event.id)).value ?? 0),
-              ReducedTopAction(Hi.arrowUpOnSquare, label: 'Partilhar o convite', onTap: () => shareEventInvite(context, event)),
+              ReducedTopAction(Hi.share, label: 'Partilhar o convite', onTap: () => shareEventInvite(context, event)),
               ReducedTopAction(Hi.ellipsisHorizontal, label: 'Mais opções', onTap: () => showEventActionsSheet(context, ref,
                   eventId: event.id,
                   name: capFirst(event.displayNames),
@@ -2170,12 +2170,12 @@ class _RemindSheetState extends State<_RemindSheet> {
             ),
           const SizedBox(height: 12),
           block(
-            icon: Hi.arrowUpOnSquare,
+            icon: Hi.share,
             title: _failed ? 'Enviar o convite outra vez' : '$withoutApp sem a app',
             sub: 'Envia-lhes o convite por WhatsApp ou mensagem. Respondem pelo link, sem conta.',
             action: PressScale(child: OutlinedButton.icon(
               onPressed: () => shareEventInvite(context, widget.event),
-              icon: const Icon(Hi.arrowUpOnSquare, size: 18),
+              icon: const Icon(Hi.share, size: 18),
               label: const Text('Enviar convite por mensagem'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.ink,
@@ -2326,7 +2326,7 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
                 child: _round(Hi.chatBubbleOvalLeft, 'Grupo do evento', () => _openEventGroup(context, ref, w.id)),
               ),
               const SizedBox(width: 8),
-              _round(Hi.arrowUpOnSquare, 'Partilhar o convite', () => shareEventInvite(context, w)),
+              _round(Hi.share, 'Partilhar o convite', () => shareEventInvite(context, w)),
               const SizedBox(width: 8),
               // Arquivar ou apagar o evento (185).
               _round(Hi.ellipsisHorizontal, 'Mais opções', () => showEventActionsSheet(context, ref,

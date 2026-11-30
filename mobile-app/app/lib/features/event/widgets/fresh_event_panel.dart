@@ -54,7 +54,7 @@ class FreshEventPanel extends ConsumerWidget {
           height: 44,
           child: Row(children: [
             const Spacer(),
-            _RoundButton(Hi.arrowUpOnSquare, 'Partilhar o convite', onShare),
+            _RoundButton(Hi.share, 'Partilhar o convite', onShare),
             const SizedBox(width: 8),
             _RoundButton(Hi.ellipsisHorizontal, 'Mais opções', onMore),
           ]),
