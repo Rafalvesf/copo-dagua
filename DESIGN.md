@@ -338,12 +338,19 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   título** (pedido 2026-11-30); em cima, à esquerda, o **QR** (abre
   «Entrada») e o **sino** — o sino só existe aqui —, e à direita o
   **carrinho** (abre as Reservas), todos pretos 44; depois os convites por
-  responder, «Recebeste um convite?» e os carrosséis «ORGANIZAS · N» e
-  «CONVIDADO · N». O cartão do QR e o «+» saíram.
+  responder, **os eventos primeiro** (carrosséis «ORGANIZAS (N)» e
+  «CONVIDADO (N)»), a linha de secção, **«CRIAR UM EVENTO»** (três mosaicos
+  82 brancos com a linha preta 1,5: Casamento, Aniversário, Outro) e
+  **«Recebeste um convite?»** (caixa branca com a linha preta 1,5, QR num
+  círculo preto 44, título 16, frase 13 e a seta). O cartão do QR e o «+»
+  saíram (mockup «Meus eventos», 2026-11-30).
 - **Topos das páginas da navbar — sem título** (pedido 2026-11-30): o
   sino só existe em «Meus eventos». **Parceiros:** a localidade à esquerda
   e os favoritos (coração, preto 44) à direita. **Mensagens:** a pesquisa
-  com o «+» preto 44 ao lado. **Perfil:** o `@` 20 negrito à esquerda (como
+  com o «+» preto 44 ao lado. **Perfil:** em vez de «Os meus eventos», as **minhas «Fotos dos
+  eventos»** em grelha de **3 por linha de ponta a ponta** (sem margens nem
+  cantos, 2 entre fotos, como no Instagram; `ProfileEventPhotos(own:
+  true)`). O `@` 20 negrito à esquerda (como
   no Instagram) e, à direita, o **menu ☰** (três traços, preto 44) que abre
   a página **Definições** a toda a largura: entra da direita e **empurra o
   Perfil para fora** (para a esquerda, a escurecer), de forma gradual
@@ -353,12 +360,17 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   a puxar para a direita (`showSettingsPanel` / `SettingsPushOut`,
   `account_settings_screen.dart`). «Partilhar
   perfil» com contorno.
-- **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30); o **destaque grande** —
-  foto 340 com cantos 22, o dia e a entrada em pílulas brancas, véu escuro
-  em baixo, «DESTAQUE DA SEMANA» 12, o nome 28 a branco, «local · cidade» 13
-  e «Ver evento» branco 36 (um evento da À Nossa!, ou o primeiro evento real
-  em Portugal); depois a pesquisa, os filtros e «EM PORTUGAL» / «NA À
-  NOSSA!». Cresce até à página como os cartões.
+- **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30). Em
+  cima a **pesquisa** e, por baixo, a fila de **filtros** em pílulas 38 a
+  deslizar: «Zona ▾», «Por tipo ▾», «Por data ▾» (seta minimalista; cada um
+  abre um popup com «Todas…» e as opções, a escolhida com o visto verde) e
+  «Grátis» (liga e desliga); o escolhido **verde** com o nome da escolha.
+  Depois o **destaque**: foto **240** com cantos 22, o dia e a entrada em
+  pílulas, e em baixo um **painel fosco** (desfocado, véu escuro) com
+  «DESTAQUE DA SEMANA» 12, o nome 22 a branco, «local, cidade» 13 e **«Ver
+  evento» branco 36 à direita** (um evento da À Nossa!, ou o primeiro
+  evento real em Portugal); depois «EM PORTUGAL» / «NA À NOSSA!». Cresce até
+  à página como os cartões.
 - **Ícones — uma só fonte** (regra do Rafael, 2026-11-30): **todos** os
   ícones da app vêm da fonte Heroicons (`Hi`, `shared/hero_icons.dart`) —
   nunca `Icons.*` do Material, `CupertinoIcons` nem desenhos à mão (o
@@ -698,9 +710,12 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
 ## 6.2 Parceiros e perfis (mockups «Parceiros e perfis», 2026-11-20)
 
 - **Página Parceiros** (pedido do Rafael, 2026-11-20, mockup «Parceiros ·
-  cartões novos»): o **topo não muda** (título, localidade, Empresas/Lojas,
-  pesquisa, categorias em pílulas **sem imagens**). Mudam os cartões e as
-  secções:
+  cartões novos»; topo de 2026-11-30): a localidade à esquerda e os
+  favoritos à direita; **Empresas / Lojas em duas pílulas 38** a dividir a
+  largura, **com o ícone** (pasta / presente) para se distinguirem, a
+  escolhida preta; a pesquisa; as categorias em pílulas; sem parceiros na
+  zona, o **aviso amarelo** com a linha («Ainda não há parceiros em X» 16 +
+  «Mostramos os parceiros de todo o país.» 13). Os cartões e as secções:
   - **Cartão de parceiro** (`PartnerBigCard`, `partner_cards.dart`): o
     cartão com foto do §4 (**sem caixa nem sombra**, foto toda redonda) —
     etiqueta «Novo» (branca) e nota na foto (sem «Em destaque»: a secção já o diz); logótipo

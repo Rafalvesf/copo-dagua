@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 
 import '../../../shared/widgets/first_run_tour.dart' show TourAnchor;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
@@ -78,6 +79,11 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
   /// «Pago» ou «Grátis» (pedido 2026-11-25); nulo = os dois.
   String? _price;
 
+  /// Zona e tipo escolhidos nos filtros do Explorar (pedido 2026-11-30);
+  /// nulo = todos.
+  String? _zone;
+  String? _kind;
+
   @override
   void initState() {
     super.initState();
@@ -90,7 +96,49 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     super.dispose();
   }
 
+  /// Popup de um filtro do Explorar: «Todas…» em cima e uma linha por
+  /// opção; a escolhida com o visto verde.
+  Future<void> _pick(String title, String all, List<String> options, String? current, ValueChanged<String?> onPick) async {
+    final picked = await showIslandSheet<(String?,)>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.7),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          children: [
+            Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            const SizedBox(height: 8),
+            for (final (i, o) in [null, ...options].indexed)
+              SnappyTap(
+                onTap: () => Navigator.of(ctx).pop((o,)),
+                child: Container(
+                  height: 52,
+                  decoration: BoxDecoration(
+                    border: i == 0 ? null : const Border(top: BorderSide(color: AppTheme.line)),
+                  ),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text(o ?? all,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                    ),
+                    if (o == current) const Icon(Hi.checkCircle, size: 22, color: AppTheme.accentOliveDark),
+                  ]),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) onPick(picked.$1);
+  }
+
   bool _matches(PublicEvent e) {
+    if (_zone != null && ![e.location ?? '', e.venue ?? '', e.place ?? ''].join(' ').toLowerCase().contains(_zone!.toLowerCase())) return false;
+    if (_kind != null && e.eventType.label != _kind) return false;
     if (_price == 'free' && e.isPaid) return false;
     if (_price == 'paid' && !e.isPaid) return false;
     final q = _search.text.trim().toLowerCase();
@@ -115,6 +163,8 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
   /// Eventos reais (migração 222): os mesmos filtros do Descobrir. Um
   /// evento de vários dias conta enquanto não acabar.
   bool _matchesReal(ExternalEvent e) {
+    if (_zone != null && e.city != _zone && e.district != _zone) return false;
+    if (_kind != null && e.categoryLabel != _kind) return false;
     if (_price == 'free' && !e.isFree) return false;
     if (_price == 'paid' && e.isFree) return false;
     final q = _search.text.trim().toLowerCase();
@@ -172,7 +222,19 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
         final c = a.startsOn.compareTo(b.startsOn);
         return c != 0 ? c : (a.isFree == b.isFree ? 0 : (a.isFree ? -1 : 1));
       });
-    final filtering = _search.text.trim().isNotEmpty || _when != _When.any || _price != null;
+    final filtering = _search.text.trim().isNotEmpty || _when != _When.any || _price != null || _zone != null || _kind != null;
+    // Opções dos filtros «Zona» e «Por tipo» (dos eventos que há).
+    final allReal = ref.watch(externalEventsProvider).value ?? const <ExternalEvent>[];
+    final zones = <String>{
+      for (final e in allReal) e.city,
+      for (final e in allPublic) if ((e.location ?? '').trim().isNotEmpty) e.location!.trim(),
+    }.toList()
+      ..sort();
+    final kinds = <String>{
+      for (final e in allReal) e.categoryLabel,
+      for (final e in allPublic) e.eventType.label,
+    }.toList()
+      ..sort();
     final hasMine = myEvents.isNotEmpty || invited.isNotEmpty;
 
     // Os meus eventos por data: os próximos primeiro, os passados no fim.
@@ -207,12 +269,9 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final mineContent = <Widget>[
       if (pending.isNotEmpty) _Pad(_InviteNotice(event: pending.first, more: pending.length - 1)),
       for (final inv in orgInvites) _Pad(_OrganizerInviteNotice(invite: inv)),
-      // Igual ao mockup "Página de eventos" (2026-11-11): o cartão verde
-      // com 3 tipos e "Recebeste um convite?", com ou sem eventos.
-      const _Pad(_CelebrateCard()),
-      const _Pad(_InviteTile()),
+      // Os eventos primeiro, depois «CRIAR UM EVENTO» e o convite (mockup
+      // «Meus eventos», 2026-11-30).
       if (hasMine) ...[
-        const _Title('Os meus eventos'),
         // Organizas e Convidado em linhas separadas (pedido 2026-11-22),
         // cada uma no seu carrossel; vê-se a ponta do cartão seguinte.
         if (own.isNotEmpty) ...[
@@ -232,11 +291,59 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
             itemBuilder: (context, i) => _InvitedEventCard(event: guest[i]),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        const _SectionRule(),
       ],
+      _RowLabel('Criar um evento'),
+      const _Pad(_CelebrateCard()),
+      const SizedBox(height: 12),
+      const _Pad(_InviteTile()),
+      const SizedBox(height: 16),
     ];
 
     final content = mine ? mineContent : <Widget>[
+      // Pesquisa e filtros em cima (pedido 2026-11-30): zona, tipo e data
+      // abrem um popup (seta minimalista); «Grátis» liga e desliga. O
+      // escolhido fica verde.
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+        child: SearchPill(controller: _search, hint: 'Procurar por nome ou zona'),
+      ),
+      const SizedBox(height: 12),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+        child: Row(children: [
+          _DropPill(
+            label: _zone ?? 'Zona',
+            on: _zone != null,
+            onTap: () => _pick('Zona', 'Todas as zonas', zones, _zone, (v) => setState(() => _zone = v)),
+          ),
+          const SizedBox(width: 8),
+          _DropPill(
+            label: _kind ?? 'Por tipo',
+            on: _kind != null,
+            onTap: () => _pick('Tipo de evento', 'Todos os tipos', kinds, _kind, (v) => setState(() => _kind = v)),
+          ),
+          const SizedBox(width: 8),
+          _DropPill(
+            label: _when == _When.any ? 'Por data' : _when.label,
+            on: _when != _When.any,
+            onTap: () => _pick('Quando', 'Qualquer dia', [_When.today.label, _When.month.label],
+                _when == _When.any ? null : _when.label,
+                (v) => setState(() => _when = _When.values.firstWhere((w) => w.label == v, orElse: () => _When.any))),
+          ),
+          const SizedBox(width: 8),
+          _DropPill(
+            label: 'Grátis',
+            on: _price == 'free',
+            arrow: false,
+            onTap: () => setState(() => _price = _price == 'free' ? null : 'free'),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 16),
       if (hero != null)
         _Pad(_HeroEvent(
           photo: hero.coverPhotoUrl == null
@@ -259,38 +366,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
           meta: [?heroReal.venue, heroReal.city].join(', '),
           onTap: () => context.push('/evento-real/${heroReal.id}'),
         )),
-      if (hero != null || heroReal != null) const SizedBox(height: 16),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 0),
-        child: SearchPill(controller: _search, hint: 'Procurar por nome ou zona'),
-      ),
-      const SizedBox(height: 12),
-      // As categorias com o tamanho da barra de pesquisa (pedido
-      // 2026-11-25): pílulas de 48, a toda a largura, repartidas por igual.
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: Row(children: [
-          // Só «Todos», «Hoje» e «Este mês» (pedido 2026-11-25).
-          for (final (i, w) in _When.values.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(child: _FilterChip(label: w.label, on: _when == w, onTap: () => setState(() => _when = w))),
-          ],
-        ]),
-      ),
-      const SizedBox(height: 8),
-      // Por baixo, «Pago» ou «Grátis» (tocar outra vez tira o filtro).
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: Row(children: [
-          Expanded(
-            child: _FilterChip(label: 'Pago', on: _price == 'paid', onTap: () => setState(() => _price = _price == 'paid' ? null : 'paid')),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _FilterChip(label: 'Grátis', on: _price == 'free', onTap: () => setState(() => _price = _price == 'free' ? null : 'free')),
-          ),
-        ]),
-      ),
+      if (hero != null || heroReal != null) const SizedBox(height: 8),
       const SizedBox(height: 18),
       if (listReal.isNotEmpty) ...[
         _RowLabel('Em Portugal', listReal.length),
@@ -578,113 +654,99 @@ class _PosterPlaceholder extends StatelessWidget {
 /// eventos» («ORGANIZAS · 2», «CONVIDADO · 3»).
 class _RowLabel extends StatelessWidget {
   final String text;
-  final int count;
-  const _RowLabel(this.text, this.count);
+  final int? count;
+  const _RowLabel(this.text, [this.count]);
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin + 2, 4, AppTheme.screenMargin, 10),
-        child: Text('${text.toUpperCase()} ($count)',
+        child: Text(count == null ? text.toUpperCase() : '${text.toUpperCase()} ($count)',
             style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
       );
 }
 
-class _Title extends StatelessWidget {
-  final String text;
-  final String? subtitle;
-  const _Title(this.text, {this.subtitle});
+/// Linha de secção (2 px `#CFCFCF`) entre os eventos e «Criar um evento».
+class _SectionRule extends StatelessWidget {
+  const _SectionRule();
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin + 2, 18, AppTheme.screenMargin, 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(text, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-          if (subtitle != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(subtitle!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
-            ),
-        ]),
+  Widget build(BuildContext context) => Container(
+        height: 2,
+        margin: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 4, AppTheme.screenMargin, 16),
+        color: AppTheme.sectionLine,
       );
 }
 
 /// "O que vamos celebrar?" (mockup 2026-11-11): cartão verde com
 /// Casamento, Aniversário e Outro; cada um abre a criação já com o tipo.
+/// «CRIAR UM EVENTO» (mockup «Meus eventos», 2026-11-30): três mosaicos
+/// brancos com a linha preta 1,5, ícone 24 + nome 12 negrito ao centro.
 class _CelebrateCard extends StatelessWidget {
   const _CelebrateCard();
 
   Widget _tile(BuildContext context, IconData icon, String label, EventType type) => Expanded(
         child: SnappyTap(
           onTap: () => context.push('/novo-evento?tipo=${type.name}'),
-          // Da altura da navbar (pedido 2026-11-12).
           child: Container(
-            height: 76,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppTheme.line)),
+            height: 82,
+            decoration: ShapeDecoration(
+              color: Colors.white,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: AppTheme.ink, width: 1.5),
+              ),
+            ),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 26, color: _brandGreen),
-              const SizedBox(height: 4),
-              Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.ink)),
+              Icon(icon, size: 24, color: AppTheme.ink),
+              const SizedBox(height: 6),
+              Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.ink)),
             ]),
           ),
         ),
       );
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
-        decoration: BoxDecoration(color: _brandGreen, borderRadius: BorderRadius.circular(26)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('NOVO EVENTO',
-                  style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w800, color: Color(0xFFDDE5D3))),
-              SizedBox(height: 4),
-              Text('O que vamos celebrar?',
-                  style: TextStyle(fontSize: 26, height: 1.15, fontWeight: FontWeight.w800, color: Colors.white)),
-              SizedBox(height: 4),
-              Text('Escolhe e fica pronto em 1 minuto.',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE6EDE1))),
-            ]),
-          ),
-          const SizedBox(height: 16),
-          Row(children: [
-            _tile(context, Hi.heart, 'Casamento', EventType.wedding),
-            const SizedBox(width: 8),
-            _tile(context, Hi.cake, 'Aniversário', EventType.birthday),
-            const SizedBox(width: 8),
-            _tile(context, Hi.plus, 'Outro', EventType.other),
-          ]),
-        ]),
-      );
+  Widget build(BuildContext context) => Row(children: [
+        _tile(context, Hi.heart, 'Casamento', EventType.wedding),
+        const SizedBox(width: 10),
+        _tile(context, Hi.cake, 'Aniversário', EventType.birthday),
+        const SizedBox(width: 10),
+        _tile(context, Hi.plus, 'Outro', EventType.other),
+      ]);
 }
 
-/// Filtro do Descobrir (Todos, Esta semana, Este mês, Grátis…).
-class _FilterChip extends StatelessWidget {
+/// Filtro do Explorar (pedido 2026-11-30): pílula 38 com a seta
+/// minimalista; verde quando escolhido, branca com a linha preta quando não.
+class _DropPill extends StatelessWidget {
   final String label;
   final bool on;
+  final bool arrow;
   final VoidCallback onTap;
-  const _FilterChip({required this.label, required this.on, required this.onTap});
+  const _DropPill({required this.label, required this.on, required this.onTap, this.arrow = true});
 
   @override
-  Widget build(BuildContext context) => SnappyTap(
-        onTap: onTap,
-        child: Container(
-          // A altura da pesquisa (48, pedido 2026-11-25).
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            // Verde quando escolhido; branco com a linha preta quando não
-            // (pedido 2026-11-30).
-            color: on ? AppTheme.accentOliveDark : Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: on ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
-          ),
-          child: Text(label,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
+  Widget build(BuildContext context) {
+    final fg = on ? Colors.white : AppTheme.ink;
+    return SnappyTap(
+      onTap: onTap,
+      child: Container(
+        height: 38,
+        padding: EdgeInsets.only(left: 16, right: arrow ? 12 : 16),
+        decoration: BoxDecoration(
+          color: on ? AppTheme.accentOliveDark : Colors.white,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: on ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
         ),
-      );
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
+          if (arrow) ...[
+            const SizedBox(width: 6),
+            Icon(Hi.chevronDown, size: 14, color: fg),
+          ],
+        ]),
+      ),
+    );
+  }
 }
 
 class _InviteTile extends StatelessWidget {
@@ -694,19 +756,31 @@ class _InviteTile extends StatelessWidget {
   Widget build(BuildContext context) => SnappyTap(
         onTap: () => showGuestModeSheet(context),
         child: Container(
-          height: 60,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: softCard(radius: 18),
-          child: const Row(children: [
-            Icon(Hi.qrCode, size: 22, color: AppTheme.ink),
-            SizedBox(width: 12),
-            Expanded(
+          height: 72,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: ShapeDecoration(
+            color: Colors.white,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(22),
+              side: const BorderSide(color: AppTheme.ink, width: 1.5),
+            ),
+          ),
+          child: Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
+              child: const Icon(Hi.qrCode, size: 20, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Recebeste um convite?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.ink)),
+                Text('Recebeste um convite?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 Text('Entra com o código ou o link', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
               ]),
             ),
-            Icon(Hi.chevronRight, color: AppTheme.inkMuted),
+            const Icon(Hi.chevronRight, size: 16, color: AppTheme.inkMuted),
           ]),
         ),
       );
@@ -1397,7 +1471,6 @@ class _OrganizerInviteNotice extends StatelessWidget {
 }
 
 /// Verde da app nas caixas de criar evento (pedido 2026-11-11).
-const _brandGreen = Color(0xFF4F6B4A);
 
 /// "Os meus eventos" com os mesmos cartões, para o Perfil (mockup
 /// "Perfil", 2026-11-12).
@@ -1464,47 +1537,50 @@ class _HeroEvent extends StatelessWidget {
           },
           child: ClipRSuperellipse(
             borderRadius: BorderRadius.circular(22),
+            // 240, tudo foto, com o texto num painel fosco em baixo e «Ver
+            // evento» à direita (pedido 2026-11-30).
             child: SizedBox(
-              height: 340,
+              height: 240,
               child: Stack(fit: StackFit.expand, children: [
                 photo,
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0.35, 1],
-                      colors: [Color(0x00171713), Color(0xC0171713)],
-                    ),
-                  ),
-                ),
                 Positioned(left: 12, top: 12, child: PhotoPill(leftTag)),
                 Positioned(right: 12, top: 12, child: PhotoPill(rightTag)),
                 Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 16,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    const Text('DESTAQUE DA SEMANA',
-                        style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: Colors.white70)),
-                    const SizedBox(height: 6),
-                    Text(title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, color: Colors.white)),
-                    if (meta.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.white)),
-                    ],
-                    const SizedBox(height: 12),
-                    Container(
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      alignment: Alignment.center,
-                      decoration: const ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
-                      child: const Text('Ver evento', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: ClipRect(
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: Container(
+                        color: const Color(0x52171713),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                              const Text('DESTAQUE DA SEMANA',
+                                  style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: Colors.white70)),
+                              const SizedBox(height: 4),
+                              Text(title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 22, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
+                              if (meta.isNotEmpty)
+                                Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.white)),
+                            ]),
+                          ),
+                          const SizedBox(width: 10),
+                          Container(
+                            height: 36,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            alignment: Alignment.center,
+                            decoration: const ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
+                            child: const Text('Ver evento', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                          ),
+                        ]),
+                      ),
                     ),
-                  ]),
+                  ),
                 ),
               ]),
             ),

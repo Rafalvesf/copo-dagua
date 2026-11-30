@@ -47,12 +47,48 @@ final profileEventPhotosProvider =
 
 class ProfileEventPhotos extends ConsumerWidget {
   final String profileId;
-  const ProfileEventPhotos({super.key, required this.profileId});
+
+  /// O meu Perfil (pedido 2026-11-30): a grelha de ponta a ponta, sem
+  /// margens nem cantos, 3 por linha como no Instagram; sem a nota e, sem
+  /// fotos, uma linha a dizer o que vai aparecer.
+  final bool own;
+  const ProfileEventPhotos({super.key, required this.profileId, this.own = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final photos = ref.watch(profileEventPhotosProvider(profileId)).value ?? const <ProfileEventPhoto>[];
-    if (photos.isEmpty) return const SizedBox.shrink();
+    if (photos.isEmpty) {
+      if (!own) return const SizedBox.shrink();
+      return const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ProfileSectionTitle('Fotos dos eventos'),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+          child: Text('As fotos que publicares nos eventos aparecem aqui.',
+              style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+        ),
+      ]);
+    }
+    if (own) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ProfileSectionTitle('Fotos dos eventos', action: '${photos.length}'),
+        GridView.count(
+          crossAxisCount: 3,
+          mainAxisSpacing: 2,
+          crossAxisSpacing: 2,
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (final p in photos)
+              SnappyTap(
+                semanticLabel: 'Foto de ${p.eventName}',
+                onTap: () => _open(context, p),
+                child: SizedNetworkImage(p.url, fit: BoxFit.cover),
+              ),
+          ],
+        ),
+      ]);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ProfileSectionTitle('Fotos dos eventos', action: '${photos.length}'),
       Padding(
