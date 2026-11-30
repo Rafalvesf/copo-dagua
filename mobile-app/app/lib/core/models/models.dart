@@ -927,6 +927,11 @@ class Partner {
   /// ([averageQuotePrice]) — "Bolo de 3 andares para 100 pessoas".
   final String? referenceNote;
 
+  /// Site e Instagram do parceiro (`partner_profiles.website_url` /
+  /// `instagram_url`): links na página do parceiro, que abrem fora da app.
+  final String? websiteUrl;
+  final String? instagramUrl;
+
   /// Trabalha só por orçamento (sem pacotes com preço).
   bool get quoteOnly => startingPrice == null;
 
@@ -947,6 +952,8 @@ class Partner {
     this.yearsExperience,
     this.maxTravelDistanceKm,
     this.referenceNote,
+    this.websiteUrl,
+    this.instagramUrl,
   });
 
   String get primaryCategoryLabel =>

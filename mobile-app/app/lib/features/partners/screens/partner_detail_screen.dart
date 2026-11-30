@@ -1624,8 +1624,8 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
     // À maneira da página do organizador do Shotgun (pedido 2026-11-30):
     // logótipo quadrado 76 ao lado do nome, a frase, as etiquetas, a nota,
     // os links (site e Instagram, abrem fora da app) e Seguir + Mensagem.
-    final site = (p.website ?? '').trim();
-    final insta = (p.instagram ?? '').trim().replaceAll('@', '');
+    final site = (p.websiteUrl ?? '').trim();
+    final insta = (p.instagramUrl ?? '').trim().replaceAll('@', '');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (hasAchievements) ...[
           Align(

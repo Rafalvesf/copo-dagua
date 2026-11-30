@@ -28,7 +28,7 @@ final partnersProvider = FutureProvider.family<List<Partner>, String?>((
 
 const _partnerColumns =
     'id, business_name, description, cover_photo_url, service_areas, nationwide, '
-    'pricing_mode, average_quote_price, featured, created_at, years_experience, max_travel_distance_km, '
+    'pricing_mode, average_quote_price, featured, created_at, years_experience, max_travel_distance_km, website_url, instagram_url, '
     'partner_service_packages(price, is_starting_price), '
     'partner_profile_categories(partner_categories(label_pt, slug))';
 
@@ -117,6 +117,8 @@ Partner _partnerFromRow(Map<String, dynamic> row) {
     createdAt: DateTime.tryParse(row['created_at'] as String? ?? ''),
     yearsExperience: (row['years_experience'] as num?)?.toInt(),
     maxTravelDistanceKm: (row['max_travel_distance_km'] as num?)?.toInt(),
+    websiteUrl: (row['website_url'] as String?)?.trim(),
+    instagramUrl: (row['instagram_url'] as String?)?.trim(),
     referenceNote: row['pricing_mode'] == 'quote_only' ? (row['reference_note'] as String?)?.trim() : null,
   );
 }
