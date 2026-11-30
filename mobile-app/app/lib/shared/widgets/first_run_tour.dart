@@ -196,7 +196,7 @@ const _copy = {
       _Step('Encontra parceiros', 'Espaços, catering, fotografia e muito mais. Pede orçamento e recebe propostas aqui.', navIndex: 1),
       _Step('Meus eventos', 'O teu QR e os teus eventos (convidados, mesas, orçamento, programa). Em «Explorar» descobres eventos abertos.', navIndex: 2),
       _Step('Conversas', 'Fala com os parceiros e cria grupos com a equipa e os convidados.', navIndex: 3),
-      _Step('Tarefas e notificações', 'Dizemos-vos o que fazer a seguir: propostas para rever, pagamentos e lembretes.', anchor: 'bell', navIndex: 3),
+      _Step('Tarefas e notificações', 'Dizemos-vos o que fazer a seguir: propostas para rever, pagamentos e lembretes.', anchor: 'bell', navIndex: 2),
     ],
     notifSub: 'Mensagens e pagamentos com a app fechada',
     second: 'Convidar quem organiza contigo',

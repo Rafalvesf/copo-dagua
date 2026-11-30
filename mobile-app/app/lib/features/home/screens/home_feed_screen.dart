@@ -7,7 +7,6 @@ import '../../../core/social/social.dart';
 import '../../../shared/public_link.dart';
 import '../../events/screens/eventos_screen.dart' show MyEventsCarousel;
 import '../../profile/profile_widgets.dart';
-import 'package:copo_dagua_app/shared/widgets/partner_notification_bell.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import 'package:copo_dagua_app/features/guest_home/widgets/guest_events_pill.dart';
 import '../../../shared/widgets/feedback.dart';
@@ -30,7 +29,6 @@ import '../../../shared/widgets/floating_bottom_nav.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/push_opt_in.dart';
-import '../../../shared/widgets/first_run_tour.dart' show TourAnchor;
 import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
 
 /// Perfil — conta de quem está com sessão iniciada. Pedido explícito do
@@ -124,22 +122,14 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           ),
                           const SizedBox(height: 12),
                         ],
-                        // Mockup "Perfil" (2026-11-12): título à esquerda,
-                        // avisos e Definições em botões redondos.
+                        // Sem título (pedido 2026-11-30): o @ em cima à esquerda,
+                        // como no Instagram, e as Definições à direita; o sino
+                        // só existe em «Meus eventos».
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
                           child: Row(
                           children: [
-                            const Expanded(
-                              child: Text('Perfil',
-                                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                            ),
-                            // O mesmo sino e popup em toda a app (prancheta
-                            // «Popup das notificações», 2026-11-25).
-                            if (event != null)
-                              const TourAnchor(id: 'bell', child: PartnerNotificationBell(round: true))
-                            else
-                              const PartnerNotificationBell(round: true),
+                            Expanded(child: _MyHandle(profileId: profile.id)),
                             const SizedBox(width: 10),
                             _RoundIcon(icon: const Icon(Hi.cog6Tooth, size: 20, color: Colors.white), tip: 'Definições', onTap: () => context.push('/conta')),
                           ],
@@ -596,6 +586,21 @@ class _RoundIcon extends StatelessWidget {
       );
 }
 
+/// O @ da conta no topo do Perfil (20 negrito, à esquerda).
+class _MyHandle extends ConsumerWidget {
+  final String profileId;
+  const _MyHandle({required this.profileId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final u = ref.watch(publicProfileProvider(profileId)).value?.username?.trim();
+    return Text(u == null || u.isEmpty ? '' : '@$u',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink));
+  }
+}
+
 /// Cartão do meu perfil (mockup "O meu perfil"): foto (toca para mudar),
 /// números, nome, @ · cidade, bio, "Editar perfil" e "Partilhar perfil".
 class _MyProfileCard extends ConsumerWidget {
@@ -632,7 +637,7 @@ class _MyProfileCard extends ConsumerWidget {
       following: pub?.following ?? 0,
       buttons: [
         ProfileButton('Editar perfil', onTap: pub == null ? null : () => showEditProfileSheet(context, ref, pub)),
-        ProfileButton('Partilhar perfil', dark: true, onTap: () async {
+        ProfileButton('Partilhar perfil', onTap: () async {
           final link = publicLink('/u/${profile.id}');
           try {
             await SharePlus.instance.share(ShareParams(text: '$name na À Nossa!: $link', subject: name));

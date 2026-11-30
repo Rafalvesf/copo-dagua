@@ -14,7 +14,6 @@ import '../../../core/chat/chat_list_controller.dart';
 import '../../../core/chat/presence.dart';
 import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/v2_kit.dart' show V2Avatar;
-import '../../../shared/widgets/partner_notification_bell.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/chat/group_chat.dart';
@@ -432,26 +431,18 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
             child: ScrollingHeader(
               header: [
                 SizedBox(height: MediaQuery.paddingOf(context).top),
-                // Mockup "Mensagens — lista" (2026-11-12): título à esquerda,
-                // "+" preto, pesquisa, filtros, secções por dia.
-                PageHeader(
-                  title: 'Mensagens',
-                  titleFontSize: 28,
-                  topPadding: 8,
-                  showBack: false,
-                  // «+» e o sino com o contador (prancheta «Mensagens»).
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                // Sem título nem sino (pedido 2026-11-30): a pesquisa e o «+»
+                // ao lado.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+                  child: Row(children: [
+                    Expanded(child: SearchPill(flat: true, controller: _search, hint: 'Pesquisar pessoas, parceiros ou grupos')),
+                    const SizedBox(width: 10),
                     AddActionButton(
                       line: true,
                       onTap: _startingConversation ? () {} : () => _newMenu(groupEvents),
                     ),
-                    const SizedBox(width: 10),
-                    const PartnerNotificationBell(),
                   ]),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
-                  child: SearchPill(flat: true, controller: _search, hint: 'Pesquisar pessoas, parceiros ou grupos'),
                 ),
                 // Mensagens diretas da equipa (migração 146).
                 const TeamThreadEntry(),

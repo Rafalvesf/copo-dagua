@@ -226,15 +226,15 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
             bottom: false,
             child: ScrollingHeader(
               header: [SizedBox(height: MediaQuery.paddingOf(context).top),
-                // Redesign 2026-10: título "Parceiros" com a localização
-                // ao lado direito, na mesma linha.
-                PageHeader(
-                  title: widget.selectionMode ? null : 'Parceiros',
-                  // Um pouco mais pequeno (pedido 2026-11-12), como Eventos.
-                  titleFontSize: 28,
-                  topPadding: 8,
-                  showBack: widget.selectionMode,
-                  trailing: SnappyTap(
+                // Sem título (pedido 2026-11-30): a localidade à esquerda e
+                // os favoritos (preto 44) à direita.
+                if (widget.selectionMode)
+                  const PageHeader(topPadding: 8, showBack: true)
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+                    child: Row(children: [
+                      Flexible(child: SnappyTap(
                     onTap: () => _showLocationPicker(locationOptions),
                     child: Container(
                       height: 44,
@@ -267,8 +267,11 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                         ],
                       ),
                     ),
+                  )),
+                      const Spacer(),
+                      V2RoundButton(icon: Hi.heart, tooltip: 'Favoritos', onTap: _showFavoritesSheet),
+                    ]),
                   ),
-                ),
                 // Empresas (contratar, reservar) vs Lojas (presentes e
                 // produtos), por cima das categorias (2026-11-11).
                 if (!widget.selectionMode)
@@ -335,25 +338,6 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                           ),
                         ),
                       ),
-                      if (!widget.selectionMode) ...[
-                        const SizedBox(width: 10),
-                        SnappyTap(
-                          onTap: _showFavoritesSheet,
-                          child: Container(
-                            width: 48,
-                            height: 48,
-                            alignment: Alignment.center,
-                            // Branco com a sombra da pesquisa: o círculo vê-se e
-                            // a margem direita fica alinhada (2026-11).
-                            decoration: softCard(radius: 999),
-                            child: const Icon(
-                              Hi.heartOutline,
-                              size: 20,
-                              color: AppTheme.ink,
-                            ),
-                          ),
-                        ),
-                      ],
                       const SizedBox(width: 10),
                       SnappyTap(
                         onTap: _showFilters,

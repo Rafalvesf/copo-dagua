@@ -340,6 +340,11 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   **carrinho** (abre as Reservas), todos pretos 44; depois os convites por
   responder, «Recebeste um convite?» e os carrosséis «ORGANIZAS · N» e
   «CONVIDADO · N». O cartão do QR e o «+» saíram.
+- **Topos das páginas da navbar — sem título** (pedido 2026-11-30): o
+  sino só existe em «Meus eventos». **Parceiros:** a localidade à esquerda
+  e os favoritos (coração, preto 44) à direita. **Mensagens:** a pesquisa
+  com o «+» preto 44 ao lado. **Perfil:** o `@` 20 negrito à esquerda (como
+  no Instagram) e as Definições à direita; «Partilhar perfil» com contorno.
 - **Explorar** (`/eventos`): sem título nem sino (pedido 2026-11-30); o **destaque grande** —
   foto 340 com cantos 22, o dia e a entrada em pílulas brancas, véu escuro
   em baixo, «DESTAQUE DA SEMANA» 12, o nome 28 a branco, «local · cidade» 13
