@@ -253,7 +253,8 @@ class PartnerBigCard extends ConsumerWidget {
 
 /// O destaque do parceiro (rodapé do cartão e, no perfil, ao lado dos anos
 /// de experiência — pedido 2026-11-22), por esta ordem: amigos que seguem ·
-/// eventos feitos na À Nossa! · tempo de resposta · até onde se desloca.
+/// eventos feitos na À Nossa! · tempo de resposta · até onde se desloca ·
+/// «Novo na À Nossa!» (sem nenhum dos outros).
 class PartnerHighlight extends ConsumerWidget {
   final Partner partner;
   const PartnerHighlight(this.partner, {super.key});
@@ -302,7 +303,8 @@ class PartnerHighlight extends ConsumerWidget {
         : travel != null && travel > 0
             ? 'Desloca-se até $travel km'
             : null;
-    if (foot == null) return const SizedBox.shrink();
+    // Sem nada para mostrar, o rodapé nunca fica vazio (pedido 2026-11-30).
+    if (foot == null) return const InfoTag('Novo na À Nossa!');
     return Text(foot, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted));
   }
 }
