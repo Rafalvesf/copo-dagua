@@ -6,7 +6,6 @@ import '../../core/theme/app_theme.dart';
 import 'address_picker.dart' show showAddressPicker;
 import 'island_sheet.dart';
 import '../hero_icons.dart';
-import 'line_icon.dart';
 import 'snappy_tap.dart';
 import 'time_wheels.dart';
 import 'app_progress.dart';
@@ -258,7 +257,7 @@ class OnbOption extends StatelessWidget {
                 border: selected ? null : Border.all(color: const Color(0xFFC9C3B8), width: 1.5),
               ),
               alignment: Alignment.center,
-              child: selected ? const LineIcon(LineIcon.check, size: 14, color: _green, stroke: 3) : null,
+              child: selected ? const Icon(Hi.check, size: 14, color: _green) : null,
             ),
           ]),
         ),
@@ -420,7 +419,7 @@ class OnbRows extends StatelessWidget {
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
                 ),
                 const SizedBox(width: 6),
-                const LineIcon(LineIcon.forward, size: 16, color: AppTheme.inkMuted, stroke: 1.8),
+                const Icon(Hi.chevronRight, size: 16, color: AppTheme.inkMuted),
               ]),
             ),
           ),
@@ -429,24 +428,23 @@ class OnbRows extends StatelessWidget {
   }
 }
 
-/// Ícones dos tipos de evento (traço, como no mockup).
-const onbTypeIcons = <EventType, (String, List<(double, double, double)>)>{
-  EventType.wedding: ('M10 4l2 3 2-3', [(9, 14, 5), (15, 14, 5)]),
-  EventType.birthday: ('M4 21h16M5 21v-7h14v7M5 17c2 1.5 4 1.5 7 0s5-1.5 7 0M12 14V9M12 6.5c-1-1-1-2 0-3 1 1 1 2 0 3z', []),
-  EventType.baptism: ('M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11z', []),
-  EventType.communion: ('M4 15c4 0 6-2 8-6 1 3 4 5 8 5-2 4-6 6-10 6-3 0-5-2-6-5zM12 9c-1-3-3-5-6-5 0 3 2 5 6 5z', []),
-  EventType.engagement: ('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', []),
-  EventType.babyShower: ('M10 9h.01M14 9h.01M10.5 11.5c1 .7 2 .7 3 0M7 21c1-3 3-4 5-4s4 1 5 4', [(12, 9, 5)]),
-  EventType.graduation: ('M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6', []),
-  EventType.vowRenewal: ('M10 4l2 3 2-3', [(9, 14, 5), (15, 14, 5)]),
-  EventType.corporate: ('M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V5h6v2M3 12h18', []),
-  EventType.party: ('M4 20l5-14 9 9zM14 4v2M18 8h2M17 5l1.5-1.5', []),
-  EventType.nightlife: ('M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z', []),
-  EventType.concert: ('M9 18V5l11-2v13', [(6, 18, 3), (17, 16, 3)]),
-  EventType.festival: ('M3 20L12 4l9 16zM12 4v16M8 20l4-6 4 6', []),
-  // Passagem de Ano: fogo de artifício.
-  EventType.newYear: ('M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8', []),
-  EventType.other: ('M12 5v14M5 12h14', []),
+/// Ícones dos tipos de evento (Heroicons, a fonte da app).
+const onbTypeIcons = <EventType, IconData>{
+  EventType.wedding: Hi.heart,
+  EventType.birthday: Hi.cake,
+  EventType.baptism: Hi.sparkles,
+  EventType.communion: Hi.sun,
+  EventType.engagement: Hi.heart,
+  EventType.babyShower: Hi.gift,
+  EventType.graduation: Hi.academicCap,
+  EventType.vowRenewal: Hi.heart,
+  EventType.corporate: Hi.briefcase,
+  EventType.party: Hi.faceSmile,
+  EventType.nightlife: Hi.moon,
+  EventType.concert: Hi.musicalNote,
+  EventType.festival: Hi.flag,
+  EventType.newYear: Hi.sparkles,
+  EventType.other: Hi.plus,
 };
 
 /// Nome curto na grelha ("Noite" em vez de "Discoteca / noite").
@@ -482,8 +480,7 @@ class OnbTypeGrid extends StatelessWidget {
                 border: t == selected ? null : Border.all(color: AppTheme.ink, width: 1.5),
               ),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                LineIcon(onbTypeIcons[t]!.$1,
-                    circles: onbTypeIcons[t]!.$2, size: 24, stroke: 1.8, color: t == selected ? Colors.white : AppTheme.ink),
+                Icon(onbTypeIcons[t]!, size: 24, color: t == selected ? Colors.white : AppTheme.ink),
                 const SizedBox(height: 6),
                 Text(onbTypeLabel(t),
                     textAlign: TextAlign.center,

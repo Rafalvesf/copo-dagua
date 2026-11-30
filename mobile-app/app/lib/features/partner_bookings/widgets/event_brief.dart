@@ -1,3 +1,4 @@
+import '../../../shared/hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -240,7 +241,7 @@ void _showOrders(BuildContext context, List<Map> orders) {
                 width: 44,
                 height: 44,
                 decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-                child: const Icon(Icons.close_rounded, size: 20, color: Colors.white),
+                child: const Icon(Hi.xMark, size: 20, color: Colors.white),
               ),
             ),
           ]),

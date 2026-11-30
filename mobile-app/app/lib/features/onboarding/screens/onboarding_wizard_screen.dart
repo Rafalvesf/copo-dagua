@@ -17,7 +17,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/hero_icons.dart';
 import '../../../shared/widgets/estrela.dart';
 import '../../../shared/widgets/flow_kit.dart';
-import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/onb_kit.dart' show onbTypeIcons, showOnbDayTimeSheet;
 import '../../../shared/widgets/onboarding_exit.dart';
 import '../../../shared/widgets/skeleton.dart';
@@ -647,7 +646,7 @@ class _TypeTile extends StatelessWidget {
           ),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          if (icon != null) LineIcon(icon.$1, circles: icon.$2, size: 22, stroke: 1.8, color: fg),
+          if (icon != null) Icon(icon, size: 22, color: fg),
           const SizedBox(height: 6),
           Text(_typeLabel(type),
               textAlign: TextAlign.center,

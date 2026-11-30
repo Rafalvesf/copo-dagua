@@ -116,7 +116,7 @@ class FloatingBottomNav extends ConsumerWidget {
                 child: Center(
                   child: _NavIcon(
                     icon: Hi.ticket,
-                    activeIcon: Hi.ticket,
+                    activeIcon: Hi.ticketOutline,
                     active: current == AppTab.mine || current == AppTab.event,
                     accent: menuColor.color,
                     onAccent: menuColor.on,

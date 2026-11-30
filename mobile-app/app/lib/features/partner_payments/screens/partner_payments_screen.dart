@@ -15,7 +15,6 @@ import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/green_hero.dart' show SectionTitle;
 import '../../../shared/widgets/section_frame.dart';
 import '../../../shared/widgets/page_kit.dart' show KitTitle;
-import '../../../shared/widgets/line_icon.dart';
 import '../../../shared/widgets/onb_kit.dart';
 import '../../../shared/widgets/dense_card.dart' show AlertStrip;
 import '../../../shared/widgets/sticker_icon.dart';
@@ -344,7 +343,7 @@ class _Rows extends StatelessWidget {
                     Text(r.value!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
                   if (r.onTap != null) ...[
                     const SizedBox(width: 6),
-                    const LineIcon(LineIcon.forward, size: 16, color: AppTheme.inkMuted, stroke: 1.8),
+                    const Icon(Hi.chevronRight, size: 16, color: AppTheme.inkMuted),
                   ],
                 ]),
               ),
@@ -522,7 +521,7 @@ class _ModeSheetState extends State<_ModeSheet> {
                     Text(m.hint, style: const TextStyle(fontSize: AppFontSize.sm, color: AppTheme.inkMuted)),
                   ]),
                 ),
-                Icon(_sel == m ? Icons.radio_button_checked : Icons.radio_button_off,
+                Icon(_sel == m ? Hi.checkCircle : Hi.circleOutline,
                     color: _sel == m ? AppTheme.accentOliveDark : AppTheme.borderMuted),
               ]),
             ),

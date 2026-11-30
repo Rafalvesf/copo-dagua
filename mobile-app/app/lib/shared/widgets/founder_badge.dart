@@ -1,8 +1,8 @@
+import '../hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/partners/partner_referrals.dart';
-import 'line_icon.dart';
 
 /// Selo "Fundador" dos primeiros parceiros (migração 151).
 class FounderBadge extends ConsumerWidget {
@@ -22,7 +22,7 @@ class FounderBadge extends ConsumerWidget {
         padding: EdgeInsets.symmetric(horizontal: long ? 10 : 8, vertical: long ? 5 : 3),
         decoration: BoxDecoration(color: const Color(0xFFE6EDE1), borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const LineIcon(LineIcon.star, size: 11, fill: true, color: Color(0xFF3F7A4F)),
+          const Icon(Hi.star, size: 11, color: Color(0xFF3F7A4F)),
           const SizedBox(width: 4),
           Text(long ? 'Parceiro fundador' : 'Fundador',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF3F7A4F))),

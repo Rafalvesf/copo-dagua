@@ -1,7 +1,6 @@
 import '../../core/moderation/word_filter.dart';
 import 'package:flutter/material.dart';
 import '../hero_icons.dart';
-import 'line_icon.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
@@ -95,9 +94,8 @@ List<Widget> chatTimeline({
                 Semantics(
                   label: seenByOther ? 'Vista' : 'Enviada',
                   child: seenByOther
-                      ? const LineIcon('M2 12.5l4.5 4.5L16 7.5M11 15.5l1.5 1.5L22 7.5',
-                          size: 16, color: AppTheme.brandGreen, stroke: 2.4)
-                      : const LineIcon('M5 12.5l4.5 4.5L19 7.5', size: 14, color: AppTheme.inkMuted, stroke: 2.4),
+                      ? const Icon(Hi.checkDouble, size: 16, color: AppTheme.brandGreen)
+                      : const Icon(Hi.check, size: 14, color: AppTheme.inkMuted),
                 ),
               ],
             ]),
@@ -714,7 +712,7 @@ class _PendingTrayState extends State<PendingTray> {
                     Text(_hidden ? 'Mostrar' : 'Esconder',
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                     const SizedBox(width: 6),
-                    LineIcon(_hidden ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6', size: 16, color: AppTheme.ink, stroke: 2.2),
+                    Icon(_hidden ? Hi.chevronUp : Hi.chevronDown, size: 16, color: AppTheme.ink),
                   ]),
                 ),
               ),
@@ -737,7 +735,7 @@ class _PendingTrayState extends State<PendingTray> {
                             height: 32,
                             decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
                             alignment: Alignment.center,
-                            child: const LineIcon('M3 3h8l10 10-8 8L3 11V3zM7 6.5a1 1 0 1 0 0 .01', size: 15, color: Color(0xFF3A3733), stroke: 2),
+                            child: const Icon(Hi.tag, size: 15, color: Color(0xFF3A3733)),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -750,7 +748,7 @@ class _PendingTrayState extends State<PendingTray> {
                               _TrayStatus(items[i].status, items[i].tone),
                             ]),
                           ),
-                          LineIcon(_open == i ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6', size: 16, color: AppTheme.inkMuted, stroke: 2.2),
+                          Icon(_open == i ? Hi.chevronUp : Hi.chevronDown, size: 16, color: AppTheme.inkMuted),
                         ]),
                       ),
                     ),

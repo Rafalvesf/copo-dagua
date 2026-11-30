@@ -3,7 +3,6 @@ import 'snappy_tap.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'line_icon.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
@@ -188,7 +187,7 @@ class _RatingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        LineIcon(LineIcon.star, size: 13, fill: true, color: ink ? AppTheme.ink : const Color(0xFFC9A24A)),
+        Icon(Hi.star, size: 13, color: ink ? AppTheme.ink : const Color(0xFFC9A24A)),
         SizedBox(width: ink ? 4 : 3),
         Text('$rating,0', style: TextStyle(fontSize: ink ? 12 : 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
       ]);

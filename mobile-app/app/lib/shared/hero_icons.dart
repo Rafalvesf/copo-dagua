@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 /// Ícones da app: Heroicons Solid (https://heroicons.com, licença MIT —
 /// assets/fonts/heroicons/LICENSE.txt), numa fonte própria gerada a
 /// partir dos SVG (pedido 2026-11-11: "usa icons para a app toda da
-/// heroicons.com/solid"). Os "…Outline" são só para estados vazios
+/// heroicons.com/solid"). Os "…Outline" (traço 2,25, o peso do negrito da
+/// Louis George Café) são só para estados vazios
 /// (favorito e estrelas por marcar) e o separador ativo da barra de baixo.
 class Hi {
   Hi._();
@@ -146,4 +147,12 @@ class Hi {
   static const IconData wallet = IconData(0xE086, fontFamily: 'HeroiconsSolid');
   static const IconData xCircle = IconData(0xE087, fontFamily: 'HeroiconsSolid');
   static const IconData xMark = IconData(0xE088, fontFamily: 'HeroiconsSolid');
+  static const IconData ticketOutline = IconData(0xE08A, fontFamily: 'HeroiconsSolid');
+  static const IconData backspace = IconData(0xE08B, fontFamily: 'HeroiconsSolid');
+  static const IconData bars2 = IconData(0xE08C, fontFamily: 'HeroiconsSolid');
+  static const IconData fire = IconData(0xE08D, fontFamily: 'HeroiconsSolid');
+  static const IconData circleOutline = IconData(0xE08E, fontFamily: 'HeroiconsSolid');
+  static const IconData squareOutline = IconData(0xE08F, fontFamily: 'HeroiconsSolid');
+  static const IconData rectangleOutline = IconData(0xE090, fontFamily: 'HeroiconsSolid');
+  static const IconData checkDouble = IconData(0xE091, fontFamily: 'HeroiconsSolid');
 }

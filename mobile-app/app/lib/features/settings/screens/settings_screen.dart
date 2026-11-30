@@ -17,7 +17,6 @@ import 'package:flutter/material.dart';
 import '../../../shared/text_case.dart';
 import '../../../core/event/event_lifecycle.dart';
 import '../../../core/event/date_format_pt.dart';
-import '../../../shared/widgets/line_icon.dart';
 import 'package:copo_dagua_app/shared/widgets/gradient_scaffold.dart';
 import '../../../core/event/organizers.dart' show myEventPermsProvider;
 import '../../../core/events/events_providers.dart';
@@ -235,7 +234,7 @@ class SettingsRow extends StatelessWidget {
           ],
           if (onTap != null) ...[
             const SizedBox(width: 12),
-            const LineIcon(LineIcon.forward, size: 16, color: AppTheme.inkMuted),
+            const Icon(Hi.chevronRight, size: 16, color: AppTheme.inkMuted),
           ],
         ],
       ),

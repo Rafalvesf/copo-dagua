@@ -1,6 +1,5 @@
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
-import 'line_icon.dart';
 
 import '../../core/theme/app_theme.dart';
 
@@ -31,7 +30,7 @@ class SearchPill extends StatelessWidget {
       child: Row(
         children: [
           flat
-              ? const LineIcon(LineIcon.search, size: 18, color: AppTheme.inkMuted, stroke: 2.2, circles: LineIcon.searchCircle)
+              ? const Icon(Hi.magnifyingGlass, size: 18, color: AppTheme.inkMuted)
               : const Icon(Hi.magnifyingGlass, size: 18, color: AppTheme.inkMuted),
           const SizedBox(width: 10),
           Expanded(

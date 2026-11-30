@@ -428,7 +428,7 @@ class _Segmented extends StatelessWidget {
           shape: BoxShape.circle,
           border: on ? null : Border.all(color: AppTheme.sectionLine, width: 1.5),
         ),
-        child: on ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
+        child: on ? const Icon(Hi.check, size: 16, color: Colors.white) : null,
       );
 
   @override
