@@ -16,7 +16,7 @@ import '../../../core/events/event_pass.dart' show GuestSection, GuestSections, 
 import '../../../shared/text_case.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../shared/widgets/alert_outline.dart';
-import 'package:copo_dagua_app/shared/widgets/v2_kit.dart' show V2Avatar;
+import 'package:copo_dagua_app/shared/widgets/v2_kit.dart' show V2Avatar, kPhotoIconShadows;
 import '../../../shared/widgets/section_frame.dart';
 import '../../../shared/widgets/reduced_top_bar.dart';
 import 'package:flutter/services.dart';
@@ -255,7 +255,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                   label: 'Grupo do evento',
                   onTap: () => _openEventGroup(context, ref, event.id),
                   count: ref.watch(eventGroupUnreadProvider(event.id)).value ?? 0),
-              ReducedTopAction(Hi.arrowUpOnSquare, label: 'Partilhar o convite', onTap: () => shareEventInvite(context, event)),
+              ReducedTopAction(Hi.share, label: 'Partilhar o convite', onTap: () => shareEventInvite(context, event)),
               ReducedTopAction(Hi.ellipsisHorizontal, label: 'Mais opções', onTap: () => showEventActionsSheet(context, ref,
                   eventId: event.id,
                   name: capFirst(event.displayNames),
@@ -2138,7 +2138,7 @@ class _RemindSheetState extends State<_RemindSheet> {
           backgroundColor: AppTheme.action,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(46),
-          shape: const StadiumBorder(),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
           textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
         );
     return SingleChildScrollView(
@@ -2170,18 +2170,18 @@ class _RemindSheetState extends State<_RemindSheet> {
             ),
           const SizedBox(height: 12),
           block(
-            icon: Hi.arrowUpOnSquare,
+            icon: Hi.share,
             title: _failed ? 'Enviar o convite outra vez' : '$withoutApp sem a app',
             sub: 'Envia-lhes o convite por WhatsApp ou mensagem. Respondem pelo link, sem conta.',
             action: PressScale(child: OutlinedButton.icon(
               onPressed: () => shareEventInvite(context, widget.event),
-              icon: const Icon(Hi.arrowUpOnSquare, size: 18),
+              icon: const Icon(Hi.share, size: 18),
               label: const Text('Enviar convite por mensagem'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.ink,
                 side: const BorderSide(color: Color(0xFFDCD8CE), width: 1.5),
                 minimumSize: const Size.fromHeight(46),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
               ),
             )),
@@ -2247,8 +2247,8 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
         child: Container(
           width: 44,
           height: 44,
-          decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-          child: Icon(icon, size: 20, color: Colors.white),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 24, color: Colors.white, shadows: kPhotoIconShadows),
         ),
       ),
     );
@@ -2326,7 +2326,7 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
                 child: _round(Hi.chatBubbleOvalLeft, 'Grupo do evento', () => _openEventGroup(context, ref, w.id)),
               ),
               const SizedBox(width: 8),
-              _round(Hi.arrowUpOnSquare, 'Partilhar o convite', () => shareEventInvite(context, w)),
+              _round(Hi.share, 'Partilhar o convite', () => shareEventInvite(context, w)),
               const SizedBox(width: 8),
               // Arquivar ou apagar o evento (185).
               _round(Hi.ellipsisHorizontal, 'Mais opções', () => showEventActionsSheet(context, ref,
@@ -3002,8 +3002,8 @@ class _OrgManage extends ConsumerWidget {
               child: Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-                child: const Icon(Hi.cog6Tooth, size: 20, color: Colors.white),
+                alignment: Alignment.center,
+                child: const Icon(Hi.cog6Tooth, size: 24, color: AppTheme.ink),
               ),
             ),
           ]),

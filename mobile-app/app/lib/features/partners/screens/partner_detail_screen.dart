@@ -1353,12 +1353,7 @@ class _GlassButton extends StatelessWidget {
             width: 44,
             height: 44,
             alignment: Alignment.center,
-            // Aro branco 2: vê-se sobre fotos escuras e sobre o topo preto.
-            decoration: BoxDecoration(
-              color: AppTheme.ink,
-              shape: BoxShape.circle,
-              // Sem aro nos botões de navegação (pedido 2026-11-25).
-            ),
+            // Sem círculo (2026-11-30): ícone branco com sombra sobre a foto.
             child: icon,
           ),
         ),
@@ -1479,7 +1474,7 @@ class _PartnerHero extends StatelessWidget {
                     )
                   else
                     _GlassButton(
-                      icon: const Icon(Hi.arrowLeft, size: 20, color: Colors.white),
+                      icon: const Icon(Hi.arrowLeft, size: 24, color: Colors.white, shadows: kPhotoIconShadows),
                       label: 'Voltar',
                       onTap: onBack,
                     ),
@@ -1547,13 +1542,13 @@ class _PartnerHero extends StatelessWidget {
                     // 2026-11-23): partilhar e favorito.
                     const SizedBox(width: 10),
                     _GlassButton(
-                      icon: const Icon(Hi.arrowUpOnSquare, size: 20, color: Colors.white),
+                      icon: const Icon(Hi.share, size: 24, color: Colors.white, shadows: kPhotoIconShadows),
                       label: 'Partilhar',
                       onTap: onShare,
                     ),
                     const SizedBox(width: 10),
                     _GlassButton(
-                      icon: Icon(favorited ? Hi.heart : Hi.heartOutline, size: 20, color: Colors.white),
+                      icon: Icon(favorited ? Hi.heart : Hi.heartOutline, size: 24, color: Colors.white, shadows: kPhotoIconShadows),
                       label: favorited ? 'Remover dos favoritos' : 'Guardar nos favoritos',
                       onTap: onFavorite,
                     ),
@@ -1910,7 +1905,7 @@ class _BottomBar extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.action,
                   foregroundColor: Colors.white,
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   textStyle: const TextStyle(
                       fontFamily: AppTheme.fontFamily,
                       fontFamilyFallback: AppTheme.fontFamilyFallback,

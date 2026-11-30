@@ -240,8 +240,8 @@ void _showOrders(BuildContext context, List<Map> orders) {
               child: Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-                child: const Icon(Hi.xMark, size: 20, color: Colors.white),
+                alignment: Alignment.center,
+                child: const Icon(Hi.xMark, size: 24, color: AppTheme.ink),
               ),
             ),
           ]),

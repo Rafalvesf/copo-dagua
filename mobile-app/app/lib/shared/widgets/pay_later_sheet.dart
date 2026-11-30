@@ -62,7 +62,7 @@ Future<bool> askPayLater(
                   backgroundColor: Colors.white,
                   foregroundColor: AppTheme.ink,
                   side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 child: const Text('Pagar mais tarde'),
@@ -78,7 +78,7 @@ Future<bool> askPayLater(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.action,
                   foregroundColor: Colors.white,
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 child: const Text('Pagar agora'),

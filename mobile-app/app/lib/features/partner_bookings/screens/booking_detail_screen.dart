@@ -120,7 +120,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     final date = booking.eventDate;
     const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     final dateLabel =
-        '${weekdays[date.weekday - 1]}, ${requestDateLabel(date)}';
+        '${weekdays[date.weekday - 1]} ${requestDateLabel(date)}';
 
     return GradientScaffold(
       background: AppBackground.subtle,
@@ -226,7 +226,7 @@ Expanded(child: ScrollingHeader(
                                 }),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppTheme.action,
-                          shape: const StadiumBorder(),
+                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                           textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                         child: const Text('Aceitar pacote'),
@@ -261,7 +261,7 @@ Expanded(child: ScrollingHeader(
                                 }),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppTheme.action,
-                          shape: const StadiumBorder(),
+                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                           textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                         child: const Text('Aceitar pedido'),
@@ -290,7 +290,7 @@ Expanded(child: ScrollingHeader(
                             eventLabel: booking.eventType.label,
                             requestTitle: booking.packageLabel.isNotEmpty ? booking.packageLabel : 'Pedido de orçamento',
                             requestLine: [
-                              '${wd[d.weekday - 1]}, ${d.day} ${mo[d.month - 1]}',
+                              '${wd[d.weekday - 1]} ${d.day} ${mo[d.month - 1]}',
                               if ((booking.people ?? 0) > 0) '${booking.people} pessoas',
                               if (booking.city.isNotEmpty) booking.city,
                             ].join(', '),
@@ -302,7 +302,7 @@ Expanded(child: ScrollingHeader(
                         },
                         style: FilledButton.styleFrom(
                           backgroundColor: AppTheme.action,
-                          shape: const StadiumBorder(),
+                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                           textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, 
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -356,7 +356,7 @@ Expanded(child: ScrollingHeader(
                             side: const BorderSide(color: AppTheme.ink, width: 1.5),
                             elevation: 0,
                             shadowColor: const Color(0x22171713),
-                            shape: const StadiumBorder(),
+                            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                             textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, 
                               fontSize: AppFontSize.base + 1,
                               fontWeight: FontWeight.w700,
@@ -458,7 +458,7 @@ Expanded(child: ScrollingHeader(
                             backgroundColor: Colors.white,
                             foregroundColor: const Color(0xFFA3412E),
                             side: const BorderSide(color: Color(0xFFA3412E), width: 1.5),
-                            shape: const StadiumBorder(),
+                            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                             textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, 
                               fontSize: AppFontSize.base + 1,
                               fontWeight: FontWeight.w700,

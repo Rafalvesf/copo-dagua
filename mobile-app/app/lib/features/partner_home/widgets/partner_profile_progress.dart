@@ -228,7 +228,7 @@ class _DisabledButton extends StatelessWidget {
           child: Container(
             height: 44,
             alignment: Alignment.center,
-            decoration: const ShapeDecoration(color: Color(0xFFE0E0E0), shape: StadiumBorder()),
+            decoration: const ShapeDecoration(color: Color(0xFFE0E0E0), shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
             child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF8A8580))),
           ),
         ),
@@ -304,7 +304,7 @@ class _TaxIdSheetState extends ConsumerState<_TaxIdSheet> {
           alignment: Alignment.centerLeft,
           decoration: ShapeDecoration(
             color: Colors.white,
-            shape: StadiumBorder(side: BorderSide(color: _error != null ? red : AppTheme.ink, width: 1.5)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: _error != null ? red : AppTheme.ink, width: 1.5)),
           ),
           child: TextField(
             controller: _nif,
@@ -341,7 +341,7 @@ class _TaxIdSheetState extends ConsumerState<_TaxIdSheet> {
           child: Container(
             height: 52,
             alignment: Alignment.center,
-            decoration: const ShapeDecoration(color: AppTheme.action, shape: StadiumBorder()),
+            decoration: const ShapeDecoration(color: AppTheme.action, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
             child: _saving
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                 : const Text('Continuar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),

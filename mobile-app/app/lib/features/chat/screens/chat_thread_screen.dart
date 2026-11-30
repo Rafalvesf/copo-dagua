@@ -241,7 +241,7 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
     const mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     final d = e.eventDate;
     return [
-      if (d != null) '${wd[d.weekday - 1]}, ${d.day} ${mo[d.month - 1]}',
+      if (d != null) '${wd[d.weekday - 1]} ${d.day} ${mo[d.month - 1]}',
       if ((e.venue ?? '').trim().isNotEmpty) e.venue!.trim() else if ((e.location ?? '').trim().isNotEmpty) e.location!.trim(),
     ].join(', ');
   }
@@ -279,7 +279,7 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
     final eventLine = ev == null
         ? null
         : [
-            if (evDate != null) '${weekdays[evDate.weekday - 1]}, ${evDate.day} ${months[evDate.month - 1]}',
+            if (evDate != null) '${weekdays[evDate.weekday - 1]} ${evDate.day} ${months[evDate.month - 1]}',
             if ((ev.venue ?? '').trim().isNotEmpty) ev.venue!.trim() else if ((ev.location ?? '').trim().isNotEmpty) ev.location!.trim(),
           ].join(', ');
     final partnerId = widget.conversation.partnerId;
@@ -895,7 +895,7 @@ class _PayOrLaterSheet extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, fontFamily: AppTheme.fontFamily),
               ),
               child: Text(canPayNow ? 'Pagar ${euros(payAmount)}' : 'OK'),

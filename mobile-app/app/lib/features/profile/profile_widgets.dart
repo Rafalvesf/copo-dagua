@@ -31,7 +31,7 @@ class ProfileButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: dark ? AppTheme.ink : Colors.white,
-            borderRadius: BorderRadius.circular(height / 2),
+            borderRadius: BorderRadius.circular(6),
             border: dark ? null : Border.all(color: AppTheme.ink, width: 1.5),
           ),
           child: Text(label,
@@ -563,4 +563,57 @@ class _SheetLink extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// Os números do perfil numa linha (mockup 2026-11-30): as fotos 24 de quem
+/// segues em comum (até 2, sobrepostas) e «88 seguidores, 104 a seguir,
+/// 12 eventos» com os números a negrito.
+class ProfileStatsLine extends StatelessWidget {
+  final List<MiniPerson> mutual;
+  final int followers;
+  final int following;
+  final int events;
+  const ProfileStatsLine({super.key, this.mutual = const [], required this.followers, required this.following, required this.events});
+
+  @override
+  Widget build(BuildContext context) {
+    TextSpan n(int v, String label) => TextSpan(children: [
+          TextSpan(text: '$v', style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          TextSpan(text: ' $label'),
+        ]);
+    final faces = mutual.take(2).toList();
+    return Row(children: [
+      if (faces.isNotEmpty) ...[
+        SizedBox(
+          width: 24.0 + (faces.length - 1) * 16,
+          height: 24,
+          child: Stack(children: [
+            for (final (i, m) in faces.indexed)
+              Positioned(
+                left: i * 16.0,
+                child: Container(
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                  child: V2Avatar(m.name, size: 24, imageUrl: m.avatarUrl, flat: true),
+                ),
+              ),
+          ]),
+        ),
+        const SizedBox(width: 8),
+      ],
+      Expanded(
+        child: Text.rich(
+          TextSpan(children: [
+            n(followers, followers == 1 ? 'seguidor' : 'seguidores'),
+            const TextSpan(text: '     '),
+            n(following, 'a seguir'),
+            const TextSpan(text: '     '),
+            n(events, events == 1 ? 'evento' : 'eventos'),
+          ]),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, color: AppTheme.inkMuted),
+        ),
+      ),
+    ]);
+  }
 }

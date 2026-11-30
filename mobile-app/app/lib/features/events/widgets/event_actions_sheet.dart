@@ -106,7 +106,7 @@ class _EventActionsState extends State<_EventActions> {
                   minimumSize: const Size.fromHeight(52),
                   foregroundColor: AppTheme.ink,
                   side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 ),
                 child: const Text('Cancelar'),
               )),
@@ -119,7 +119,7 @@ class _EventActionsState extends State<_EventActions> {
                   minimumSize: const Size.fromHeight(52),
                   backgroundColor: AppTheme.action,
                   foregroundColor: Colors.white,
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 ),
                 child: _busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))

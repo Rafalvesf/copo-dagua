@@ -118,7 +118,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = event.date;
     final when = [
-      if (d != null) '${_wd[d.weekday - 1]}, ${d.day} ${_mo[d.month - 1]} ${d.year}',
+      if (d != null) '${_wd[d.weekday - 1]} ${d.day} ${_mo[d.month - 1]} ${d.year}',
       if (event.time != null && event.time!.isNotEmpty) event.time!.substring(0, event.time!.length.clamp(0, 5)),
       if (event.location != null && event.location!.isNotEmpty) event.location!,
     ].join(', ');

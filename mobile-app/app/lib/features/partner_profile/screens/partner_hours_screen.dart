@@ -74,7 +74,7 @@ class _PartnerHoursScreenState extends ConsumerState<PartnerHoursScreen> {
             height: 52,
             child: PressScale(child: FilledButton(
               onPressed: _saving || h == null ? null : _save,
-              style: FilledButton.styleFrom(shape: const StadiumBorder()),
+              style: FilledButton.styleFrom(shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
               child: Text(_saving ? 'A guardar…' : 'Guardar'),
             )),
           ),

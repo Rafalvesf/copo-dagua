@@ -110,4 +110,4 @@ class _PartnerCalendarScreenState
 const _weekdaysLong = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
 String _dayTitle(DateTime d) =>
-    '${_weekdaysLong[d.weekday - 1]}, ${d.day} de ${monthNamesPt[d.month - 1].toLowerCase()}';
+    '${_weekdaysLong[d.weekday - 1]} ${d.day} de ${monthNamesPt[d.month - 1].toLowerCase()}';

@@ -158,7 +158,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
               rotateBack: false,
               children: [
                 KitHeader(actions: [
-                  if (event != null) V2RoundButton(icon: Hi.arrowUpOnSquare, tooltip: 'Convidar', onTap: () => context.push('/guests/convidar')),
+                  if (event != null) V2RoundButton(icon: Hi.share, tooltip: 'Convidar', onTap: () => context.push('/guests/convidar')),
                   KitAddButton(tooltip: 'Adicionar convidado', onTap: _addGuest),
                 ]),
                 KitTitle('Convidados',

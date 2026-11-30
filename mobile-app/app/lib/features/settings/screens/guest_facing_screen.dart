@@ -140,7 +140,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(50),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               ),
               child: const Text('Feito', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             )),
@@ -985,7 +985,7 @@ class _InviteLinkCard extends ConsumerWidget {
                 backgroundColor: Colors.white.withValues(alpha: 0.18),
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(44),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               ),
             )),
           ),
@@ -993,13 +993,13 @@ class _InviteLinkCard extends ConsumerWidget {
           Expanded(
             child: PressScale(child: FilledButton.icon(
               onPressed: onShare,
-              icon: const Icon(Hi.arrowUpOnSquare, size: 18),
+              icon: const Icon(Hi.share, size: 18),
               label: const Text('Partilhar'),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: AppTheme.accentOliveDark,
                 minimumSize: const Size.fromHeight(44),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               ),
             )),
           ),
@@ -1399,7 +1399,7 @@ class _CompanionsSectionState extends ConsumerState<_CompanionsSection> {
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(50),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               ),
               child: const Text('Feito', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             )),
@@ -1807,7 +1807,7 @@ class _AccessCardState extends ConsumerState<_AccessCard> {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               ),
               child: _savingPrice
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
@@ -1975,7 +1975,7 @@ class _CapacityBlockState extends ConsumerState<_CapacityBlock> {
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.action,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
             ),
             child: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
@@ -2142,7 +2142,7 @@ class _CodeHero extends ConsumerWidget {
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(44),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: btnText,
               ),
               child: const FittedBox(child: Text('Partilhar convite')),
@@ -2158,7 +2158,7 @@ class _CodeHero extends ConsumerWidget {
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
                 minimumSize: const Size.fromHeight(44),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: btnText,
               ),
               child: const FittedBox(child: Text('Ver como convidado')),

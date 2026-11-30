@@ -54,7 +54,7 @@ class FreshEventPanel extends ConsumerWidget {
           height: 44,
           child: Row(children: [
             const Spacer(),
-            _RoundButton(Hi.arrowUpOnSquare, 'Partilhar o convite', onShare),
+            _RoundButton(Hi.share, 'Partilhar o convite', onShare),
             const SizedBox(width: 8),
             _RoundButton(Hi.ellipsisHorizontal, 'Mais opções', onMore),
           ]),
@@ -301,7 +301,7 @@ class _HeroState extends ConsumerState<_Hero> {
         ),
         const SizedBox(height: 4),
         if (date != null)
-          Text('${_weekdays[date.weekday - 1]}, ${date.day} de ${_months[date.month - 1]}'.toUpperCase(),
+          Text('${_weekdays[date.weekday - 1]} ${date.day} de ${_months[date.month - 1]}'.toUpperCase(),
               style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted))
         else
           Row(children: [
@@ -325,7 +325,7 @@ class _HeroState extends ConsumerState<_Hero> {
           height: 52,
           child: PressScale(
             child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const StadiumBorder()),
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
               onPressed: () => context.push('/guests/convidar'),
               child: const Text('Convidar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
@@ -467,7 +467,7 @@ class _Roadmap extends StatelessWidget {
     final now = DateTime.now();
     final days = DateTime(date.year, date.month, date.day).difference(DateTime(now.year, now.month, now.day)).inDays;
     final mid = DateTime(now.year, now.month, now.day).add(Duration(days: days ~/ 2));
-    final day = '${_weekdaysShort[date.weekday - 1]}, ${date.day} ${_shortMonth(date.month)}';
+    final day = '${_weekdaysShort[date.weekday - 1]} ${date.day} ${_shortMonth(date.month)}';
     return Column(children: [
       _Stop(
         caps: _shortMonth(now.month).toUpperCase(),
@@ -556,7 +556,7 @@ class _Stop extends StatelessWidget {
                   if (current)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: const ShapeDecoration(color: AppTheme.ink, shape: StadiumBorder()),
+                      decoration: const ShapeDecoration(color: AppTheme.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
                       child: const Text('Agora', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                     ),
                 ]),
@@ -624,7 +624,7 @@ class _PeopleSheetState extends State<_PeopleSheet> {
               height: 52,
               child: PressScale(
                 child: FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const StadiumBorder()),
+                  style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
                   onPressed: () => Navigator.of(context).pop(_value),
                   child: const Text('Guardar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),

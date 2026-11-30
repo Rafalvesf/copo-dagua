@@ -246,7 +246,7 @@ class V2Chip extends StatelessWidget {
           };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: bg),
       child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg)),
     );
   }
@@ -390,12 +390,18 @@ class V2SetRow extends StatelessWidget {
 }
 
 /// Botão redondo de cabeçalho: preto 44, ícone branco sólido 20 (DESIGN.md §2).
+/// Sombra dos ícones de navegação por cima de fotos (sem círculo, 2026-11-30).
+const kPhotoIconShadows = [Shadow(color: Color(0x80000000), blurRadius: 6)];
+
 class V2RoundButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback? onTap;
   final bool solid;
-  const V2RoundButton({super.key, required this.icon, required this.tooltip, this.onTap, this.solid = false});
+
+  /// Por cima de uma foto: o ícone fica branco com sombra.
+  final bool onPhoto;
+  const V2RoundButton({super.key, required this.icon, required this.tooltip, this.onTap, this.solid = false, this.onPhoto = false});
 
   @override
   Widget build(BuildContext context) {
@@ -408,10 +414,10 @@ class V2RoundButton extends StatelessWidget {
         child: Container(
           width: 44,
           height: 44,
-          // Preto com o ícone branco sólido 20, em toda a app (DESIGN.md §2,
-          // pedido 2026-11-21). `solid` fica por compatibilidade.
-          decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-          child: Icon(icon, size: 20, color: Colors.white),
+          // Sem círculo: o ícone preto 24 sozinho, área de toque 44
+          // (DESIGN.md §2, pedido 2026-11-30). Sobre fotos, branco com sombra.
+          alignment: Alignment.center,
+          child: Icon(icon, size: 24, color: onPhoto ? Colors.white : AppTheme.ink, shadows: onPhoto ? kPhotoIconShadows : null),
         ),
       ),
     );
@@ -437,7 +443,7 @@ class V2BigButton extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 16, fontWeight: FontWeight.w700),
               ),
               child: _label(),
@@ -447,7 +453,7 @@ class V2BigButton extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.ink,
                 side: BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 16, fontWeight: FontWeight.w700),
               ),
               child: _label(),

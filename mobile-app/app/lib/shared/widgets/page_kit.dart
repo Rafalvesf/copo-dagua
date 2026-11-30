@@ -324,8 +324,8 @@ class KitAddButton extends StatelessWidget {
           child: Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-            child: const Icon(Hi.plus, size: 20, color: Colors.white),
+            alignment: Alignment.center,
+            child: const Icon(Hi.plus, size: 26, color: AppTheme.ink),
           ),
         ),
       );
@@ -537,7 +537,7 @@ class KitPill extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: selected ? AppTheme.accentOliveDark : Colors.white,
-              borderRadius: BorderRadius.circular(19),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: selected ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -739,7 +739,7 @@ class KitTag extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: line == null ? 5 : 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.zero,
         border: line == null ? null : Border.all(color: line, width: 1.5),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -820,7 +820,7 @@ class KitAlert extends StatelessWidget {
               foregroundColor: Colors.white,
               minimumSize: const Size(0, 36),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: const StadiumBorder(),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 13, fontWeight: FontWeight.w700),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),

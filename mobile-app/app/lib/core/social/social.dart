@@ -223,3 +223,32 @@ final partnerPublicStatsProvider = FutureProvider.autoDispose.family<PartnerPubl
     return null;
   }
 });
+
+/// Uma sugestão para seguir (migração 248): pessoa ou parceiro.
+class FollowSuggestion {
+  final bool partner;
+  final String id;
+  final String name;
+  final String? avatarUrl;
+  final String reason;
+  const FollowSuggestion({required this.partner, required this.id, required this.name, this.avatarUrl, this.reason = ''});
+}
+
+/// «Sugestões para ti» no meu Perfil; vazio antes da migração 248.
+final followSuggestionsProvider = FutureProvider.autoDispose<List<FollowSuggestion>>((ref) async {
+  try {
+    final rows = await supabase.rpc('follow_suggestions') as List;
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        FollowSuggestion(
+          partner: r['kind'] == 'partner',
+          id: r['id'] as String,
+          name: (r['name'] as String?)?.trim() ?? '',
+          avatarUrl: r['avatar_url'] as String?,
+          reason: (r['reason'] as String?) ?? '',
+        ),
+    ];
+  } catch (_) {
+    return const [];
+  }
+});
