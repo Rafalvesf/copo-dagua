@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:share_plus/share_plus.dart';
 import '../../../core/social/social.dart';
 import '../../../shared/public_link.dart';
-import '../../events/screens/eventos_screen.dart' show MyEventsCarousel;
+import '../../profile/profile_event_photos.dart' show ProfileEventPhotos;
 import '../../profile/profile_widgets.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import 'package:copo_dagua_app/features/guest_home/widgets/guest_events_pill.dart';
@@ -154,12 +154,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             child: _PresenceCard(onTap: () => context.push('/guest-presenca/$presenceId')),
                           ),
                         ],
-                        ProfileSectionTitle(
-                          'Os meus eventos',
-                          action: 'Ver todos (${(profile.role == UserRole.partner ? 0 : ref.watch(eventControllerProvider).events.length) + (ref.watch(guestEventsProvider).value?.length ?? 0)})',
-                          onAction: () => context.go('/meus-eventos'),
-                        ),
-                        const MyEventsCarousel(),
+                        // As minhas fotos dos eventos, de ponta a ponta, 3 por
+                        // linha (pedido 2026-11-30; os eventos estão em «Meus
+                        // eventos»).
+                        ProfileEventPhotos(profileId: profile.id, own: true),
                         _MyFollowing(profileId: profile.id),
                       ],
                     ),

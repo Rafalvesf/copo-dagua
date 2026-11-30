@@ -2,6 +2,7 @@ import '../../../shared/widgets/category_chips.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/alert_outline.dart';
 import 'package:copo_dagua_app/shared/widgets/scrolling_header.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:copo_dagua_app/core/partners/promotions.dart';
@@ -515,9 +516,24 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                         if (noneNear && !widget.selectionMode)
                           Padding(
                             padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 14),
-                            child: InfoNote(
-                              'Ainda não há parceiros em $effectiveLocation. Mostramos todos os parceiros.',
-                              icon: Hi.informationCircle,
+                            // Aviso amarelo com a linha (mockup «Parceiros»,
+                            // 2026-11-30).
+                            child: AlertOutline(
+                              tone: AlertTone.pending,
+                              radius: 22,
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                const Padding(padding: EdgeInsets.only(top: 6), child: AlertDot(AlertTone.pending)),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text('Ainda não há parceiros em $effectiveLocation',
+                                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                                    const Text('Mostramos os parceiros de todo o país.',
+                                        style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                                  ]),
+                                ),
+                              ]),
                             ),
                           ),
                         for (final (i, sec) in sections.indexed) ...[
@@ -987,7 +1003,9 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
   }
 }
 
-/// Escolha Empresas / Lojas no topo de Parceiros: o que se faz em cada uma.
+/// Empresas / Lojas no topo de Parceiros (mockup «Parceiros», 2026-11-30):
+/// duas pílulas 38 a dividir a largura, com o ícone para as distinguir; a
+/// escolhida preta, a outra branca com a linha preta.
 class _ModeTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -997,34 +1015,30 @@ class _ModeTile extends StatelessWidget {
   const _ModeTile({required this.icon, required this.title, required this.subtitle, required this.on, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        selected: on,
-        child: SnappyTap(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 60,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              color: on ? Colors.white : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: on ? AppTheme.ink : const Color(0xFFE4E1D8), width: on ? 1.5 : 1),
-            ),
-            child: Row(children: [
-              Icon(icon, size: 22, color: on ? AppTheme.accentOliveDark : AppTheme.inkMuted),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.ink)),
-                  Text(subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
-                ]),
-              ),
-            ]),
+  Widget build(BuildContext context) {
+    final fg = on ? Colors.white : AppTheme.ink;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: '$title, $subtitle',
+      child: SnappyTap(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? AppTheme.ink : Colors.white,
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(color: AppTheme.ink, width: 1.5),
           ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 16, color: fg),
+            const SizedBox(width: 6),
+            Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
+          ]),
         ),
-      );
+      ),
+    );
+  }
 }
