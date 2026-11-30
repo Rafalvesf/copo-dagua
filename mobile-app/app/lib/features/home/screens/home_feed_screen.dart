@@ -1,4 +1,4 @@
-import '../../profile/screens/account_settings_screen.dart' show showSettingsPanel;
+import '../../profile/screens/account_settings_screen.dart' show SettingsPushOut, showSettingsPanel;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import '../../payments/payment_due_prompt.dart';
 import 'package:flutter/material.dart';
@@ -54,6 +54,9 @@ class HomeFeedScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
+  /// Animação das Definições a entrar (o Perfil sai para a esquerda).
+  Animation<double>? _settingsAnim;
+
   bool _uploadingProfilePhoto = false;
 
   @override
@@ -97,7 +100,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     final invited = guestMode ? (ref.watch(guestEventsProvider).value ?? const <GuestEvent>[]) : const <GuestEvent>[];
     final presenceId = widget.guestEventId ?? invited.firstOrNull?.eventId;
 
-    return GradientScaffold(
+    return SettingsPushOut(animation: _settingsAnim, child: GradientScaffold(
       background: AppBackground.cream,
       body: profile == null || (organizer && event == null)
           ? const SkeletonPage()
@@ -132,7 +135,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           children: [
                             Expanded(child: _MyHandle(profileId: profile.id)),
                             const SizedBox(width: 10),
-                            _RoundIcon(icon: const Icon(Hi.bars3, size: 20, color: Colors.white), tip: 'Definições', onTap: () => showSettingsPanel(context)),
+                            _RoundIcon(icon: const Icon(Hi.bars3, size: 20, color: Colors.white), tip: 'Definições', onTap: () => showSettingsPanel(context, onRoute: (a) => setState(() => _settingsAnim = a))),
                           ],
                         ),
                         ),
@@ -172,7 +175,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 ),
               ],
             ),
-    );
+    ));
   }
 }
 
