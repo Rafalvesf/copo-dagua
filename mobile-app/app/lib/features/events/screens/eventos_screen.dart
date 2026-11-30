@@ -1,4 +1,5 @@
 
+import '../../../shared/widgets/first_run_tour.dart' show TourAnchor;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:copo_dagua_app/shared/utils_clipboard.dart';
 import 'package:flutter/material.dart';
@@ -343,7 +344,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                       child: Row(children: [
                         V2RoundButton(icon: Hi.qrCode, tooltip: 'O meu código', onTap: () => context.push('/entrada')),
                         const SizedBox(width: 10),
-                        const PartnerNotificationBell(),
+                        const TourAnchor(id: 'bell', child: PartnerNotificationBell()),
                         const Spacer(),
                         if (organizer)
                           V2RoundButton(icon: Hi.shoppingCart, tooltip: 'Reservas', onTap: () => context.push('/bookings')),
