@@ -1248,7 +1248,7 @@ class _PublicEventScreenState extends ConsumerState<PublicEventScreen> {
                     Text.rich(TextSpan(children: [
                       TextSpan(
                           text: '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}',
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.accentOliveDark)),
+                          style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.accentOliveDark)),
                       if (e.time?.isNotEmpty == true) ...[
                         const TextSpan(text: ', às '),
                         TextSpan(text: e.time!.substring(0, e.time!.length.clamp(0, 5)), style: const TextStyle(fontWeight: FontWeight.w700)),

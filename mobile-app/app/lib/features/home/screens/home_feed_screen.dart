@@ -604,54 +604,187 @@ class _MyHandle extends ConsumerWidget {
 
 /// Cartão do meu perfil (mockup "O meu perfil"): foto (toca para mudar),
 /// números, nome, @ · cidade, bio, "Editar perfil" e "Partilhar perfil".
-class _MyProfileCard extends ConsumerWidget {
+class _MyProfileCard extends ConsumerStatefulWidget {
   final bool uploading;
   final VoidCallback? onChangePhoto;
   const _MyProfileCard({required this.uploading, required this.onChangePhoto});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MyProfileCard> createState() => _MyProfileCardState();
+}
+
+/// O meu Perfil (mockup 2026-11-30): a foto 76 com o nome 20 e a bio (sem a
+/// localização), os números numa linha, «Editar perfil» + «Partilhar
+/// perfil» 40 e, ao lado, o botão quadrado das sugestões, que mostra ou
+/// esconde «Sugestões para ti» (pessoas e parceiros, migração 248).
+class _MyProfileCardState extends ConsumerState<_MyProfileCard> {
+  bool _suggestions = true;
+
+  @override
+  Widget build(BuildContext context) {
     final profile = ref.watch(authControllerProvider.select((s) => s.profile));
     if (profile == null) return const SizedBox.shrink();
     final pub = ref.watch(publicProfileProvider(profile.id)).value;
     final name = profile.fullName?.trim().isNotEmpty == true ? profile.fullName! : (pub?.name ?? '');
-    return ProfileCard_Users(
-      avatar: Semantics(
-        button: true,
-        label: 'Mudar foto de perfil',
-        child: GestureDetector(
-          onTap: onChangePhoto,
-          child: Stack(children: [
-            V2Avatar(name, size: 76, imageUrl: profile.avatarUrl, flat: true),
-            if (uploading)
-              const Positioned.fill(
-                child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
+    final bio = pub?.bio?.trim();
+    final suggestions = ref.watch(followSuggestionsProvider).value ?? const <FollowSuggestion>[];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Semantics(
+          button: true,
+          label: 'Mudar foto de perfil',
+          child: GestureDetector(
+            onTap: widget.onChangePhoto,
+            child: Stack(children: [
+              V2Avatar(name, size: 76, imageUrl: profile.avatarUrl, flat: true),
+              if (widget.uploading)
+                const Positioned.fill(
+                  child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
+                ),
+            ]),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 20, height: 1.2, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            if (bio != null && bio.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(bio, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
               ),
           ]),
         ),
-      ),
-      name: name,
-      handleLine: pub?.handleLine ?? '',
-      bio: pub?.bio,
-      events: pub?.events ?? 0,
-      followers: pub?.followers ?? 0,
-      following: pub?.following ?? 0,
-      buttons: [
-        ProfileButton('Editar perfil', onTap: pub == null ? null : () => showEditProfileSheet(context, ref, pub)),
-        ProfileButton('Partilhar perfil', onTap: () async {
-          final link = publicLink('/u/${profile.id}');
-          try {
-            await SharePlus.instance.share(ShareParams(text: '$name na À Nossa!: $link', subject: name));
-          } catch (_) {
-            await Clipboard.setData(ClipboardData(text: link));
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copiado.')));
+      ]),
+      const SizedBox(height: 16),
+      ProfileStatsLine(followers: pub?.followers ?? 0, following: pub?.following ?? 0, events: pub?.events ?? 0),
+      const SizedBox(height: 16),
+      Row(children: [
+        Expanded(
+          child: ProfileButton('Editar perfil', height: 40, dark: true, onTap: pub == null ? null : () => showEditProfileSheet(context, ref, pub)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: ProfileButton('Partilhar perfil', height: 40, onTap: () async {
+            final link = publicLink('/u/${profile.id}');
+            try {
+              await SharePlus.instance.share(ShareParams(text: '$name na À Nossa!: $link', subject: name));
+            } catch (_) {
+              await Clipboard.setData(ClipboardData(text: link));
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copiado.')));
+              }
             }
-          }
-        }),
-      ],
-    );
+          }),
+        ),
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          SnappyTap(
+            onTap: () => setState(() => _suggestions = !_suggestions),
+            semanticLabel: _suggestions ? 'Esconder sugestões' : 'Ver sugestões',
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _suggestions ? AppTheme.ink : AppTheme.inset,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Icon(Hi.userPlus, size: 20, color: _suggestions ? Colors.white : AppTheme.ink),
+            ),
+          ),
+        ],
+      ]),
+      if (_suggestions && suggestions.isNotEmpty) _Suggestions(items: suggestions),
+    ]);
   }
+}
+
+/// «Sugestões para ti»: cartões 132 a deslizar (foto redonda 64, nome 14,
+/// porquê 12 e «Seguir» preto 32).
+class _Suggestions extends ConsumerStatefulWidget {
+  final List<FollowSuggestion> items;
+  const _Suggestions({required this.items});
+
+  @override
+  ConsumerState<_Suggestions> createState() => _SuggestionsState();
+}
+
+class _SuggestionsState extends ConsumerState<_Suggestions> {
+  final _followed = <String>{};
+
+  Future<void> _follow(FollowSuggestion s) async {
+    final on = !_followed.contains(s.id);
+    setState(() => on ? _followed.add(s.id) : _followed.remove(s.id));
+    try {
+      if (s.partner) {
+        await followPartner(s.id, on);
+      } else {
+        await followPerson(s.id, on);
+      }
+    } catch (_) {
+      if (mounted) setState(() => on ? _followed.remove(s.id) : _followed.add(s.id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SizedBox(height: 20),
+        const Text('Sugestões para ti', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 186,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            clipBehavior: Clip.none,
+            itemCount: widget.items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, i) {
+              final s = widget.items[i];
+              final on = _followed.contains(s.id);
+              return SnappyTap(
+                onTap: () => context.push(s.partner ? '/parceiro/${s.id}' : '/u/${s.id}'),
+                child: Container(
+                  width: 132,
+                  padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+                  decoration: BoxDecoration(border: Border.all(color: AppTheme.line), borderRadius: BorderRadius.circular(6)),
+                  child: Column(children: [
+                    V2Avatar(s.name, size: 64, imageUrl: s.avatarUrl, flat: true),
+                    const SizedBox(height: 8),
+                    Text(s.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                    Text(s.reason,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted)),
+                    const Spacer(),
+                    SnappyTap(
+                      onTap: () => _follow(s),
+                      child: Container(
+                        height: 32,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: on ? Colors.white : AppTheme.ink,
+                          border: on ? Border.all(color: AppTheme.ink, width: 1.5) : null,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(on ? 'A seguir' : 'Seguir',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? AppTheme.ink : Colors.white)),
+                      ),
+                    ),
+                  ]),
+                ),
+              );
+            },
+          ),
+        ),
+      ]);
 }
 
 class _MyFollowing extends ConsumerWidget {

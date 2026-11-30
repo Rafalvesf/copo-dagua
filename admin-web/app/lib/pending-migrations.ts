@@ -714,6 +714,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Nova função partner_public_events: a página do parceiro mostra «Eventos que vêm aí» e «Já esteve em», só com eventos públicos com reserva confirmada ou concluída. Sem ela, essas secções não aparecem. Corre depois da 246.",
     check: { kind: "marker", id: "247" },
   },
+  {
+    file: "248_sugestoes_e_amigos_no_evento.sql",
+    date: "2026-11-30",
+    title: "Sugestões para seguir e «O Pedro está lá. Vens?»",
+    what: "Nova função follow_suggestions: o Perfil mostra pessoas (seguidas por quem segues ou que estiveram contigo em eventos) e parceiros para seguir. E quando alguém entra num evento público pelo QR, quem o segue recebe o aviso «O Pedro está lá. Vens?» (só perfis públicos ou quem se segue um ao outro; um aviso por pessoa e evento). Corre depois da 247.",
+    check: { kind: "marker", id: "248" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
