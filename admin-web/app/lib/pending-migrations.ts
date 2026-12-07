@@ -735,6 +735,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Bloqueia o cancelamento pelo parceiro depois de aceitar uma reserva (à espera do sinal ou confirmada); só a equipa o pode fazer. O cliente continua com 48 h para cancelar depois de pagar. Corre depois da 249.",
     check: { kind: "marker", id: "250" },
   },
+  {
+    file: "251_pedidos_sem_resposta_48h.sql",
+    date: "2026-12-07",
+    title: "Pedidos de reserva sem resposta em 48 h ficam sem efeito",
+    what: "Nova função expire_unanswered_package_requests e a tarefa de 15 em 15 minutos: um pedido de reserva que o parceiro não aceita nem recusa em 48 h passa a «expirado» e o organizador é avisado (o sinal pago ao pedir já era libertado). Os que já passaram das 48 h ficam logo sem efeito. Corre depois da 250.",
+    check: { kind: "marker", id: "251" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
