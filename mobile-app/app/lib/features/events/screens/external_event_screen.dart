@@ -1,5 +1,7 @@
 import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
+
+import '../widgets/interest_row.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -186,6 +188,15 @@ class ExternalEventScreen extends ConsumerWidget {
                 Text(place, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                 Text([externalEventWhen(e), ?e.timeLabel].join(', '),
                     style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                // «Interessado» (migração 249).
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  decoration: const BoxDecoration(
+                    border: Border(top: BorderSide(color: AppTheme.line), bottom: BorderSide(color: AppTheme.line)),
+                  ),
+                  child: InterestRow(target: (id: e.id, external: true)),
+                ),
                 if (e.description?.isNotEmpty == true) ...[
                   const SizedBox(height: 12),
                   Text(e.description!,

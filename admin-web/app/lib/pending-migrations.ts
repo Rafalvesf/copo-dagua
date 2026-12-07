@@ -721,6 +721,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Nova função follow_suggestions: o Perfil mostra pessoas (seguidas por quem segues ou que estiveram contigo em eventos) e parceiros para seguir. E quando alguém entra num evento público pelo QR, quem o segue recebe o aviso «O Pedro está lá. Vens?» (só perfis públicos ou quem se segue um ao outro; um aviso por pessoa e evento). Corre depois da 247.",
     check: { kind: "marker", id: "248" },
   },
+  {
+    file: "249_interessado.sql",
+    date: "2026-12-07",
+    title: "«Interessado» nos eventos",
+    what: "Nova tabela event_interests e as funções event_interest_summary e profile_interests: o coração «Interessado» nos eventos públicos e nos eventos reais, os amigos com interesse na página do evento e a secção «Interessado em» no perfil (só perfis públicos ou quem se segue um ao outro). Corre depois da 248.",
+    check: { kind: "marker", id: "249" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

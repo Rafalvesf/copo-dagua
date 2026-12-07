@@ -11,7 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
-import '../../events/screens/eventos_screen.dart' show EventSquareCard;
+import '../../events/screens/eventos_screen.dart' show EventSquareCard, ProfileInterestsSection;
 import '../../../shared/leave.dart';
 import '../profile_widgets.dart';
 import '../profile_event_photos.dart';
@@ -208,6 +208,8 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                       ),
                     ],
                     // Fotos dos eventos onde quem vê também esteve (244).
+                    // Os eventos em que tem interesse (249).
+                    ProfileInterestsSection(profileId: p.id),
                     ProfileEventPhotos(profileId: p.id),
                     KeyedSubtree(
                       key: _followingKey,

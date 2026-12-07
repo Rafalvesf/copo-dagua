@@ -55,6 +55,24 @@ antigos ainda falam de pílulas e círculos pretos).
   com «Novo código em N s» e a etiqueta «Só funciona na tua conta»; depois
   «DÁ ENTRADA EM» grosso 22, cada evento com o dia num quadrado reto 52
   (dia 20 + mês) e a etiqueta reta (verde quando já entrou).
+- **«Interessado»** (pedido 2026-12-07, migração 249; `InterestRow`,
+  `InterestedTag`, `features/events/widgets/interest_row.dart`): na página
+  do evento (da À Nossa! e real), uma linha com o coração na coluna dos
+  ícones — «Tenho interesse» (traço) / «Interessado» (coração vermelho
+  `#C8553D`) 15 negrito — e, à direita, as fotos 24 dos amigos e «Ana e
+  mais 2 têm interesse» 13; tocar marca logo. Nos cartões do Explorar, o
+  «♥ Interessado» (20 + 15 negrito) por baixo quando marquei. No perfil (o
+  meu e o dos outros), «INTERESSADO EM» com os cartões quadrados
+  (`ProfileInterestsSection`); só se vê com perfil público ou quando nos
+  seguimos um ao outro.
+- **Notificações** (popup, mockup 2026-11-30): «Notificações» 22 e
+  «Marcar como lidas» 14 à direita; abas «Todas» / «Por ler»; «Avisos no
+  telemóvel» numa caixa `#F2F2F2` cantos 6 com o sino e «Ativar»; grupos
+  «HOJE» / «ESTA SEMANA» / «ANTES» grossos 22; cada uma com a foto redonda
+  44 (ou o ícone num círculo cinzento), o ponto preto à esquerda por ler, o
+  texto 14 com o nome a negrito, a hora 12 e o botão 32 com cantos 6 à
+  direita («Pagar» e «Ver» do amigo que está lá a verde; o resto com
+  contorno).
 
 ---
 

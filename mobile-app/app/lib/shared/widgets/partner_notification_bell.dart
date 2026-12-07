@@ -11,6 +11,8 @@ import 'island_sheet.dart';
 import '../../core/notifications/push.dart';
 import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
 import 'press_scale.dart';
+import 'line_tabs.dart';
+import 'sized_network_image.dart';
 
 /// Sino de notificações do parceiro e do convidado — versão simples do sino do casal
 /// (`home_feed_screen.dart`, `_NotificationsSheet`), sem os separadores
@@ -101,30 +103,12 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
     }
   }
 
-  Widget _pill(String label, int count, bool on, VoidCallback onTap) => Semantics(
-        button: true,
-        selected: on,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: on ? AppTheme.brandGreen : AppTheme.inset, borderRadius: BorderRadius.circular(19)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
-              const SizedBox(width: 6),
-              Container(
-                constraints: const BoxConstraints(minWidth: 20),
-                height: 20,
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: on ? Colors.white : AppTheme.ink, borderRadius: BorderRadius.circular(10)),
-                child: Text('$count', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? AppTheme.ink : Colors.white)),
-              ),
-            ]),
-          ),
-        ),
-      );
+  Future<void> _markAllRead(List<PartnerNotification> all) async {
+    for (final n in all.where((n) => !n.read)) {
+      await markPartnerNotificationRead(n.id).catchError((_) {});
+    }
+    ref.invalidate(partnerNotificationsProvider);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,29 +120,32 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
     for (final n in shown) {
       groups.putIfAbsent(_day(n.createdAt.toLocal()), () => []).add(n);
     }
+    // Estilo novo (mockup «Notificações», 2026-11-30): o título e «Marcar
+    // como lidas», as abas com traço, os grupos com o título grosso 22 e
+    // cada notificação com a foto redonda 44, o texto 14 com o nome a
+    // negrito, a hora 12 e o botão 32 com os cantos 6 à direita.
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.85,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Notificações', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                Text(unread == 0 ? 'Está tudo lido' : (unread == 1 ? '1 por ler' : '$unread por ler'),
-                    style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              ]),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            const Expanded(
+              child: Text('Notificações', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
             ),
-            const SizedBox.shrink(),
+            if (unread > 0)
+              GestureDetector(
+                onTap: () => _markAllRead(all),
+                child: const Text('Marcar como lidas',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+              ),
           ]),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-          child: Row(children: [
-            _pill('Todas', all.length, !_unreadOnly, () => setState(() => _unreadOnly = false)),
-            const SizedBox(width: 8),
-            _pill('Por ler', unread, _unreadOnly, () => setState(() => _unreadOnly = true)),
-          ]),
+        const SizedBox(height: 6),
+        LineTabs(
+          tabs: [const LineTab('Todas'), LineTab('Por ler', count: unread)],
+          selected: _unreadOnly ? 1 : 0,
+          onSelect: (i) => setState(() => _unreadOnly = i == 1),
         ),
         Expanded(
           child: async.isLoading && all.isEmpty
@@ -166,7 +153,7 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
               : async.hasError && all.isEmpty
                   ? AsyncErrorView(onRetry: () => ref.invalidate(partnerNotificationsProvider))
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                       children: [
                         const _PushCard(),
                         if (shown.isEmpty)
@@ -175,14 +162,14 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
                             child: Text(_unreadOnly ? 'Sem notificações por ler.' : 'Sem notificações.',
                                 textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
                           ),
-                        for (final k in const ['HOJE', 'ESTA SEMANA', 'ANTES'])
-                          if (groups[k] != null) ...[
+                        for (final k in const ['Hoje', 'Esta semana', 'Antes'])
+                          if (groups[k.toUpperCase()] != null) ...[
                             Padding(
-                              padding: const EdgeInsets.only(top: 20, bottom: 4),
-                              child: Text(k,
-                                  style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+                              padding: const EdgeInsets.only(top: 18, bottom: 2),
+                              child: BigTitle(k),
                             ),
-                            for (var i = 0; i < groups[k]!.length; i++) _row(groups[k]![i], i == groups[k]!.length - 1),
+                            for (var i = 0; i < groups[k.toUpperCase()]!.length; i++)
+                              _row(groups[k.toUpperCase()]![i], i == groups[k.toUpperCase()]!.length - 1),
                           ],
                       ],
                     ),
@@ -192,27 +179,30 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
   }
 
   Widget _row(PartnerNotification n, bool last) {
-    // Ícone do tipo num círculo 44 #E6E6E6 (prancheta «Popup das
-    // notificações»): mensagem, pagamento, pessoa, reserva, equipa.
     final t = n.type;
     final link = n.link ?? '';
     final icon = t.contains('message') || t == 'group_message'
         ? Hi.chatBubbleOvalLeft
         : (t.contains('pay') || t.contains('deposit') || link.contains('/pay'))
             ? Hi.creditCard
-            : (t.contains('join') || t.contains('guest') || t.contains('rsvp'))
+            : (t.contains('join') || t.contains('guest') || t.contains('rsvp') || t.contains('follow') || t == 'friend_checkin')
                 ? Hi.user
                 : (t.contains('support') || t.contains('admin'))
                     ? Hi.star
                     : (t.contains('booking') || t.contains('proposal') || t.contains('quote'))
                         ? Hi.calendarDays
                         : Hi.bell;
-    // O botão diz o que faz: «Pagar», «Ver proposta» ou «Ver».
-    final action = (t.contains('pay') || t.contains('deposit') || link.contains('/pay'))
-        ? 'Pagar'
+    final pay = t.contains('pay') || t.contains('deposit') || link.contains('/pay');
+    // O botão diz o que faz: «Pagar» e «Ver» (o amigo está lá) a verde;
+    // o resto com contorno.
+    final (String action, bool primary) = pay
+        ? ('Pagar', true)
         : t.contains('proposal')
-            ? 'Ver proposta'
-            : 'Ver';
+            ? ('Ver proposta', false)
+            : t == 'friend_checkin'
+                ? ('Ver', true)
+                : ('Ver', false);
+    final body = n.body?.trim();
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -221,46 +211,62 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: AppTheme.line))),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
+          child: Row(children: [
+            SizedBox(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(color: Color(0xFFE6E6E6), shape: BoxShape.circle),
-              child: Icon(icon, size: 20, color: const Color(0xFF3A3733)),
+              child: Stack(clipBehavior: Clip.none, children: [
+                Positioned.fill(
+                  child: n.imageUrl != null
+                      ? ClipOval(child: SizedNetworkImage(n.imageUrl!, fit: BoxFit.cover))
+                      : Container(
+                          decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
+                          child: Icon(icon, size: 20, color: AppTheme.ink),
+                        ),
+                ),
+                // Por ler: o ponto preto à esquerda.
+                if (!n.read)
+                  Positioned(
+                    left: -13,
+                    top: 18,
+                    child: Semantics(
+                      label: 'Por ler',
+                      child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle)),
+                    ),
+                  ),
+              ]),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(n.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(_time(n.createdAt), style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted)),
-                  if (!n.read) ...[
-                    const SizedBox(width: 8),
-                    Semantics(
-                      label: 'Por ler',
-                      child: Container(width: 10, height: 10, decoration: const BoxDecoration(color: AppTheme.brandGreen, shape: BoxShape.circle)),
-                    ),
-                  ],
-                ]),
-                if (n.body != null && n.body!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(n.body!, style: const TextStyle(fontSize: 13, height: 1.4, color: AppTheme.inkMuted)),
-                ],
-                if (n.link != null) ...[
-                  const SizedBox(height: 6),
-                  Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(18)),
-                    alignment: Alignment.center,
-                    child: Text(action, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
-                  ),
-                ],
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    if (body != null && body.isNotEmpty) TextSpan(text: ' $body'),
+                  ]),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, height: 1.35, color: AppTheme.ink),
+                ),
+                const SizedBox(height: 2),
+                Text(_time(n.createdAt), style: const TextStyle(fontSize: 12, color: AppTheme.inkMuted)),
               ]),
             ),
+            if (n.link != null) ...[
+              const SizedBox(width: 10),
+              Container(
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: primary ? AppTheme.action : Colors.white,
+                  border: primary ? null : Border.all(color: AppTheme.ink, width: 1.5),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                alignment: Alignment.center,
+                child: Text(action,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: primary ? Colors.white : AppTheme.ink)),
+              ),
+            ],
           ]),
         ),
       ),
@@ -308,14 +314,9 @@ class _PushCardState extends State<_PushCard> {
     if (title.isEmpty) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
       child: Row(children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-          child: const Icon(Hi.bell, size: 20, color: Colors.white),
-        ),
+        const Icon(Hi.bell, size: 22, color: AppTheme.ink),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -329,10 +330,10 @@ class _PushCardState extends State<_PushCard> {
           GestureDetector(
             onTap: _busy ? null : _enable,
             child: Container(
-              height: 36,
+              height: 32,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
               child: const Text('Ativar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),
