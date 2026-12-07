@@ -1,14 +1,16 @@
--- Restaurantes e categorias sem sinal: paga-se logo e, depois de alguém
--- pagar, a reserva já não se cancela (pedido do Rafael, 2026-11-28).
+-- Restaurantes e categorias sem sinal: paga-se logo e, passadas 48 h do
+-- pagamento, a reserva já não se cancela (pedido do Rafael, 2026-11-28;
+-- as 48 h para o cliente cancelar com tudo devolvido, pedido 2026-12-07).
 -- - Restaurantes: quem reserva escolhe o menu dele e de quem traz e paga
 --   logo a sua parte (cada convite paga o seu; o organizador, por quem
 --   paga), até 3 dias antes (choice_deadline, já assim). Quem não paga até
 --   lá sai da reserva (como antes).
 -- - Em todas as categorias sem sinal (`partner_takes_deposit` = false,
---   migração 191: restaurantes, bares, flores, bolos…), assim que há um
---   pagamento feito, nem o organizador nem o parceiro cancelam a reserva;
---   só a equipa (admin). O valor pago não é devolvido.
--- - Como já não se devolve, o pagamento já não fica cativo: cobra-se logo.
+--   migração 191: restaurantes, bares, flores, bolos…), quem paga tem 48 h
+--   (`deposit_refund_window_hours`) para cancelar e receber tudo de volta;
+--   o pagamento fica cativo no cartão durante essas 48 h. Depois, nem o
+--   organizador nem o parceiro cancelam a reserva; só a equipa (admin), e o
+--   valor pago não é devolvido.
 -- - Sem sinal também se pode pagar ao pedir (tudo), cativo até o parceiro
 --   aceitar; se recusar, devolve-se.
 -- Corre depois da 245.
@@ -26,14 +28,20 @@ $$;
 revoke execute on function public.booking_is_restaurant(uuid) from public, anon;
 grant execute on function public.booking_is_restaurant(uuid) to authenticated;
 
--- Sem sinal e já com um pagamento feito → não se cancela.
+-- Sem sinal e com um pagamento feito há mais de 48 h → não se cancela.
+-- Nas primeiras 48 h depois de pagar, o cliente ainda cancela e recebe tudo.
 create or replace function public.booking_cancel_locked(p_booking_id uuid)
 returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1 from public.bookings b
     where b.id = p_booking_id
       and not public.partner_takes_deposit(b.partner_id)
-      and exists (select 1 from public.payments p where p.booking_id = b.id and p.status = 'paid')
+      and exists (
+        select 1 from public.payments p
+         where p.booking_id = b.id and p.status = 'paid'
+           and coalesce(p.paid_at, p.updated_at, p.created_at)
+               + make_interval(hours => coalesce((select deposit_refund_window_hours from public.platform_settings where id = 1), 48))
+               <= now())
   );
 $$;
 revoke execute on function public.booking_cancel_locked(uuid) from public, anon;
@@ -48,7 +56,7 @@ begin
      and not coalesce(public.is_admin(), false)
      and public.booking_cancel_locked(new.id) then
     raise exception 'paid_no_cancel' using errcode = 'P0001',
-      hint = 'Depois de pagar, esta reserva já não pode ser cancelada.';
+      hint = 'Passaram 48 h desde o pagamento: esta reserva já não pode ser cancelada.';
   end if;
   return new;
 end;
@@ -85,11 +93,13 @@ begin
     return coalesce(v_req.paid_at, now()) + make_interval(hours => coalesce(v_window, 48));
   end if;
 
-  -- 246: sem sinal, o que se paga não se devolve — cobra-se logo.
-  if exists (select 1 from public.payments p
-             join public.bookings b on b.id = p.booking_id
-             where p.id = p_payment_id and not public.partner_takes_deposit(b.partner_id)) then
-    return now();
+  -- 246: sem sinal, fica cativo 48 h depois de pagar (o cliente ainda pode
+  -- cancelar e receber tudo); depois cobra-se e já não se devolve.
+  select p.id, p.paid_at, p.updated_at into v_req from public.payments p
+    join public.bookings b on b.id = p.booking_id
+   where p.id = p_payment_id and not public.partner_takes_deposit(b.partner_id);
+  if v_req.id is not null then
+    return coalesce(v_req.paid_at, v_req.updated_at, now()) + make_interval(hours => coalesce(v_window, 48));
   end if;
 
   select p.*, b.partner_id as b_partner, b.proposal_id, b.deposit_amount as b_deposit, b.total_amount as b_total into v_pay

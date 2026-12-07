@@ -1197,13 +1197,16 @@ Muito semelhante ao painel do convidado (§6.4), com as mesmas peças.
   sua parte (cada convite paga o seu; o organizador, por quem paga), até **3
   dias antes**. A tarefa de escolher e pagar aparece logo (não espera pelos
   6 dias).
-- **Sem sinal, depois de pagar não se cancela** (pedido 2026-11-28; em
-  todas as categorias sem sinal — restaurantes, bares, flores, bolos…):
-  assim que alguém paga, nem o organizador nem o parceiro cancelam a
-  reserva (só a equipa) e o valor não é devolvido. Antes de pagar, a nota
-  «Depois de pagares, a reserva já não pode ser cancelada e o valor não é
-  devolvido.»; o popup de cancelar abre «Já não podes cancelar» com «Já
-  está pago», «Falar com a equipa» + «OK».
+- **Sem sinal: 48 h para cancelar depois de pagar** (pedido 2026-11-28;
+  48 h pedidas a 2026-12-07; em todas as categorias sem sinal —
+  restaurantes, bares, flores, bolos…): quem paga tem **48 h** para cancelar
+  e receber tudo de volta (o pagamento fica cativo nesse tempo); passadas as
+  48 h, nem o organizador nem o parceiro cancelam a reserva (só a equipa) e
+  o valor não é devolvido. Antes de pagar, a nota «Depois de pagares, tens
+  48 h para cancelar e receber tudo de volta. Depois disso, a reserva já não
+  se cancela e o valor não é devolvido.»; nas 48 h, o popup de cancelar diz
+  «Ainda recebes tudo de volta»; depois abre «Já não podes cancelar» com
+  «Já está pago», «Falar com a equipa» + «OK».
 - **Ordem:** resumo → PARA FAZER → SUGESTÕES → (no dia e depois) FOTOS →
   PROGRAMA → NÚMEROS → RESERVAS (estado em etiqueta; «Falta o sinal» ou, nos
   restaurantes, «Por pagar») → CONVITE (código, «Partilhar», «Ver como

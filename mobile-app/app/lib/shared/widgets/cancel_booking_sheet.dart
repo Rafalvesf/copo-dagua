@@ -164,7 +164,7 @@ class _CancelSheetState extends State<_CancelSheet> {
     final s = widget.state;
     final paid = s.paid;
     final held = s.held;
-    // 246: sem sinal e já pago, ninguém cancela.
+    // 246: sem sinal e pago há mais de 48 h, ninguém cancela.
     final paidLocked = s.paidLocked;
     final locked = paidLocked || (widget.partnerSide && !held);
     final lose = !locked && !widget.partnerSide && !held && paid > 0;
@@ -174,7 +174,7 @@ class _CancelSheetState extends State<_CancelSheet> {
     final String alertBody;
     if (paidLocked) {
       alertTitle = 'Já está pago';
-      alertBody = 'Depois de pagar, esta reserva já não pode ser cancelada e o valor não é devolvido. '
+      alertBody = 'Passaram 48 h desde o pagamento: esta reserva já não pode ser cancelada e o valor não é devolvido. '
           'Se precisarem de mudar alguma coisa, falem na conversa.';
     } else if (widget.partnerSide) {
       if (locked) {
@@ -191,8 +191,8 @@ class _CancelSheetState extends State<_CancelSheet> {
       alertTitle = 'Perdes o sinal de ${euros(paid, cents: true)}';
       alertBody = 'Pagaste o sinal há mais de 48 h: já é de ${widget.who}. Se cancelares, não é devolvido.';
     } else if (paid > 0 && until != null) {
-      alertTitle = 'O sinal ainda é devolvido';
-      alertBody = 'Pagaste o sinal há menos de 48 h. Se cancelares até ${_when(until)}, recebes o sinal todo de volta.';
+      alertTitle = 'Ainda recebes tudo de volta';
+      alertBody = 'Pagaste há menos de 48 h. Se cancelares até ${_when(until)}, recebes os ${euros(paid, cents: true)} de volta.';
     } else {
       alertTitle = 'Ainda não pagaste nada';
       alertBody = 'Se cancelares, ${widget.who} é avisado e a reserva fica sem efeito.';

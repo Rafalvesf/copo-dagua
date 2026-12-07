@@ -524,7 +524,7 @@ class _PaySummary extends ConsumerWidget {
     final note = !item.deposit
         ? 'É o resto do valor da reserva.'
         : b.depositIsFull
-            ? 'Depois de pagares, a reserva já não pode ser cancelada e o valor não é devolvido.'
+            ? 'Depois de pagares, tens 48 h para cancelar e receber tudo de volta. Depois disso, a reserva já não se cancela e o valor não é devolvido.'
             : 'A data só fica garantida com o sinal pago: até lá, o parceiro pode aceitar outro pedido para esse dia.';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
