@@ -1250,7 +1250,7 @@ class _CancelNote extends ConsumerWidget {
     final free = until != null && until.isAfter(DateTime.now());
     String two(int n) => n.toString().padLeft(2, '0');
     final text = noDeposit
-        ? 'Depois de pagares, a reserva já não pode ser cancelada e o valor não é devolvido.'
+        ? 'Depois de pagares, tens 48 h para cancelar e receber tudo de volta. Depois disso, a reserva já não se cancela e o valor não é devolvido.'
         : free
         ? 'Cancelamento grátis até ${two(until.day)}/${two(until.month)} às ${two(until.hour)}:${two(until.minute)}. '
             'Com cartão, Apple Pay ou Google Pay, o valor fica cativo e só é cobrado mais tarde.'
