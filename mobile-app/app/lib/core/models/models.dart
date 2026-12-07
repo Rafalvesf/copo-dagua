@@ -1563,10 +1563,14 @@ class CoupleBooking {
     this.finalPaymentDueAt,
     this.paidAmount = 0,
     this.isPrivate = false,
+    this.confirmedAt,
   });
 
   /// Contratação em segredo (migração 116): só quem a fez a vê.
   final bool isPrivate;
+
+  /// Quando ficou confirmada (`bookings.confirmed_at`).
+  final DateTime? confirmedAt;
 
   /// Total já pago na app (pagamentos `paid`, sem a comissão).
   final double paidAmount;
@@ -1597,6 +1601,9 @@ class ReceivedProposal {
   /// tempo, recebe o sinal de volta.
   final bool depositRefundable;
 
+  /// Até quando a proposta vale (`proposals.expires_at`).
+  final DateTime? expiresAt;
+
   const ReceivedProposal({
     required this.id,
     required this.eventId,
@@ -1609,6 +1616,7 @@ class ReceivedProposal {
     required this.depositAmount,
     this.eventDate,
     this.depositRefundable = true,
+    this.expiresAt,
   });
 }
 

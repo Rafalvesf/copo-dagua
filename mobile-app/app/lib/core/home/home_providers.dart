@@ -38,7 +38,7 @@ final coupleBookingsProvider = FutureProvider<List<CoupleBooking>>((ref) async {
   ]).then((done) {
     if (done.any((d) => d) && ref.mounted) ref.invalidateSelf();
   }));
-  const cols = 'id, wedding_id, partner_id, event_date, total_amount, deposit_amount, status, '
+  const cols = 'id, wedding_id, partner_id, event_date, total_amount, deposit_amount, status, confirmed_at, '
       'partner_profiles(business_name, cover_photo_url, partner_profile_categories(partner_categories(label_pt))), '
       'payments(id, type, status, amount, due_at)';
   // Do mais novo para o mais antigo: choice_mode (190, para saber se o
@@ -98,6 +98,7 @@ CoupleBooking _coupleBookingFromRow(Map<String, dynamic> row) {
         .where((p) => p['status'] == 'paid')
         .fold<double>(0, (sum, p) => sum + (p['amount'] as num).toDouble()),
     isPrivate: row['private_owner'] != null,
+    confirmedAt: DateTime.tryParse('${row['confirmed_at'] ?? ''}')?.toLocal(),
   );
 }
 
@@ -116,7 +117,7 @@ final pendingProposalsProvider = FutureProvider<List<ReceivedProposal>>((
   final rows = await supabase
       .from('proposals')
       .select(
-        'id, partner_id, title, description, price, deposit_amount, deposit_refundable, '
+        'id, partner_id, title, description, price, deposit_amount, deposit_refundable, expires_at, '
         'quote_requests(wedding_id, event_date), '
         'partner_profiles(business_name, partner_profile_categories(partner_categories(label_pt)))',
       )
@@ -150,6 +151,7 @@ ReceivedProposal _receivedProposalFromRow(Map<String, dynamic> row) {
     depositAmount: (row['deposit_amount'] as num).toDouble(),
     eventDate: eventDate == null ? null : DateTime.parse(eventDate),
     depositRefundable: row['deposit_refundable'] as bool? ?? true,
+    expiresAt: DateTime.tryParse('${row['expires_at'] ?? ''}')?.toLocal(),
   );
 }
 
