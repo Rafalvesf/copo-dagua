@@ -45,6 +45,16 @@ antigos ainda falam de pílulas e círculos pretos).
   branco e aro branco 2.
 - **Datas sem vírgula** entre o dia da semana e o dia: «Sex 24 nov», «Hoje
   21:00».
+- **Botões principais verde-oliva** `#4F6B4A` (`AppTheme.action`, pedido
+  2026-12-07: «muda os botões pretos para olive green») — substitui o preto
+  de 2026-11-28. Ícones e etiquetas continuam pretos.
+- **Entrada / QR** (`/entrada`, `entry_screen.dart`, pedido 2026-12-07):
+  voltar, «Entrada» 28 e as abas «O meu QR» / «Scannear» (parceiro:
+  «Scannear» / «Cobrar»); sem caixas — a pessoa em cima (foto 52, nome 20),
+  o QR grande ao centro (até 300), a barra verde do tempo a toda a largura
+  com «Novo código em N s» e a etiqueta «Só funciona na tua conta»; depois
+  «DÁ ENTRADA EM» grosso 22, cada evento com o dia num quadrado reto 52
+  (dia 20 + mês) e a etiqueta reta (verde quando já entrou).
 
 ---
 
@@ -69,7 +79,7 @@ antigos ainda falam de pílulas e círculos pretos).
 | Erro / recusado | `#C8553D` | `AppStatusColors.declined` |
 | Barra de progresso | `#A9C79A` (verde clarinho, pedido 2026-11-21) | `AppTheme.progress` |
 
-**Botões principais pretos** `#171713` (`AppTheme.action`; pedido
+**Botões principais verde-oliva desde 2026-12-07 (§0)**; antes pretos `#171713` (`AppTheme.action`; pedido
 2026-11-28 à noite: «muda para preto os botões principais novamente» —
 desfaz o verde da tarde). **Fundo branco, pílulas pretas com o texto
 branco** (regra 2026-11-30): etiquetas pretas; filtros brancos com a linha

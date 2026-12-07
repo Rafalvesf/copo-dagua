@@ -14,6 +14,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/v2_kit.dart';
+import '../../../shared/widgets/line_tabs.dart';
+import '../../../shared/leave.dart';
 import '../widgets/qr_scan_box.dart';
 import 'ticket_pass_screens.dart' show brandQr;
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
@@ -107,10 +109,9 @@ class _MyEntryState extends State<_MyEntry> with WidgetsBindingObserver {
     final entries = _entries;
     return _EntryPage(
       onRefresh: _load,
-      pills: [
-        _Pill(label: 'QR code', icon: Hi.qrCode, active: !_scan, onTap: () => setState(() => _scan = false)),
-        _Pill(label: 'Scannear', icon: Hi.viewfinderCircle, active: _scan, onTap: () => setState(() => _scan = true)),
-      ],
+      tabs: const [LineTab('O meu QR'), LineTab('Scannear')],
+      selected: _scan ? 1 : 0,
+      onSelect: (i) => setState(() => _scan = i == 1),
       children: _scan
           ? const [
               _Hint('Aponta a câmara para o QR que o parceiro te mostra.'),
@@ -119,11 +120,9 @@ class _MyEntryState extends State<_MyEntry> with WidgetsBindingObserver {
             ]
           : [
               const _AccountQrCard(),
-              const SizedBox(height: 12),
-              const Center(child: _Tag('Só funciona na tua conta', green: true)),
-              const SizedBox(height: 18),
-              const _Caps('DÁ ENTRADA EM'),
-              const SizedBox(height: 4),
+              const SizedBox(height: 26),
+              const BigTitle('Dá entrada em'),
+              const SizedBox(height: 6),
               if (entries == null && !_failed)
                 const SkeletonList(count: 3, padding: EdgeInsets.zero)
               else if (entries == null)
@@ -135,8 +134,7 @@ class _MyEntryState extends State<_MyEntry> with WidgetsBindingObserver {
                       style: TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
                 )
               else ...[
-                for (final e in entries) ...[_thinLine, _EntryRow(entry: e)],
-                _thinLine,
+                for (final (i, e) in entries.indexed) ...[if (i > 0) _thinLine, _EntryRow(entry: e)],
               ],
             ],
     );
@@ -195,17 +193,18 @@ class _PartnerEntryState extends State<_PartnerEntry> with WidgetsBindingObserve
     final t = _today;
     return _EntryPage(
       onRefresh: _load,
-      pills: [
-        _Pill(label: 'Scannear', icon: Hi.viewfinderCircle, active: true, onTap: () {}),
-        _Pill(label: 'Cobrar', icon: Hi.creditCard, active: false, onTap: _charge),
-      ],
+      tabs: const [LineTab('Scannear'), LineTab('Cobrar')],
+      selected: 0,
+      onSelect: (i) {
+        if (i == 1) _charge();
+      },
       children: [
         const _Hint('Lê o QR de um cliente para ver a marcação e registar a chegada.'),
         const SizedBox(height: 12),
         QrScanBox(height: 290, onReturn: _load),
-        const SizedBox(height: 18),
-        const _Caps('HOJE'),
-        const SizedBox(height: 4),
+        const SizedBox(height: 26),
+        const BigTitle('Hoje'),
+        const SizedBox(height: 6),
         if (t == null && !_failed)
           const SkeletonList(count: 2, padding: EdgeInsets.zero)
         else if (t == null)
@@ -240,73 +239,46 @@ class _PartnerEntryState extends State<_PartnerEntry> with WidgetsBindingObserve
   }
 }
 
-/// Molde da página: voltar preto 44, título 28 por baixo, pílulas 38.
+/// Molde da página (estilo novo, 2026-12-07): voltar preto sem círculo,
+/// «Entrada» 28 e as abas com traço a toda a largura.
 class _EntryPage extends StatelessWidget {
   final Future<void> Function() onRefresh;
-  final List<Widget> pills;
+  final List<LineTab> tabs;
+  final int selected;
+  final ValueChanged<int> onSelect;
   final List<Widget> children;
-  const _EntryPage({required this.onRefresh, required this.pills, required this.children});
+  const _EntryPage({required this.onRefresh, required this.tabs, required this.selected, required this.onSelect, required this.children});
 
   @override
   Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
     return GradientScaffold(
-      background: AppBackground.subtle,
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
           onRefresh: onRefresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 8, AppTheme.screenMargin, 40)
-                .add(EdgeInsets.only(top: MediaQuery.paddingOf(context).top)),
+            padding: EdgeInsets.only(top: top + 6, bottom: 40),
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: V2RoundButton(icon: Hi.arrowLeft, tooltip: 'Voltar', onTap: () => Navigator.of(context).maybePop()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin - 10),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: V2RoundButton(icon: Hi.chevronLeft, tooltip: 'Voltar', onTap: () => leave(context)),
+                ),
               ),
-              const SizedBox(height: 12),
-              const Text('Entrada', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              const SizedBox(height: 14),
-              Wrap(spacing: 8, runSpacing: 8, children: pills),
-              const SizedBox(height: 14),
-              ...children,
+              const Padding(
+                padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 6, AppTheme.screenMargin, 0),
+                child: Text('Entrada', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              ),
+              const SizedBox(height: 10),
+              LineTabs(tabs: tabs, selected: selected, onSelect: onSelect),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+              ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Pílula 38 (DESIGN.md §6): ativa a verde com texto branco; inativa branca.
-class _Pill extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-  const _Pill({required this.label, required this.icon, required this.active, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = active ? Colors.white : AppTheme.ink;
-    return Semantics(
-      button: true,
-      selected: active,
-      child: Material(
-        color: active ? AppTheme.accentOliveDark : Colors.white,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
-        child: InkWell(
-          customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
-          onTap: onTap,
-          child: SizedBox(
-            height: 38,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(icon, size: 16, color: fg),
-                const SizedBox(width: 6),
-                Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
-              ]),
-            ),
           ),
         ),
       ),
@@ -320,15 +292,6 @@ class _Hint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted));
-}
-
-class _Caps extends StatelessWidget {
-  final String text;
-  const _Caps(this.text);
-
-  @override
-  Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted));
 }
 
 class _Retry extends StatelessWidget {
@@ -370,13 +333,8 @@ class _TodayRow extends StatelessWidget {
         if (tag != null)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: green ? const Color(0xFFE6EDE1) : const Color(0xFFE6E6E6),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(tag!,
-                style: TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w700, color: green ? const Color(0xFF3F7A4F) : const Color(0xFF3A3733))),
+            color: green ? AppTheme.accentOliveDark : AppTheme.ink,
+            child: Text(tag!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
           ),
         if (value != null)
           Text(value!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -393,7 +351,7 @@ const _months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 
 /// Linha fina 0,5 #E3E3E3 entre as linhas das listas (pranchetas do QR).
 const _thinLine = Divider(height: 0.5, thickness: 0.5, color: AppTheme.line);
 
-/// Etiqueta 12 negrito: verde #E6EDE1/#3F7A4F ou neutra #E6E6E6/#3A3733.
+/// Etiqueta reta 12 negrito, texto branco: preta, ou verde quando já entrou.
 class _Tag extends StatelessWidget {
   final String text;
   final bool green;
@@ -402,13 +360,8 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: green ? const Color(0xFFE6EDE1) : const Color(0xFFE6E6E6),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(text,
-            style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w700, color: green ? const Color(0xFF3F7A4F) : const Color(0xFF3A3733))),
+        color: green ? AppTheme.accentOliveDark : AppTheme.ink,
+        child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
       );
 }
 
@@ -423,7 +376,7 @@ class _EntryRow extends StatelessWidget {
     final e = entry;
     final d = e.date;
     final meta = [
-      if (d != null) '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}',
+      if (d != null) _weekdays[d.weekday - 1],
       ?e.location,
       if (e.table != null) 'Mesa ${e.table}',
       if (!e.organizer && e.isPaid && e.ticketStatus == 'paid') e.quantity == 1 ? 'bilhete para 1' : 'bilhete para ${e.quantity}',
@@ -441,8 +394,25 @@ class _EntryRow extends StatelessWidget {
                         ? ('Bilhete', false)
                         : ('Por entrar', false);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(children: [
+        // O dia num quadrado reto, como num bilhete.
+        Container(
+          width: 52,
+          height: 52,
+          color: AppTheme.inset,
+          alignment: Alignment.center,
+          child: d == null
+              ? const Icon(Hi.ticket, size: 22, color: AppTheme.ink)
+              : Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text('${d.day}',
+                      style: const TextStyle(fontSize: 20, height: 1, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                  const SizedBox(height: 2),
+                  Text(_months[d.month - 1].toUpperCase(),
+                      style: const TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+                ]),
+        ),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(e.event, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -530,71 +500,62 @@ class _AccountQrCardState extends ConsumerState<_AccountQrCard> with WidgetsBind
     final left = _expires.difference(DateTime.now());
     final secs = left.isNegative ? 0 : (left.inMilliseconds / 1000).ceil();
     final frac = (left.inMilliseconds / _total.inMilliseconds).clamp(0.0, 1.0);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.line, width: 0.5),
-      ),
-      child: Column(children: [
-        Container(
-          width: 214,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.line, width: 0.5),
-          ),
-          child: SizedBox(
-            width: 186,
-            height: 186,
-            child: q != null
-                ? brandQr(q.qrData, 186, label: 'Código QR da conta')
-                : _loading
-                    ? const SkeletonBox(width: 186, height: 186, radius: 8)
-                    : Center(
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Hi.signalSlash, size: 28, color: AppTheme.inkMuted),
-                          const SizedBox(height: 6),
-                          const Text('Sem ligação', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-                          PressScale(child: TextButton(onPressed: _load, child: const Text('Tentar outra vez'))),
-                        ]),
-                      ),
-          ),
+    final w = (MediaQuery.sizeOf(context).width - AppTheme.screenMargin * 2).clamp(0.0, 300.0);
+    // Estilo novo (2026-12-07): sem caixa — a pessoa em cima (foto 52, nome
+    // 20, «Um QR para todos os eventos»), o QR grande ao centro, a barra
+    // verde do tempo a toda a largura e a etiqueta preta por baixo.
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        V2Avatar(name.isEmpty ? '?' : name, size: 52, imageUrl: profile?.avatarUrl, flat: true),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            const Text('Um QR para todos os eventos', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          ]),
         ),
-        if (q != null) ...[
-          const SizedBox(height: 10),
-          // Barra do tempo até o código mudar (4, #A9C79A sobre #E3E3E3).
-          Container(
-            width: 214,
-            height: 4,
-            decoration: BoxDecoration(color: AppTheme.line, borderRadius: BorderRadius.circular(2)),
-            alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(
-              widthFactor: frac,
-              child: Container(decoration: BoxDecoration(color: AppTheme.progress, borderRadius: BorderRadius.circular(2))),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Semantics(
-            liveRegion: false,
-            child: Text('Novo código em $secs s', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-          ),
-        ],
-        const SizedBox(height: 12),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          V2Avatar(name.isEmpty ? '?' : name, size: 32, imageUrl: profile?.avatarUrl),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              const Text('Um QR para todos os eventos', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-            ]),
-          ),
-        ]),
       ]),
-    );
+      const SizedBox(height: 20),
+      Center(
+        child: SizedBox(
+          width: w,
+          height: w,
+          child: q != null
+              ? brandQr(q.qrData, w, label: 'Código QR da conta')
+              : _loading
+                  ? SkeletonBox(width: w, height: w, radius: 0)
+                  : Center(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Hi.signalSlash, size: 28, color: AppTheme.inkMuted),
+                        const SizedBox(height: 6),
+                        const Text('Sem ligação', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                        PressScale(child: TextButton(onPressed: _load, child: const Text('Tentar outra vez'))),
+                      ]),
+                    ),
+        ),
+      ),
+      if (q != null) ...[
+        const SizedBox(height: 18),
+        // Barra do tempo até o código mudar.
+        Container(
+          height: 4,
+          color: AppTheme.line,
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(widthFactor: frac, child: Container(color: AppTheme.progress)),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+            child: Text('Novo código em $secs s',
+                style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted, fontFeatures: [FontFeature.tabularFigures()])),
+          ),
+          const _Tag('Só funciona na tua conta'),
+        ]),
+      ],
+    ]);
   }
 }
 
