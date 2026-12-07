@@ -163,7 +163,7 @@ class StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         // Pretas com o texto branco (regra 2026-11-30).
-        color: AppTheme.ink,
+        color: AppTheme.action,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(

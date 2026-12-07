@@ -48,6 +48,7 @@ antigos ainda falam de pílulas e círculos pretos).
 - **Botões principais verde-oliva** `#4F6B4A` (`AppTheme.action`, pedido
   2026-12-07: «muda os botões pretos para olive green») — substitui o preto
   de 2026-11-28. Ícones e etiquetas continuam pretos.
+- **Etiquetas verde-oliva** (pedido 2026-12-07: «muda as barras pretas para o olive green»): o dia e o preço nas fotos, «Grátis», «Novo na À Nossa!», a nota e os estados — fundo `#4F6B4A` (`AppTheme.action`) com o texto branco, retas (`PhotoPill`, `KitTag`, `InfoTag`, `StatusPill`). Onde o resto do documento diz «etiquetas pretas», lê-se verde-oliva.
 - **Entrada / QR** (`/entrada`, `entry_screen.dart`, pedido 2026-12-07):
   voltar, «Entrada» 28 e as abas «O meu QR» / «Scannear» (parceiro:
   «Scannear» / «Cobrar»); sem caixas — a pessoa em cima (foto 52, nome 20),
@@ -128,7 +129,7 @@ antigos ainda falam de pílulas e círculos pretos).
 | Texto principal | `#171713` | `AppTheme.ink` |
 | Texto secundário / ícones inativos | `#57534E` | `AppTheme.inkMuted` |
 | Verde da marca | `#4F6B4A` | `AppTheme.accentOliveDark` |
-| Etiquetas (todas, também «sucesso» e por cima das fotos) | **fundo preto `#171713`, texto branco** (regra 2026-11-30; antes verde claro / `#E6E6E6`) | `KitTag`, `InfoTag`, `PhotoPill`, `StatusPill` |
+| Etiquetas (todas, também «sucesso» e por cima das fotos) | **fundo verde-oliva `#4F6B4A`, texto branco** (pedido 2026-12-07; antes preto `#171713`) | `KitTag`, `InfoTag`, `PhotoPill`, `StatusPill` |
 | Alerta pendente (linha) | `#F2A01B` | `AlertTone.pending` |
 | Alerta urgente (linha) | `#C8553D` | `AlertTone.urgent` |
 | Alerta de convite (linha) | `#4F6B4A` | `AlertTone.invite` |
