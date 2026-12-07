@@ -728,6 +728,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Nova tabela event_interests e as funções event_interest_summary e profile_interests: o coração «Interessado» nos eventos públicos e nos eventos reais, os amigos com interesse na página do evento e a secção «Interessado em» no perfil (só perfis públicos ou quem se segue um ao outro). Corre depois da 248.",
     check: { kind: "marker", id: "249" },
   },
+  {
+    file: "250_parceiro_nao_cancela_depois_de_aceitar.sql",
+    date: "2026-12-07",
+    title: "O parceiro já não cancela depois de aceitar",
+    what: "Bloqueia o cancelamento pelo parceiro depois de aceitar uma reserva (à espera do sinal ou confirmada); só a equipa o pode fazer. O cliente continua com 48 h para cancelar depois de pagar. Corre depois da 249.",
+    check: { kind: "marker", id: "250" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

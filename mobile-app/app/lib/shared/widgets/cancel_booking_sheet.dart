@@ -166,7 +166,8 @@ class _CancelSheetState extends State<_CancelSheet> {
     final held = s.held;
     // 246: sem sinal e pago há mais de 48 h, ninguém cancela.
     final paidLocked = s.paidLocked;
-    final locked = paidLocked || (widget.partnerSide && !held);
+    // 250: depois de aceitar, o parceiro já não cancela (pedido 2026-12-07).
+    final locked = paidLocked || widget.partnerSide;
     final lose = !locked && !widget.partnerSide && !held && paid > 0;
     final until = s.heldUntil;
 
@@ -178,9 +179,9 @@ class _CancelSheetState extends State<_CancelSheet> {
           'Se precisarem de mudar alguma coisa, falem na conversa.';
     } else if (widget.partnerSide) {
       if (locked) {
-        alertTitle = 'O sinal já é teu';
-        alertBody = 'Passaram 48 h desde que o cliente pagou o sinal e ele deixou de estar cativo. '
-            'A partir daqui, a reserva só pode ser cancelada pelo organizador.';
+        alertTitle = 'Já não podes cancelar';
+        alertBody = 'Depois de aceitares, a reserva só pode ser cancelada pelo organizador. '
+            'Podes propor outro dia ou pedir uma alteração.';
       } else {
         alertTitle = 'O cliente recebe tudo de volta';
         alertBody = paid > 0 && until != null
