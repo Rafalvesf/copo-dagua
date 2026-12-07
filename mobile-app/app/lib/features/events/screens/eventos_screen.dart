@@ -79,8 +79,8 @@ class EventosScreen extends ConsumerStatefulWidget {
 /// públicos em cartaz (ao estilo da Shotgun) e "Os meus" com os eventos
 /// que organizo e aqueles a que já tenho acesso.
 class _EventosScreenState extends ConsumerState<EventosScreen> {
-  /// Abas de «Meus eventos» (pedido 2026-12-07, proposta B): A seguir ·
-  /// Organizo · Convidado · Bilhetes · Passados.
+  /// Abas de «Meus eventos» (pedido 2026-12-07, proposta B): A seguir,
+  /// Organizo, Convidado e Passados (os bilhetes são o QR da Entrada).
   int _mineTab = 0;
   // Descobrir: procurar por nome ou zona e filtrar por data (2026-11).
   final _search = TextEditingController();
@@ -272,16 +272,19 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     // «A seguir»: os meus e os de convidado juntos, o mais perto primeiro.
     final next = <(DateTime?, Widget)>[
       for (final e in ownNext) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
-      for (final e in guestNext) (e.eventDate, _InvitedEventCard(event: e, role: 'Convidado')),
+      for (final e in guestNext) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
     ]..sort((a, b) => asc(a.$1, b.$1));
     final pastCards = <(DateTime?, Widget)>[
       for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
-      for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventCard(event: e, role: 'Convidado')),
+      for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
     ]..sort((a, b) => asc(b.$1, a.$1));
-    final tickets = [
+    // Eventos com bilhete comprado (pedido 2026-12-07): a etiqueta diz
+    // «Bilhete» em vez de «Convidado»; o bilhete em si é o QR da Entrada.
+    final ticketed = {
       for (final t in ref.watch(myBoughtTicketsProvider).value ?? const <BoughtTicket>[])
-        if (t.status == 'paid') t,
-    ];
+        if (t.status == 'paid') t.eventId,
+    };
+    String guestRole(String id) => ticketed.contains(id) ? 'Bilhete' : 'Convidado';
     List<Widget> stack(List<Widget> cards) => [
           for (final (i, c) in cards.indexed) ...[
             if (i > 0) const SizedBox(height: 24),
@@ -303,7 +306,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
           LineTab('A seguir', count: next.length),
           LineTab('Organizo', count: ownNext.length),
           LineTab('Convidado', count: guestNext.length),
-          LineTab('Bilhetes', count: tickets.length),
           const LineTab('Passados'),
         ],
         selected: _mineTab,
@@ -330,10 +332,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                 const SizedBox(height: 16),
                 const _Pad(_InviteTile()),
               ]
-            : stack([for (final e in guestNext) _InvitedEventCard(event: e, role: 'Convidado')]),
-        3 => tickets.isEmpty
-            ? [empty('Ainda sem bilhetes', 'Os bilhetes que comprares no Explorar aparecem aqui.')]
-            : [for (final (i, t) in tickets.indexed) _Pad(_TicketCard(ticket: t, divider: i > 0))],
+            : stack([for (final e in guestNext) _InvitedEventCard(event: e, role: guestRole(e.eventId))]),
         _ => pastCards.isEmpty
             ? [empty('Ainda sem eventos passados', 'Os eventos que já aconteceram ficam aqui, com as fotos.')]
             : stack([for (final c in pastCards) c.$2]),
@@ -778,70 +777,6 @@ Widget? _tags(Widget? when, String? role) {
     if (when != null) const SizedBox(width: 6),
     PhotoPill(role),
   ]);
-}
-
-/// Um bilhete comprado no Explorar (aba «Bilhetes»): a capa 76, o evento, o
-/// dia, quantos e o valor, e «Ver bilhete» (o QR da entrada).
-class _TicketCard extends StatelessWidget {
-  final BoughtTicket ticket;
-  final bool divider;
-  const _TicketCard({required this.ticket, this.divider = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = ticket;
-    final title = capFirst(t.title);
-    final n = t.quantity == 1 ? '1 bilhete' : '${t.quantity} bilhetes';
-    final when = [
-      if (t.date != null) _dayLine(t.date),
-      if (t.time != null && t.time!.length >= 5) t.time!.substring(0, 5),
-    ].join(' ');
-    return Container(
-      decoration: divider ? const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))) : null,
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: SnappyTap(
-        onTap: () => context.push('/evento/${t.eventId}'),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(
-            width: 76,
-            height: 76,
-            child: t.cover == null || t.cover!.isEmpty
-                ? Container(color: const Color(0xFF3A3733), alignment: Alignment.center, child: const Icon(Hi.ticket, color: Colors.white, size: 28))
-                : Image.network(t.cover!, fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(color: const Color(0xFF3A3733))),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              if (when.isNotEmpty || t.place != null)
-                Text([if (when.isNotEmpty) when, ?t.place].join(', '),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              Text(n, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              const SizedBox(height: 8),
-              SnappyTap(
-                onTap: () => context.push('/entrada'),
-                semanticLabel: 'Ver bilhete',
-                child: Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Hi.qrCode, size: 16, color: Colors.white),
-                    SizedBox(width: 6),
-                    Text('Ver bilhete', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
-                  ]),
-                ),
-              ),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
 }
 
 /// Por baixo do cartão: quem vai e, com coisas por fazer, a linha fina e

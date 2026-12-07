@@ -87,14 +87,13 @@ antigos ainda falam de pílulas e círculos pretos).
   cartões largos»; manda sobre o §6 «Meus eventos»): em cima o QR e o sino
   à esquerda, o carrinho e o **«+»** (criar evento) à direita; os convites
   por responder; as abas `LineTabs` **«A seguir» / «Organizo» / «Convidado»
-  / «Bilhetes» / «Passados»** com o contador. Cada evento é o cartão com
-  foto a toda a largura (`_MyEventCard` / `_InvitedEventCard`, foto 170),
-  com o dia e o papel («Organizas» / «Convidado») em etiquetas retas na
-  foto, quem confirmou e a tarefa; 24 entre cartões. «A seguir» junta os
-  dois papéis pela data; «Passados» do mais recente para trás.
-  **Bilhetes:** os bilhetes pagos no Explorar — capa 76, nome 16, dia e
-  local 13, «N bilhetes» 13 e «Ver bilhete» verde 36 com o QR (abre a
-  Entrada); linha fina entre eles. Vazios com a estrela a dormir; «A
+  / «Passados»** com o contador. Cada evento é o cartão com foto a toda a
+  largura (`_MyEventCard` / `_InvitedEventCard`, foto 170), com o dia e o
+  papel em etiquetas retas na foto («Organizas», «Convidado» ou
+  **«Bilhete»** quando o bilhete foi comprado), quem confirmou e a tarefa;
+  24 entre cartões. «A seguir» junta os papéis pela data; «Passados» do mais
+  recente para trás. **Os bilhetes não têm aba:** já pagos, são o QR da
+  Entrada; o recibo fica nas Reservas. Vazios com a estrela a dormir; «A
   seguir» vazio mostra «CRIAR UM EVENTO» e «Recebeste um convite?».
 - **Notificações** (popup, mockup 2026-11-30): «Notificações» 22 e
   «Marcar como lidas» 14 à direita; abas «Todas» / «Por ler»; «Avisos no
