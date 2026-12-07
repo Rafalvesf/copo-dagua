@@ -770,7 +770,7 @@ class _SuggestionsState extends ConsumerState<_Suggestions> {
                         height: 32,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: on ? Colors.white : AppTheme.ink,
+                          color: on ? Colors.white : AppTheme.action,
                           border: on ? Border.all(color: AppTheme.ink, width: 1.5) : null,
                           borderRadius: BorderRadius.circular(6),
                         ),

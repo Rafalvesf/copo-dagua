@@ -1305,7 +1305,7 @@ class _PublicEventScreenState extends ConsumerState<PublicEventScreen> {
             child: Container(
               height: 52,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(6)),
+              decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
               child: _busy
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : Text(cta, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),

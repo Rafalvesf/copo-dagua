@@ -30,7 +30,7 @@ class ProfileButton extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: dark ? AppTheme.ink : Colors.white,
+            color: dark ? AppTheme.action : Colors.white,
             borderRadius: BorderRadius.circular(6),
             border: dark ? null : Border.all(color: AppTheme.ink, width: 1.5),
           ),

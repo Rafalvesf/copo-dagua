@@ -33,9 +33,9 @@ class AppTheme {
   static const inset = Color(0xFFF2F2F2);
   static const ink = Color(0xFF171713);
 
-  /// Botões principais: pretos (pedido 2026-11-28 à noite; o verde da tarde
-  /// saiu).
-  static const action = Color(0xFF171713);
+  /// Botões principais: verde-oliva da marca (pedido 2026-12-07: «muda os
+  /// botões pretos para olive green»).
+  static const action = Color(0xFF4F6B4A);
 
   /// Linha fina (1 px) entre elementos da mesma secção — linhas de uma lista
   /// (pedido 2026-11-21).
