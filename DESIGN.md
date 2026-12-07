@@ -71,7 +71,7 @@ antigos ainda falam de pílulas e círculos pretos).
   «Convidados». **Por pagar:** cada pagamento (sinal, total ou resto) com a
   foto quadrada reta 76, nome e valor 16 (com a taxa), o que é, o evento e
   o prazo com o ponto (vermelho a 3 dias ou menos) e «Pagar» verde 36; o
-  prazo mais perto primeiro; **sem linhas** entre elas. Tocar em «Pagar»
+  prazo mais perto primeiro; **linha fina `#E3E3E3` entre parceiros** (pedido 2026-12-07, à tarde; também em A caminho / Confirmadas / Canceladas). Tocar em «Pagar»
   desce essa reserva para **«A PAGAR»** (`BigTitle`) com o resumo `#F2F2F2`
   cantos 6 (o valor, «Taxa de serviço», «Total» 20) e a nota, e as outras
   ficam em cima, mais afastadas; «Tirar» volta atrás. Barra fixa branca em
