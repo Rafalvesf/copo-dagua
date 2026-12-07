@@ -756,6 +756,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "A 246 foi corrida na versão antiga, que bloqueava o cancelamento logo depois de pagar. Esta tira o bloqueio, deixa o pagamento sem sinal cativo 48 h (para se devolver tudo) e junta-se à devolução parcial da 252. Corre depois da 252.",
     check: { kind: "marker", id: "253" },
   },
+  {
+    file: "254_pedido_sem_efeito_ver_perfil.sql",
+    date: "2026-12-07",
+    title: "«Pedido sem resposta» com «Ver perfil»",
+    what: "A notificação de pedido sem resposta em 48 h passa a levar a foto e o link para a página do parceiro (botão «Ver perfil»); as que já foram enviadas ficam com o link. Corre depois da 253.",
+    check: { kind: "marker", id: "254" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
