@@ -43,7 +43,9 @@ import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import '../../../shared/widgets/page_kit.dart' show KitTag;
-import '../../../shared/widgets/line_tabs.dart' show BigTitle;
+import '../../../shared/widgets/line_tabs.dart' show BigTitle, LineTab, LineTabs;
+import '../../../shared/widgets/section_frame.dart' show FrameEmpty;
+import '../../../core/events/tickets.dart' show BoughtTicket, myBoughtTicketsProvider;
 import '../../../core/events/interests.dart';
 import '../widgets/interest_row.dart';
 import '../../guest_home/screens/guest_mode_screen.dart' show showGuestModeSheet;
@@ -77,6 +79,9 @@ class EventosScreen extends ConsumerStatefulWidget {
 /// públicos em cartaz (ao estilo da Shotgun) e "Os meus" com os eventos
 /// que organizo e aqueles a que já tenho acesso.
 class _EventosScreenState extends ConsumerState<EventosScreen> {
+  /// Abas de «Meus eventos» (pedido 2026-12-07, proposta B): A seguir ·
+  /// Organizo · Convidado · Bilhetes · Passados.
+  int _mineTab = 0;
   // Descobrir: procurar por nome ou zona e filtrar por data (2026-11).
   final _search = TextEditingController();
   _When _when = _When.any;
@@ -260,38 +265,79 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final orgInvites = ref.watch(myOrganizerInvitesProvider).value ?? const <OrganizerInvite>[];
 
 
+    bool past(DateTime? d) => d != null && DateTime(d.year, d.month, d.day).isBefore(day0);
+    int asc(DateTime? a, DateTime? b) => a == null ? (b == null ? 0 : 1) : (b == null ? -1 : a.compareTo(b));
+    final ownNext = [for (final e in own) if (!past(e.eventDate)) e];
+    final guestNext = [for (final e in guest) if (!past(e.eventDate)) e];
+    // «A seguir»: os meus e os de convidado juntos, o mais perto primeiro.
+    final next = <(DateTime?, Widget)>[
+      for (final e in ownNext) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
+      for (final e in guestNext) (e.eventDate, _InvitedEventCard(event: e, role: 'Convidado')),
+    ]..sort((a, b) => asc(a.$1, b.$1));
+    final pastCards = <(DateTime?, Widget)>[
+      for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
+      for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventCard(event: e, role: 'Convidado')),
+    ]..sort((a, b) => asc(b.$1, a.$1));
+    final tickets = [
+      for (final t in ref.watch(myBoughtTicketsProvider).value ?? const <BoughtTicket>[])
+        if (t.status == 'paid') t,
+    ];
+    List<Widget> stack(List<Widget> cards) => [
+          for (final (i, c) in cards.indexed) ...[
+            if (i > 0) const SizedBox(height: 24),
+            _Pad(c),
+          ],
+        ];
+    Widget empty(String title, String text) => _Pad(Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: FrameEmpty(title: title, text: text),
+        ));
+
     final mineContent = <Widget>[
       if (pending.isNotEmpty) _Pad(_InviteNotice(event: pending.first, more: pending.length - 1)),
       for (final inv in orgInvites) _Pad(_OrganizerInviteNotice(invite: inv)),
-      // Os eventos primeiro, depois «CRIAR UM EVENTO» e o convite (mockup
-      // «Meus eventos», 2026-11-30).
-      if (hasMine) ...[
-        // Organizas e Convidado em linhas separadas (pedido 2026-11-22),
-        // cada uma no seu carrossel; vê-se a ponta do cartão seguinte.
-        if (own.isNotEmpty) ...[
-          _RowLabel('Organizas', own.length),
-          SnapCarousel(
-            peek: true,
-            itemCount: own.length,
-            itemBuilder: (context, i) => _MyEventCard(event: own[i], active: own[i].id == activeId),
-          ),
+      // Abas (pedido 2026-12-07, proposta B «Abas e cartões largos»): cada
+      // evento num cartão a toda a largura, com o dia e o papel na foto.
+      LineTabs(
+        tabs: [
+          LineTab('A seguir', count: next.length),
+          LineTab('Organizo', count: ownNext.length),
+          LineTab('Convidado', count: guestNext.length),
+          LineTab('Bilhetes', count: tickets.length),
+          const LineTab('Passados'),
         ],
-        if (guest.isNotEmpty) ...[
-          if (own.isNotEmpty) const SizedBox(height: 8),
-          _RowLabel('Convidado', guest.length),
-          SnapCarousel(
-            peek: true,
-            itemCount: guest.length,
-            itemBuilder: (context, i) => _InvitedEventCard(event: guest[i]),
-          ),
-        ],
-        const SizedBox(height: 8),
-        const _SectionRule(),
-      ],
-      _RowLabel('Criar um evento'),
-      const _Pad(_CelebrateCard()),
-      const SizedBox(height: 12),
-      const _Pad(_InviteTile()),
+        selected: _mineTab,
+        onSelect: (i) => setState(() => _mineTab = i),
+      ),
+      const SizedBox(height: 16),
+      ...switch (_mineTab) {
+        0 => next.isEmpty
+            ? [
+                _RowLabel('Criar um evento'),
+                const _Pad(_CelebrateCard()),
+                const SizedBox(height: 12),
+                const _Pad(_InviteTile()),
+              ]
+            : stack([for (final c in next) c.$2]),
+        1 => ownNext.isEmpty
+            ? [
+                empty('Ainda não organizas nenhum evento', 'Toca no «+» em cima para criar o teu.'),
+              ]
+            : stack([for (final e in ownNext) _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')]),
+        2 => guestNext.isEmpty
+            ? [
+                empty('Ainda não és convidado', 'Os eventos para onde te convidam aparecem aqui.'),
+                const SizedBox(height: 16),
+                const _Pad(_InviteTile()),
+              ]
+            : stack([for (final e in guestNext) _InvitedEventCard(event: e, role: 'Convidado')]),
+        3 => tickets.isEmpty
+            ? [empty('Ainda sem bilhetes', 'Os bilhetes que comprares no Explorar aparecem aqui.')]
+            : [for (final (i, t) in tickets.indexed) _Pad(_TicketCard(ticket: t, divider: i > 0))],
+        _ => pastCards.isEmpty
+            ? [empty('Ainda sem eventos passados', 'Os eventos que já aconteceram ficam aqui, com as fotos.')]
+            : stack([for (final c in pastCards) c.$2]),
+      },
       const SizedBox(height: 16),
     ];
 
@@ -425,8 +471,11 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                         const SizedBox(width: 10),
                         const TourAnchor(id: 'bell', child: PartnerNotificationBell()),
                         const Spacer(),
-                        if (organizer)
+                        if (organizer) ...[
                           V2RoundButton(icon: Hi.shoppingCart, tooltip: 'Reservas', onTap: () => context.push('/bookings')),
+                          const SizedBox(width: 10),
+                          V2RoundButton(icon: Hi.plus, tooltip: 'Criar um evento', onTap: () => context.push('/novo-evento')),
+                        ],
                       ]),
                     )
                   else
@@ -720,6 +769,81 @@ Widget? _whenTag(DateTime? d, {bool countdown = true}) {
   });
 }
 
+/// O dia e o papel («Organizas» / «Convidado») lado a lado na foto
+/// (proposta B de «Meus eventos», 2026-12-07).
+Widget? _tags(Widget? when, String? role) {
+  if (role == null) return when;
+  return Row(mainAxisSize: MainAxisSize.min, children: [
+    ?when,
+    if (when != null) const SizedBox(width: 6),
+    PhotoPill(role),
+  ]);
+}
+
+/// Um bilhete comprado no Explorar (aba «Bilhetes»): a capa 76, o evento, o
+/// dia, quantos e o valor, e «Ver bilhete» (o QR da entrada).
+class _TicketCard extends StatelessWidget {
+  final BoughtTicket ticket;
+  final bool divider;
+  const _TicketCard({required this.ticket, this.divider = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ticket;
+    final title = capFirst(t.title);
+    final n = t.quantity == 1 ? '1 bilhete' : '${t.quantity} bilhetes';
+    final when = [
+      if (t.date != null) _dayLine(t.date),
+      if (t.time != null && t.time!.length >= 5) t.time!.substring(0, 5),
+    ].join(' ');
+    return Container(
+      decoration: divider ? const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))) : null,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: SnappyTap(
+        onTap: () => context.push('/evento/${t.eventId}'),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: 76,
+            height: 76,
+            child: t.cover == null || t.cover!.isEmpty
+                ? Container(color: const Color(0xFF3A3733), alignment: Alignment.center, child: const Icon(Hi.ticket, color: Colors.white, size: 28))
+                : Image.network(t.cover!, fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(color: const Color(0xFF3A3733))),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              if (when.isNotEmpty || t.place != null)
+                Text([if (when.isNotEmpty) when, ?t.place].join(', '),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              Text(n, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              const SizedBox(height: 8),
+              SnappyTap(
+                onTap: () => context.push('/entrada'),
+                semanticLabel: 'Ver bilhete',
+                child: Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Hi.qrCode, size: 16, color: Colors.white),
+                    SizedBox(width: 6),
+                    Text('Ver bilhete', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Por baixo do cartão: quem vai e, com coisas por fazer, a linha fina e
 /// a tarefa com o botão (mockup «Meus eventos», 2026-11-30).
 Widget _cardBelow(Widget attendees, Widget? task) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -974,7 +1098,8 @@ class _Attendees extends ConsumerWidget {
 class _MyEventCard extends ConsumerWidget {
   final Event event;
   final bool active;
-  const _MyEventCard({required this.event, required this.active});
+  final String? role;
+  const _MyEventCard({required this.event, required this.active, this.role});
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     await ref.read(eventControllerProvider.notifier).select(event.id);
@@ -1032,7 +1157,7 @@ class _MyEventCard extends ConsumerWidget {
           name: capFirst(event.displayNames),
           isOwner: event.ownerId == ref.read(authControllerProvider).profile?.id),
       photo: _coverImage(event.id, event.eventType, event.coverPhotoUrl),
-      leftTag: _whenTag(event.eventDate),
+      leftTag: _tags(_whenTag(event.eventDate), role),
       title: capFirst(event.displayNames),
       meta: [
         [if (event.eventDate != null) _dayLine(event.eventDate), ?place].join(', '),
@@ -1057,7 +1182,8 @@ class _MyEventCard extends ConsumerWidget {
 /// passos (presença, presente) e o próximo em alerta.
 class _InvitedEventCard extends ConsumerWidget {
   final GuestEvent event;
-  const _InvitedEventCard({required this.event});
+  final String? role;
+  const _InvitedEventCard({required this.event, this.role});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1099,7 +1225,7 @@ class _InvitedEventCard extends ConsumerWidget {
         context.push(open);
       },
       photo: _coverImage(event.eventId, event.eventType, event.coverPhotoUrl),
-      leftTag: _whenTag(event.eventDate, countdown: false),
+      leftTag: _tags(_whenTag(event.eventDate, countdown: false), role),
       title: capFirst(event.displayNames),
       meta: [
         [if (event.eventDate != null) _dayLine(event.eventDate), ?place].join(', '),
