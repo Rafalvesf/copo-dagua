@@ -581,25 +581,31 @@ class ProfileStatsLine extends StatelessWidget {
           TextSpan(text: '$v', style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.ink)),
           TextSpan(text: ' $label'),
         ]);
+    // Sempre as duas fotos antes dos números, como no mockup «Perfil»
+    // (pedido 2026-12-07): sem ninguém para mostrar, círculos cinzentos.
     final faces = mutual.take(2).toList();
     return Row(children: [
-      if (faces.isNotEmpty) ...[
-        SizedBox(
-          width: 24.0 + (faces.length - 1) * 16,
-          height: 24,
-          child: Stack(children: [
-            for (final (i, m) in faces.indexed)
-              Positioned(
-                left: i * 16.0,
-                child: Container(
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
-                  child: V2Avatar(m.name, size: 24, imageUrl: m.avatarUrl, flat: true),
-                ),
+      SizedBox(
+        width: 40,
+        height: 24,
+        child: Stack(children: [
+          for (var i = 0; i < 2; i++)
+            Positioned(
+              left: i * 16.0,
+              child: Container(
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                child: i < faces.length
+                    ? V2Avatar(faces[i].name, size: 20, imageUrl: faces[i].avatarUrl, flat: true)
+                    : Container(
+                        width: 20,
+                        height: 20,
+                        decoration: const BoxDecoration(color: Color(0xFFE0E0E0), shape: BoxShape.circle),
+                      ),
               ),
-          ]),
-        ),
-        const SizedBox(width: 8),
-      ],
+            ),
+        ]),
+      ),
+      const SizedBox(width: 8),
       Expanded(
         child: Text.rich(
           TextSpan(children: [
