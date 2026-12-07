@@ -65,6 +65,24 @@ antigos ainda falam de pílulas e círculos pretos).
   meu e o dos outros), «INTERESSADO EM» com os cartões quadrados
   (`ProfileInterestsSection`); só se vê com perfil público ou quando nos
   seguimos um ao outro.
+- **Reservas como um carrinho** (`/bookings`, pedido 2026-12-07, mockup
+  «Por pagar»): voltar, «Reservas» 28, a barra de eventos e as abas
+  `LineTabs` «Por pagar» / «A caminho» / «Confirmadas» / «Canceladas» /
+  «Convidados». **Por pagar:** cada pagamento (sinal, total ou resto) com a
+  foto quadrada reta 76, nome e valor 16 (com a taxa), o que é, o evento e
+  o prazo com o ponto (vermelho a 3 dias ou menos) e «Pagar» verde 36; o
+  prazo mais perto primeiro; **sem linhas** entre elas. Tocar em «Pagar»
+  desce essa reserva para **«A PAGAR»** (`BigTitle`) com o resumo `#F2F2F2`
+  cantos 6 (o valor, «Taxa de serviço», «Total» 20) e a nota, e as outras
+  ficam em cima, mais afastadas; «Tirar» volta atrás. Barra fixa branca em
+  baixo: «POR PAGAR» + «Pagar a mais urgente» ou «TOTAL» + «Pagar X €»
+  (verde 52) e «Pagamento seguro: cartão, Apple Pay ou Google Pay» com o
+  cadeado. Cada reserva paga-se à parte (sem «Pagar tudo»). **A caminho /
+  Confirmadas / Canceladas:** como uma encomenda — foto 56, os passos
+  Pedido, Aceite, Pago, Confirmado (traço 4, verde feito), a nota e o botão
+  («Ver proposta» verde, «Ver reserva» / «Nova proposta» com contorno). Os
+  **bilhetes comprados** no Explorar vão em «BILHETES» nas Confirmadas (os
+  devolvidos nas Canceladas), com «Ver evento».
 - **Notificações** (popup, mockup 2026-11-30): «Notificações» 22 e
   «Marcar como lidas» 14 à direita; abas «Todas» / «Por ler»; «Avisos no
   telemóvel» numa caixa `#F2F2F2` cantos 6 com o sino e «Ativar»; grupos
