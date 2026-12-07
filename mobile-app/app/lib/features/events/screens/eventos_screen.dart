@@ -471,7 +471,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                         const TourAnchor(id: 'bell', child: PartnerNotificationBell()),
                         const Spacer(),
                         if (organizer) ...[
-                          V2RoundButton(icon: Hi.shoppingCart, tooltip: 'Reservas', onTap: () => context.push('/bookings')),
+                          V2RoundButton(icon: Hi.shoppingBag, tooltip: 'Reservas', onTap: () => context.push('/bookings')),
                           const SizedBox(width: 10),
                           V2RoundButton(icon: Hi.plus, tooltip: 'Criar um evento', onTap: () => context.push('/novo-evento')),
                         ],
