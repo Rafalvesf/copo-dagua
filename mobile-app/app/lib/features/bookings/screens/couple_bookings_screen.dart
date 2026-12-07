@@ -941,7 +941,7 @@ class _EventPicker extends StatelessWidget {
             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
             child: Row(children: [
               Expanded(child: Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink))),
-              if (id == selected) const Icon(Hi.checkCircle, size: 22, color: AppTheme.accentOliveDark),
+              if (id == selected) const Icon(Hi.checkCircle, size: 22, color: AppTheme.action),
             ]),
           ),
         );
