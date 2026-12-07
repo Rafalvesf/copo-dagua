@@ -236,9 +236,10 @@ class FollowSuggestion {
 
 /// «Sugestões para ti» no meu Perfil; vazio antes da migração 248.
 final followSuggestionsProvider = FutureProvider.autoDispose<List<FollowSuggestion>>((ref) async {
+  var out = const <FollowSuggestion>[];
   try {
     final rows = await supabase.rpc('follow_suggestions') as List;
-    return [
+    out = [
       for (final r in rows.cast<Map<String, dynamic>>())
         FollowSuggestion(
           partner: r['kind'] == 'partner',
@@ -248,6 +249,43 @@ final followSuggestionsProvider = FutureProvider.autoDispose<List<FollowSuggesti
           reason: (r['reason'] as String?) ?? '',
         ),
     ];
+  } catch (_) {}
+  if (out.isNotEmpty) return out;
+  // Sem sugestões (ou antes da migração 248): os parceiros publicados, para
+  // «Sugestões para ti» aparecer sempre como no mockup (pedido 2026-12-07).
+  try {
+    final rows = await supabase
+        .from('partner_profiles')
+        .select('id, business_name, cover_photo_url, city')
+        .eq('status', 'published')
+        .limit(10) as List;
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        if ((r['business_name'] as String?)?.trim().isNotEmpty ?? false)
+          FollowSuggestion(
+            partner: true,
+            id: r['id'] as String,
+            name: (r['business_name'] as String).trim(),
+            avatarUrl: r['cover_photo_url'] as String?,
+            reason: (r['city'] as String?)?.trim().isNotEmpty ?? false ? (r['city'] as String).trim() : 'Parceiro',
+          ),
+    ];
+  } catch (_) {
+    return const [];
+  }
+});
+
+/// As fotos de quem me segue (até 2), para a linha dos números do meu
+/// Perfil (mockup «Perfil (o meu)», 2026-11-30).
+final myFollowerFacesProvider = FutureProvider.autoDispose<List<MiniPerson>>((ref) async {
+  final me = supabase.auth.currentUser?.id;
+  if (me == null) return const [];
+  try {
+    final f = await supabase.from('follows').select('follower_id').eq('profile_id', me).limit(2) as List;
+    final ids = [for (final r in f.cast<Map<String, dynamic>>()) r['follower_id'] as String];
+    if (ids.isEmpty) return const [];
+    final rows = await supabase.from('profiles').select('id, full_name, avatar_url').inFilter('id', ids) as List;
+    return MiniPerson.list(rows);
   } catch (_) {
     return const [];
   }

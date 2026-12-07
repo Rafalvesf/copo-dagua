@@ -2,6 +2,8 @@ import '../../profile/screens/account_settings_screen.dart' show SettingsPushOut
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import '../../payments/payment_due_prompt.dart';
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/section_frame.dart' show FrameButton36;
+import '../../../shared/widgets/island_sheet.dart' show showIslandSheet;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:share_plus/share_plus.dart';
 import '../../../core/social/social.dart';
@@ -663,7 +665,11 @@ class _MyProfileCardState extends ConsumerState<_MyProfileCard> {
         ),
       ]),
       const SizedBox(height: 16),
-      ProfileStatsLine(followers: pub?.followers ?? 0, following: pub?.following ?? 0, events: pub?.events ?? 0),
+      ProfileStatsLine(
+          mutual: ref.watch(myFollowerFacesProvider).value ?? const [],
+          followers: pub?.followers ?? 0,
+          following: pub?.following ?? 0,
+          events: pub?.events ?? 0),
       const SizedBox(height: 16),
       Row(children: [
         Expanded(
@@ -733,10 +739,77 @@ class _SuggestionsState extends ConsumerState<_Suggestions> {
     }
   }
 
+  /// «Ver todas»: as sugestões numa lista (foto 44, nome 16, porquê 13 e
+  /// «Seguir» 36).
+  void _all() => showIslandSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => StatefulBuilder(
+          builder: (context, setSheet) => SafeArea(
+            top: false,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+              child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
+                const Text('Sugestões para ti', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                const SizedBox(height: 12),
+                for (final s in widget.items)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(children: [
+                      Expanded(
+                        child: SnappyTap(
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            this.context.push(s.partner ? '/parceiro/${s.id}' : '/u/${s.id}');
+                          },
+                          child: Row(children: [
+                            V2Avatar(s.name, size: 44, imageUrl: s.avatarUrl, flat: true),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(s.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                                Text(s.reason,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                              ]),
+                            ),
+                          ]),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FrameButton36(_followed.contains(s.id) ? 'A seguir' : 'Seguir',
+                          outlined: _followed.contains(s.id), onTap: () async {
+                        await _follow(s);
+                        setSheet(() {});
+                      }),
+                    ]),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SizedBox(height: 20),
-        const Text('Sugestões para ti', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        Row(children: [
+          const Expanded(
+            child: Text('Sugestões para ti', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          ),
+          SnappyTap(
+            onTap: _all,
+            semanticLabel: 'Ver todas as sugestões',
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 4),
+              child: Text('Ver todas', style: TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
+            ),
+          ),
+        ]),
         const SizedBox(height: 10),
         SizedBox(
           height: 186,
