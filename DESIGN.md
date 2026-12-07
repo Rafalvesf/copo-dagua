@@ -963,9 +963,13 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   contorno + preto («Manter reserva» é o preto). Nas **primeiras 48 h**
   depois de pagar, o sinal está cativo e **volta todo** (aviso amarelo).
   Depois, o **organizador** pode cancelar mas **perde o sinal** (aviso
-  vermelho «Perdes o sinal de X €», botão «Cancelar e perder o sinal»); o
-  **parceiro já não pode cancelar** («Já não podes cancelar», «O sinal já
-  é teu», «Falar com a equipa» + «OK»).
+  vermelho «Perdes o sinal de X €», botão «Cancelar e perder o sinal»). O
+  **parceiro não cancela depois de aceitar** (pedido 2026-12-07, migração
+  250): o popup diz «Já não podes cancelar» («Depois de aceitares, a reserva
+  só pode ser cancelada pelo organizador.»), com «Propor outro dia» /
+  «Pedir alteração» e «Falar com a equipa» + «OK». O cliente pode reservar
+  sem pagar logo (com o prazo de pagamento) e tem 48 h depois de pagar para
+  cancelar com tudo devolvido.
 - **Pagar mais tarde:** enquanto houver tempo, o ecrã de pagar tem
   «Pagar mais tarde» ao lado de «Pagar». Abre «Pagar mais tarde?» com o
   aviso do que acontece sem pagamento (amarelo; vermelho nos últimos 3
