@@ -44,6 +44,8 @@ import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import '../../../shared/widgets/page_kit.dart' show KitTag;
 import '../../../shared/widgets/line_tabs.dart' show BigTitle;
+import '../../../core/events/interests.dart';
+import '../widgets/interest_row.dart';
 import '../../guest_home/screens/guest_mode_screen.dart' show showGuestModeSheet;
 import 'package:copo_dagua_app/shared/widgets/sized_network_image.dart';
 import 'package:copo_dagua_app/shared/widgets/island_sheet.dart';
@@ -357,7 +359,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
             child: BigTitle('Para ti', size: 30),
           ),
           SizedBox(
-            height: 262,
+            height: 292,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
@@ -1259,6 +1261,11 @@ class _PublicEventScreenState extends ConsumerState<PublicEventScreen> {
                   _row(Hi.homeModern, Text(e.place!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink))),
                 if (e.location?.isNotEmpty == true && e.location != e.place)
                   _row(Hi.mapPin, Text(e.location!, style: const TextStyle(fontSize: 15, color: AppTheme.ink))),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
+                  child: InterestRow(target: (id: e.eventId, external: false)),
+                ),
                 _row(
                   Hi.userGroup,
                   _Attendees(eventId: e.eventId, total: e.goingCount, suffix: e.isFull ? 'esgotado' : null, onWhite: true),
@@ -1546,7 +1553,11 @@ class _ExploreItem {
   final Widget Function() photo;
   final String route;
 
+  /// O id para o «Interessado» (evento ou evento real).
+  final String interestId;
+
   const _ExploreItem({
+    required this.interestId,
     required this.day,
     required this.dayTag,
     required this.title,
@@ -1577,6 +1588,7 @@ class _ExploreItem {
           ? _PosterPlaceholder(type: e.eventType, seed: e.eventId.hashCode)
           : SizedNetworkImage(e.coverPhotoUrl!, fit: BoxFit.cover),
       route: '/evento/${e.eventId}',
+      interestId: e.eventId,
     );
   }
 
@@ -1594,6 +1606,24 @@ class _ExploreItem {
       price: e.isFree ? 'Grátis' : externalEventPrice(e).$2,
       photo: () => ExternalEventPhoto.card(e),
       route: '/evento-real/${e.id}',
+      interestId: e.id,
+    );
+  }
+
+  factory _ExploreItem.interest(ProfileInterest i) {
+    final d = i.date;
+    return _ExploreItem(
+      day: d == null ? DateTime(2100) : DateTime(d.year, d.month, d.day),
+      dayTag: d == null ? 'Em breve' : _tag(d, i.time),
+      title: capFirst(i.title ?? 'Evento'),
+      meta: i.place ?? '',
+      free: i.free,
+      price: i.free ? 'Grátis' : 'Pago',
+      photo: () => i.cover == null
+          ? Container(color: const Color(0xFF3A3733), alignment: Alignment.center, child: const Icon(Hi.calendar, size: 28, color: Colors.white))
+          : SizedNetworkImage(i.cover!, fit: BoxFit.cover),
+      route: i.external ? '/evento-real/${i.id}' : '/evento/${i.id}',
+      interestId: i.id,
     );
   }
 }
@@ -1631,6 +1661,7 @@ class _SquareEventCard extends StatelessWidget {
                 Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               const SizedBox(height: 8),
               KitTag(item.price),
+              InterestedTag(eventId: item.interestId),
             ]),
           ),
         ),
@@ -1670,6 +1701,7 @@ class _WideEventCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 3),
                 child: Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               ),
+            InterestedTag(eventId: item.interestId),
           ]),
         ),
       );
@@ -1736,3 +1768,49 @@ Future<void> joinOrOpenPublicEvent(BuildContext context, WidgetRef ref, PublicEv
   }
 }
 
+
+
+/// Cartão quadrado de um evento de «Interessado em» no perfil (249).
+class InterestSquareCard extends StatelessWidget {
+  final ProfileInterest interest;
+  const InterestSquareCard({super.key, required this.interest});
+
+  @override
+  Widget build(BuildContext context) => _SquareEventCard(item: _ExploreItem.interest(interest));
+}
+
+/// «INTERESSADO EM» no perfil (o meu e o de outra pessoa; migração 249):
+/// a linha de secção, o título em maiúsculas e os cartões quadrados a
+/// deslizar. Sem nada (ou sem poder ver), não aparece.
+class ProfileInterestsSection extends ConsumerWidget {
+  final String profileId;
+  final bool edgeToEdge;
+  const ProfileInterestsSection({super.key, required this.profileId, this.edgeToEdge = true});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(profileInterestsProvider(profileId)).value ?? const <ProfileInterest>[];
+    if (list.isEmpty) return const SizedBox.shrink();
+    final m = edgeToEdge ? AppTheme.screenMargin : 0.0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Container(height: 2, margin: EdgeInsets.fromLTRB(m, 20, m, 16), color: AppTheme.sectionLine),
+      Padding(
+        padding: EdgeInsets.fromLTRB(m, 0, m, 12),
+        child: const Text('INTERESSADO EM',
+            style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+      ),
+      SizedBox(
+        height: 262,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          clipBehavior: Clip.none,
+          padding: EdgeInsets.symmetric(horizontal: m),
+          itemCount: list.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (context, i) => InterestSquareCard(interest: list[i]),
+        ),
+      ),
+    ]);
+  }
+}

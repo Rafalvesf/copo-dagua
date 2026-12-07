@@ -8,6 +8,7 @@ import '../../../core/social/social.dart';
 import '../../../shared/public_link.dart';
 import '../../profile/profile_event_photos.dart' show ProfileEventPhotos;
 import '../../profile/profile_widgets.dart';
+import '../../events/screens/eventos_screen.dart' show ProfileInterestsSection;
 import '../../../shared/widgets/v2_kit.dart';
 import 'package:copo_dagua_app/features/guest_home/widgets/guest_events_pill.dart';
 import '../../../shared/widgets/feedback.dart';
@@ -158,6 +159,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         // linha (pedido 2026-11-30; os eventos estão em «Meus
                         // eventos»).
                         ProfileEventPhotos(profileId: profile.id, own: true),
+                        // Os eventos em que marquei «Interessado» (249).
+                        ProfileInterestsSection(profileId: profile.id),
                         _MyFollowing(profileId: profile.id),
                       ],
                     ),

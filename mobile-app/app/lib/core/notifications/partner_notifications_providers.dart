@@ -27,7 +27,11 @@ class PartnerNotification {
   final bool read;
   final DateTime createdAt;
 
+  /// Foto de quem fez (p. ex. o amigo que entrou no evento, migração 248).
+  final String? imageUrl;
+
   const PartnerNotification({
+    this.imageUrl,
     required this.id,
     this.type = '',
     required this.title,
@@ -83,6 +87,7 @@ final partnerNotificationsProvider = FutureProvider<List<PartnerNotification>>((
           link: r['link'] as String?,
           read: r['read'] as bool? ?? false,
           createdAt: DateTime.parse(r['created_at'] as String),
+          imageUrl: r['image_url'] as String?,
         ),
       )
       .toList();
