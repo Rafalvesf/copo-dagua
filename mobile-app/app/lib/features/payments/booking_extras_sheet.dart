@@ -209,7 +209,7 @@ class _ExtrasSheetState extends State<_ExtrasSheet> {
                 alignment: Alignment.center,
                 decoration: const ShapeDecoration(
                   color: Colors.white,
-                  shape: StadiumBorder(side: BorderSide(color: AppTheme.ink, width: 1.5)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
                 ),
                 child: const Text('Sem extras', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
               ),
@@ -223,7 +223,7 @@ class _ExtrasSheetState extends State<_ExtrasSheet> {
               child: Container(
                 height: 52,
                 alignment: Alignment.center,
-                decoration: const ShapeDecoration(color: AppTheme.action, shape: StadiumBorder()),
+                decoration: const ShapeDecoration(color: AppTheme.action, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
                 child: Text('Continuar ${euros(now, cents: true)}',
                     maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
               ),

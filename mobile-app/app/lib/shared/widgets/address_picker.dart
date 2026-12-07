@@ -484,7 +484,7 @@ class _AddressPickerState extends State<_AddressPicker> {
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.action,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               textStyle: const TextStyle(
                   fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
             ),

@@ -221,7 +221,7 @@ class _PermissionsStepState extends State<PermissionsStep> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         backgroundColor: accent,
-                        shape: const StadiumBorder(),
+                        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                       ),
                       child: Text(_all ? 'A pedir…' : (_allAnswered ? 'Continuar' : 'Permitir tudo e continuar')),
                     )),
@@ -307,7 +307,7 @@ class _PermRow extends StatelessWidget {
             foregroundColor: Colors.white,
             disabledBackgroundColor: state == _State.granted ? AppTheme.accentTint : AppTheme.surface,
             disabledForegroundColor: state == _State.granted ? AppTheme.accentOliveDark : AppTheme.inkMuted,
-            shape: const StadiumBorder(),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
             minimumSize: const Size(92, 38),
             padding: const EdgeInsets.symmetric(horizontal: 14),
           ),
@@ -467,7 +467,7 @@ class _SinglePermissionSheetState extends State<_SinglePermissionSheet> {
           if (!_blocked)
             PressScale(child: FilledButton(
               onPressed: _busy ? null : _allow,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: accent, shape: const StadiumBorder()),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: accent, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
               child: Text(_busy ? 'A pedir…' : 'Permitir'),
             )),
           const SizedBox(height: 6),

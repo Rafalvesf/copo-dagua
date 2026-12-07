@@ -36,7 +36,7 @@ String _fmt(String kind, String? v) {
   if (v == null) return '';
   if (kind == 'date') {
     final d = DateTime.tryParse(v);
-    if (d != null) return '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+    if (d != null) return '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
   }
   if (kind == 'people') return '$v pessoas';
   return v;

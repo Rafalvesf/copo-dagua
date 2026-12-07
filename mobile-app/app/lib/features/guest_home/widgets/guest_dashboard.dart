@@ -106,15 +106,15 @@ class DashCover extends StatelessWidget {
             right: AppTheme.screenMargin,
             top: inset + 12,
             child: Row(children: [
-              V2RoundButton(icon: Hi.chevronLeft, tooltip: 'Sair', onTap: onExit),
+              V2RoundButton(icon: Hi.chevronLeft, tooltip: 'Sair', onTap: onExit, onPhoto: true),
               const Spacer(),
               if (onGroup != null)
                 WithCount(
                   count: groupUnread,
-                  child: V2RoundButton(icon: Hi.chatBubbleOvalLeft, tooltip: 'Grupo do evento', onTap: onGroup),
+                  child: V2RoundButton(icon: Hi.chatBubbleOvalLeft, tooltip: 'Grupo do evento', onTap: onGroup, onPhoto: true),
                 ),
               if (onGroup != null && onMap != null) const SizedBox(width: 8),
-              if (onMap != null) V2RoundButton(icon: Hi.mapPin, tooltip: 'Como chegar', onTap: onMap),
+              if (onMap != null) V2RoundButton(icon: Hi.mapPin, tooltip: 'Como chegar', onTap: onMap, onPhoto: true),
             ]),
           ),
           Positioned(

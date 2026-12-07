@@ -48,7 +48,7 @@ const _weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const _monthsPt = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 /// «Sex, 18 dez».
-String _day(DateTime d) => '${_weekdays[d.weekday - 1]}, ${d.day} ${_monthsPt[d.month - 1]}';
+String _day(DateTime d) => '${_weekdays[d.weekday - 1]} ${d.day} ${_monthsPt[d.month - 1]}';
 
 /// Linha de detalhe dentro de um cartão: rótulo 14 cinzento à esquerda,
 /// valor 14 negrito (ou etiqueta) à direita, linha 0,5 por cima.
@@ -195,7 +195,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     backgroundColor: Colors.white,
                     foregroundColor: AppTheme.ink,
                     side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                    shape: const StadiumBorder(),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
                   child: const Text('Ver perfil', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
@@ -293,7 +293,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     backgroundColor: Colors.white,
                     foregroundColor: AppTheme.ink,
                     side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                    shape: const StadiumBorder(),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   ),
                   child: const Text('Cobrar', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 )),
@@ -355,7 +355,7 @@ class _Button52 extends StatelessWidget {
                 backgroundColor: Colors.white,
                 foregroundColor: AppTheme.ink,
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               ),
               child: child,
             ))
@@ -366,7 +366,7 @@ class _Button52 extends StatelessWidget {
                 foregroundColor: Colors.white,
                 disabledBackgroundColor: AppTheme.ink.withValues(alpha: 0.35),
                 disabledForegroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               ),
               child: child,
             )),

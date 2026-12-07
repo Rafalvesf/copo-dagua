@@ -187,7 +187,7 @@ class _EnvelopeSheetState extends ConsumerState<_EnvelopeSheet> {
           const SizedBox(height: 8),
           PressScale(child: FilledButton(
             onPressed: valid ? () => setState(() => _step2 = true) : null,
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.action, minimumSize: const Size.fromHeight(50), shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.action, minimumSize: const Size.fromHeight(50), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
             child: Text(valid ? 'Continuar, ${envelopeEuros(v)}' : 'Continuar'),
           )),
         ] else ...[
@@ -206,7 +206,7 @@ class _EnvelopeSheetState extends ConsumerState<_EnvelopeSheet> {
           const SizedBox(height: 12),
           PressScale(child: FilledButton(
             onPressed: _sending ? null : _confirm,
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.action, minimumSize: const Size.fromHeight(50), shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.action, minimumSize: const Size.fromHeight(50), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
             child: _sending
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : const Text('Já fiz a transferência'),

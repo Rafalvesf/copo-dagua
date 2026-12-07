@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'v2_kit.dart' show kPhotoIconShadows;
+
 import '../../core/theme/app_theme.dart';
 import 'snappy_tap.dart';
 import 'count_badge.dart';
@@ -218,12 +220,9 @@ class ReducedTopAction extends StatelessWidget {
           child: Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(
-              color: AppTheme.ink,
-              shape: BoxShape.circle,
-              // Sem aro nos botões de navegação (pedido 2026-11-25).
-            ),
-            child: Icon(icon, size: 20, color: Colors.white),
+            alignment: Alignment.center,
+            // Sem círculo (2026-11-30): branco com sombra, sobre a foto ou o véu.
+            child: Icon(icon, size: 24, color: Colors.white, shadows: kPhotoIconShadows),
           ),
         ),
       );

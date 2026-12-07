@@ -913,7 +913,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
           child: Container(
             height: 52,
             padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
-            decoration: const ShapeDecoration(color: kPickGrey, shape: StadiumBorder()),
+            decoration: const ShapeDecoration(color: kPickGrey, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
             child: Row(children: [
               Icon(icon, size: 18, color: AppTheme.ink),
               const SizedBox(width: 10),
@@ -976,7 +976,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.centerLeft,
-        decoration: ShapeDecoration(color: Colors.white, shape: StadiumBorder(side: BorderSide(color: AppTheme.ink, width: 1.5))),
+        decoration: ShapeDecoration(color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5))),
         child: TextField(
           controller: _name,
           maxLength: 40,
@@ -1788,7 +1788,7 @@ class _PaidForSheetState extends State<PaidForSheet> {
           child: Container(
             height: 52,
             alignment: Alignment.center,
-            decoration: const ShapeDecoration(color: AppTheme.action, shape: StadiumBorder()),
+            decoration: const ShapeDecoration(color: AppTheme.action, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
             child: Text(_on.isEmpty ? 'Guardar' : 'Guardar (${_on.length} ${_on.length == 1 ? 'pessoa' : 'pessoas'})',
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
           ),

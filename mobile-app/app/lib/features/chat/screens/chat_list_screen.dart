@@ -26,6 +26,7 @@ import '../../../shared/widgets/floating_bottom_nav.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/search_pill.dart';
+import '../../../shared/widgets/line_tabs.dart';
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/widgets/mascot.dart';
 import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
@@ -201,37 +202,6 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
         child: GestureDetector(onLongPress: () => _delete(it), child: child),
       );
 
-  Widget _filterChip(String label, _Filter f, {int? count}) {
-    final on = _filter == f;
-    return SnappyTap(
-      onTap: () => setState(() => _filter = f),
-      child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: on ? AppTheme.accentOliveDark : Colors.white,
-          borderRadius: BorderRadius.circular(19),
-          
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
-          if (count != null && count > 0) ...[
-            const SizedBox(width: 6),
-            Container(
-              constraints: const BoxConstraints(minWidth: 20),
-              height: 20,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: on ? Colors.white : AppTheme.ink, borderRadius: BorderRadius.circular(10)),
-              child: Text('$count',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? AppTheme.ink : Colors.white)),
-            ),
-          ],
-        ]),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(chatListControllerProvider);
@@ -323,9 +293,12 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
           it,
           MessageRow(
             // Grupo do evento (212): a foto do evento.
-            avatar: it.isEventAll
-                ? V2Avatar(it.name, size: 52, imageUrl: it.photoUrl, flat: true)
-                : _GroupAvatar(people: people),
+            // Redonda com o círculo preto do grupo no canto (2026-11-30).
+            avatar: _WithGroupBadge(
+              child: it.isEventAll
+                  ? V2Avatar(it.name, size: 52, imageUrl: it.photoUrl, flat: true)
+                  : _GroupAvatar(people: people),
+            ),
             title: it.name,
             time: messageTime(it.lastMessageAt),
             preview: it.lastMessage ??
@@ -366,48 +339,29 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
       );
     }
 
-    const sectionNames = ['HOJE', 'ESTA SEMANA', 'ANTES'];
-    final sections = <int, List<Object>>{};
-    for (final (at, it) in items) {
-      sections.putIfAbsent(messageSection(at), () => []).add(it);
-    }
-
-    final listChildren = <Widget>[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, 0, 0),
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          scrollDirection: Axis.horizontal,
-          child: Row(children: [
-            _filterChip('Todas', _Filter.all),
-            const SizedBox(width: 8),
-            _filterChip('Não lidas', _Filter.unread, count: unreadTotal),
-            const SizedBox(width: 8),
-            _filterChip('Parceiros', _Filter.partners),
-            const SizedBox(width: 8),
-            _filterChip('Grupos', _Filter.groups),
-            const SizedBox(width: AppTheme.screenMargin),
-          ]),
-        ),
-      ),
-      for (final k in [0, 1, 2])
-        if (sections[k] != null) ...[
-          // Prancheta «Mensagens» (2026-11-24): sem caixa branca; título de
-          // grupo com a linha grossa 2 px por cima (DESIGN §4).
-          Container(
-            margin: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 4),
-            padding: const EdgeInsets.only(top: 16),
-            decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.sectionLine, width: 2))),
-            child: Text(sectionNames[k],
-                style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
-          ),
+    // Mockup «Mensagens» (2026-11-30): abas com traço e as conversas em
+    // «POR LER» e «ANTES», títulos grossos 22.
+    bool isUnread(Object it) => it is ChatGroup ? it.unread : (it as ChatConversation).unreadCount > 0;
+    final unreadItems = [for (final (_, it) in items) if (isUnread(it)) it];
+    final readItems = [for (final (_, it) in items) if (!isUnread(it)) it];
+    final unreadGroups = allGroups.where((g) => !g.isDirect && g.unread).length;
+    Widget block(String? title, List<Object> list) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 22, AppTheme.screenMargin, 4),
+              child: BigTitle(title),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
             child: Column(children: [
-              for (var i = 0; i < sections[k]!.length; i++) row(sections[k]![i], i == sections[k]!.length - 1),
+              for (var i = 0; i < list.length; i++) row(list[i], i == list.length - 1),
             ]),
           ),
-        ],
+        ]);
+
+    final listChildren = <Widget>[
+      if (unreadItems.isNotEmpty) block('Por ler', unreadItems),
+      if (readItems.isNotEmpty) block(unreadItems.isNotEmpty ? 'Antes' : null, readItems),
       if (items.isEmpty && !(state.loading && allConvs.isEmpty))
         Padding(
           padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 40, AppTheme.screenMargin, 0),
@@ -443,6 +397,17 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                       onTap: _startingConversation ? () {} : () => _newMenu(groupEvents),
                     ),
                   ]),
+                ),
+                const SizedBox(height: 10),
+                LineTabs(
+                  tabs: [
+                    const LineTab('Todas'),
+                    LineTab('Por ler', count: unreadTotal),
+                    LineTab('Grupos', count: unreadGroups),
+                    const LineTab('Parceiros'),
+                  ],
+                  selected: const [_Filter.all, _Filter.unread, _Filter.groups, _Filter.partners].indexOf(_filter),
+                  onSelect: (i) => setState(() => _filter = const [_Filter.all, _Filter.unread, _Filter.groups, _Filter.partners][i]),
                 ),
                 // Mensagens diretas da equipa (migração 146).
                 const TeamThreadEntry(),
@@ -559,6 +524,32 @@ final _convMetaProvider = FutureProvider.autoDispose<Map<String, _ConvMeta>>((re
   }
   return out;
 });
+
+/// O círculo preto 22 com as pessoas, no canto da foto de um grupo.
+class _WithGroupBadge extends StatelessWidget {
+  final Widget child;
+  const _WithGroupBadge({required this.child});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 52,
+        height: 52,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned.fill(child: child),
+          Positioned(
+            right: -3,
+            bottom: -3,
+            child: Container(
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+              child: const Icon(Hi.userGroup, size: 11, color: Colors.white),
+            ),
+          ),
+        ]),
+      );
+}
 
 /// Caras de quem está no grupo, redondas e sobrepostas.
 class _GroupAvatar extends StatelessWidget {

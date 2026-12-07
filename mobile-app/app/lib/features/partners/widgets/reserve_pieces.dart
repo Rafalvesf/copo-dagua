@@ -104,7 +104,7 @@ class ReserveGreenPill extends StatelessWidget {
             alignment: Alignment.center,
             decoration: ShapeDecoration(
               color: selected ? AppTheme.accentOliveDark : kPickGrey,
-              shape: const StadiumBorder(),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
             ),
             child: Text(label,
                 maxLines: 1,
@@ -137,7 +137,7 @@ class ReserveButton extends StatelessWidget {
               alignment: Alignment.center,
               decoration: ShapeDecoration(
                 color: outlined ? Colors.white : AppTheme.action,
-                shape: StadiumBorder(side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none),
               ),
               child: busy
                   ? SizedBox(
@@ -195,7 +195,7 @@ class ReserveWhitePill extends StatelessWidget {
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
-            decoration: const ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
+            decoration: const ShapeDecoration(color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
             child: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
           ),
         ),
@@ -363,7 +363,7 @@ class ReserveStepper extends StatelessWidget {
     return Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 9),
-      decoration: const ShapeDecoration(color: kPickGrey, shape: StadiumBorder()),
+      decoration: const ShapeDecoration(color: kPickGrey, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
       child: Row(children: [
         _round(Hi.minus, 'Menos', v == null ? () => onChanged(start) : (v > min ? () => onChanged(v - 1) : null)),
         Expanded(
@@ -388,7 +388,7 @@ const reserveMonthNames = [
 const reserveWeekdayNames = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 
 /// «sábado, 14 de março».
-String reserveLongDay(DateTime d) => '${reserveWeekdayNames[d.weekday - 1]}, ${d.day} de ${reserveMonthNames[d.month - 1]}';
+String reserveLongDay(DateTime d) => '${reserveWeekdayNames[d.weekday - 1]} ${d.day} de ${reserveMonthNames[d.month - 1]}';
 
 String reserveCap(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
@@ -594,7 +594,7 @@ class _SlideToPayState extends State<SlideToPay> with SingleTickerProviderStateM
                 child: Container(
                   height: 60,
                   padding: const EdgeInsets.all(6),
-                  decoration: const ShapeDecoration(color: AppTheme.action, shape: StadiumBorder()),
+                  decoration: const ShapeDecoration(color: AppTheme.action, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
                   child: Stack(alignment: Alignment.centerLeft, children: [
                     Positioned.fill(
                       child: Padding(

@@ -14,6 +14,40 @@ cores, sombras ou tamanhos à mão quando já existe um.
 
 ---
 
+## 0. Estilo novo (pedido do Rafael, 2026-11-30 — mockups à maneira do Shotgun)
+
+**Manda sobre o resto deste documento** onde houver conflito (os parágrafos
+antigos ainda falam de pílulas e círculos pretos).
+
+- **Ícones de navegação sem círculo:** voltar, sino, carrinho, QR, partilhar,
+  coração, ⋯, ☰ e «+» são **o ícone preto 24 sozinho** (área de toque 44).
+  Sobre uma foto ou o véu escuro do topo reduzido, **branco com sombra**
+  (`kPhotoIconShadows`, `V2RoundButton(onPhoto: true)`).
+- **Cantos:** fotos e etiquetas **retas** (0); botões, pesquisa, filtros e
+  pílulas com **cantos 6** (ligeira curva). Os cartões com foto já não têm
+  moldura nem caixa: foto reta, o texto alinhado com ela por baixo.
+- **Pesquisa:** cinzenta `#F2F2F2`, **sem linha**, cantos 6, altura 48.
+- **Botões:** os mesmos de antes com cantos 6; no perfil, «Seguir» /
+  «Mensagem» / «Editar perfil» / «Partilhar perfil» com altura **40**.
+- **Títulos de secção grossos** (`BigTitle`, `line_tabs.dart`): em
+  maiúsculas, Louis George Café negrito engrossado com o traço da mesma cor e
+  as letras juntas — **30** no Explorar («PARA TI», «HOJE»), **22** nas outras
+  abas («ORGANIZAS», «CONVIDADO», «POR LER», «ANTES»; notificações «HOJE»,
+  «ESTA SEMANA»). **Sem número** nos títulos de secção («Vai a», «Galeria»).
+- **Abas com traço** (`LineTabs`): escolher entre vistas de uma página
+  (Reservas, Mensagens, Notificações) — nome 14 negrito, a escolhida preta
+  com o traço 2,5 por baixo, as outras cinzentas, linha fina por baixo de
+  todas.
+- **Contadores:** número num círculo 20 (12 negrito), **nunca entre
+  parênteses**. Nas abas e filtros (`TabCount`): preto com o número branco
+  na escolhida, cinzento `#DCDCDC` com o número preto nas outras. Por cima de
+  ícones (`CountBadge`: sino, navbar, conversas por ler): preto com o número
+  branco e aro branco 2.
+- **Datas sem vírgula** entre o dia da semana e o dia: «Sex 24 nov», «Hoje
+  21:00».
+
+---
+
 ## 1. Cores
 
 | Uso | Cor | Token |

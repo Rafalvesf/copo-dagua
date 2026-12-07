@@ -327,7 +327,7 @@ Future<bool> askLeaveIsland(BuildContext context) async {
                 child: PressScale(child: OutlinedButton(
                   onPressed: () => Navigator.of(ctx).pop(true),
                   style: OutlinedButton.styleFrom(
-                    shape: const StadiumBorder(),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                     side: const BorderSide(color: AppTheme.ink, width: 1.5),
                     foregroundColor: AppTheme.ink,
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
@@ -345,7 +345,7 @@ Future<bool> askLeaveIsland(BuildContext context) async {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppTheme.action,
                     foregroundColor: Colors.white,
-                    shape: const StadiumBorder(),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                   child: const Text('Continuar'),
@@ -381,8 +381,7 @@ class IslandRoundButton extends StatelessWidget {
             width: 44,
             height: 44,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-            child: Icon(icon, size: 20, color: Colors.white),
+            child: Icon(icon, size: 24, color: AppTheme.ink),
           ),
         ),
       );
@@ -426,7 +425,7 @@ class IslandAlert extends StatelessWidget {
     // (deep fix 2026-11-11).
     const c = AppTheme.action;
     final base = Theme.of(context);
-    const pill = StadiumBorder();
+    const pill = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)));
     final theme = base.copyWith(
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -580,7 +579,7 @@ class IslandMenuButton<T> extends StatelessWidget {
               child: PressScale(child: OutlinedButton(
                 onPressed: () => Navigator.of(ctx).pop(),
                 style: OutlinedButton.styleFrom(
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   side: const BorderSide(color: AppTheme.ink, width: 1.5),
                   foregroundColor: AppTheme.ink,
                   textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),

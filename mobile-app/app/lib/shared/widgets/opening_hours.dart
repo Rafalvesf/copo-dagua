@@ -172,7 +172,7 @@ class OpeningHoursEditor extends StatelessWidget {
             SizedBox(
               height: 52,
               child: PressScale(child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const StadiumBorder()),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
                 onPressed: () => Navigator.of(c).pop(true),
                 child: const Text('OK', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
               )),

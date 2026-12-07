@@ -86,7 +86,7 @@ Widget _btn(String label, VoidCallback? onTap, {bool outlined = false}) => Sized
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.ink,
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
               ),
               child: Text(label),
@@ -96,7 +96,7 @@ Widget _btn(String label, VoidCallback? onTap, {bool outlined = false}) => Sized
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
               ),
               child: Text(label),
@@ -534,7 +534,7 @@ class _GroupSummaryState extends ConsumerState<_GroupSummary> {
     const wd = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     const mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
     final line = [
-      if (date != null) '${wd[date.weekday - 1]}, ${date.day} ${mo[date.month - 1]} ${date.year}',
+      if (date != null) '${wd[date.weekday - 1]} ${date.day} ${mo[date.month - 1]} ${date.year}',
       if ((e?['ceremony_time'] as String?)?.trim().isNotEmpty ?? false) (e!['ceremony_time'] as String).trim(),
       if ((e?['venue'] as String?)?.trim().isNotEmpty ?? false) (e!['venue'] as String).trim(),
     ].join(', ');

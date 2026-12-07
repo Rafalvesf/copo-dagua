@@ -278,7 +278,7 @@ class _Buttons extends StatelessWidget {
                   foregroundColor: AppTheme.ink,
                   backgroundColor: Colors.white,
                   side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                   textStyle: style,
                 ),
                 child: Text(outline!),
@@ -296,7 +296,7 @@ class _Buttons extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 textStyle: style,
               ),
               child: Text(main, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -987,7 +987,7 @@ class _EditOtherDay extends StatefulWidget {
 class _EditOtherDayState extends State<_EditOtherDay> {
   static const _wd = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   static const _mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  String _d(DateTime d) => '${_wd[d.weekday - 1]}, ${d.day} ${_mo[d.month - 1]}';
+  String _d(DateTime d) => '${_wd[d.weekday - 1]} ${d.day} ${_mo[d.month - 1]}';
   bool _same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
   List<(DateTime, String)> _days = const [];

@@ -68,7 +68,7 @@ class GalleryViewToggle extends StatelessWidget {
                   height: 38,
                   decoration: ShapeDecoration(
                     color: on ? AppTheme.ink : Colors.white,
-                    shape: const StadiumBorder(side: BorderSide(color: AppTheme.ink, width: 1.5)),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
                   ),
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(icon, size: 16, color: on ? Colors.white : AppTheme.ink),
@@ -496,7 +496,7 @@ class _PostCardState extends ConsumerState<_PostCard> with SingleTickerProviderS
                   tooltip: 'Comentar',
                   onTap: () => showGalleryComments(context, eventId: widget.eventId, photoId: widget.photo.id),
                 ),
-                _Action(icon: Hi.arrowUpOnSquare, tooltip: 'Partilhar', onTap: _share),
+                _Action(icon: Hi.share, tooltip: 'Partilhar', onTap: _share),
                 const Spacer(),
                 _Action(
                   icon: Hi.arrowDownTray,

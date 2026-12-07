@@ -27,7 +27,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/events/events_providers.dart';
 import '../../../core/events/external_events.dart';
-import 'external_event_screen.dart' show ExternalEventPhoto, externalEventPrice, externalEventWhen;
+import 'external_event_screen.dart' show ExternalEventPhoto, externalEventPrice;
 import '../../../core/home/home_providers.dart' show coupleBookingsProvider, pendingProposalsProvider;
 import '../../../core/guest_home/event_tables.dart' show EventTable, myEventTablesProvider;
 import '../../../core/guest_home/guest_home_providers.dart';
@@ -42,6 +42,8 @@ import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
+import '../../../shared/widgets/page_kit.dart' show KitTag;
+import '../../../shared/widgets/line_tabs.dart' show BigTitle;
 import '../../guest_home/screens/guest_mode_screen.dart' show showGuestModeSheet;
 import 'package:copo_dagua_app/shared/widgets/sized_network_image.dart';
 import 'package:copo_dagua_app/shared/widgets/island_sheet.dart';
@@ -50,6 +52,7 @@ import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
 import 'package:copo_dagua_app/core/riverpod_cache.dart';
 import 'package:copo_dagua_app/core/event/recent_events.dart';
 import '../../../core/page_transitions.dart' show ExpandOrigin;
+import '../../../shared/leave.dart';
 
 /// Separador "Eventos" (pedido 2026-11): os eventos da conta — o que
 /// organizo e aqueles a que já tenho acesso — e os eventos públicos
@@ -230,11 +233,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       for (final e in allPublic) if ((e.location ?? '').trim().isNotEmpty) e.location!.trim(),
     }.toList()
       ..sort();
-    final kinds = <String>{
-      for (final e in allReal) e.categoryLabel,
-      for (final e in allPublic) e.eventType.label,
-    }.toList()
-      ..sort();
     final hasMine = myEvents.isNotEmpty || invited.isNotEmpty;
 
     // Os meus eventos por data: os próximos primeiro, os passados no fim.
@@ -259,12 +257,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     // 202) — aparecem aqui, como os convites de convidado.
     final orgInvites = ref.watch(myOrganizerInvitesProvider).value ?? const <OrganizerInvite>[];
 
-    // Destaque grande do Explorar: um evento da À Nossa! (se houver) ou o
-    // primeiro evento real em Portugal (os grátis primeiro).
-    final hero = filtering || publicEvents.isEmpty ? null : publicEvents.first;
-    final heroReal = filtering || hero != null || realEvents.isEmpty ? null : realEvents.first;
-    final listPublic = hero == null ? publicEvents : publicEvents.skip(1).toList();
-    final listReal = heroReal == null ? realEvents : realEvents.skip(1).toList();
 
     final mineContent = <Widget>[
       if (pending.isNotEmpty) _Pad(_InviteNotice(event: pending.first, more: pending.length - 1)),
@@ -301,135 +293,112 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       const SizedBox(height: 16),
     ];
 
+    // Explorar (mockup 2026-11-30, à maneira do Shotgun): a localização e
+    // a saudação, a pesquisa cinzenta, «PARA TI» num carrossel de cartões
+    // quadrados e «HOJE» com os cartões grandes. Eventos da À Nossa! e
+    // eventos reais juntos, por data.
+    final items = <_ExploreItem>[
+      for (final e in publicEvents) _ExploreItem.public(e),
+      for (final e in realEvents) _ExploreItem.real(e),
+    ]..sort((a, b) => a.day.compareTo(b.day));
+    final day0Explore = DateTime(today.year, today.month, today.day);
+    final todays = [for (final i in items) if (!i.day.isAfter(day0Explore)) i];
+    final forYou = [for (final i in items) if (i.day.isAfter(day0Explore)) i];
+    final loading = publicAsync.isLoading && publicAsync.value == null;
     final content = mine ? mineContent : <Widget>[
-      // Em cima a localização (pílula 44 com a linha preta, como nos
-      // Parceiros) e a saudação, depois a pesquisa e os filtros (pedido
-      // 2026-11-30, à maneira do Shotgun).
       Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: SnappyTap(
-            onTap: () => _pick('Zona', 'Todas as zonas', zones, _zone, (v) => setState(() => _zone = v)),
-            child: Container(
-              height: 44,
-              constraints: const BoxConstraints(maxWidth: 220),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: _zone != null ? AppTheme.accentOliveDark : Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: _zone != null ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 0),
+        child: Row(children: [
+          Flexible(
+            child: SnappyTap(
+              onTap: () => _pick('Zona', 'Todas as zonas', zones, _zone, (v) => setState(() => _zone = v)),
+              semanticLabel: 'Escolher a zona',
+              child: SizedBox(
+                height: 44,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Hi.mapPin, size: 18, color: AppTheme.ink),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(_zone ?? 'Todas as zonas',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                  ),
+                ]),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Hi.mapPin, size: 16, color: _zone != null ? Colors.white : AppTheme.ink),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(_zone ?? 'Todas as zonas',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _zone != null ? Colors.white : AppTheme.ink)),
-                ),
-                const SizedBox(width: 2),
-                Icon(Hi.chevronDown, size: 14, color: _zone != null ? Colors.white : AppTheme.ink),
-              ]),
             ),
           ),
-        ),
+        ]),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
         child: Text(_greeting(ref.watch(authControllerProvider.select((s) => s.profile?.fullName))),
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            style: const TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w700, color: AppTheme.ink)),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
         child: SearchPill(controller: _search, hint: 'Procurar por nome ou zona'),
       ),
-      const SizedBox(height: 12),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: Row(children: [
-          _DropPill(
-            label: _kind ?? 'Por tipo',
-            on: _kind != null,
-            onTap: () => _pick('Tipo de evento', 'Todos os tipos', kinds, _kind, (v) => setState(() => _kind = v)),
+      if (loading)
+        const Padding(padding: EdgeInsets.only(top: 24), child: SkeletonPhotoCardList(count: 2, cardHeight: null))
+      else if (items.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 24, AppTheme.screenMargin, 0),
+          child: _EmptyNote(filtering
+              ? 'Nenhum evento com estes filtros.'
+              : 'Ainda não há eventos abertos. Cria o teu e abre-o a todos: aparece aqui para quem procura.'),
+        )
+      else ...[
+        if (forYou.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 26, AppTheme.screenMargin, 14),
+            child: BigTitle('Para ti', size: 30),
           ),
-          const SizedBox(width: 8),
-          _DropPill(
-            label: _when == _When.any ? 'Por data' : _when.label,
-            on: _when != _When.any,
-            onTap: () => _pick('Quando', 'Qualquer dia', [_When.today.label, _When.month.label],
-                _when == _When.any ? null : _when.label,
-                (v) => setState(() => _when = _When.values.firstWhere((w) => w.label == v, orElse: () => _When.any))),
+          SizedBox(
+            height: 262,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+              itemCount: forYou.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => _SquareEventCard(item: forYou[i]),
+            ),
           ),
-          const SizedBox(width: 8),
-          _DropPill(
-            label: 'Grátis',
-            on: _price == 'free',
-            arrow: false,
-            onTap: () => setState(() => _price = _price == 'free' ? null : 'free'),
-          ),
-        ]),
-      ),
-      const SizedBox(height: 16),
-      if (hero != null)
-        _Pad(_HeroEvent(
-          photo: hero.coverPhotoUrl == null
-              ? _PosterPlaceholder(type: hero.eventType, seed: hero.eventId.hashCode)
-              : SizedNetworkImage(hero.coverPhotoUrl!, fit: BoxFit.cover),
-          leftTag: hero.date == null
-              ? hero.eventType.label
-              : '${_weekdaysShort[hero.date!.weekday - 1]}, ${hero.date!.day} ${_monthsShort[hero.date!.month - 1]}',
-          rightTag: hero.isPaid ? hero.priceLabel.replaceAll(' por pessoa', '') : 'Grátis',
-          title: capFirst(hero.displayNames),
-          meta: [?hero.place, if (hero.location?.isNotEmpty == true) hero.location!].join(', '),
-          onTap: () => context.push('/evento/${hero.eventId}'),
-        ))
-      else if (heroReal != null)
-        _Pad(_HeroEvent(
-          photo: ExternalEventPhoto.card(heroReal),
-          leftTag: '${_weekdaysShort[heroReal.startsOn.weekday - 1]}, ${heroReal.startsOn.day} ${_monthsShort[heroReal.startsOn.month - 1]}',
-          rightTag: heroReal.isFree ? 'Grátis' : externalEventPrice(heroReal).$2,
-          title: heroReal.title,
-          meta: [?heroReal.venue, heroReal.city].join(', '),
-          onTap: () => context.push('/evento-real/${heroReal.id}'),
-        )),
-      if (hero != null || heroReal != null) const SizedBox(height: 8),
-      const SizedBox(height: 18),
-      if (listReal.isNotEmpty) ...[
-        _RowLabel('Em Portugal', listReal.length),
-        SnapCarousel(
-          peek: true,
-          itemCount: listReal.length,
-          itemBuilder: (context, i) => _RealEventCard(event: listReal[i]),
+        ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+          child: Container(height: 2, color: AppTheme.sectionLine),
         ),
-        const SizedBox(height: 16),
-        if (listPublic.isNotEmpty) _RowLabel('Na À Nossa!', listPublic.length),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 20, AppTheme.screenMargin - 10, 14),
+          child: Row(children: [
+            const Expanded(child: BigTitle('Hoje', size: 30)),
+            V2RoundButton(
+              icon: Hi.calendar,
+              tooltip: 'Escolher o dia',
+              onTap: () => _pick('Quando', 'Qualquer dia', [_When.today.label, _When.month.label],
+                  _when == _When.any ? null : _when.label,
+                  (v) => setState(() => _when = _When.values.firstWhere((w) => w.label == v, orElse: () => _When.any))),
+            ),
+          ]),
+        ),
+        if (todays.isEmpty)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 0),
+            child: Text('Hoje não há eventos por aqui. Vê os que vêm aí em «Para ti».',
+                style: TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
+          )
+        else
+          for (final (i, it) in todays.indexed)
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, i == 0 ? 0 : 22, AppTheme.screenMargin, 0),
+              child: _WideEventCard(item: it),
+            ),
+        const SizedBox(height: 24),
       ],
-      if (publicAsync.isLoading && publicAsync.value == null)
-        // Cartões de evento a carregar, com o tamanho dos reais (2026-11-24).
-        const SkeletonPhotoCardList(count: 2, cardHeight: null)
-      else if (listPublic.isEmpty && hero == null)
-        _Pad(_EmptyNote(filtering
-            ? 'Nenhum evento público com estes filtros.'
-            : realEvents.isNotEmpty
-                ? 'Ainda não há eventos abertos na À Nossa!. Cria o teu e abre-o a todos: aparece aqui para quem procura.'
-                : 'Ainda não há eventos abertos. Cria o teu e abre-o a todos: aparece aqui para quem procura.'))
-      else
-        // Cartões empilhados: linha grossa (2 px #CFCFCF) entre eles
-        // (pedido 2026-11-22; só nas listas na vertical, não nos carrosséis).
-        for (final (i, e) in listPublic.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _PublicEventCard(event: e),
-              if (i < listPublic.length - 1) const CardsDivider() else const SizedBox(height: 22),
-            ]),
-          ),
     ];
 
     return GradientScaffold(
@@ -522,53 +491,9 @@ class _PublicEventCardState extends ConsumerState<_PublicEventCard> {
   bool _busy = false;
 
   Future<void> _join() async {
-    final e = widget.event;
-    if (e.mine) {
-      await ref.read(eventControllerProvider.notifier).select(e.eventId);
-      if (mounted) context.go('/evento');
-      return;
-    }
-    if (e.joined) {
-      context.go('/guest-home/${e.eventId}');
-      return;
-    }
-    // Sem lugares (migração 182).
-    if (e.isFull) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este evento está esgotado.')));
-      return;
-    }
-    // Evento pago: entra-se comprando bilhete (migração 149).
-    if (e.isPaid) {
-      await showBuyTicketSheet(context, e);
-      return;
-    }
-    final ok = await showIslandDialog<bool>(
-      context: context,
-      builder: (ctx) => IslandAlert(
-        title: Text('Entrar em ${e.displayNames}?'),
-        content: Text([
-          'É um evento aberto a todos. Ficas na lista de convidados e vês o programa, a galeria e as novidades.',
-          if (e.isPaid) '\n\nEntrada: ${e.priceLabel}, paga diretamente ao organizador.',
-          if (e.welcomeMessage?.isNotEmpty == true) '\n"${e.welcomeMessage}"',
-        ].join()),
-        actions: [
-          PressScale(child: TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Agora não'))),
-          PressScale(child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Entrar'))),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
     try {
-      await joinPublicEvent(e.eventId);
-      ref.invalidate(guestEventsProvider);
-      ref.invalidate(publicEventsProvider);
-      if (mounted) context.go('/guest-home/${e.eventId}');
-    } catch (err) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(isEventFull(err) ? 'Este evento está esgotado.' : 'Não foi possível entrar no evento. Tenta outra vez.')));
-      if (isEventFull(err)) ref.invalidate(publicEventsProvider);
+      await joinOrOpenPublicEvent(context, ref, widget.event);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -615,7 +540,7 @@ class _PosterCard extends StatelessWidget {
       titleAction: SnappyTap(
         onTap: () => sharePublicEvent(context, e),
         semanticLabel: 'Partilhar',
-        child: const SizedBox(width: 32, height: 32, child: Icon(Hi.arrowUpOnSquare, size: 20, color: AppTheme.ink)),
+        child: const SizedBox(width: 32, height: 32, child: Icon(Hi.share, size: 20, color: AppTheme.ink)),
       ),
       meta: [
         ?when,
@@ -635,35 +560,6 @@ class _PosterCard extends StatelessWidget {
     );
   }
 }
-
-/// Evento real (migração 222) no Descobrir: o mesmo cartão com foto, a
-/// categoria e o dia por cima, a cidade e a entrada (Grátis / DESDE / Paga).
-class _RealEventCard extends StatelessWidget {
-  final ExternalEvent event;
-  const _RealEventCard({required this.event});
-
-  @override
-  Widget build(BuildContext context) {
-    final e = event;
-    final (label, value) = externalEventPrice(e);
-    return PhotoCard(
-      onTap: () => context.push('/evento-real/${e.id}'),
-      photo: ExternalEventPhoto.card(e),
-      leftTag: InfoTag(e.categoryLabel, onPhoto: true),
-      rightTag: PhotoPill('${e.startsOn.day} ${_monthsShort[e.startsOn.month - 1]}'),
-      title: e.title,
-      meta: [
-        [externalEventWhen(e), ?e.timeLabel].join(', '),
-        [?e.venue, e.city].join(', '),
-      ],
-      footerLeft: InfoTag(e.isFree ? 'Grátis' : 'Bilhetes no site', green: e.isFree),
-      footerRight: PriceBox(label, value, outlined: true),
-    );
-  }
-}
-
-const _weekdaysShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-const _monthsShort = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 /// Sem foto de capa: fundo de cor com o símbolo do tipo de evento.
 class _PosterPlaceholder extends StatelessWidget {
@@ -691,9 +587,9 @@ class _RowLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin + 2, 4, AppTheme.screenMargin, 10),
-        child: Text(count == null ? text.toUpperCase() : '${text.toUpperCase()} ($count)',
-            style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+        // Título grosso 22, sem número (mockup «Meus eventos», 2026-11-30).
+        padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 10, AppTheme.screenMargin, 14),
+        child: BigTitle(text),
       );
 }
 
@@ -750,45 +646,12 @@ class _CelebrateCard extends StatelessWidget {
 /// «Bom dia / Boa tarde / Boa noite, Nome» no topo do Explorar (pedido
 /// 2026-11-30); sem emoji (§8).
 String _greeting(String? fullName) {
-  final h = DateTime.now().hour;
-  final hello = h >= 6 && h < 13 ? 'Bom dia' : (h >= 13 && h < 20 ? 'Boa tarde' : 'Boa noite');
   final first = (fullName ?? '').trim().split(RegExp(r'\s+')).first;
-  return first.isEmpty ? hello : '$hello, $first';
+  return first.isEmpty ? 'O que vamos festejar?' : '$first, o que vamos festejar?';
 }
 
-/// Filtro do Explorar (pedido 2026-11-30): pílula 38 com a seta
-/// minimalista; verde quando escolhido, branca com a linha preta quando não.
-class _DropPill extends StatelessWidget {
-  final String label;
-  final bool on;
-  final bool arrow;
-  final VoidCallback onTap;
-  const _DropPill({required this.label, required this.on, required this.onTap, this.arrow = true});
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = on ? Colors.white : AppTheme.ink;
-    return SnappyTap(
-      onTap: onTap,
-      child: Container(
-        height: 38,
-        padding: EdgeInsets.only(left: 16, right: arrow ? 12 : 16),
-        decoration: BoxDecoration(
-          color: on ? AppTheme.accentOliveDark : Colors.white,
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: on ? AppTheme.accentOliveDark : AppTheme.ink, width: 1.5),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
-          if (arrow) ...[
-            const SizedBox(width: 6),
-            Icon(Hi.chevronDown, size: 14, color: fg),
-          ],
-        ]),
-      ),
-    );
-  }
-}
+const _weekdaysShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const _monthsShort = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 class _InviteTile extends StatelessWidget {
   const _InviteTile();
@@ -811,8 +674,7 @@ class _InviteTile extends StatelessWidget {
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-              child: const Icon(Hi.qrCode, size: 20, color: Colors.white),
+              child: const Icon(Hi.qrCode, size: 24, color: AppTheme.ink),
             ),
             const SizedBox(width: 12),
             const Expanded(
@@ -841,28 +703,34 @@ Widget _coverImage(String id, EventType type, String? photo) => photo != null
         child: Icon(_typeIcon(type), size: 56, color: Colors.white),
       );
 
-/// Pílula branca com o dia, por cima da foto («12 jun»).
-Widget? _datePill(DateTime? d) => d == null ? null : PhotoPill('${d.day} ${_monthsShort[d.month - 1]}');
-
-/// Rodapé com quanto falta: «FALTAM» 9 + «203 dias» 16, sem caixa.
-Widget? _countdownBox(DateTime? d) {
+/// Etiqueta do cartão de «Meus eventos» (mockup 2026-11-30): quanto falta
+/// («Faltam 40 dias», «Hoje», «Amanhã») ou, já passado, o dia.
+Widget? _whenTag(DateTime? d, {bool countdown = true}) {
   if (d == null) return null;
   final now = DateTime.now();
   final n = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inDays;
-  final (label, value) = switch (n) {
-    < 0 => ('FOI HÁ', '${-n} ${n == -1 ? 'dia' : 'dias'}'),
-    0 => ('É', 'Hoje'),
-    1 => ('É', 'Amanhã'),
-    _ => ('FALTAM', '$n dias'),
-  };
-  // Sem caixa branca nem linha preta (pedido 2026-11-22): só o rótulo 9 e
-  // o valor 16, alinhados à direita.
-  return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-    Text(label,
-        style: const TextStyle(fontSize: 9, height: 1.2, letterSpacing: 0.4, fontWeight: FontWeight.w800, color: AppTheme.inkMuted)),
-    Text(value, style: const TextStyle(fontSize: 16, height: 1.1, fontWeight: FontWeight.w800, color: AppTheme.ink)),
-  ]);
+  final day = '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
+  return PhotoPill(switch (n) {
+    0 => 'Hoje',
+    1 => 'Amanhã',
+    > 1 when countdown => 'Faltam $n dias',
+    _ => day,
+  });
 }
+
+/// Por baixo do cartão: quem vai e, com coisas por fazer, a linha fina e
+/// a tarefa com o botão (mockup «Meus eventos», 2026-11-30).
+Widget _cardBelow(Widget attendees, Widget? task) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      attendees,
+      if (task != null) ...[
+        const SizedBox(height: 10),
+        const Divider(height: 1, thickness: 1, color: AppTheme.line),
+        const SizedBox(height: 10),
+        task,
+      ],
+    ]);
+
+String _dayLine(DateTime? d) => d == null ? '' : '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
 
 /// Números de um evento que organizo, para o cartão (cartões densos,
 /// 2026-11-11): convidados, confirmados, reservas e o planeamento.
@@ -1024,7 +892,7 @@ class _TaskPill extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         // Sem pílula nem fundo (proposta B, 2026-11-22): a cor do tom está
         // na linha à volta do cartão.
-        padding: const EdgeInsets.fromLTRB(4, 0, 0, 0),
+        padding: EdgeInsets.zero,
         child: Row(children: [
           AlertDot(tone),
           const SizedBox(width: 8),
@@ -1040,9 +908,9 @@ class _TaskPill extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.action,
               foregroundColor: Colors.white,
-              minimumSize: const Size(0, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: const StadiumBorder(),
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               textStyle: const TextStyle(
                   fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 13, fontWeight: FontWeight.w700),
@@ -1155,44 +1023,30 @@ class _MyEventCard extends ConsumerWidget {
     // como os parceiros, dentro da moldura. Toque longo: arquivar ou
     // apagar (185).
     return PhotoCard(
-      frameTone: todo > 0 ? tone : null,
-      filled: true,
+      coverHeight: 170,
       onTap: () => _open(context, ref),
       onLongPress: () => showEventActionsSheet(context, ref,
           eventId: event.id,
           name: capFirst(event.displayNames),
           isOwner: event.ownerId == ref.read(authControllerProvider).profile?.id),
       photo: _coverImage(event.id, event.eventType, event.coverPhotoUrl),
-      leftTag: const InfoTag('Organizas', green: true),
-      rightTag: _datePill(event.eventDate),
-      avatar: _HostAvatar(eventId: event.id, fallbackName: event.displayNames),
+      leftTag: _whenTag(event.eventDate),
       title: capFirst(event.displayNames),
       meta: [
-        event.eventType.label,
-        [
-          ?place,
-          if (summary.guests > 0) '${summary.guests} ${summary.guests == 1 ? 'convidado' : 'convidados'}',
-        ].join(', '),
+        [if (event.eventDate != null) _dayLine(event.eventDate), ?place].join(', '),
       ],
-      // Sempre as 3 fotos (pedido 2026-11-22): quem confirmou ou, sem
-      // ninguém, os 3 círculos cinzentos.
-      footerLeft: _Attendees(
-        eventId: event.id,
-        total: summary.confirmed,
-        onWhite: true,
-        emptyText: summary.guests > 0 ? 'Ninguém respondeu ainda' : 'Ainda sem convidados',
+      // Quem confirmou (sempre as 3 fotos) e a tarefa mais urgente.
+      below: _cardBelow(
+        _Attendees(
+          eventId: event.id,
+          total: summary.confirmed,
+          onWhite: true,
+          emptyText: summary.guests > 0 ? 'Ninguém respondeu ainda' : 'Ainda sem convidados',
+        ),
+        first == null
+            ? null
+            : _TaskPill(tone: tone, task: first.$1, more: todo - 1, action: first.$3, onTap: () => _open(context, ref)),
       ),
-      footerRight: _countdownBox(event.eventDate),
-      // A tarefa mais urgente com o botão da ação (2026-11-22).
-      below: first != null
-          ? _TaskPill(
-              tone: tone,
-              task: first.$1,
-              more: todo - 1,
-              action: first.$3,
-              onTap: () => _open(context, ref),
-            )
-          : null,
     );
   }
 }
@@ -1237,36 +1091,33 @@ class _InvitedEventCard extends ConsumerWidget {
                 : null;
     final going = ref.watch(eventGoingCountProvider(event.eventId)).value;
     return PhotoCard(
-      frameTone: todo > 0 ? tone : null,
-      filled: true,
+      coverHeight: 170,
       onTap: () {
         markEventOpened(event.eventId); // o mais recente primeiro (2026-11-26)
         context.push(open);
       },
       photo: _coverImage(event.eventId, event.eventType, event.coverPhotoUrl),
-      leftTag: const InfoTag('Convidado', onPhoto: true),
-      rightTag: _datePill(event.eventDate),
-      avatar: _HostAvatar(eventId: event.eventId, fallbackName: event.displayNames),
+      leftTag: _whenTag(event.eventDate, countdown: false),
       title: capFirst(event.displayNames),
       meta: [
-        event.eventType.label,
-        [?place, if (event.ceremonyTime?.isNotEmpty == true) event.ceremonyTime!].join(', '),
+        [if (event.eventDate != null) _dayLine(event.eventDate), ?place].join(', '),
       ],
       // Quem vai (pedido 2026-11-22, mockup «Os meus eventos · cartões
       // brancos»): as 3 fotos, como no organizador; o que falta fazer vai
       // na tarefa por baixo. Antes da 220 (sem contagem), o estado.
       // Sem a migração 220 conta quem se pode ver (amigos e perfis
       // públicos); os 3 círculos aparecem sempre.
-      footerLeft: _Attendees(
-        eventId: event.eventId,
-        total: going ?? (ref.watch(eventAttendeesProvider(event.eventId)).value?.length ?? 0),
-        onWhite: true,
-        emptyText: 'Ninguém confirmou ainda',
+      below: _cardBelow(
+        _Attendees(
+          eventId: event.eventId,
+          total: going ?? (ref.watch(eventAttendeesProvider(event.eventId)).value?.length ?? 0),
+          onWhite: true,
+          emptyText: 'Ninguém confirmou ainda',
+        ),
+        todo > 0 && first != null
+            ? _TaskPill(tone: tone, task: first.$1, more: todo - 1, action: first.$2, onTap: () => context.go(open))
+            : null,
       ),
-      footerRight: _countdownBox(event.eventDate),
-      below: todo > 0 && first != null
-          ? _TaskPill(tone: tone, task: first.$1, more: todo - 1, action: first.$2, onTap: () => context.go(open))
-          : null,
     );
   }
 }
@@ -1298,44 +1149,170 @@ Future<void> sharePublicEvent(BuildContext context, PublicEvent e) async {
 }
 
 /// Página de um evento público aberta por link partilhado.
-class PublicEventScreen extends ConsumerWidget {
+class PublicEventScreen extends ConsumerStatefulWidget {
   final String id;
   const PublicEventScreen({super.key, required this.id});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PublicEventScreen> createState() => _PublicEventScreenState();
+}
+
+/// Página de um evento público (mockup «Página do evento», 2026-11-30, à
+/// maneira do Shotgun): em cima voltar e partilhar a preto; a foto 230 reta
+/// com a margem 20 começa por baixo deles; o nome 28; as linhas com ícone
+/// (quando, onde, morada, quem vai); «BILHETES» e o botão preto em baixo.
+class _PublicEventScreenState extends ConsumerState<PublicEventScreen> {
+  bool _busy = false;
+
+  Future<void> _go(PublicEvent e) async {
+    setState(() => _busy = true);
+    try {
+      await joinOrOpenPublicEvent(context, ref, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _row(IconData icon, Widget child, {bool last = false}) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 13),
+        decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: AppTheme.line))),
+        child: Row(children: [
+          Icon(icon, size: 20, color: AppTheme.ink),
+          const SizedBox(width: 14),
+          Expanded(child: child),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
     final async = ref.watch(publicEventsProvider);
-    final e = async.value?.where((x) => x.eventId == id).firstOrNull;
+    final e = async.value?.where((x) => x.eventId == widget.id).firstOrNull;
+    final top = MediaQuery.paddingOf(context).top;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final head = Padding(
+      padding: EdgeInsets.fromLTRB(AppTheme.screenMargin - 10, top + 6, AppTheme.screenMargin - 10, 8),
+      child: Row(children: [
+        V2RoundButton(icon: Hi.chevronLeft, tooltip: 'Voltar', onTap: () => leave(context)),
+        const Spacer(),
+        if (e != null) V2RoundButton(icon: Hi.share, tooltip: 'Partilhar', onTap: () => sharePublicEvent(context, e)),
+      ]),
+    );
+    if (e == null) {
+      return GradientScaffold(
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          head,
+          if (async.isLoading)
+            const SkeletonPhotoCardList(count: 1, cardHeight: null)
+          else
+            const _Pad(_EmptyNote('Este evento já não está disponível ou deixou de ser público.')),
+        ]),
+      );
+    }
+    final d = e.date;
+    final price = e.isPaid ? e.priceLabel.replaceAll(' por pessoa', '') : 'Grátis';
+    final cta = e.mine
+        ? 'Abrir o evento'
+        : e.joined
+            ? 'Ver o evento'
+            : e.isFull
+                ? 'Esgotado'
+                : e.isPaid
+                    ? 'Comprar bilhete $price'
+                    : 'Entrar no evento';
     return GradientScaffold(
-      background: AppBackground.subtle,
-      body: SafeArea(top: false, 
-        child: ListView(
-          padding: ( const EdgeInsets.only(bottom: 40)).add(EdgeInsets.only(top: MediaQuery.paddingOf(context).top)),
+      body: Stack(children: [
+        ListView(
+          padding: EdgeInsets.only(bottom: bottom + 110),
           children: [
-            const PageHeader(title: 'Evento', centered: true),
-            if (async.isLoading && e == null)
-              const SkeletonPhotoCardList(count: 1, cardHeight: null)
-            else if (e == null)
-              const _Pad(_EmptyNote('Este evento já não está disponível ou deixou de ser público.'))
-            else ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 16),
-                child: _PublicEventCard(event: e),
+            head,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+              child: SizedBox(
+                height: 230,
+                child: e.coverPhotoUrl == null
+                    ? _PosterPlaceholder(type: e.eventType, seed: e.eventId.hashCode)
+                    : SizedNetworkImage(e.coverPhotoUrl!, fit: BoxFit.cover),
               ),
-              if (e.welcomeMessage?.isNotEmpty == true)
-                _Pad(Text(e.welcomeMessage!, style: const TextStyle(fontSize: 15, height: 1.5, color: AppTheme.ink))),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 18, AppTheme.screenMargin, 0),
+              child: Text(capFirst(e.displayNames),
+                  style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 10, AppTheme.screenMargin, 0),
+              child: Column(children: [
+                if (d != null)
+                  _row(
+                    Hi.calendar,
+                    Text.rich(TextSpan(children: [
+                      TextSpan(
+                          text: '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}',
+                          style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.accentOliveDark)),
+                      if (e.time?.isNotEmpty == true) ...[
+                        const TextSpan(text: ', às '),
+                        TextSpan(text: e.time!.substring(0, e.time!.length.clamp(0, 5)), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      ],
+                    ]), style: const TextStyle(fontSize: 15, color: AppTheme.ink)),
+                  ),
+                if (e.place?.isNotEmpty == true)
+                  _row(Hi.homeModern, Text(e.place!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink))),
+                if (e.location?.isNotEmpty == true && e.location != e.place)
+                  _row(Hi.mapPin, Text(e.location!, style: const TextStyle(fontSize: 15, color: AppTheme.ink))),
+                _row(
+                  Hi.userGroup,
+                  _Attendees(eventId: e.eventId, total: e.goingCount, suffix: e.isFull ? 'esgotado' : null, onWhite: true),
+                  last: true,
+                ),
+              ]),
+            ),
+            if (e.welcomeMessage?.isNotEmpty == true)
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 8, AppTheme.screenMargin, 0),
-                child: PressScale(child: TextButton.icon(
-                  onPressed: () => context.go('/eventos'),
-                  icon: const Icon(Hi.globeEuropeAfrica),
-                  label: const Text('Ver mais eventos'),
-                )),
+                child: Text(e.welcomeMessage!,
+                    textAlign: TextAlign.justify, style: const TextStyle(fontSize: 14, height: 1.5, color: AppTheme.ink)),
               ),
-            ],
+            Container(height: 2, margin: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 20, AppTheme.screenMargin, 16), color: AppTheme.sectionLine),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 12),
+              child: Text('BILHETES', style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(border: Border.all(color: AppTheme.line), borderRadius: BorderRadius.circular(6)),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Entrada geral', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                      if (e.spotsLeft != null)
+                        Text(e.isFull ? 'Esgotado' : 'Restam ${e.spotsLeft}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                    ]),
+                  ),
+                  PriceBox(e.isPaid ? 'DESDE' : 'ENTRADA', price, outlined: true),
+                ]),
+              ),
+            ),
           ],
         ),
-      ),
+        Positioned(
+          left: AppTheme.screenMargin,
+          right: AppTheme.screenMargin,
+          bottom: (bottom > 0 ? bottom : 0) + 16,
+          child: SnappyTap(
+            onTap: _busy || (e.isFull && !e.joined && !e.mine) ? null : () => _go(e),
+            child: Container(
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(6)),
+              child: _busy
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Text(cta, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -1556,77 +1533,206 @@ class EventPosterCard extends StatelessWidget {
   Widget build(BuildContext context) => _PublicEventCard(event: event);
 }
 
-/// Destaque grande do Explorar (prancheta «Explorar · A», 2026-11-27): foto
-/// 340 com o dia e a entrada por cima, véu escuro em baixo, «DESTAQUE DA
-/// SEMANA», o nome 28 a branco e «Ver evento». Cresce até à página como os
-/// outros cartões.
-class _HeroEvent extends StatelessWidget {
-  final Widget photo;
-  final String leftTag;
-  final String rightTag;
+
+
+/// Um evento do Explorar: da À Nossa! ou real (migração 222).
+class _ExploreItem {
+  final DateTime day;
+  final String dayTag;
   final String title;
   final String meta;
-  final VoidCallback onTap;
-  const _HeroEvent({required this.photo, required this.leftTag, required this.rightTag, required this.title, required this.meta, required this.onTap});
+  final bool free;
+  final String price;
+  final Widget Function() photo;
+  final String route;
+
+  const _ExploreItem({
+    required this.day,
+    required this.dayTag,
+    required this.title,
+    required this.meta,
+    required this.free,
+    required this.price,
+    required this.photo,
+    required this.route,
+  });
+
+  static String _tag(DateTime d, String? time) {
+    final now = DateTime.now();
+    final today = d.year == now.year && d.month == now.month && d.day == now.day;
+    final t = time == null || time.isEmpty ? '' : ' ${time.substring(0, time.length.clamp(0, 5))}';
+    return today ? 'Hoje$t' : '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
+  }
+
+  factory _ExploreItem.public(PublicEvent e) {
+    final d = e.date ?? DateTime(2100);
+    return _ExploreItem(
+      day: DateTime(d.year, d.month, d.day),
+      dayTag: e.date == null ? e.eventType.label : _tag(d, e.time),
+      title: capFirst(e.displayNames),
+      meta: [?e.place, if (e.location?.isNotEmpty == true && e.location != e.place) e.location!].join(', '),
+      free: !e.isPaid,
+      price: e.isPaid ? e.priceLabel.replaceAll(' por pessoa', '') : 'Grátis',
+      photo: () => e.coverPhotoUrl == null
+          ? _PosterPlaceholder(type: e.eventType, seed: e.eventId.hashCode)
+          : SizedNetworkImage(e.coverPhotoUrl!, fit: BoxFit.cover),
+      route: '/evento/${e.eventId}',
+    );
+  }
+
+  factory _ExploreItem.real(ExternalEvent e) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // Um evento de vários dias que já começou conta como de hoje.
+    final from = e.startsOn.isBefore(today) ? today : e.startsOn;
+    return _ExploreItem(
+      day: DateTime(from.year, from.month, from.day),
+      dayTag: _tag(from, e.timeLabel),
+      title: e.title,
+      meta: [?e.venue, e.city].join(', '),
+      free: e.isFree,
+      price: e.isFree ? 'Grátis' : externalEventPrice(e).$2,
+      photo: () => ExternalEventPhoto.card(e),
+      route: '/evento-real/${e.id}',
+    );
+  }
+}
+
+/// Cartão quadrado de «PARA TI» (mockup 2026-11-30): foto 150 reta com o dia
+/// numa etiqueta preta, o nome 16, o sítio 13 e «Grátis» numa etiqueta.
+class _SquareEventCard extends StatelessWidget {
+  final _ExploreItem item;
+  const _SquareEventCard({required this.item});
 
   @override
   Widget build(BuildContext context) => Builder(
         builder: (context) => SnappyTap(
           onTap: () {
             ExpandOrigin.capture(context);
-            onTap();
+            context.push(item.route);
           },
-          child: ClipRSuperellipse(
-            borderRadius: BorderRadius.circular(22),
-            // 240, tudo foto, com o texto num painel fosco em baixo e «Ver
-            // evento» à direita (pedido 2026-11-30).
-            child: SizedBox(
-              height: 240,
-              child: Stack(fit: StackFit.expand, children: [
-                photo,
-                Positioned(left: 12, top: 12, child: PhotoPill(leftTag)),
-                Positioned(right: 12, top: 12, child: PhotoPill(rightTag)),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: Container(
-                        color: const Color(0x52171713),
-                        padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
-                        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              const Text('DESTAQUE DA SEMANA',
-                                  style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: Colors.white70)),
-                              const SizedBox(height: 4),
-                              Text(title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 22, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
-                              if (meta.isNotEmpty)
-                                Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Colors.white)),
-                            ]),
-                          ),
-                          const SizedBox(width: 10),
-                          Container(
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            alignment: Alignment.center,
-                            decoration: const ShapeDecoration(color: Colors.white, shape: StadiumBorder()),
-                            child: const Text('Ver evento', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                          ),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
+          child: SizedBox(
+            width: 150,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 150,
+                height: 150,
+                child: Stack(fit: StackFit.expand, children: [
+                  item.photo(),
+                  Positioned(left: 8, top: 8, child: PhotoPill(item.dayTag)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Text(item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              if (item.meta.isNotEmpty)
+                Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              const SizedBox(height: 8),
+              KitTag(item.price),
+            ]),
           ),
         ),
       );
+}
+
+/// Cartão grande de «HOJE» (mockup 2026-11-30): foto 200 reta a toda a
+/// largura, o dia e a hora à esquerda e a entrada à direita em etiquetas
+/// pretas, o nome 19 e o sítio 13.
+class _WideEventCard extends StatelessWidget {
+  final _ExploreItem item;
+  const _WideEventCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) => Builder(
+        builder: (context) => SnappyTap(
+          onTap: () {
+            ExpandOrigin.capture(context);
+            context.push(item.route);
+          },
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SizedBox(
+              height: 200,
+              child: Stack(fit: StackFit.expand, children: [
+                item.photo(),
+                Positioned(left: 10, top: 10, child: PhotoPill(item.dayTag)),
+                Positioned(right: 10, top: 10, child: PhotoPill(item.price)),
+              ]),
+            ),
+            const SizedBox(height: 10),
+            Text(item.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            if (item.meta.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              ),
+          ]),
+        ),
+      );
+}
+
+/// Cartão quadrado de um evento público (fora do Explorar: «Vai a» no
+/// perfil de outra pessoa).
+class EventSquareCard extends StatelessWidget {
+  final PublicEvent event;
+  const EventSquareCard({super.key, required this.event});
+
+  @override
+  Widget build(BuildContext context) => _SquareEventCard(item: _ExploreItem.public(event));
+}
+
+/// Entrar num evento público (ou abri-lo, se já é meu ou já vou): pago
+/// compra-se o bilhete, grátis pergunta antes.
+Future<void> joinOrOpenPublicEvent(BuildContext context, WidgetRef ref, PublicEvent e) async {
+  if (e.mine) {
+    await ref.read(eventControllerProvider.notifier).select(e.eventId);
+    if (context.mounted) context.go('/evento');
+    return;
+  }
+  if (e.joined) {
+    context.go('/guest-home/${e.eventId}');
+    return;
+  }
+  // Sem lugares (migração 182).
+  if (e.isFull) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Este evento está esgotado.')));
+    return;
+  }
+  // Evento pago: entra-se comprando bilhete (migração 149).
+  if (e.isPaid) {
+    await showBuyTicketSheet(context, e);
+    return;
+  }
+  final ok = await showIslandDialog<bool>(
+    context: context,
+    builder: (ctx) => IslandAlert(
+      title: Text('Entrar em ${e.displayNames}?'),
+      content: Text([
+        'É um evento aberto a todos. Ficas na lista de convidados e vês o programa, a galeria e as novidades.',
+        if (e.isPaid) '\n\nEntrada: ${e.priceLabel}, paga diretamente ao organizador.',
+        if (e.welcomeMessage?.isNotEmpty == true) '\n"${e.welcomeMessage}"',
+      ].join()),
+      actions: [
+        PressScale(child: TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Agora não'))),
+        PressScale(child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Entrar'))),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await joinPublicEvent(e.eventId);
+    ref.invalidate(guestEventsProvider);
+    ref.invalidate(publicEventsProvider);
+    if (context.mounted) context.go('/guest-home/${e.eventId}');
+  } catch (err) {
+    messenger.showSnackBar(SnackBar(
+        content: Text(isEventFull(err) ? 'Este evento está esgotado.' : 'Não foi possível entrar no evento. Tenta outra vez.')));
+    if (isEventFull(err)) ref.invalidate(publicEventsProvider);
+  }
 }
 

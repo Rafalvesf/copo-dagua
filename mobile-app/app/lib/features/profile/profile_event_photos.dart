@@ -6,7 +6,6 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/island_sheet.dart';
 import '../../shared/widgets/sized_network_image.dart';
 import '../../shared/widgets/snappy_tap.dart';
-import 'profile_widgets.dart' show ProfileSectionTitle;
 
 /// Fotos dos eventos no perfil (regra do Rafael, 2026-11-26): as fotos da
 /// galeria são só de quem está no evento; no perfil de quem as publicou
@@ -91,33 +90,29 @@ class ProfileEventPhotos extends ConsumerWidget {
         ),
       ]);
     }
+    // Perfil de outra pessoa (mockup 2026-11-30): a linha de secção,
+    // «GALERIA» e a grelha de ponta a ponta, 3 por linha, sem cantos.
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ProfileSectionTitle('Fotos dos eventos', action: '${photos.length}'),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: GridView.count(
-          crossAxisCount: 3,
-          mainAxisSpacing: 6,
-          crossAxisSpacing: 6,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            for (final p in photos)
-              SnappyTap(
-                semanticLabel: 'Foto de ${p.eventName}',
-                onTap: () => _open(context, p),
-                child: ClipRSuperellipse(
-                  borderRadius: BorderRadius.circular(16),
-                  child: SizedNetworkImage(p.url, fit: BoxFit.cover),
-                ),
-              ),
-          ],
-        ),
-      ),
+      Container(height: 2, margin: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 20, AppTheme.screenMargin, 16), color: AppTheme.sectionLine),
       const Padding(
-        padding: EdgeInsets.fromLTRB(AppTheme.screenMargin + 2, 10, AppTheme.screenMargin, 0),
-        child: Text('Só vês as fotos dos eventos onde também estiveste.',
-            style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+        padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 12),
+        child: Text('GALERIA', style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+      ),
+      GridView.count(
+        crossAxisCount: 3,
+        mainAxisSpacing: 2,
+        crossAxisSpacing: 2,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          for (final p in photos)
+            SnappyTap(
+              semanticLabel: 'Foto de ${p.eventName}',
+              onTap: () => _open(context, p),
+              child: SizedNetworkImage(p.url, fit: BoxFit.cover),
+            ),
+        ],
       ),
     ]);
   }

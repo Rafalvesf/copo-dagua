@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+import 'snappy_tap.dart';
+
+/// Número de uma aba ou filtro (DESIGN.md §6, 2026-11-30): círculo 20 com o
+/// número 12 negrito — preto com o número branco na aba escolhida, cinzento
+/// com o número preto nas outras.
+class TabCount extends StatelessWidget {
+  final int count;
+  final bool active;
+  const TabCount(this.count, {super.key, this.active = false});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minWidth: 20),
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? AppTheme.ink : const Color(0xFFDCDCDC),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(count > 99 ? '99+' : '$count',
+            style: TextStyle(
+                fontSize: 12,
+                height: 1,
+                fontWeight: FontWeight.w700,
+                color: active ? Colors.white : AppTheme.ink,
+                fontFeatures: const [FontFeature.tabularFigures()])),
+      );
+}
+
+/// Uma aba de [LineTabs]: o nome e, se houver, o número.
+class LineTab {
+  final String label;
+  final int count;
+  const LineTab(this.label, {this.count = 0});
+}
+
+/// Abas com traço (DESIGN.md §6, pedido 2026-11-30, como no Shotgun): os
+/// nomes 14 negrito numa fila que desliza, a escolhida preta com o traço 2,5
+/// por baixo e as outras cinzentas; uma linha fina `#E3E3E3` a toda a
+/// largura. Escolher entre vistas de uma página (Reservas, Mensagens,
+/// Notificações).
+class LineTabs extends StatelessWidget {
+  final List<LineTab> tabs;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final double margin;
+  const LineTabs({super.key, required this.tabs, required this.selected, required this.onSelect, this.margin = AppTheme.screenMargin});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: margin),
+          child: Row(children: [
+            for (final (i, t) in tabs.indexed) ...[
+              if (i > 0) const SizedBox(width: 18),
+              _Tab(tab: t, on: i == selected, onTap: () => onSelect(i)),
+            ],
+          ]),
+        ),
+      );
+}
+
+class _Tab extends StatelessWidget {
+  final LineTab tab;
+  final bool on;
+  final VoidCallback onTap;
+  const _Tab({required this.tab, required this.on, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        selected: on,
+        button: true,
+        child: SnappyTap(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: on ? AppTheme.ink : Colors.transparent, width: 2.5)),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(tab.label,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? AppTheme.ink : AppTheme.inkMuted)),
+              if (tab.count > 0) ...[const SizedBox(width: 6), TabCount(tab.count, active: on)],
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Título de secção grosso em maiúsculas (DESIGN.md §3, pedido 2026-11-30,
+/// à maneira do Shotgun): Louis George Café negrito engrossado, letras
+/// juntas. 30 no Explorar («PARA TI», «HOJE»), 22 nas outras abas
+/// («ORGANIZAS», «POR LER», «HOJE» das notificações). Sem número.
+class BigTitle extends StatelessWidget {
+  final String text;
+  final double size;
+  const BigTitle(this.text, {super.key, this.size = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: size,
+      height: 1,
+      fontWeight: FontWeight.w700,
+      letterSpacing: size >= 30 ? -0.5 : -0.3,
+    );
+    final up = text.toUpperCase();
+    // A letra não tem peso acima do negrito: o traço da mesma cor engrossa-a.
+    return Stack(children: [
+      Text(up,
+          style: style.copyWith(
+              foreground: Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = size >= 30 ? 1.2 : 0.9
+                ..strokeJoin = StrokeJoin.round
+                ..color = AppTheme.ink)),
+      Text(up, style: style.copyWith(color: AppTheme.ink)),
+    ]);
+  }
+}

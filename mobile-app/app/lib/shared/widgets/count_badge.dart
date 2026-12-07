@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 
-/// Contador por cima de um botão redondo (DESIGN.md §2): pílula branca 20
-/// com o número 12 negrito preto e aro preto 2. «99+» acima de 99.
+/// Contador por cima de um ícone (DESIGN.md §2, 2026-11-30): pílula preta 20
+/// com o número 12 negrito branco e aro branco 2. «99+» acima de 99.
 class CountBadge extends StatelessWidget {
   final int count;
   const CountBadge(this.count, {super.key});
@@ -16,12 +16,12 @@ class CountBadge extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.ink,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppTheme.ink, width: 2),
+            border: Border.all(color: Colors.white, width: 2),
           ),
           child: Text(count > 99 ? '99+' : '$count',
-              style: const TextStyle(fontSize: 12, height: 1, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
+              style: const TextStyle(fontSize: 12, height: 1, fontWeight: FontWeight.w700, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()])),
         ),
       );
 }
@@ -38,7 +38,7 @@ class WithCount extends StatelessWidget {
     if (count <= 0) return child;
     return Stack(clipBehavior: Clip.none, children: [
       child,
-      Positioned(top: -5, right: -5, child: CountBadge(count)),
+      Positioned(top: 0, right: -2, child: CountBadge(count)),
     ]);
   }
 }

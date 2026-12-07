@@ -46,8 +46,7 @@ class PartnerNotificationBell extends ConsumerWidget {
             child: Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(color: AppTheme.ink, shape: BoxShape.circle),
-              child: const Center(child: Icon(Hi.bell, size: 20, color: Colors.white)),
+              child: const Center(child: Icon(Hi.bell, size: 24, color: AppTheme.ink)),
             ),
           ),
         )),

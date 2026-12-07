@@ -499,7 +499,7 @@ class _OrganizerTicketsScreenState extends ConsumerState<OrganizerTicketsScreen>
                   foregroundColor: const Color(0xFFB4432E),
                   side: const BorderSide(color: Color(0xFFE5B9AE)),
                   minimumSize: const Size.fromHeight(48),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
                 ),
               )),
             ],

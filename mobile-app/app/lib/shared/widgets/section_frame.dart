@@ -55,12 +55,12 @@ class FrameOutlineButton extends StatelessWidget {
         button: true,
         child: InkWell(
           onTap: onTap,
-          customBorder: const StadiumBorder(),
+          customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
           child: Container(
             height: 44,
             alignment: Alignment.center,
             decoration: const ShapeDecoration(
-              shape: StadiumBorder(side: BorderSide(color: AppTheme.ink, width: 1.5)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
             ),
             child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
           ),
@@ -86,7 +86,7 @@ class FrameButton36 extends StatelessWidget {
           decoration: BoxDecoration(
             color: outlined ? Colors.transparent : AppTheme.action,
             border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
@@ -113,7 +113,7 @@ class FrameButton44 extends StatelessWidget {
             decoration: BoxDecoration(
               color: outlined ? Colors.transparent : AppTheme.action,
               border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Text(label,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
