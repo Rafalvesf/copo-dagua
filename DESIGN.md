@@ -95,7 +95,7 @@ antigos ainda falam de pílulas e círculos pretos).
   devolvidos nas Canceladas), com «Ver evento».
 - **Meus eventos com abas** (pedido 2026-12-07, proposta B «Abas e
   cartões largos»; manda sobre o §6 «Meus eventos»): em cima o QR e o sino
-  à esquerda, o carrinho e o **«+»** (criar evento) à direita; os convites
+  à esquerda, o **saco de compras** (`Hi.shoppingBag`, abre as Reservas; pedido 2026-12-07, o carrinho do Heroicons ficava estranho) e o **«+»** (criar evento) à direita; os convites
   por responder; as abas `LineTabs` **«A seguir» / «Organizo» / «Convidado»
   / «Passados»** com o contador. Cada evento é o cartão com foto a toda a
   largura (`_MyEventCard` / `_InvitedEventCard`, foto 170), com o dia e o
