@@ -69,8 +69,8 @@ antigos ainda falam de pílulas e círculos pretos).
   «Por pagar» e «Carrinho» — **tal e qual**): voltar à esquerda e
   **«Todos os eventos ▾»** à direita (pílula `#F2F2F2` 40, cantos 6, abre o
   popup dos eventos), «Reservas» 28 e as abas
-  `LineTabs` «Por pagar» / «A caminho» / «Confirmadas» / «Canceladas» /
-  «Convidados». **Por pagar:** cada pagamento (sinal, total ou resto) com a
+  `LineTabs` «Por pagar» / «A caminho» / «Confirmadas» / «Canceladas»
+  (sem «Convidados» por agora, pedido 2026-12-07). **Por pagar:** cada pagamento (sinal, total ou resto) com a
   foto quadrada reta 76, nome e valor 16 (com a taxa), o que é, o evento e
   o prazo com o ponto (vermelho a 3 dias ou menos) e «Pagar» verde 36; o
   prazo mais perto primeiro; **linha fina `#E3E3E3` entre parceiros** (pedido 2026-12-07, à tarde; também em A caminho / Confirmadas / Canceladas). Tocar em «Pagar»
@@ -84,9 +84,10 @@ antigos ainda falam de pílulas e círculos pretos).
   caixas com a linha fina e a linha de secção 2 px por cima de «A PAGAR».
   Botões das linhas 32 com cantos 6 (verde ou com a linha preta 1,5), texto
   13 negrito. Nas encomendas: «categoria, valor» e o evento por baixo (nas
-  Confirmadas «valor pago» e o dia e a hora); notas «Proposta recebida…»
-  («Ver proposta» verde), «À espera do parceiro» («Mensagem»), «Confirmada»
-  («Ver reserva»). «Cancelar reserva» está na página da reserva. Cada reserva paga-se à parte (sem «Pagar tudo»). **A caminho /
+  Confirmadas «valor pago» e o dia e a hora); notas «Proposta recebida, responde
+  até 5 dez» (`proposals.expires_at`; «Ver proposta» verde), «À espera do
+  parceiro» («Mensagem»), «Confirmada a 2 dez» (`bookings.confirmed_at`;
+  «Ver reserva»). «Cancelar reserva» está na página da reserva. Cada reserva paga-se à parte (sem «Pagar tudo»). **A caminho /
   Confirmadas / Canceladas:** como uma encomenda — foto 56, os passos
   Pedido, Aceite, Pago, Confirmado (traço 4, verde feito), a nota e o botão
   («Ver proposta» verde, «Ver reserva» / «Nova proposta» com contorno). Os

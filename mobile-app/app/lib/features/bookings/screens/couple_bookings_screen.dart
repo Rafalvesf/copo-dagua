@@ -59,7 +59,7 @@ class CoupleBookingsScreen extends ConsumerStatefulWidget {
 class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
   /// Abas (pedido 2026-12-07, «carrinho de compras»): Por pagar · A caminho
   /// · Confirmadas · Canceladas · Convidados.
-  late int _tab = widget.guestsTab ? 4 : 0;
+  int _tab = 0;
 
   /// Barra de eventos (pedido 2026-11-23): começa no evento aberto;
   /// [_all] = «Todos»; [_picked] = outro evento escolhido na barra.
@@ -132,7 +132,7 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
                 // Mockup «Por pagar» (2026-12-07): voltar à esquerda e o
                 // seletor «Todos os eventos ▾» à direita.
                 KitHeader(actions: [
-                  if (_tab != 4 && events.length > 1)
+                  if (events.length > 1)
                     _EventPicker(
                       events: [for (final e in events) (e.id, capFirst(e.displayNames))],
                       selected: selected,
@@ -152,7 +152,6 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
                 LineTab('A caminho', count: coming.length + shownProposals.length),
                 LineTab('Confirmadas', count: confirmed.length + paidTickets.length),
                 LineTab('Canceladas', count: cancelled.length + refunded.length),
-                const LineTab('Convidados'),
               ],
               selected: _tab,
               onSelect: (i) => setState(() {
@@ -161,12 +160,6 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
               }),
             ),
           ];
-          if (_tab == 4) {
-            return ScrollingHeader(
-              header: top,
-              body: eventId == null ? const SizedBox.shrink() : OrganizerGuestOffers(eventId: eventId),
-            );
-          }
           // Sempre uma ListView (a carregar, erro, vazio e com dados): trocar
           // de tipo de lista ligava duas listas ao mesmo controlador.
           Widget list(List<Widget> body) => ListView(
@@ -772,14 +765,14 @@ class _OrderRowState extends ConsumerState<_OrderRow> {
     final String note;
     Widget? button;
     if (p != null) {
-      note = 'Proposta recebida, responde à proposta';
+      note = p.expiresAt != null ? 'Proposta recebida, responde até ${_day(p.expiresAt!)}' : 'Proposta recebida';
       button = _SmallBtn('Ver proposta', onTap: () => _openProposal(p));
     } else {
       final bk = b!;
       note = switch (bk.status) {
         BookingStatus.novo || BookingStatus.emAnalise => 'À espera do parceiro',
         BookingStatus.aceite => 'Aceite, o pagamento está em «Por pagar»',
-        BookingStatus.confirmado => bk.remainingAmount > 0.009 ? 'Confirmada, falta o resto' : 'Confirmada',
+        BookingStatus.confirmado => bk.confirmedAt != null ? 'Confirmada a ${_day(bk.confirmedAt!)}' : 'Confirmada',
         BookingStatus.concluido => 'Concluída',
         BookingStatus.recusado => 'Cancelada',
       };
