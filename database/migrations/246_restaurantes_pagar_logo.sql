@@ -1,6 +1,6 @@
--- Restaurantes e categorias sem sinal: paga-se logo e, passadas 48 h do
--- pagamento, a reserva já não se cancela (pedido do Rafael, 2026-11-28;
--- as 48 h para o cliente cancelar com tudo devolvido, pedido 2026-12-07).
+-- Restaurantes e categorias sem sinal: paga-se logo; nas 48 h depois de
+-- pagar o cliente cancela com tudo devolvido (pedidos do Rafael,
+-- 2026-11-28 e 2026-12-07).
 -- - Restaurantes: quem reserva escolhe o menu dele e de quem traz e paga
 --   logo a sua parte (cada convite paga o seu; o organizador, por quem
 --   paga), até 3 dias antes (choice_deadline, já assim). Quem não paga até
@@ -8,9 +8,8 @@
 -- - Em todas as categorias sem sinal (`partner_takes_deposit` = false,
 --   migração 191: restaurantes, bares, flores, bolos…), quem paga tem 48 h
 --   (`deposit_refund_window_hours`) para cancelar e receber tudo de volta;
---   o pagamento fica cativo no cartão durante essas 48 h. Depois, nem o
---   organizador nem o parceiro cancelam a reserva; só a equipa (admin), e o
---   valor pago não é devolvido.
+--   o pagamento fica cativo no cartão durante essas 48 h. Depois ainda pode
+--   cancelar, com devolução parcial (migração 252).
 -- - Sem sinal também se pode pagar ao pedir (tudo), cativo até o parceiro
 --   aceitar; se recusar, devolve-se.
 -- Corre depois da 245.
@@ -28,44 +27,17 @@ $$;
 revoke execute on function public.booking_is_restaurant(uuid) from public, anon;
 grant execute on function public.booking_is_restaurant(uuid) to authenticated;
 
--- Sem sinal e com um pagamento feito há mais de 48 h → não se cancela.
--- Nas primeiras 48 h depois de pagar, o cliente ainda cancela e recebe tudo.
+-- O cliente pode sempre cancelar (pedido do Rafael, 2026-12-07): nas
+-- primeiras 48 h recebe tudo; depois, uma devolução parcial (migração 252).
+-- A função fica para a app, que a pergunta antes de abrir o popup.
 create or replace function public.booking_cancel_locked(p_booking_id uuid)
 returns boolean language sql stable security definer set search_path = public, pg_temp as $$
-  select exists (
-    select 1 from public.bookings b
-    where b.id = p_booking_id
-      and not public.partner_takes_deposit(b.partner_id)
-      and exists (
-        select 1 from public.payments p
-         where p.booking_id = b.id and p.status = 'paid'
-           and coalesce(p.paid_at, p.updated_at, p.created_at)
-               + make_interval(hours => coalesce((select deposit_refund_window_hours from public.platform_settings where id = 1), 48))
-               <= now())
-  );
+  select false;
 $$;
 revoke execute on function public.booking_cancel_locked(uuid) from public, anon;
 grant execute on function public.booking_cancel_locked(uuid) to authenticated;
 
-create or replace function public.trg_block_paid_no_deposit_cancel()
-returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
-begin
-  if new.status in ('cancelled_by_couple', 'cancelled_by_partner')
-     and old.status is distinct from new.status
-     and auth.uid() is not null
-     and not coalesce(public.is_admin(), false)
-     and public.booking_cancel_locked(new.id) then
-    raise exception 'paid_no_cancel' using errcode = 'P0001',
-      hint = 'Passaram 48 h desde o pagamento: esta reserva já não pode ser cancelada.';
-  end if;
-  return new;
-end;
-$$;
-
 drop trigger if exists block_paid_no_deposit_cancel on public.bookings;
-create trigger block_paid_no_deposit_cancel
-  before update of status on public.bookings
-  for each row execute function public.trg_block_paid_no_deposit_cancel();
 
 -- ---------- Sem cativo nas categorias sem sinal ----------
 create or replace function public.payment_hold_until(p_payment_id uuid)

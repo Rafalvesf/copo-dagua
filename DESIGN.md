@@ -1201,16 +1201,18 @@ Muito semelhante ao painel do convidado (§6.4), com as mesmas peças.
   sua parte (cada convite paga o seu; o organizador, por quem paga), até **3
   dias antes**. A tarefa de escolher e pagar aparece logo (não espera pelos
   6 dias).
-- **Sem sinal: 48 h para cancelar depois de pagar** (pedido 2026-11-28;
-  48 h pedidas a 2026-12-07; em todas as categorias sem sinal —
-  restaurantes, bares, flores, bolos…): quem paga tem **48 h** para cancelar
-  e receber tudo de volta (o pagamento fica cativo nesse tempo); passadas as
-  48 h, nem o organizador nem o parceiro cancelam a reserva (só a equipa) e
-  o valor não é devolvido. Antes de pagar, a nota «Depois de pagares, tens
-  48 h para cancelar e receber tudo de volta. Depois disso, a reserva já não
-  se cancela e o valor não é devolvido.»; nas 48 h, o popup de cancelar diz
-  «Ainda recebes tudo de volta»; depois abre «Já não podes cancelar» com
-  «Já está pago», «Falar com a equipa» + «OK».
+- **Cancelar depois de pagar** (pedidos 2026-11-28 e 2026-12-07,
+  migração 252): **com sinal**, nas primeiras 48 h o sinal volta todo;
+  depois perde-o, mas pode cancelar para não pagar o resto. **Pago por
+  inteiro** (restaurantes, bares, flores, bolos…): nas primeiras 48 h volta
+  tudo (está cativo); depois pode cancelar na mesma e recebe o valor **menos
+  a taxa de serviço** e **menos a parte do parceiro** — 2,5 % com mais de 30
+  dias, 10 % entre 7 e 30, 25 % a menos de 7 dias do evento. Se a regra do
+  parceiro devolver mais, vale essa. Antes de pagar, a nota «Depois de
+  pagares, tens 48 h para cancelar e receber tudo de volta. Depois disso,
+  ainda podes cancelar, mas a taxa de serviço não é devolvida e parte do
+  valor fica para o parceiro.»; o popup de cancelar mostra «Recebes X € de
+  volta» com «Pago», «Para <parceiro> (N %)» e «Recebes de volta».
 - **Ordem:** resumo → PARA FAZER → SUGESTÕES → (no dia e depois) FOTOS →
   PROGRAMA → NÚMEROS → RESERVAS (estado em etiqueta; «Falta o sinal» ou, nos
   restaurantes, «Por pagar») → CONVITE (código, «Partilhar», «Ver como

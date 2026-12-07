@@ -27,7 +27,22 @@ class BookingCancelState {
   /// Sem sinal e já pago (migração 246): já não se cancela.
   final bool paidLocked;
 
-  const BookingCancelState({required this.paid, required this.heldUntil, this.paidLocked = false});
+  /// Pago por inteiro e passadas as 48 h (migração 252): devolução parcial,
+  /// sem a taxa de serviço e sem [partnerKeepPct] % para o parceiro.
+  final bool partial;
+  final double partnerKeepPct;
+
+  /// A regra do parceiro ainda devolve tudo (p. ex. grátis até 2 h antes).
+  final bool freeRefund;
+
+  const BookingCancelState({
+    required this.paid,
+    required this.heldUntil,
+    this.paidLocked = false,
+    this.partial = false,
+    this.partnerKeepPct = 0,
+    this.freeRefund = false,
+  });
 
   bool get held => heldUntil == null || DateTime.now().isBefore(heldUntil!);
 }
@@ -45,6 +60,9 @@ Future<BookingCancelState> fetchBookingCancelState(String bookingId, {double? de
         paid: ((d['paid'] as num?) ?? 0).toDouble(),
         heldUntil: DateTime.tryParse('${d['held_until'] ?? ''}')?.toLocal(),
         paidLocked: locked,
+        partial: d['partial'] == true,
+        partnerKeepPct: ((d['partner_keep_pct'] as num?) ?? 0).toDouble(),
+        freeRefund: d['free_refund'] == true,
       );
     }
   } catch (_) {}
@@ -168,7 +186,14 @@ class _CancelSheetState extends State<_CancelSheet> {
     final paidLocked = s.paidLocked;
     // 250: depois de aceitar, o parceiro já não cancela (pedido 2026-12-07).
     final locked = paidLocked || widget.partnerSide;
-    final lose = !locked && !widget.partnerSide && !held && paid > 0;
+    final partial = !widget.partnerSide && s.partial && paid > 0;
+    final free = !widget.partnerSide && s.freeRefund && !held && paid > 0;
+    final lose = !locked && !widget.partnerSide && !held && paid > 0 && !partial && !free;
+    final pctLabel = s.partnerKeepPct == s.partnerKeepPct.roundToDouble()
+        ? s.partnerKeepPct.toStringAsFixed(0)
+        : s.partnerKeepPct.toStringAsFixed(1).replaceAll('.', ',');
+    final partnerShare = partial ? (paid * s.partnerKeepPct).round() / 100 : 0.0;
+    final back = partial ? paid - partnerShare : (lose ? 0.0 : paid);
     final until = s.heldUntil;
 
     final String alertTitle;
@@ -188,6 +213,13 @@ class _CancelSheetState extends State<_CancelSheet> {
             ? 'O sinal ainda está cativo (até ${_when(until)}). Se cancelares, o cliente recebe os ${euros(paid, cents: true)} de volta.'
             : 'O cliente ainda não pagou nada. Se cancelares, a reserva fica sem efeito.';
       }
+    } else if (partial) {
+      alertTitle = 'Recebes ${euros(back, cents: true)} de volta';
+      alertBody = 'Pagaste há mais de 48 h. Podes cancelar, mas a taxa de serviço não é devolvida e '
+          '$pctLabel % do valor fica para ${widget.who} pelo cancelamento.';
+    } else if (free) {
+      alertTitle = 'Ainda recebes o valor de volta';
+      alertBody = 'Cancelas dentro do prazo de ${widget.who}: recebes os ${euros(paid, cents: true)} de volta. A taxa de serviço não é devolvida.';
     } else if (lose) {
       alertTitle = 'Perdes o sinal de ${euros(paid, cents: true)}';
       alertBody = 'Pagaste o sinal há mais de 48 h: já é de ${widget.who}. Se cancelares, não é devolvido.';
@@ -210,7 +242,8 @@ class _CancelSheetState extends State<_CancelSheet> {
 
     final rows = <(String, String)>[
       if (paid > 0)
-        (paidLocked ? 'Pago' : widget.partnerSide ? 'Sinal pago pelo cliente' : 'Sinal pago', euros(paid, cents: true)),
+        (paidLocked || partial || free ? 'Pago' : widget.partnerSide ? 'Sinal pago pelo cliente' : 'Sinal pago', euros(paid, cents: true)),
+      if (partial) ('Para ${widget.who} ($pctLabel %)', '−${euros(partnerShare, cents: true)}'),
       if (widget.partnerSide && paid > 0) ('Devolvido ao cliente', euros(paid, cents: true)),
       if (!widget.partnerSide && (widget.rest ?? 0) > 0) ('Resto (${euros(widget.rest!, cents: true)})', 'Já não pagas'),
     ];
@@ -307,7 +340,7 @@ class _CancelSheetState extends State<_CancelSheet> {
                     const SizedBox(height: 8),
                     Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                       const Expanded(child: Text('Recebes de volta', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted))),
-                      Text(euros(lose ? 0 : paid, cents: true),
+                      Text(euros(back, cents: true),
                           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                     ]),
                   ],
