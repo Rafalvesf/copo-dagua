@@ -63,7 +63,7 @@ class _RequestCardState extends State<RequestCard> {
     try {
       final r = await supabase
           .from('quote_requests')
-          .select('id, status, people, message, event_date, location, cancelled_at, package_snapshot, start_time, end_time')
+          .select('id, status, people, message, event_date, location, cancelled_at, package_snapshot, start_time, end_time, created_at')
           .eq('wedding_id', widget.eventId)
           .eq('partner_id', widget.partnerId)
           .order('created_at', ascending: false)
@@ -109,10 +109,19 @@ class _RequestCardState extends State<RequestCard> {
     final q = _q;
     if (q == null) return const SizedBox(height: 40);
     final id = q['id'] as String;
-    final status = q['status'] as String? ?? 'pending';
     final cancelled = q['cancelled_at'] != null;
     final pkg = q['package_snapshot'] is Map ? q['package_snapshot'] as Map : null;
     final isPackage = pkg != null;
+    // 251: um pedido de reserva sem resposta em 48 h fica sem efeito. O
+    // servidor muda-o a cada 15 min; aqui já se mostra assim logo às 48 h.
+    final created = DateTime.tryParse('${q['created_at'] ?? ''}');
+    final raw = q['status'] as String? ?? 'pending';
+    final status = isPackage &&
+            (raw == 'pending' || raw == 'viewed') &&
+            created != null &&
+            DateTime.now().isAfter(created.toLocal().add(const Duration(hours: 48)))
+        ? 'expired'
+        : raw;
     final open = !cancelled && (status == 'pending' || status == 'viewed' || status == 'proposal_sent');
     final waiting = !cancelled && (status == 'pending' || status == 'viewed');
     final people = (q['people'] as num?)?.toInt();
@@ -129,7 +138,8 @@ class _RequestCardState extends State<RequestCard> {
         : switch (status) {
             'proposal_sent' => widget.partnerSide ? ('Proposta enviada', ChatCardTone.neutral) : ('Proposta recebida', ChatCardTone.done),
             'accepted' => ('Aceite', ChatCardTone.done),
-            'declined' || 'expired' => (widget.partnerSide ? 'Recusado' : 'Sem resposta ou recusado', ChatCardTone.neutral),
+            'expired' => (isPackage ? 'Sem resposta em 48 h' : 'Expirado', ChatCardTone.neutral),
+            'declined' => (widget.partnerSide ? 'Recusado' : 'Recusado pelo parceiro', ChatCardTone.neutral),
             _ => widget.partnerSide
                 ? ('Por responder', ChatCardTone.pending)
                 : (isPackage ? 'À espera do parceiro, até 48 h' : 'Enviado, à espera da resposta', isPackage ? ChatCardTone.pending : ChatCardTone.neutral),
@@ -191,9 +201,13 @@ class _RequestCardState extends State<RequestCard> {
         if (people != null) ('Pessoas', '$people'),
         if (hour != null) ('Hora', hour),
       ],
-      note: (msg == null || msg.isEmpty)
-          ? (isPackage && waiting && !widget.partnerSide ? 'Se não aceitar em 48 h, o sinal é libertado.' : null)
-          : '«$msg»',
+      note: status == 'expired' && isPackage
+          ? (widget.partnerSide
+              ? 'Não respondeste em 48 h e o pedido ficou sem efeito.'
+              : 'O parceiro não respondeu em 48 h e o pedido ficou sem efeito. Se pagaste ao pedir, o valor é libertado no cartão.')
+          : (msg == null || msg.isEmpty)
+              ? (isPackage && waiting && !widget.partnerSide ? 'Se não aceitar em 48 h, o pedido fica sem efeito e o sinal é libertado.' : null)
+              : '«$msg»',
       actions: actions,
     );
   }
