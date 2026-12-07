@@ -199,6 +199,9 @@ class _PartnerNotificationsSheetState extends ConsumerState<_PartnerNotification
         ? ('Pagar', true)
         : t.contains('proposal')
             ? ('Ver proposta', false)
+            // 254: o pedido ficou sem efeito; abre a página do parceiro.
+            : t == 'request_expired' || link.startsWith('/parceiro/')
+                ? ('Ver perfil', false)
             : t == 'friend_checkin'
                 ? ('Ver', true)
                 : ('Ver', false);
