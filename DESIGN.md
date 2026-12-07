@@ -65,8 +65,10 @@ antigos ainda falam de pílulas e círculos pretos).
   meu e o dos outros), «INTERESSADO EM» com os cartões quadrados
   (`ProfileInterestsSection`); só se vê com perfil público ou quando nos
   seguimos um ao outro.
-- **Reservas como um carrinho** (`/bookings`, pedido 2026-12-07, mockup
-  «Por pagar»): voltar, «Reservas» 28, a barra de eventos e as abas
+- **Reservas como um carrinho** (`/bookings`, pedido 2026-12-07, mockups
+  «Por pagar» e «Carrinho» — **tal e qual**): voltar à esquerda e
+  **«Todos os eventos ▾»** à direita (pílula `#F2F2F2` 40, cantos 6, abre o
+  popup dos eventos), «Reservas» 28 e as abas
   `LineTabs` «Por pagar» / «A caminho» / «Confirmadas» / «Canceladas» /
   «Convidados». **Por pagar:** cada pagamento (sinal, total ou resto) com a
   foto quadrada reta 76, nome e valor 16 (com a taxa), o que é, o evento e
@@ -77,7 +79,14 @@ antigos ainda falam de pílulas e círculos pretos).
   ficam em cima, mais afastadas; «Tirar» volta atrás. Barra fixa branca em
   baixo: «POR PAGAR» + «Pagar a mais urgente» ou «TOTAL» + «Pagar X €»
   (verde 52) e «Pagamento seguro: cartão, Apple Pay ou Google Pay» com o
-  cadeado. Cada reserva paga-se à parte (sem «Pagar tudo»). **A caminho /
+  cadeado. O rótulo é sempre «TOTAL» («1 846 € por pagar» sem escolha);
+  a barra tem a linha fina por cima. Com uma escolhida, as outras ficam em
+  caixas com a linha fina e a linha de secção 2 px por cima de «A PAGAR».
+  Botões das linhas 32 com cantos 6 (verde ou com a linha preta 1,5), texto
+  13 negrito. Nas encomendas: «categoria, valor» e o evento por baixo (nas
+  Confirmadas «valor pago» e o dia e a hora); notas «Proposta recebida…»
+  («Ver proposta» verde), «À espera do parceiro» («Mensagem»), «Confirmada»
+  («Ver reserva»). «Cancelar reserva» está na página da reserva. Cada reserva paga-se à parte (sem «Pagar tudo»). **A caminho /
   Confirmadas / Canceladas:** como uma encomenda — foto 56, os passos
   Pedido, Aceite, Pago, Confirmado (traço 4, verde feito), a nota e o botão
   («Ver proposta» verde, «Ver reserva» / «Nova proposta» com contorno). Os
@@ -87,14 +96,13 @@ antigos ainda falam de pílulas e círculos pretos).
   cartões largos»; manda sobre o §6 «Meus eventos»): em cima o QR e o sino
   à esquerda, o carrinho e o **«+»** (criar evento) à direita; os convites
   por responder; as abas `LineTabs` **«A seguir» / «Organizo» / «Convidado»
-  / «Bilhetes» / «Passados»** com o contador. Cada evento é o cartão com
-  foto a toda a largura (`_MyEventCard` / `_InvitedEventCard`, foto 170),
-  com o dia e o papel («Organizas» / «Convidado») em etiquetas retas na
-  foto, quem confirmou e a tarefa; 24 entre cartões. «A seguir» junta os
-  dois papéis pela data; «Passados» do mais recente para trás.
-  **Bilhetes:** os bilhetes pagos no Explorar — capa 76, nome 16, dia e
-  local 13, «N bilhetes» 13 e «Ver bilhete» verde 36 com o QR (abre a
-  Entrada); linha fina entre eles. Vazios com a estrela a dormir; «A
+  / «Passados»** com o contador. Cada evento é o cartão com foto a toda a
+  largura (`_MyEventCard` / `_InvitedEventCard`, foto 170), com o dia e o
+  papel em etiquetas retas na foto («Organizas», «Convidado» ou
+  **«Bilhete»** quando o bilhete foi comprado), quem confirmou e a tarefa;
+  24 entre cartões. «A seguir» junta os papéis pela data; «Passados» do mais
+  recente para trás. **Os bilhetes não têm aba:** já pagos, são o QR da
+  Entrada; o recibo fica nas Reservas. Vazios com a estrela a dormir; «A
   seguir» vazio mostra «CRIAR UM EVENTO» e «Recebeste um convite?».
 - **Notificações** (popup, mockup 2026-11-30): «Notificações» 22 e
   «Marcar como lidas» 14 à direita; abas «Todas» / «Por ler»; «Avisos no

@@ -11,7 +11,7 @@ import '../../../shared/widgets/page_kit.dart';
 import '../../../shared/widgets/section_frame.dart';
 import '../../../shared/widgets/alert_outline.dart';
 import '../../../shared/text_case.dart';
-import 'couple_bookings_screen.dart' show ReviewAction;
+import 'couple_bookings_screen.dart' show ReviewAction, cancelCoupleBookingFlow;
 import '../../../core/home/home_providers.dart';
 import '../../../core/event/event_controller.dart';
 import '../../../shared/money.dart';
@@ -131,6 +131,11 @@ class CoupleBookingDetailScreen extends ConsumerWidget {
                 _Row('Pago', money(booking.paidAmount)),
                 _Row('Falta pagar', money(booking.remainingAmount), last: true),
                 const FrameNote('Os valores já incluem a taxa de serviço.', top: 10),
+                // Cancelar (saiu dos cartões das Reservas, que seguem o mockup).
+                if (booking.status == BookingStatus.aceite || booking.status == BookingStatus.confirmado) ...[
+                  const SizedBox(height: 12),
+                  FrameButton44('Cancelar reserva', outlined: true, onTap: () => cancelCoupleBookingFlow(context, ref, booking)),
+                ],
               ],
             ),
             SectionFrame(
