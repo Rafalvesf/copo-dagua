@@ -93,8 +93,7 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
     // Para que evento é cada parceiro (pedido 2026-11-22), só com mais de um.
     final names = {for (final w in events) w.id: capFirst(w.displayNames)};
     final ev = selected;
-    final many = ev == null && events.length > 1;
-    String? nameOf(String id) => many ? names[id] : null;
+    String? nameOf(String id) => names[id];
 
     final bookings = [
       for (final b in bookingsAsync.value ?? const <CoupleBooking>[])
@@ -130,17 +129,21 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const KitHeader(),
+                // Mockup «Por pagar» (2026-12-07): voltar à esquerda e o
+                // seletor «Todos os eventos ▾» à direita.
+                KitHeader(actions: [
+                  if (_tab != 4 && events.length > 1)
+                    _EventPicker(
+                      events: [for (final e in events) (e.id, capFirst(e.displayNames))],
+                      selected: selected,
+                      onSelect: (id) => setState(() {
+                        _all = id == null;
+                        _picked = id;
+                        _paying = null;
+                      }),
+                    ),
+                ]),
                 KitTitle('Reservas'),
-                if (_tab != 4)
-                  EventPills(
-                    selected: selected,
-                    onSelect: (id) => setState(() {
-                      _all = id == null;
-                      _picked = id;
-                      _paying = null;
-                    }),
-                  ),
               ]),
             ),
             LineTabs(
@@ -200,16 +203,21 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
               0 => list(pay.isEmpty
                   ? [empty('Nada por pagar', 'Quando houver um sinal ou um pagamento para fazer, aparece aqui.')]
                   : [
-                      // Linha fina entre parceiros (pedido 2026-12-07, à tarde);
-                      // com uma escolhida, mais espaço ainda.
+                      // Mockup «Por pagar»: linha fina entre parceiros; com uma
+                      // escolhida, as outras ficam em caixas com a linha fina.
                       for (final (i, it) in [for (final p in pay) if (p != current) p].indexed)
                         Container(
-                          decoration: i == 0 ? null : const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))),
-                          padding: EdgeInsets.symmetric(vertical: current == null ? 0 : 4),
+                          margin: EdgeInsets.only(top: current == null || i == 0 ? 0 : 10),
+                          padding: EdgeInsets.symmetric(horizontal: current == null ? 0 : 14),
+                          decoration: current != null
+                              ? BoxDecoration(border: Border.all(color: AppTheme.line))
+                              : i == 0
+                                  ? null
+                                  : const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))),
                           child: _PayRow(item: it, eventName: nameOf(it.booking.eventId), onPay: () => setState(() => _paying = it.paymentId)),
                         ),
                       if (current != null) ...[
-                        const SizedBox(height: 20),
+                        Container(height: 2, color: AppTheme.sectionLine, margin: const EdgeInsets.only(top: 18, bottom: 16)),
                         const BigTitle('A pagar'),
                         _PayRow(
                           item: current,
@@ -267,8 +275,8 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
               right: 0,
               bottom: 0,
               child: _PayBar(
-                label: current == null ? 'POR PAGAR' : 'TOTAL',
-                value: euros(total, cents: current != null),
+                label: 'TOTAL',
+                value: current == null ? '${euros(total)} por pagar' : euros(total, cents: true),
                 button: current != null
                     ? 'Pagar ${euros(total, cents: true)}'
                     : urgent == null
@@ -484,7 +492,7 @@ class _PayRow extends ConsumerWidget {
                     ),
                   )
                 else if (item.open)
-                  FrameButton36('Pagar', onTap: onPay),
+                  _SmallBtn('Pagar', onTap: onPay),
               ]),
             ]),
           ),
@@ -561,7 +569,7 @@ class _PayBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, (bottom > 12 ? bottom : 12) + 4),
       decoration: const BoxDecoration(
         color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x14171713), blurRadius: 18, offset: Offset(0, -4))],
+        border: Border(top: BorderSide(color: AppTheme.line)),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
@@ -679,8 +687,6 @@ class _OrderRow extends ConsumerStatefulWidget {
 }
 
 class _OrderRowState extends ConsumerState<_OrderRow> {
-  bool _cancelling = false;
-
   /// Depois de cancelar: abre o perfil do parceiro com «Pedir orçamento»
   /// outra vez disponível (2026-10-21).
   Future<void> _openPartnerForNewQuote(CoupleBooking booking) async {
@@ -695,35 +701,17 @@ class _OrderRowState extends ConsumerState<_OrderRow> {
   /// `cancel_booking_by_couple()` (`059_cancel_booking.sql`): só enquanto a
   /// reserva está aceite ou confirmada. Popup do mockup «Cancelar reserva ·
   /// organizador» (2026-11-24, 234).
-  Future<void> _cancel(CoupleBooking booking) async {
-    if (_cancelling) return;
-    final state = await fetchBookingCancelState(booking.id, depositAmount: booking.depositAmount);
-    if (!mounted) return;
-    final d = booking.serviceDate;
-    final deposit = booking.depositAmount ?? 0;
-    final reason = await showCoupleCancelSheet(
-      context,
-      partnerName: booking.partnerName,
-      subtitle: '${booking.partnerName}, ${d.day} ${_mo[d.month - 1]} ${d.year}',
-      state: state,
-      rest: deposit > 0 && booking.amount > deposit ? booking.amount - deposit : null,
-      onTalkToTeam: () => context.push('/support'),
-    );
-    if (reason == null || !mounted) return;
-    setState(() => _cancelling = true);
+  /// «Mensagem»: abre a conversa com o parceiro.
+  Future<void> _message(CoupleBooking b) async {
+    final partnerId = b.partnerId;
+    if (partnerId == null) return;
+    final router = GoRouter.of(context);
     try {
-      await cancelBookingByCouple(booking.id, reason: reason.isEmpty ? null : reason);
+      final id = await getOrCreateConversation(eventId: b.eventId, partnerId: partnerId);
+      router.push('/chat/$id',
+          extra: ChatConversation(id: id, eventId: b.eventId, partnerId: partnerId, name: b.partnerName, avatarSeed: partnerId, avatarUrl: b.partnerLogoUrl));
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível cancelar a reserva. Tenta novamente.')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _cancelling = false);
-      ref.invalidate(coupleBookingsProvider);
-      if (booking.partnerId != null) ref.invalidate(partnerRelationshipStatusProvider(booking.partnerId!));
-      ref.read(taskEngineControllerProvider.notifier).recompute();
+      router.push('/chat');
     }
   }
 
@@ -764,31 +752,44 @@ class _OrderRowState extends ConsumerState<_OrderRow> {
                 const FeeConfig())
             .effectivePct(b.amount);
     final price = p != null
-        ? euros(p.price)
+        ? (p.price > 0 ? euros(p.price) : null)
         : b!.amount > 0
             ? euros(totalWithCommission(b.amount, b.depositAmount, commission!))
             : null;
+    final confirmedRow = b != null && (b.status == BookingStatus.confirmado || b.status == BookingStatus.concluido);
+    // Mockups «Carrinho» / «Por pagar»: a categoria e o valor (nas
+    // confirmadas «650 € pago») e, por baixo, o evento (nas confirmadas, o
+    // dia e a hora).
+    final line1 = [
+      ?(b?.category ?? p?.category),
+      confirmedRow ? '${euros(b.paidAmount > 0 ? amountWithCommission(b.paidAmount, commission!) : 0)} pago' : (price ?? 'Pedido de orçamento'),
+    ].join(', ');
+    String? time(DateTime d) => d.hour == 0 && d.minute == 0 ? null : '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final line2 = confirmedRow
+        ? [_dayLong(b.serviceDate), ?time(b.serviceDate)].join(', ')
+        : (widget.eventName ?? (date != null ? _dayLong(date) : ''));
 
     final String note;
     Widget? button;
     if (p != null) {
       note = 'Proposta recebida, responde à proposta';
-      button = FrameButton36('Ver proposta', onTap: () => _openProposal(p));
+      button = _SmallBtn('Ver proposta', onTap: () => _openProposal(p));
     } else {
       final bk = b!;
       note = switch (bk.status) {
-        BookingStatus.novo || BookingStatus.emAnalise => 'À espera de $name',
-        BookingStatus.aceite => 'Aceite, o pagamento aparece em «Por pagar»',
-        BookingStatus.confirmado => bk.remainingAmount > 0.009
-            ? 'Sinal pago, o resto pede-se mais perto do dia'
-            : 'Pago na totalidade',
+        BookingStatus.novo || BookingStatus.emAnalise => 'À espera do parceiro',
+        BookingStatus.aceite => 'Aceite, o pagamento está em «Por pagar»',
+        BookingStatus.confirmado => bk.remainingAmount > 0.009 ? 'Confirmada, falta o resto' : 'Confirmada',
         BookingStatus.concluido => 'Concluída',
         BookingStatus.recusado => 'Cancelada',
       };
+      final waiting = bk.status == BookingStatus.novo || bk.status == BookingStatus.emAnalise;
       button = cancelled && bk.partnerId != null
-          ? FrameButton36('Nova proposta', outlined: true, onTap: () => _openPartnerForNewQuote(bk))
-          : FrameButton36(cancelled ? 'Ver' : 'Ver reserva',
-              outlined: true, onTap: () => context.push('/bookings/detail', extra: bk));
+          ? _SmallBtn('Nova proposta', outlined: true, onTap: () => _openPartnerForNewQuote(bk))
+          : waiting && bk.partnerId != null
+              ? _SmallBtn('Mensagem', outlined: true, onTap: () => _message(bk))
+              : _SmallBtn(cancelled ? 'Ver' : 'Ver reserva',
+                  outlined: true, onTap: () => context.push('/bookings/detail', extra: bk));
     }
 
     const steps = ['Pedido', 'Aceite', 'Pago', 'Confirmado'];
@@ -817,10 +818,8 @@ class _OrderRowState extends ConsumerState<_OrderRow> {
                   ],
                 ]),
                 const SizedBox(height: 2),
-                Text([?(b?.category ?? p?.category), ?price].join(', '),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: _meta),
-                Text([?widget.eventName, if (date != null) _dayLong(date)].join(', '),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: _meta),
+                Text(line1, maxLines: 1, overflow: TextOverflow.ellipsis, style: _meta),
+                if (line2.isNotEmpty) Text(line2, maxLines: 1, overflow: TextOverflow.ellipsis, style: _meta),
               ]),
             ),
           ]),
@@ -850,24 +849,136 @@ class _OrderRowState extends ConsumerState<_OrderRow> {
           const SizedBox(width: 8),
           button,
         ]),
-        if (b != null && (b.status == BookingStatus.aceite || b.status == BookingStatus.confirmado))
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SnappyTap(
-              onTap: _cancelling ? null : () => _cancel(b),
-              semanticLabel: 'Cancelar reserva',
-              child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Text(_cancelling ? 'A cancelar…' : 'Cancelar reserva',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppStatusColors.declined)),
-              ),
-            ),
-          ),
         if (b != null && b.status == BookingStatus.concluido) ...[
           const SizedBox(height: 12),
           ReviewAction(booking: b),
         ],
       ]),
+    );
+  }
+}
+
+/// Cancelar uma reserva (o organizador), com o popup de 234/252. Usado na
+/// página da reserva (os cartões das Reservas seguem o mockup, sem link).
+/// `cancel_booking_by_couple()` só enquanto está aceite ou confirmada.
+Future<void> cancelCoupleBookingFlow(BuildContext context, WidgetRef ref, CoupleBooking booking) async {
+  final state = await fetchBookingCancelState(booking.id, depositAmount: booking.depositAmount);
+  if (!context.mounted) return;
+  final d = booking.serviceDate;
+  final deposit = booking.depositAmount ?? 0;
+  final reason = await showCoupleCancelSheet(
+    context,
+    partnerName: booking.partnerName,
+    subtitle: '${booking.partnerName}, ${d.day} ${_mo[d.month - 1]} ${d.year}',
+    state: state,
+    rest: deposit > 0 && booking.amount > deposit ? booking.amount - deposit : null,
+    onTalkToTeam: () => context.push('/support'),
+  );
+  if (reason == null || !context.mounted) return;
+  try {
+    await cancelBookingByCouple(booking.id, reason: reason.isEmpty ? null : reason);
+    if (context.mounted) Navigator.of(context).maybePop();
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível cancelar a reserva. Tenta novamente.')),
+      );
+    }
+  } finally {
+    ref.invalidate(coupleBookingsProvider);
+    if (booking.partnerId != null) ref.invalidate(partnerRelationshipStatusProvider(booking.partnerId!));
+    ref.read(taskEngineControllerProvider.notifier).recompute();
+  }
+}
+
+/// Botão 32 com cantos 6 das linhas das Reservas (mockups «Carrinho» e «Por
+/// pagar»): verde cheio ou com a linha preta 1,5; texto 13 negrito.
+class _SmallBtn extends StatelessWidget {
+  final String label;
+  final bool outlined;
+  final VoidCallback onTap;
+  const _SmallBtn(this.label, {this.outlined = false, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap,
+        semanticLabel: label,
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: outlined ? Colors.white : AppTheme.action,
+            borderRadius: BorderRadius.circular(6),
+            border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
+          ),
+          child: Text(label,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
+        ),
+      );
+}
+
+/// «Todos os eventos ▾» no topo das Reservas (mockup «Por pagar»): pílula
+/// cinzenta `#F2F2F2` 40 com cantos 6; abre o popup com os eventos.
+class _EventPicker extends StatelessWidget {
+  final List<(String, String)> events;
+  final String? selected;
+  final ValueChanged<String?> onSelect;
+  const _EventPicker({required this.events, required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = selected == null
+        ? 'Todos os eventos'
+        : (events.where((e) => e.$1 == selected).firstOrNull?.$2 ?? 'Todos os eventos');
+    Widget option(String? id, String name) => SnappyTap(
+          onTap: () {
+            Navigator.of(context).pop();
+            onSelect(id);
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
+            child: Row(children: [
+              Expanded(child: Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink))),
+              if (id == selected) const Icon(Hi.checkCircle, size: 22, color: AppTheme.accentOliveDark),
+            ]),
+          ),
+        );
+    return SnappyTap(
+      semanticLabel: 'Escolher o evento',
+      onTap: () => showIslandSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('Eventos', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              const SizedBox(height: 8),
+              option(null, 'Todos os eventos'),
+              for (final e in events) option(e.$1, e.$2),
+            ]),
+          ),
+        ),
+      ),
+      child: Container(
+        height: 40,
+        constraints: const BoxConstraints(maxWidth: 220),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          ),
+          const SizedBox(width: 6),
+          const Icon(Hi.chevronDown, size: 16, color: AppTheme.ink),
+        ]),
+      ),
     );
   }
 }
