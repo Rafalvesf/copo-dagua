@@ -742,6 +742,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Nova função expire_unanswered_package_requests e a tarefa de 15 em 15 minutos: um pedido de reserva que o parceiro não aceita nem recusa em 48 h passa a «expirado» e o organizador é avisado (o sinal pago ao pedir já era libertado). Os que já passaram das 48 h ficam logo sem efeito. Corre depois da 250.",
     check: { kind: "marker", id: "251" },
   },
+  {
+    file: "252_cancelar_com_devolucao_parcial.sql",
+    date: "2026-12-07",
+    title: "Cancelar depois das 48 h com devolução parcial",
+    what: "Reservas pagas por inteiro: depois das 48 h o cliente pode cancelar e recebe o valor menos a taxa de serviço e menos a parte do parceiro (2,5 % com mais de 30 dias, 10 % entre 7 e 30, 25 % a menos de 7). Se a regra do parceiro devolver mais, vale essa. Atualiza booking_refund_decision, booking_cancel_state e cancel_booking_by_couple. Corre depois da 251.",
+    check: { kind: "marker", id: "252" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

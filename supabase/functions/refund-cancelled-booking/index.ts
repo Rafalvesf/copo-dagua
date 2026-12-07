@@ -19,6 +19,11 @@ const fmtEur = (v: number) => {
 // - cativo (ainda não cobrado) → é libertado todo, sem cobrar nada (pedido do
 //   Rafael, 2026-11-23); já cobrado → devolve-se tudo menos a taxa de
 //   serviço (2026-11-09) e a parte do parceiro é recuperada da conta dele.
+// - pago por inteiro (sem sinal) e cancelado depois das 48 h (migração 252,
+//   pedido do Rafael, 2026-12-07): devolve-se o valor menos a taxa de
+//   serviço e menos a parte do parceiro (`partner_keep_pct`: 2,5 % com mais
+//   de 30 dias, 10 % entre 7 e 30, 25 % a menos de 7 dias), que lhe é
+//   transferida.
 //
 // A decisão "há direito a reembolso" NÃO é feita aqui: vem de
 // `booking_events.metadata.refund_required`, gravado pelas RPCs
@@ -62,7 +67,7 @@ Deno.serve(async (req) => {
 
   const { data: booking } = await admin
     .from("bookings")
-    .select("id, booking_number, status, couple_id, partner_id, wedding_id, partner_profiles(business_name)")
+    .select("id, booking_number, status, couple_id, partner_id, wedding_id, partner_profiles(business_name, stripe_account_id)")
     .eq("id", bookingId)
     .maybeSingle();
   if (!booking) return json({ error: "not_found" }, 404);
@@ -86,6 +91,11 @@ Deno.serve(async (req) => {
     .limit(1);
   const meta = (events?.[0]?.metadata as Record<string, unknown> | undefined) ?? {};
   const refundRequired = meta.refund_required === true;
+  // 252: a parte do parceiro num cancelamento parcial (só no pagamento por inteiro).
+  const keepPct = Math.max(0, Math.min(100, Number(meta.partner_keep_pct ?? 0) || 0));
+  const ppRow = (booking as { partner_profiles?: { stripe_account_id?: string | null } | { stripe_account_id?: string | null }[] | null }).partner_profiles;
+  const partnerAccount = (Array.isArray(ppRow) ? ppRow[0] : ppRow)?.stripe_account_id ?? null;
+  const pendingComp: { payment_id: string; cents: number }[] = [];
 
   const { data: paidRows } = await admin
     .from("payments")
@@ -141,6 +151,50 @@ Deno.serve(async (req) => {
       // Nunca devolvemos na totalidade (2026-11-09): a taxa de serviço fica
       // sempre connosco, cancele quem cancelar.
       const keepCents = Math.min(commissionCents, intent.amount);
+      // 252: a parte do parceiro, em percentagem do valor da reserva.
+      const partnerKeepCents = keepPct > 0 && p.type === "deposit"
+        ? Math.min(Math.round(Number(p.amount) * keepPct), Math.max(0, intent.amount - keepCents))
+        : 0;
+      if (partnerKeepCents > 0) {
+        // Cobra-se só a taxa de serviço e a parte do parceiro; o resto volta.
+        let chargeId: string | null = null;
+        let refundCents = 0;
+        if (intent.status === "requires_capture") {
+          const cap = await stripe.paymentIntents.capture(
+            pi,
+            { amount_to_capture: keepCents + partnerKeepCents, expand: ["latest_charge"] },
+            { idempotencyKey: `partial-capture-${p.id}` },
+          );
+          const ch = cap.latest_charge;
+          chargeId = typeof ch === "string" ? ch : ch?.id ?? null;
+          refundCents = intent.amount - keepCents - partnerKeepCents;
+        } else {
+          refundCents = Math.max(0, intent.amount - keepCents - partnerKeepCents);
+          if (refundCents > 0) {
+            await stripe.refunds.create(
+              {
+                payment_intent: pi,
+                reason: "requested_by_customer",
+                amount: refundCents,
+                metadata: { payment_id: p.id as string, booking_id: bookingId, partner_keep_cents: String(partnerKeepCents) },
+              },
+              { idempotencyKey: `refund-${p.id}` },
+            );
+          }
+          const lc = intent.latest_charge;
+          chargeId = typeof lc === "string" ? lc : lc?.id ?? null;
+        }
+        await payPartnerShare(stripe, admin, p.id as string, bookingId, partnerAccount, chargeId, partnerKeepCents, pendingComp);
+        await admin
+          .from("payments")
+          .update({ status: "refunded", refunded_amount: refundCents / 100, is_held: false, updated_at: new Date().toISOString() })
+          .eq("id", p.id)
+          .eq("status", "paid");
+        refunded.push(p.id as string);
+        refundedCents += refundCents;
+        keptCents += keepCents;
+        continue;
+      }
       if (intent.status === "requires_capture") {
         // Cativo: liberta-se tudo, sem cobrar nada (nem a taxa de serviço).
         await stripe.paymentIntents.cancel(pi, { cancellation_reason: "requested_by_customer" }, { idempotencyKey: `release-hold-${p.id}` });
@@ -226,7 +280,13 @@ Deno.serve(async (req) => {
       old_status: booking.status,
       new_status: booking.status,
       actor_type: "system",
-      metadata: { payment_ids: refunded, amount: total, service_fee_kept: keptCents / 100 },
+      metadata: {
+        payment_ids: refunded,
+        amount: total,
+        service_fee_kept: keptCents / 100,
+        ...(keepPct > 0 ? { partner_keep_pct: keepPct } : {}),
+        ...(pendingComp.length ? { partner_compensation_pending: pendingComp } : {}),
+      },
     }).then(({ error }) => error && console.error("booking_events insert failed", error));
     // Contratação em segredo (migração 116): só quem a fez é avisado.
     // Consulta à parte para não falhar antes de a migração correr.
@@ -240,7 +300,8 @@ Deno.serve(async (req) => {
       body: (released
         ? `${fmtEur(total)} de ${partnerName} deixaram de estar cativos no teu cartão.`
         : `${fmtEur(total)} de ${partnerName}. Chega à tua conta em 5 a 10 dias úteis.`) +
-        (keptCents > 0 ? ` A taxa de serviço (${fmtEur(keptCents / 100)}) não é reembolsável.` : ""),
+        (keptCents > 0 ? ` A taxa de serviço (${fmtEur(keptCents / 100)}) não é reembolsável.` : "") +
+        (keepPct > 0 ? ` ${String(keepPct).replace(".", ",")} % do valor fica para ${partnerName} pelo cancelamento.` : ""),
     }).then(({ error }) => error && console.error("notification insert failed", error));
   }
 
@@ -279,5 +340,62 @@ async function reverseReleasedShare(
     await stripe.transfers.createReversal(transferId, { amount: share }, { idempotencyKey: `reverse-${paymentId}-${refundedCents}` });
   } catch (e) {
     console.error("transfer reversal failed", paymentId, (e as Error).message);
+  }
+}
+
+// 252: a parte do parceiro num cancelamento parcial. Se o dinheiro já lhe foi
+// transferido, ele devolve o resto e fica só com a sua parte; se ainda não,
+// transfere-se agora essa parte. Sem conta Stripe ativa, fica registado em
+// `partner_compensation_pending` para a equipa tratar.
+async function payPartnerShare(
+  stripe: ReturnType<typeof stripeClient>,
+  // deno-lint-ignore no-explicit-any
+  admin: any,
+  paymentId: string,
+  bookingId: string,
+  account: string | null,
+  chargeId: string | null,
+  shareCents: number,
+  pending: { payment_id: string; cents: number }[],
+): Promise<void> {
+  const { data } = await admin.from("payments").select("transfer_id").eq("id", paymentId).maybeSingle();
+  const transferId = (data as { transfer_id?: string | null } | null)?.transfer_id;
+  try {
+    if (transferId && transferId.startsWith("tr_")) {
+      const tr = await stripe.transfers.retrieve(transferId);
+      const left = tr.amount - tr.amount_reversed;
+      const back = Math.max(0, left - shareCents);
+      if (back > 0) {
+        await stripe.transfers.createReversal(transferId, { amount: back }, { idempotencyKey: `reverse-partial-${paymentId}` });
+      }
+      return;
+    }
+    if (!account || !chargeId) {
+      pending.push({ payment_id: paymentId, cents: shareCents });
+      return;
+    }
+    const acc = await stripe.accounts.retrieve(account);
+    if (acc.capabilities?.transfers !== "active") {
+      pending.push({ payment_id: paymentId, cents: shareCents });
+      return;
+    }
+    const transfer = await stripe.transfers.create(
+      {
+        amount: shareCents,
+        currency: "eur",
+        destination: account,
+        source_transaction: chargeId,
+        transfer_group: bookingId,
+        description: "Cancelamento pelo cliente",
+        metadata: { payment_id: paymentId, booking_id: bookingId, kind: "cancellation_share" },
+      },
+      { idempotencyKey: `cancel-share-${paymentId}` },
+    );
+    await admin.from("payments")
+      .update({ transfer_id: transfer.id, transferred_amount: shareCents / 100, released_at: new Date().toISOString() })
+      .eq("id", paymentId);
+  } catch (e) {
+    console.error("partner share failed", paymentId, (e as Error).message);
+    pending.push({ payment_id: paymentId, cents: shareCents });
   }
 }

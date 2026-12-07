@@ -1573,7 +1573,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
           : widget.package == null
               ? '$name aceita ou recusa e avisamos-te. Depois, cada convidado escolhe o seu menu na app.'
               : _noDeposit && widget.restaurant
-                  ? '$name aceita ou recusa e avisamos-te. Depois escolhes os menus e pagas logo, até 3 dias antes. Tens 48 h depois de pagar para cancelar com tudo devolvido; depois, já não se cancela.'
+                  ? '$name aceita ou recusa e avisamos-te. Depois escolhes os menus e pagas logo, até 3 dias antes. Tens 48 h depois de pagar para cancelar com tudo devolvido; depois, a devolução é parcial.'
               : _noDeposit
                   ? '$name aceita ou recusa e avisamos-te. Sem sinal: pagas tudo de uma vez, nos 6 dias antes do prazo. Depois de pagar, já não se cancela.'
                   : '$name $responds. Sem o sinal, $name pode aceitar outro pedido para este dia: pagas em Reservas, até 30 dias antes do evento.';
