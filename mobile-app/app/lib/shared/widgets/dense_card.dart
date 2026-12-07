@@ -114,7 +114,7 @@ class PhotoPill extends StatelessWidget {
         // etiqueta e da nota por cima da foto.
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         // Sempre preta com o texto branco (regra 2026-11-30).
-        decoration: const BoxDecoration(color: AppTheme.ink),
+        decoration: const BoxDecoration(color: AppTheme.action),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
             Icon(icon, size: 13, color: const Color(0xFFC9A24A)),

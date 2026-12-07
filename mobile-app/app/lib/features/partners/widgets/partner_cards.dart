@@ -55,7 +55,7 @@ class InfoTag extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           // Pretas com o texto branco, em todo o lado (regra 2026-11-30).
-          color: AppTheme.ink,
+          color: AppTheme.action,
           borderRadius: BorderRadius.zero,
         ),
         child: Text(text,
@@ -77,7 +77,7 @@ class RatingPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: AppTheme.ink, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Hi.star, size: 13, color: Colors.white),
           const SizedBox(width: 4),

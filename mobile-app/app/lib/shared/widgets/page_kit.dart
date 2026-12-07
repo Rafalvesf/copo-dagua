@@ -726,8 +726,8 @@ class KitTag extends StatelessWidget {
     };
     final bg = switch (kind) {
       // Etiquetas pretas com o texto branco (regra do Rafael, 2026-11-30).
-      KitTagKind.green => AppTheme.ink,
-      KitTagKind.neutral => AppTheme.ink,
+      KitTagKind.green => AppTheme.action,
+      KitTagKind.neutral => AppTheme.action,
       _ => Colors.white,
     };
     final fg = switch (kind) {
