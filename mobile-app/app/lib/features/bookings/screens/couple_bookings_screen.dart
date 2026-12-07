@@ -200,11 +200,12 @@ class _CoupleBookingsScreenState extends ConsumerState<CoupleBookingsScreen> {
               0 => list(pay.isEmpty
                   ? [empty('Nada por pagar', 'Quando houver um sinal ou um pagamento para fazer, aparece aqui.')]
                   : [
-                      // Sem linhas (pedido 2026-12-07): só espaço entre as linhas e,
+                      // Linha fina entre parceiros (pedido 2026-12-07, à tarde);
                       // com uma escolhida, mais espaço ainda.
-                      for (final it in [for (final p in pay) if (p != current) p])
-                        Padding(
-                          padding: EdgeInsets.only(bottom: current == null ? 4 : 12),
+                      for (final (i, it) in [for (final p in pay) if (p != current) p].indexed)
+                        Container(
+                          decoration: i == 0 ? null : const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))),
+                          padding: EdgeInsets.symmetric(vertical: current == null ? 0 : 4),
                           child: _PayRow(item: it, eventName: nameOf(it.booking.eventId), onPay: () => setState(() => _paying = it.paymentId)),
                         ),
                       if (current != null) ...[
@@ -629,8 +630,9 @@ class _TicketRow extends StatelessWidget {
             ? 'Pago a ${_day(t.paidAt!)}'
             : 'Pago';
     void open() => context.push('/evento/${t.eventId}');
-    return Padding(
-      padding: EdgeInsets.only(top: divider ? 24 : 14, bottom: 14),
+    return Container(
+      decoration: divider ? const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))) : null,
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SnappyTap(
           onTap: open,
@@ -791,7 +793,8 @@ class _OrderRowState extends ConsumerState<_OrderRow> {
 
     const steps = ['Pedido', 'Aceite', 'Pago', 'Confirmado'];
     return Container(
-      padding: EdgeInsets.only(top: widget.divider ? 24 : 14, bottom: 14),
+      decoration: widget.divider ? const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))) : null,
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SnappyTap(
           onTap: b == null ? () => _openProposal(p!) : () => context.push('/bookings/detail', extra: b),
