@@ -265,6 +265,13 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final orgInvites = ref.watch(myOrganizerInvitesProvider).value ?? const <OrganizerInvite>[];
 
 
+    // Eventos com bilhete comprado (pedido 2026-12-07): a etiqueta diz
+    // «Bilhete» em vez de «Convidado»; o bilhete em si é o QR da Entrada.
+    final ticketed = {
+      for (final t in ref.watch(myBoughtTicketsProvider).value ?? const <BoughtTicket>[])
+        if (t.status == 'paid') t.eventId,
+    };
+    String guestRole(String id) => ticketed.contains(id) ? 'Bilhete' : 'Convidado';
     bool past(DateTime? d) => d != null && DateTime(d.year, d.month, d.day).isBefore(day0);
     int asc(DateTime? a, DateTime? b) => a == null ? (b == null ? 0 : 1) : (b == null ? -1 : a.compareTo(b));
     final ownNext = [for (final e in own) if (!past(e.eventDate)) e];
@@ -278,13 +285,6 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
       for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
     ]..sort((a, b) => asc(b.$1, a.$1));
-    // Eventos com bilhete comprado (pedido 2026-12-07): a etiqueta diz
-    // «Bilhete» em vez de «Convidado»; o bilhete em si é o QR da Entrada.
-    final ticketed = {
-      for (final t in ref.watch(myBoughtTicketsProvider).value ?? const <BoughtTicket>[])
-        if (t.status == 'paid') t.eventId,
-    };
-    String guestRole(String id) => ticketed.contains(id) ? 'Bilhete' : 'Convidado';
     List<Widget> stack(List<Widget> cards) => [
           for (final (i, c) in cards.indexed) ...[
             if (i > 0) const SizedBox(height: 24),
