@@ -427,11 +427,11 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   desenho, com as conquistas por cima e sem preço ao lado do nome. O estado ("Reservado", "Pedido enviado")
   não é uma etiqueta solta: é dito uma só vez no aviso (§7), por baixo da
   cabeça.
-- **Navbar:** branca, flutuante, margens **20 laterais** (a mesma largura das
-  caixas de conteúdo, `AppTheme.screenMargin` — pedido 2026-11-20) / 20 em
-  baixo, cantos 35;
-  ícone 24 + texto 11 negrito; inativo `#57534E`, ativo `#171713` com pílula
-  `#EBEBEB`.
+- **Navbar:** branca, flutuante, cantos 35; **ilha mais larga** (pedido
+  2026-12-07, proposta B: «parece muito apertada»): margens **12 laterais** /
+  **16 em baixo**, interior 12 em cima e em baixo; ícone 24 + texto 11
+  negrito, **sem pílula**: inativo `#57534E` (ícone cheio), ativo `#171713`
+  (ícone de traço).
   **Cinco separadores** (pedido 2026-11-27, pranchetas «Navbar · A» e
   «Explorar · A»): **Explorar** (o globo; os eventos para descobrir) ·
   Parceiros · **Meus eventos** (bilhete; o painel de cada evento também

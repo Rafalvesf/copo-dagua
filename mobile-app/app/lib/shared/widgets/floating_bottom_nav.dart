@@ -58,7 +58,9 @@ class FloatingBottomNav extends ConsumerWidget {
       // `minimum` garante a margem da ilha mesmo em ambientes sem
       // inset de safe-area real (ex: preview web) — soma-se ao inset
       // real do dispositivo quando existe (ex: home indicator do iOS).
-      minimum: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 20),
+      // Ilha mais larga (pedido 2026-12-07, proposta B): 12 dos lados e 16 em
+      // baixo, para os cinco separadores não ficarem apertados.
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 16),
       child: DecoratedBox(
         decoration: ShapeDecoration(color: Colors.white, shadows: AppTheme.navBarShadow, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(kNavRadius))),
         child: ClipRSuperellipse(
@@ -66,7 +68,7 @@ class FloatingBottomNav extends ConsumerWidget {
           child: ConnectedFilterNav(
           top: top,
           navRow: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
           child: Row(
             // Cada separador ocupa uma fatia igual da largura (em vez
             // de `spaceEvenly`, que distribuía o espaço entre as
@@ -213,9 +215,11 @@ class _NavIcon extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         // 5 separadores (2026-11-27): menos folga dos lados para caberem.
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        // Sem a pílula (proposta B, 2026-12-07): o ativo fica preto com o
+        // ícone de traço; os outros cinzentos e cheios.
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFEBEBEB) : Colors.transparent,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(kNavRadius - 10),
         ),
         child: Column(
