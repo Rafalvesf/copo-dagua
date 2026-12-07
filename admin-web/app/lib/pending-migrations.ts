@@ -749,6 +749,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Reservas pagas por inteiro: depois das 48 h o cliente pode cancelar e recebe o valor menos a taxa de serviço e menos a parte do parceiro (2,5 % com mais de 30 dias, 10 % entre 7 e 30, 25 % a menos de 7). Se a regra do parceiro devolver mais, vale essa. Atualiza booking_refund_decision, booking_cancel_state e cancel_booking_by_couple. Corre depois da 251.",
     check: { kind: "marker", id: "252" },
   },
+  {
+    file: "253_repoe_246_cancelar.sql",
+    date: "2026-12-07",
+    title: "Repõe a 246 corrigida (cancelar depois de pagar)",
+    what: "A 246 foi corrida na versão antiga, que bloqueava o cancelamento logo depois de pagar. Esta tira o bloqueio, deixa o pagamento sem sinal cativo 48 h (para se devolver tudo) e junta-se à devolução parcial da 252. Corre depois da 252.",
+    check: { kind: "marker", id: "253" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
