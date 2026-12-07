@@ -234,3 +234,73 @@ Future<PublicEvent?> ticketEventPreview({String? eventId, String? code, String? 
     return null;
   }
 }
+
+/// Um bilhete que comprei (as Reservas mostram-no ao lado das reservas dos
+/// parceiros, pedido 2026-12-07: «falta os bilhetes vendidos»).
+class BoughtTicket {
+  final String id;
+  final String eventId;
+  final String title;
+  final DateTime? date;
+  final String? time;
+  final String? place;
+  final String? cover;
+  final int quantity;
+  final double amount;
+  final String status;
+  final DateTime? paidAt;
+  const BoughtTicket({
+    required this.id,
+    required this.eventId,
+    required this.title,
+    this.date,
+    this.time,
+    this.place,
+    this.cover,
+    this.quantity = 1,
+    this.amount = 0,
+    this.status = 'paid',
+    this.paidAt,
+  });
+}
+
+/// Os meus bilhetes pagos ou devolvidos (a RLS só deixa ler os meus).
+final myBoughtTicketsProvider = FutureProvider.autoDispose<List<BoughtTicket>>((ref) async {
+  final me = supabase.auth.currentUser?.id;
+  if (me == null) return const [];
+  try {
+    final rows = await supabase
+        .from('event_tickets')
+        .select('id, quantity, amount, status, paid_at, wedding_id, '
+            'events(partner_name_1, partner_name_2, event_type, wedding_date, ceremony_time, venue, location, cover_photo_url)')
+        .eq('buyer_id', me)
+        .inFilter('status', ['paid', 'refunded'])
+        .order('created_at', ascending: false) as List;
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        () {
+          final e = r['events'] is Map ? r['events'] as Map : const {};
+          final names = [
+            for (final k in ['partner_name_1', 'partner_name_2'])
+              if ((e[k] as String?)?.trim().isNotEmpty ?? false) (e[k] as String).trim(),
+          ].join(' & ');
+          final venue = (e['venue'] as String?)?.trim();
+          return BoughtTicket(
+            id: '${r['id']}',
+            eventId: '${r['wedding_id']}',
+            title: names.isNotEmpty ? names : '${e['event_type'] ?? 'Evento'}',
+            date: DateTime.tryParse('${e['wedding_date'] ?? ''}'),
+            time: e['ceremony_time'] as String?,
+            place: venue != null && venue.isNotEmpty ? venue : e['location'] as String?,
+            cover: e['cover_photo_url'] as String?,
+            quantity: (r['quantity'] as num?)?.toInt() ?? 1,
+            amount: (r['amount'] as num?)?.toDouble() ?? 0,
+            status: '${r['status']}',
+            paidAt: DateTime.tryParse('${r['paid_at'] ?? ''}')?.toLocal(),
+          );
+        }(),
+    ];
+  } catch (_) {
+    return const [];
+  }
+});
