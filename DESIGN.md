@@ -666,10 +666,13 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   parceiro estão no §6.9 (`shared/widgets/flow_kit.dart`). O `onb_kit.dart`
   fica só para o que ainda o usa (convidado, folhas de data e local).
 - **Mascote — a estrela** (`shared/widgets/estrela.dart`, desenho do
-  Rafael, canvas «Estrela · reações», 2026-11-14): o **brilho branco com
-  contorno preto** (8 no desenho), a cara e os riscos a preto e a **sombra
-  no chão verde** `#4F6B4A` a 45 % (pedido 2026-11-28; antes era verde
-  `#4F6B4A` liso); o chapéu dos parabéns é branco com riscas pretas; 12 reações (feliz, parabéns, apaixonada, fixe,
+  Rafael, canvas «Estrela · reações», 2026-11-14): **verde-oliva `#4F6B4A`
+  cheia, sem contorno preto, com a cara a branco** (pedido 2026-12-08, à
+  maneira da mascote de referência): nas reações de olhos abertos (feliz,
+  parabéns, surpresa, a pensar, ideia, piscar) os **olhos são ovais brancos**
+  (10 × 15 no desenho); nas outras a forma fica (><, corações, óculos, a
+  dormir), mas a branco. A **sombra no chão é cinzenta clara `#E0E0E0`**
+  (antes verde). O chapéu dos parabéns é branco com riscas pretas; 12 reações (feliz, parabéns, apaixonada, fixe,
   piscar o olho, surpresa, a dormir, a pensar, contente, triste, zangada,
   ideia). Anima 3 vezes ao aparecer; só «a pensar» pode continuar enquanto
   carrega. **Sempre viva, suave e minimalista** (pedido 2026-12-08, vídeo de

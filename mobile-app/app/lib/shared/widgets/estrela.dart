@@ -239,7 +239,7 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
             final m = _motion(widget.reaction, t);
             final a = _extras(widget.reaction, t);
             final wink = svg.winkBody != null && t > 0.38 && t < 0.62;
-            final parts = _split(wink ? svg.winkBody! : svg.body);
+            final parts = _split(wink ? svg.winkBody! : svg.body, ovals: !wink && _ovalEyes.contains(widget.reaction));
             // Respirar devagar e inclinar-se para onde olha.
             final breath = math.sin(_time * math.pi * 2 / 3.6);
             final canBlink = widget.reaction != Estrela.fixe && !wink;
@@ -330,17 +330,27 @@ class _Parts {
 
 final _partsCache = <String, _Parts>{};
 
-_Parts _split(String svg) => _partsCache.putIfAbsent(svg, () {
+/// As reações com os olhos abertos normais: levam os olhos ovais brancos da
+/// mascote de referência (pedido 2026-12-08). As outras (><, corações,
+/// óculos, a dormir, zangada, triste) mantêm a forma, mas a branco.
+const _ovalEyes = {Estrela.feliz, Estrela.parabens, Estrela.surpresa, Estrela.pensar, Estrela.ideia, Estrela.piscar};
+
+/// Verde-oliva da estrela e branco da cara (pedido 2026-12-08).
+const _olive = '#4F6B4A';
+
+_Parts _split(String svg, {bool ovals = false}) => _partsCache.putIfAbsent('$ovals$svg', () {
       final open = svg.substring(0, svg.indexOf('>') + 1);
       final vb = RegExp(r'viewBox="(-?[\d.]+) (-?[\d.]+)').firstMatch(svg)!;
       final ox = double.parse(vb[1]!), oy = double.parse(vb[2]!);
       final paths = RegExp(r'<path[^>]*/>').allMatches(svg).map((m) => m[0]!).toList();
       final num = RegExp(r'-?\d+(?:\.\d+)?');
-      final body = StringBuffer(paths.first), move = StringBuffer(), eyes = StringBuffer();
+      final star = paths.first.replaceFirst('fill="#FFFFFF"', 'fill="$_olive"').replaceFirst('stroke="#1B1B18"', 'stroke="$_olive"');
+      final body = StringBuffer(star), move = StringBuffer(), eyes = StringBuffer();
       Rect? faceBox, eyesBox;
       for (final p in paths.skip(1)) {
         final d = RegExp(r'd="([^"]*)"').firstMatch(p)![1]!;
         final attrs = p.replaceFirst(RegExp(r'\s*d="[^"]*"'), '').replaceFirst('/>', '');
+        final white = attrs.replaceAll('#1B1B18', '#FFFFFF');
         final groups = <String, List<String>>{'body': [], 'move': [], 'eyes': []};
         for (final sub in d.split('M').where((x) => x.trim().isNotEmpty)) {
           final n = num.allMatches(sub).map((m) => double.parse(m[0]!)).toList();
@@ -355,12 +365,16 @@ _Parts _split(String svg) => _partsCache.putIfAbsent(svg, () {
           final inFace = r.center.dx > 110 && r.center.dx < 290 && r.center.dy > 140 && r.center.dy < 235;
           final isEye = inFace && r.height <= 26 && r.center.dy < 205;
           final key = !inFace ? 'body' : (isEye ? 'eyes' : 'move');
-          groups[key]!.add('M$sub');
+          if (key == 'eyes' && ovals) {
+            eyes.write('<ellipse cx="${r.center.dx + ox}" cy="${r.center.dy + oy + 2}" rx="10" ry="15" fill="#FFFFFF"/>');
+          } else {
+            groups[key]!.add('M$sub');
+          }
           if (inFace) faceBox = faceBox?.expandToInclude(r) ?? r;
           if (isEye) eyesBox = eyesBox?.expandToInclude(r) ?? r;
         }
         void put(StringBuffer b, String k) {
-          if (groups[k]!.isNotEmpty) b.write('$attrs d="${groups[k]!.join(' ')}"/>');
+          if (groups[k]!.isNotEmpty) b.write('${k == 'body' ? attrs : white} d="${groups[k]!.join(' ')}"/>');
         }
         put(body, 'body');
         put(move, 'move');
@@ -387,7 +401,7 @@ class _ShadowPainter extends CustomPainter {
       ..cubicTo(53, 25, 21, 23, 9, 19)
       ..cubicTo(1, 16, 0, 14, 5, 11)
       ..close();
-    canvas.drawPath(p, Paint()..color = const Color(0xFF4F6B4A));
+    canvas.drawPath(p, Paint()..color = const Color(0xFFE0E0E0));
   }
 
   @override
