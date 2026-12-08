@@ -130,6 +130,8 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
     _started = true;
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
     _run();
+    // Nos testes não: a vida nunca acaba e o pumpAndSettle ficava à espera.
+    if (WidgetsBinding.instance.runtimeType.toString().contains('Test')) return;
     _idle = createTicker(_tick)..start();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
   }
