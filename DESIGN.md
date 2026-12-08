@@ -671,8 +671,13 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   no chão verde** `#4F6B4A` a 45 % (pedido 2026-11-28; antes era verde
   `#4F6B4A` liso); o chapéu dos parabéns é branco com riscas pretas; 12 reações (feliz, parabéns, apaixonada, fixe,
   piscar o olho, surpresa, a dormir, a pensar, contente, triste, zangada,
-  ideia). Anima 3 vezes ao aparecer e fica parada; só «a pensar» pode
-  continuar enquanto carrega; parada com «reduzir movimento». Onde:
+  ideia). Anima 3 vezes ao aparecer; só «a pensar» pode continuar enquanto
+  carrega. **Sempre viva, suave e minimalista** (pedido 2026-12-08, vídeo de
+  referência): os olhos seguem o rato ou o dedo (sem eles, olha à volta de
+  2 em 2 a 5 s), a cara estreita-se quando olha de lado, pisca a cada 3 a 5 s
+  (160 ms, às vezes duas vezes), inclina-se um pouco para onde olha e respira
+  devagar (3,6 s). A dormir não olha nem pisca; de óculos não pisca. Parada
+  com «reduzir movimento». Onde:
   listas vazias → a dormir; erros → triste; evento criado → parabéns;
   pagamento feito e «Reserva feita!» → piscar o olho (pedido 2026-11-22;
   exceção: o pagar no balcão com QR mostra o visto verde 72 da prancheta
