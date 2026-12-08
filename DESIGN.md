@@ -670,7 +670,7 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   cheia, sem contorno preto, com a cara a branco** (pedido 2026-12-08, à
   maneira da mascote de referência): nas reações de olhos abertos (feliz,
   parabéns, surpresa, a pensar, ideia, piscar) os **olhos são ovais brancos**
-  (10 × 15 no desenho); nas outras a forma fica (><, corações, óculos, a
+  (12 × 18 no desenho); nas outras a forma fica (><, corações, óculos, a
   dormir), mas a branco. A **sombra no chão é cinzenta clara `#E0E0E0`**
   (antes verde). O chapéu dos parabéns é branco com riscas pretas; 12 reações (feliz, parabéns, apaixonada, fixe,
   piscar o olho, surpresa, a dormir, a pensar, contente, triste, zangada,

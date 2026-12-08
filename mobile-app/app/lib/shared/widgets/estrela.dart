@@ -366,7 +366,7 @@ _Parts _split(String svg, {bool ovals = false}) => _partsCache.putIfAbsent('$ova
           final isEye = inFace && r.height <= 26 && r.center.dy < 205;
           final key = !inFace ? 'body' : (isEye ? 'eyes' : 'move');
           if (key == 'eyes' && ovals) {
-            eyes.write('<ellipse cx="${r.center.dx + ox}" cy="${r.center.dy + oy + 2}" rx="10" ry="15" fill="#FFFFFF"/>');
+            eyes.write('<ellipse cx="${r.center.dx + ox}" cy="${r.center.dy + oy + 2}" rx="12" ry="18" fill="#FFFFFF"/>');
           } else {
             groups[key]!.add('M$sub');
           }
