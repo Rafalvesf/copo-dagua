@@ -9,11 +9,11 @@ import 'steady_ticker.dart';
 
 part 'estrela_svgs.dart';
 
-/// A mascote da À Nossa! (2026-11-14): o brilho — branco com contorno preto
-/// e sombra verde desde 2026-11-28 —, com 12 reações
-/// desenhadas pelo Rafael (canvas «Estrela · reações»).
+/// A mascote da À Nossa!: desde 2026-12-09 um **bilhete** verde com a cara
+/// a branco, tal e qual a folha do Rafael (12 bilhetes com cara); antes era
+/// o brilho. O nome `Estrela` ficou para não mexer nos sítios que a usam.
 ///
-/// Cada reação anima algumas vezes ao aparecer. Por cima disso, a estrela
+/// Cada reação anima algumas vezes ao aparecer. Por cima disso, a mascote
 /// está sempre viva, de forma suave e minimalista (pedido 2026-12-08, vídeo
 /// de referência): os olhos seguem o rato ou o dedo (sem eles, olham à volta
 /// de vez em quando), pisca a cada 3 a 5 s, inclina-se um pouco para onde
@@ -57,11 +57,19 @@ enum Estrela {
 }
 
 class _EstrelaSvg {
+  /// O bilhete (e o chapéu dos parabéns).
   final String body;
-  final String? extras;
-  final String? winkBody;
+
+  /// A cara que segue o olhar, sem piscar (><, corações, óculos…).
+  final String? move;
+
+  /// Os olhos ovais que seguem o olhar e piscam.
+  final String? eyes;
+
+  /// O centro da cara, para piscar e estreitar no sítio certo.
+  final Alignment face;
   final double shadowY;
-  const _EstrelaSvg({required this.body, this.extras, this.winkBody, required this.shadowY});
+  const _EstrelaSvg({required this.body, this.move, this.eyes, required this.face, required this.shadowY});
 }
 
 class EstrelaMascot extends StatefulWidget {
@@ -237,13 +245,9 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
           builder: (context, _) {
             final t = _c.value;
             final m = _motion(widget.reaction, t);
-            final a = _extras(widget.reaction, t);
-            final wink = svg.winkBody != null && t > 0.38 && t < 0.62;
-            final parts = _split(wink ? svg.winkBody! : svg.body, ovals: !wink && _ovalEyes.contains(widget.reaction));
             // Respirar devagar e inclinar-se para onde olha.
             final breath = math.sin(_time * math.pi * 2 / 3.6);
-            final canBlink = widget.reaction != Estrela.fixe && !wink;
-            final eyesSy = canBlink ? 1 - 0.85 * _blink : 1.0;
+            final eyesSy = 1 - 0.85 * _blink;
             Widget layer(String svgText) => SvgPicture.string(svgText, width: w, height: h);
             return Stack(
               clipBehavior: Clip.none,
@@ -252,13 +256,13 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
                 // irregular verde #4F6B4A (pedido 2026-11-28).
                 if (widget.shadow)
                 Positioned(
-                  left: w / 2 - 76 * k,
+                  left: w / 2 - 115 * k,
                   top: svg.shadowY * k - 11 * k,
                   child: Transform.scale(
                     scaleX: 1 - (m.lift.clamp(0.0, 70.0) / 140),
                     child: Opacity(
                       opacity: 1 - (m.lift.clamp(0.0, 70.0) / 140),
-                      child: CustomPaint(size: Size(152 * k, 26 * k), painter: const _ShadowPainter()),
+                      child: CustomPaint(size: Size(230 * k, 26 * k), painter: const _ShadowPainter()),
                     ),
                   ),
                 ),
@@ -271,20 +275,20 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
                         ..multiply(Matrix4.diagonal3Values(m.sx * (1 - 0.01 * breath), m.sy * (1 + 0.015 * breath), 1)),
                       child: Stack(
                         children: [
-                          layer(parts.body),
+                          layer(svg.body),
                           // A cara vai para onde olha e estreita-se de lado.
                           Transform(
-                            alignment: parts.face,
+                            alignment: svg.face,
                             transform: Matrix4.translationValues(16 * _lx * k, 11 * _ly * k, 0)
                               ..multiply(Matrix4.diagonal3Values(1 - 0.12 * _lx.abs(), 1, 1)),
                             child: Stack(
                               children: [
-                                if (parts.move != null) layer(parts.move!),
-                                if (parts.eyes != null)
+                                if (svg.move != null) layer(svg.move!),
+                                if (svg.eyes != null)
                                   Transform(
-                                    alignment: parts.eyesAt,
+                                    alignment: svg.face,
                                     transform: Matrix4.diagonal3Values(1, eyesSy, 1),
-                                    child: layer(parts.eyes!),
+                                    child: layer(svg.eyes!),
                                   ),
                               ],
                             ),
@@ -294,19 +298,6 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
                     ),
                   ),
                 ),
-                if (svg.extras != null)
-                  Positioned.fill(
-                    child: Opacity(
-                      opacity: a.opacity,
-                      child: Transform.translate(
-                        offset: Offset(a.dx * k, a.dy * k),
-                        child: Transform.scale(
-                          scale: a.scale,
-                          child: SvgPicture.string(svg.extras!, width: w, height: h),
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             );
           },
@@ -315,75 +306,6 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
     );
   }
 }
-
-/// O corpo partido em camadas para a cara se mexer à parte: o corpo (a
-/// estrela, o chapéu, a mão…), a cara que segue o olhar e, dentro dela, os
-/// olhos que piscam (os traços baixos, até 26 de altura).
-class _Parts {
-  final String body;
-  final String? move;
-  final String? eyes;
-  final Alignment face;
-  final Alignment eyesAt;
-  const _Parts(this.body, this.move, this.eyes, this.face, this.eyesAt);
-}
-
-final _partsCache = <String, _Parts>{};
-
-/// As reações com os olhos abertos normais: levam os olhos ovais brancos da
-/// mascote de referência (pedido 2026-12-08). As outras (><, corações,
-/// óculos, a dormir, zangada, triste) mantêm a forma, mas a branco.
-const _ovalEyes = {Estrela.feliz, Estrela.parabens, Estrela.surpresa, Estrela.pensar, Estrela.ideia, Estrela.piscar};
-
-/// Verde-oliva da estrela e branco da cara (pedido 2026-12-08).
-const _olive = '#4F6B4A';
-
-_Parts _split(String svg, {bool ovals = false}) => _partsCache.putIfAbsent('$ovals$svg', () {
-      final open = svg.substring(0, svg.indexOf('>') + 1);
-      final vb = RegExp(r'viewBox="(-?[\d.]+) (-?[\d.]+)').firstMatch(svg)!;
-      final ox = double.parse(vb[1]!), oy = double.parse(vb[2]!);
-      final paths = RegExp(r'<path[^>]*/>').allMatches(svg).map((m) => m[0]!).toList();
-      final num = RegExp(r'-?\d+(?:\.\d+)?');
-      final star = paths.first.replaceFirst('fill="#FFFFFF"', 'fill="$_olive"').replaceFirst('stroke="#1B1B18"', 'stroke="$_olive"');
-      final body = StringBuffer(star), move = StringBuffer(), eyes = StringBuffer();
-      Rect? faceBox, eyesBox;
-      for (final p in paths.skip(1)) {
-        final d = RegExp(r'd="([^"]*)"').firstMatch(p)![1]!;
-        final attrs = p.replaceFirst(RegExp(r'\s*d="[^"]*"'), '').replaceFirst('/>', '');
-        final white = attrs.replaceAll('#1B1B18', '#FFFFFF');
-        final groups = <String, List<String>>{'body': [], 'move': [], 'eyes': []};
-        for (final sub in d.split('M').where((x) => x.trim().isNotEmpty)) {
-          final n = num.allMatches(sub).map((m) => double.parse(m[0]!)).toList();
-          var x0 = double.infinity, y0 = double.infinity, x1 = -double.infinity, y1 = -double.infinity;
-          for (var i = 0; i + 1 < n.length; i += 2) {
-            x0 = math.min(x0, n[i] - ox);
-            x1 = math.max(x1, n[i] - ox);
-            y0 = math.min(y0, n[i + 1] - oy);
-            y1 = math.max(y1, n[i + 1] - oy);
-          }
-          final r = Rect.fromLTRB(x0, y0, x1, y1);
-          final inFace = r.center.dx > 110 && r.center.dx < 290 && r.center.dy > 140 && r.center.dy < 235;
-          final isEye = inFace && r.height <= 26 && r.center.dy < 205;
-          final key = !inFace ? 'body' : (isEye ? 'eyes' : 'move');
-          if (key == 'eyes' && ovals) {
-            eyes.write('<ellipse cx="${r.center.dx + ox}" cy="${r.center.dy + oy + 2}" rx="12" ry="18" fill="#FFFFFF"/>');
-          } else {
-            groups[key]!.add('M$sub');
-          }
-          if (inFace) faceBox = faceBox?.expandToInclude(r) ?? r;
-          if (isEye) eyesBox = eyesBox?.expandToInclude(r) ?? r;
-        }
-        void put(StringBuffer b, String k) {
-          if (groups[k]!.isNotEmpty) b.write('${k == 'body' ? attrs : white} d="${groups[k]!.join(' ')}"/>');
-        }
-        put(body, 'body');
-        put(move, 'move');
-        put(eyes, 'eyes');
-      }
-      Alignment at(Rect? r) => r == null ? Alignment.center : Alignment(r.center.dx / 192 - 1, r.center.dy / 175 - 1);
-      String? wrap(StringBuffer b) => b.isEmpty ? null : '$open$b</svg>';
-      return _Parts('$open$body</svg>', wrap(move), wrap(eyes), at(faceBox), at(eyesBox));
-    });
 
 /// A sombra irregular (do mockup «brilho branco»), numa caixa 152 × 26.
 class _ShadowPainter extends CustomPainter {
@@ -417,13 +339,6 @@ class _M {
   const _M({this.lift = 0, this.dx = 0, this.rot = 0, this.sx = 1, this.sy = 1});
 }
 
-class _A {
-  final double opacity;
-  final double dx;
-  final double dy;
-  final double scale;
-  const _A({this.opacity = 1, this.dx = 0, this.dy = 0, this.scale = 1});
-}
 
 double _bump(double t, double a, double b) {
   if (t <= a || t >= b) return 0;
@@ -453,28 +368,5 @@ _M _motion(Estrela r, double t) {
       return _M(rot: -0.1 * (1 - math.cos(t * math.pi * 2)) / 2);
     default:
       return _M(lift: 14 * (1 - math.cos(t * math.pi * 2)) / 2);
-  }
-}
-
-_A _extras(Estrela r, double t) {
-  switch (r) {
-    case Estrela.apaixonada:
-      final b = (1 - math.cos(t * math.pi * 2)) / 2;
-      return _A(dy: -14 * b, scale: 1 + 0.12 * b);
-    case Estrela.fixe:
-      final b = _bump(t, 0.7, 1);
-      return _A(scale: 1 - 0.3 * b);
-    case Estrela.pensar:
-      return _A(dy: -10 * (1 - math.cos(t * math.pi * 2)) / 2);
-    case Estrela.zangada:
-      return _A(scale: 1 + 0.08 * (1 - math.cos(t * math.pi * 4)) / 2);
-    case Estrela.ideia:
-      return _A(opacity: 0.75 + 0.25 * (1 - math.cos(t * math.pi * 2)) / 2);
-    case Estrela.parabens:
-      // Confetti: sobe com o salto e cai.
-      return _A(dy: -20 * _bump(t, 0.05, 0.5), opacity: 1 - 0.5 * _bump(t, 0.5, 1));
-    default:
-      final b = (1 - math.cos(t * math.pi * 2)) / 2;
-      return _A(opacity: 1 - 0.6 * b, dx: 6 * b, dy: -6 * b);
   }
 }
