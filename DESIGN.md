@@ -665,14 +665,15 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
 - **Onboarding:** os fluxos novos de boas-vindas, conta, criar evento e
   parceiro estão no §6.9 (`shared/widgets/flow_kit.dart`). O `onb_kit.dart`
   fica só para o que ainda o usa (convidado, folhas de data e local).
-- **Mascote — a estrela** (`shared/widgets/estrela.dart`, desenho do
-  Rafael, canvas «Estrela · reações», 2026-11-14): **verde-oliva `#4F6B4A`
-  cheia, sem contorno preto, com a cara a branco** (pedido 2026-12-08, à
-  maneira da mascote de referência): nas reações de olhos abertos (feliz,
-  parabéns, surpresa, a pensar, ideia, piscar) os **olhos são ovais brancos**
-  (12 × 18 no desenho); nas outras a forma fica (><, corações, óculos, a
-  dormir), mas a branco. A **sombra no chão é cinzenta clara `#E0E0E0`**
-  (antes verde). O chapéu dos parabéns é branco com riscas pretas; 12 reações (feliz, parabéns, apaixonada, fixe,
+- **Mascote — o bilhete** (pedido do Rafael, 2026-12-09: «usa este design
+  exatamente, não mudes o formato»; `shared/widgets/estrela.dart`, o nome
+  `Estrela` ficou no código): o **bilhete verde `#4C7758`** inclinado, com o
+  picotado à esquerda e a **cara a branco**, vetorizado tal e qual da folha
+  do Rafael — feliz e ideia (olhos ovais), parabéns (ovais e o chapéu às
+  riscas), surpresa (ovais), contente (⌒⌒), triste (◡◡), a dormir (◡◡),
+  apaixonada (corações), fixe (óculos), piscar (> e um oval), a pensar (luas)
+  e zangada (espirais). Os olhos ovais piscam; os outros só seguem o olhar.
+  Sem extras à volta. A **sombra no chão é cinzenta clara `#E0E0E0`**; 12 reações (feliz, parabéns, apaixonada, fixe,
   piscar o olho, surpresa, a dormir, a pensar, contente, triste, zangada,
   ideia). Anima 3 vezes ao aparecer; só «a pensar» pode continuar enquanto
   carrega. **Sempre viva, suave e minimalista** (pedido 2026-12-08, vídeo de
