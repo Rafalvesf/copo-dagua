@@ -18,6 +18,7 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../shared/widgets/alert_outline.dart';
 import 'package:copo_dagua_app/shared/widgets/v2_kit.dart' show V2Avatar, kPhotoIconShadows;
 import '../../../shared/widgets/section_frame.dart';
+import '../../../shared/widgets/line_tabs.dart' show LineTab, LineTabs;
 import '../../../shared/widgets/reduced_top_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -2516,34 +2517,100 @@ Widget _orgTaskRow(BuildContext context,
         required VoidCallback onTap,
         required Widget lead,
         bool urgent = false}) =>
-    Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: SnappyTap(
-        onTap: onTap,
-        child: AlertOutline(
-          tone: urgent ? AlertTone.urgent : AlertTone.pending,
-          fill: Colors.transparent,
-          radius: 22,
-          padding: const EdgeInsets.all(10),
-          child: Row(children: [
-            lead,
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+    // Estilo novo (pedido 2026-12-13, proposta B): sem moldura, como as linhas
+    // das Reservas — a foto, o nome 16, o ponto do prazo e o botão verde 32.
+    SnappyTap(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(children: [
+          lead,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              const SizedBox(height: 2),
+              Row(children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: alertColor(urgent ? AlertTone.urgent : AlertTone.pending),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, height: 1.3, color: AppTheme.inkMuted)),
+                ),
               ]),
-            ),
-            const SizedBox(width: 8),
-            DashButton36(action, onTap: onTap),
-          ]),
-        ),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          _Btn32(action, onTap: onTap),
+        ]),
       ),
     );
 
-class _OrgBody extends ConsumerWidget {
+/// Botão verde 32 com cantos 6 (§0), o das linhas das Reservas.
+class _Btn32 extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool outlined;
+  const _Btn32(this.label, {required this.onTap, this.outlined = false});
+
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap,
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: outlined ? Colors.white : AppTheme.action,
+            border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(label,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
+        ),
+      );
+}
+
+/// Foto quadrada reta do parceiro (como nas Reservas); sem foto, as iniciais.
+class _SqThumb extends StatelessWidget {
+  final String? url;
+  final String name;
+  final double size;
+  const _SqThumb(this.url, this.name, {this.size = 52});
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2).map((w) => w[0].toUpperCase()).join();
+    final fallback = Container(
+      color: AppTheme.ink,
+      alignment: Alignment.center,
+      child: Text(initials, style: TextStyle(color: Colors.white, fontSize: size * 0.3, fontWeight: FontWeight.w700)),
+    );
+    return SizedBox(
+      width: size,
+      height: size,
+      child: url == null || url!.isEmpty ? fallback : Image.network(url!, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback),
+    );
+  }
+}
+
+/// Linhas separadas pela linha fina (§1).
+List<Widget> _withLines(List<Widget> rows) => [
+      for (final (i, r) in rows.indexed) ...[
+        if (i > 0) const Divider(height: 1, thickness: 1, color: AppTheme.line),
+        r,
+      ],
+    ];
+
+class _OrgBody extends ConsumerStatefulWidget {
   final Event event;
 
   /// Chaves das secções, para os atalhos do topo reduzido.
@@ -2551,8 +2618,19 @@ class _OrgBody extends ConsumerWidget {
   const _OrgBody({required this.event, this.sectionKeys});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final w = event;
+  ConsumerState<_OrgBody> createState() => _OrgBodyState();
+}
+
+/// Painel do organizador com abas (pedido do Rafael, 2026-12-13, proposta
+/// B): o resumo em cima e «Resumo / Convidados / Reservas / Programa»,
+/// no estilo novo (§0) — títulos grossos, sem molduras, botões verdes 32.
+class _OrgBodyState extends ConsumerState<_OrgBody> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.event;
+    final sectionKeys = widget.sectionKeys;
     final info = ref.watch(orgGuestFacingProvider(w.id)).value;
     final program = info?.program ?? const <ProgramItem>[];
     final (label, big, unit) = dashWhenAt(w.eventDate, info?.ceremonyTime);
@@ -2629,7 +2707,7 @@ class _OrgBody extends ConsumerWidget {
           sub: menus ? 'Menus e pagar, $when' : '$what ${euros(e.amount, cents: payId != null)}, $when',
           action: menus ? 'Escolher' : 'Pagar',
           urgent: toneForDue(e.dueDate) == AlertTone.urgent,
-          lead: V2Avatar(name, size: 44, imageUrl: booking?.partnerLogoUrl),
+          lead: _SqThumb(booking?.partnerLogoUrl, name),
           // Popups por cima do painel (pedido 2026-11-22): extras e pagar,
           // como depois de aceitar uma proposta.
           onTap: () => table != null
@@ -2654,7 +2732,7 @@ class _OrgBody extends ConsumerWidget {
           ].join(', '),
           action: !t.chose ? 'Escolher' : 'Pagar',
           urgent: d != null && toneForDue(d) == AlertTone.urgent,
-          lead: V2Avatar(t.partnerName, size: 44, imageUrl: booking?.partnerLogoUrl),
+          lead: _SqThumb(booking?.partnerLogoUrl, t.partnerName),
           onTap: () => chooseMenuAndPay(context, ref, w.id, t),
         ));
       }
@@ -2665,7 +2743,7 @@ class _OrgBody extends ConsumerWidget {
           title: p.partnerName,
           sub: ['Proposta ${euros(p.price)}', if (p.category?.isNotEmpty == true) p.category!].join(', '),
           action: 'Ver',
-          lead: V2Avatar(p.partnerName, size: 44),
+          lead: _SqThumb(null, p.partnerName),
           onTap: () => context.push('/bookings'),
         ));
       }
@@ -2683,7 +2761,7 @@ class _OrgBody extends ConsumerWidget {
             if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}',
           ].join(', '),
           action: 'Ver',
-          lead: V2Avatar(r.name, size: 44),
+          lead: V2Avatar(r.name, size: 52),
           onTap: () => context.push('/guests/pedidos?id=${r.id}'),
         ));
       }
@@ -2702,64 +2780,146 @@ class _OrgBody extends ConsumerWidget {
         if (b.eventId == w.id && b.status != BookingStatus.recusado) b,
     ];
 
-    final body = <Widget>[];
-    if (isToday && DashNow.started(program)) {
-      body.addAll([const KitCaps('Agora', top: 16, line: false), DashNow(program: program)]);
-    } else {
-      body.add(DashSummary(
-        label: label,
-        big: big,
-        unit: unit,
-        who: who,
-        whoSub: whoSub,
-        whoNames: [for (final g in going.take(3)) g.name.split(' ').first],
-        onChange: onChange,
-        changeLabel: change,
-        changeFilled: filled,
-      ));
+    final summary = isToday && DashNow.started(program)
+        ? <Widget>[const KitCaps('Agora', top: 16, line: false), DashNow(program: program)]
+        : <Widget>[
+            DashSummary(
+              label: label,
+              big: big,
+              unit: unit,
+              who: who,
+              whoSub: whoSub,
+              whoNames: [for (final g in going.take(3)) g.name.split(' ').first],
+              onChange: onChange,
+              changeLabel: change,
+              changeFilled: filled,
+            ),
+          ];
+    final showProgram = !isPast;
+    final tabs = <LineTab>[
+      LineTab('Resumo', count: tasks.length),
+      LineTab('Convidados', count: pending),
+      LineTab('Reservas', count: bookings.length),
+      if (showProgram) LineTab('Programa', count: program.length),
+    ];
+    final tab = _tab.clamp(0, tabs.length - 1);
+    Widget padded(List<Widget> children) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        );
+
+    final content = <Widget>[];
+    switch (tab) {
+      case 0: // Resumo
+        content.add(padded([
+          if (perms.can(OrganizerPerm.tarefas))
+            KeyedSubtree(
+              key: sectionKeys?['todo'],
+              child: SectionFrame(
+                title: tasks.isNotEmpty ? 'Para fazer (${tasks.length})' : 'Para fazer',
+                children: [
+                  if (tasks.isNotEmpty)
+                    ..._withLines(tasks)
+                  else if (bookings.isNotEmpty || guests.isNotEmpty)
+                    const DashAllDone(done: 'Pagamentos em dia e propostas respondidas.')
+                  else
+                    const DashTasksEmpty(what: 'Pagamentos, pedidos para entrar e propostas dos parceiros.'),
+                ],
+              ),
+            ),
+          if (!isPast && !isToday) KeyedSubtree(key: sectionKeys?['numbers'], child: _OrgNumbers(event: w)),
+          OrgSuggestions(event: w, past: isPast, onCover: () => _pickCoverPhoto(context, ref)),
+          if ((isToday || isPast) && photos.isNotEmpty)
+            SectionFrame(title: 'Fotos', children: [
+              DashPhotos(onOpen: () => context.push('/gallery'), urls: [for (final p in photos) p.imageUrl], count: photos.length),
+            ]),
+          if (!isPast) KeyedSubtree(key: sectionKeys?['invite'], child: _OrgInvite(event: w)),
+          KeyedSubtree(key: sectionKeys?['manage'], child: _OrgManage(event: w)),
+        ]));
+        // Parceiros em destaque no fim (pedido do Rafael, 2026-11-22).
+        if (!isPast) content.add(_Suggestions(event: w));
+      case 1: // Convidados
+        content.add(padded([_OrgGuests(guests: guests)]));
+      case 2: // Reservas
+        content.add(padded([KeyedSubtree(key: sectionKeys?['bookings'], child: _OrgBookings(bookings: bookings, showEmpty: true))]));
+      default: // Programa
+        content.add(KeyedSubtree(key: sectionKeys?['program'], child: EventProgramSection(eventId: w.id)));
     }
-    // Cada secção numa moldura cinzenta (pedido 2026-11-22); no «Para
-    // fazer», cada aviso com a sua linha amarela ou vermelha.
-    if (perms.can(OrganizerPerm.tarefas)) {
-      body.add(KeyedSubtree(
-        key: sectionKeys?['todo'],
-        child: SectionFrame(
-          title: tasks.isNotEmpty ? 'Para fazer (${tasks.length})' : 'Para fazer',
-          children: [
-            if (tasks.isNotEmpty)
-              ...tasks
-            else if (bookings.isNotEmpty || guests.isNotEmpty)
-              const DashAllDone(done: 'Pagamentos em dia e propostas respondidas.')
-            else
-              const DashTasksEmpty(what: 'Pagamentos, pedidos para entrar e propostas dos parceiros.'),
-          ],
+
+    return FlatFrames(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        padded(summary),
+        const SizedBox(height: 16),
+        LineTabs(tabs: tabs, selected: tab, onSelect: (i) => setState(() => _tab = i)),
+        ...content,
+      ]),
+    );
+  }
+}
+
+/// Aba «Convidados»: quem vai, quem ainda não respondeu e quem não vai, 5 de
+/// cada (a lista toda em «Ver todos»).
+class _OrgGuests extends StatelessWidget {
+  final List<Guest> guests;
+  const _OrgGuests({required this.guests});
+
+  @override
+  Widget build(BuildContext context) {
+    if (guests.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: FrameEmpty(
+          title: 'Ainda sem convidados',
+          text: 'Partilha o convite ou junta-os à mão.',
+          actions: [_Btn32('Convidar', onTap: () => context.push('/guests/convidar'))],
         ),
-      ));
+      );
     }
-    body.add(OrgSuggestions(event: w, past: isPast, onCover: () => _pickCoverPhoto(context, ref)));
-    if ((isToday || isPast) && photos.isNotEmpty) {
-      body.add(SectionFrame(title: 'Fotos', children: [
-        DashPhotos(onOpen: () => context.push('/gallery'), urls: [for (final p in photos) p.imageUrl], count: photos.length),
-      ]));
+    Widget group(String title, RsvpStatus status) {
+      final list = guests.where((g) => g.rsvpStatus == status).toList();
+      if (list.isEmpty) return const SizedBox.shrink();
+      return SectionFrame(title: '$title (${list.length})', children: [
+        ..._withLines([
+          for (final g in list.take(5))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(children: [
+                V2Avatar(g.name, size: 44),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                    if (g.plusOneName?.isNotEmpty == true)
+                      Text('Traz ${g.plusOneName}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                  ]),
+                ),
+              ]),
+            ),
+        ]),
+        if (list.length > 5)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _Btn32('Ver todos (${list.length})', outlined: true, onTap: () => context.push('/guests')),
+            ),
+          ),
+      ]);
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      group('Vão', RsvpStatus.confirmed),
+      group('Por responder', RsvpStatus.pending),
+      group('Não vão', RsvpStatus.declined),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
-      ),
-      if (!isPast) KeyedSubtree(key: sectionKeys?['program'], child: EventProgramSection(eventId: w.id)),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (!isPast && !isToday) KeyedSubtree(key: sectionKeys?['numbers'], child: _OrgNumbers(event: w)),
-          KeyedSubtree(key: sectionKeys?['bookings'], child: _OrgBookings(bookings: bookings)),
-          if (!isPast) KeyedSubtree(key: sectionKeys?['invite'], child: _OrgInvite(event: w)),
-          KeyedSubtree(key: sectionKeys?['manage'], child: _OrgManage(event: w)),
+        padding: const EdgeInsets.only(top: 20),
+        child: Row(children: [
+          Expanded(child: FrameButton44('Ver lista', outlined: true, onTap: () => context.push('/guests'))),
+          const SizedBox(width: 10),
+          Expanded(child: FrameButton44('Convidar', onTap: () => context.push('/guests/convidar'))),
         ]),
       ),
-      // Parceiros em destaque no fim (pedido do Rafael, 2026-11-22).
-      if (!isPast) _Suggestions(event: w),
     ]);
   }
 }
@@ -2821,12 +2981,13 @@ class _OrgNumbers extends ConsumerWidget {
     if (tiles.isEmpty) return const SizedBox.shrink();
     final rows = <Widget>[];
     for (var i = 0; i < tiles.length; i += 2) {
-      if (i > 0) rows.add(const SizedBox(height: 10));
+      // Estilo novo (2026-12-13): sem caixas, a linha fina entre filas.
+      if (i > 0) rows.add(const Divider(height: 1, thickness: 1, color: AppTheme.line));
       // As duas caixas de cada fila com a mesma altura.
       rows.add(IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: tiles[i]),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox.shrink()),
         ]),
       ));
@@ -2852,14 +3013,10 @@ class _OrgTile extends StatelessWidget {
         child: SnappyTap(
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: SectionFrame.lineColor, width: 1.5),
-            ),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            color: Colors.transparent,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
               Text(label.toUpperCase(),
-                  textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
               const SizedBox(height: 4),
               FittedBox(
@@ -2867,7 +3024,7 @@ class _OrgTile extends StatelessWidget {
                 child: Text(value, maxLines: 1, style: const TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, color: AppTheme.ink)),
               ),
               const SizedBox(height: 4),
-              Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+              Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 13, height: 1.3, color: AppTheme.inkMuted)),
             ]),
           ),
@@ -2878,7 +3035,10 @@ class _OrgTile extends StatelessWidget {
 /// Reservas: uma linha por parceiro com o estado numa etiqueta.
 class _OrgBookings extends ConsumerWidget {
   final List<CoupleBooking> bookings;
-  const _OrgBookings({required this.bookings});
+
+  /// Na aba «Reservas»: sem nenhuma, a mascote e «Ver parceiros».
+  final bool showEmpty;
+  const _OrgBookings({required this.bookings, this.showEmpty = false});
 
   /// O pagamento por fazer desta reserva → os popups de pagar (extras e
   /// pagar), como no «Para fazer»; sem nenhum, a página das reservas.
@@ -2905,7 +3065,17 @@ class _OrgBookings extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (bookings.isEmpty) return const SizedBox.shrink();
+    if (bookings.isEmpty) {
+      if (!showEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: FrameEmpty(
+          title: 'Ainda sem parceiros',
+          text: 'Os pedidos, as propostas e as reservas deste evento aparecem aqui.',
+          actions: [_Btn32('Ver parceiros', onTap: () => context.push('/partners'))],
+        ),
+      );
+    }
     String day(CoupleBooking b) => '${b.serviceDate.day} ${monthNamesPt[b.serviceDate.month - 1].substring(0, 3).toLowerCase()}';
     // Por pagar: botão preto «Pagar» em vez da etiqueta (pedido
     // 2026-11-22); restaurantes não têm sinal (191): «por pagar».
@@ -2931,6 +3101,7 @@ class _OrgBookings extends ConsumerWidget {
             onTap: () => context.push('/bookings'),
           ),
       ]),
+      if (showEmpty) FrameButton44('Ver todas as reservas', outlined: true, onTap: () => context.push('/bookings')),
     ]);
   }
 }

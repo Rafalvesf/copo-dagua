@@ -47,7 +47,7 @@ class DashButton36 extends StatelessWidget {
           decoration: BoxDecoration(
             color: outlined ? Colors.white : AppTheme.action,
             border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),

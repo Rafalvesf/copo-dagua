@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import 'alert_outline.dart';
 import 'estrela.dart';
+import 'line_tabs.dart' show BigTitle, TabCount;
 import 'snappy_tap.dart';
 import 'v2_kit.dart' show V2Avatar;
 import 'package:copo_dagua_app/shared/widgets/enter_scale.dart';
@@ -12,6 +13,14 @@ import 'package:copo_dagua_app/shared/widgets/enter_scale.dart';
 /// destaque, mas `#CFCFCF`, cantos 22, interior 16, **sem fundo** — para se
 /// perceber o que é cada coisa. O título de grupo em maiúsculas (12,
 /// espaçamento 2) vai lá dentro, alinhado com o conteúdo.
+/// Por baixo disto, as [SectionFrame] ficam sem moldura (estilo novo, §0).
+class FlatFrames extends InheritedWidget {
+  const FlatFrames({super.key, required super.child});
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<FlatFrames>() != null;
+  @override
+  bool updateShouldNotify(FlatFrames oldWidget) => false;
+}
+
 class SectionFrame extends StatelessWidget {
   final String title;
   final Widget? trailing;
@@ -23,7 +32,31 @@ class SectionFrame extends StatelessWidget {
   static const lineColor = Color(0xFFCFCFCF);
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    // Estilo novo (§0, painel com abas, pedido 2026-12-13): sem moldura, o
+    // título grosso e o número num círculo («Para fazer (3)» → «PARA FAZER ③»).
+    if (FlatFrames.of(context)) {
+      final m = RegExp(r'^(.*?)\s*\((\d+)\)$').firstMatch(title);
+      final text = m?.group(1) ?? title;
+      final n = m == null ? null : int.tryParse(m.group(2)!);
+      return Padding(
+        padding: EdgeInsets.only(top: top + 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Flexible(child: BigTitle(text)),
+            if (n != null) ...[const SizedBox(width: 8), TabCount(n, active: true)],
+            const Spacer(),
+            ?trailing,
+          ]),
+          const SizedBox(height: 10),
+          ...children,
+        ]),
+      );
+    }
+    return _framed();
+  }
+
+  Widget _framed() => Container(
         margin: EdgeInsets.only(top: top),
         padding: const EdgeInsets.all(16),
         decoration: ShapeDecoration(shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: lineColor, width: 1.5))),
