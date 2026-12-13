@@ -6,7 +6,7 @@ import '../../../shared/widgets/section_frame.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:share_plus/share_plus.dart';
+import '../widgets/event_share_sheet.dart';
 
 import '../../../core/guests/guest_controller.dart';
 import '../../../core/models/models.dart';
@@ -294,25 +294,8 @@ String _ago(DateTime d) {
 /// Mensagens, Mail…) com o link e o código (pedido do utilizador,
 /// 2026-10-20). Sem partilha disponível (ex: computador), mostra a folha
 /// com o link e o código para copiar.
-Future<void> shareEventInvite(BuildContext context, Event event) async {
-  final url = event.inviteUrl;
-  final code = event.guestCode;
-  if (url != null) {
-    final text = 'Estás convidado/a para o evento de ${event.displayNames}! '
-        'Confirma a tua presença aqui: $url'
-        '${code == null ? '' : '\nCódigo do evento: $code'}';
-    try {
-      final result = await SharePlus.instance.share(ShareParams(text: text, subject: 'Convite — ${event.displayNames}'));
-      if (result.status != ShareResultStatus.unavailable) return;
-    } catch (_) {}
-  }
-  if (!context.mounted) return;
-  await showIslandSheet(
-    context: context,
-    isScrollControlled: true,
-    builder: (context) => InviteShareSheet(event: event),
-  );
-}
+/// Partilhar o convite: abre o popup «Partilhar» (proposta C, 2026-12-13).
+Future<void> shareEventInvite(BuildContext context, Event event) => showEventShareSheet(context, event);
 
 class InviteShareSheet extends StatefulWidget {
   final Event event;
