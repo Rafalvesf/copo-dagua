@@ -800,6 +800,12 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   Com «reduzir movimento» o popup só aparece e desaparece. Esta é a única
   exceção à regra «verde nunca em botões/fundos»: o verde só existe durante
   a animação.
+- **Regra: as opções enchem o popup** (regra do Rafael, 2026-12-13, a
+  partir do popup «Partilhar»): num popup com uma lista de opções ou
+  botões, **a secção das opções reparte a altura toda que o popup tem** —
+  nunca fica branco vazio por baixo. O popup **não cresce** para isso: tem a
+  altura do mockup e as linhas esticam (`Expanded`, linha fina entre elas,
+  mínimo 60), como em `EventShareSheet`.
 - **Sem «×»** (pedido 2026-11-28): nenhum popup tem o botão de fechar;
   em cima de todos há a **barrinha cinzenta** 40×5 `#CFCFCF` (cantos 3, 10
   do topo) — puxar para baixo ou tocar fora fecha.
