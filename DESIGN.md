@@ -49,6 +49,7 @@ antigos ainda falam de pílulas e círculos pretos).
   2026-12-07: «muda os botões pretos para olive green») — substitui o preto
   de 2026-11-28. Ícones e etiquetas continuam pretos.
 - **Etiquetas verde-oliva** (pedido 2026-12-07: «muda as barras pretas para o olive green»): o dia e o preço nas fotos, «Grátis», «Novo na À Nossa!», a nota e os estados — fundo `#4F6B4A` (`AppTheme.action`) com o texto branco, retas (`PhotoPill`, `KitTag`, `InfoTag`, `StatusPill`). Onde o resto do documento diz «etiquetas pretas», lê-se verde-oliva.
+- **Abertura e ícone à maneira da Apple** (pedido 2026-12-13): o ícone da app é o bilhete feliz verde em fundo branco; a abertura da webapp (`#tt-splash`, `web/index.html`) é **branca com o bilhete verde 168 ao centro**, que entra de 0,97 e pisca uma vez, e «A preparar o brinde…» 13 `#57534E` em baixo (sem o «À Nossa!» nem os brilhos no verde).
 - **Entrada / QR** (`/entrada`, `entry_screen.dart`, pedido 2026-12-07):
   voltar, «Entrada» 28 e as abas «O meu QR» / «Scannear» (parceiro:
   «Scannear» / «Cobrar»); sem caixas — a pessoa em cima (foto 52, nome 20),
