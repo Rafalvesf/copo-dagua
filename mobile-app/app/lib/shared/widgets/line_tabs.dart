@@ -39,31 +39,100 @@ class LineTab {
 }
 
 /// Abas com traço (DESIGN.md §6, pedido 2026-11-30, como no Shotgun): os
-/// nomes 14 negrito numa fila que desliza, a escolhida preta com o traço 2,5
-/// por baixo e as outras cinzentas; uma linha fina `#E3E3E3` a toda a
-/// largura. Escolher entre vistas de uma página (Reservas, Mensagens,
-/// Notificações).
-class LineTabs extends StatelessWidget {
+/// nomes 14 negrito, a escolhida preta com o traço 2,5 por baixo e as outras
+/// cinzentas; uma linha fina `#E3E3E3` a toda a largura. Escolher entre
+/// vistas de uma página (Reservas, Mensagens, Notificações).
+///
+/// Pedido 2026-12-13: cada aba fica **ao centro do seu lugar**, os lugares
+/// dividem a largura por igual e **no máximo 3 estão à vista**; com mais, a
+/// fila desliza na horizontal (a escolhida entra sempre à vista).
+class LineTabs extends StatefulWidget {
   final List<LineTab> tabs;
   final int selected;
   final ValueChanged<int> onSelect;
   final double margin;
   const LineTabs({super.key, required this.tabs, required this.selected, required this.onSelect, this.margin = AppTheme.screenMargin});
 
+  /// Quantas abas se veem de uma vez.
+  static const maxVisible = 3;
+
+  @override
+  State<LineTabs> createState() => _LineTabsState();
+}
+
+class _LineTabsState extends State<LineTabs> {
+  final _ctrl = ScrollController();
+  double _slot = 0;
+
+  @override
+  void didUpdateWidget(LineTabs old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(animate: true));
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(animate: false));
+  }
+
+  void _reveal({required bool animate}) {
+    if (!mounted || !_ctrl.hasClients || _slot <= 0) return;
+    final pos = _ctrl.position;
+    final start = widget.selected * _slot;
+    final end = start + _slot;
+    final viewStart = pos.pixels;
+    final viewEnd = viewStart + LineTabs.maxVisible * _slot;
+    double? target;
+    if (start < viewStart) target = start;
+    if (end > viewEnd + 0.5) target = end - LineTabs.maxVisible * _slot;
+    if (target == null) return;
+    target = target.clamp(0.0, pos.maxScrollExtent);
+    if (animate && !MediaQuery.disableAnimationsOf(context)) {
+      _ctrl.animateTo(target, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+    } else {
+      _ctrl.jumpTo(target);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Container(
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: margin),
-          child: Row(children: [
-            for (final (i, t) in tabs.indexed) ...[
-              if (i > 0) const SizedBox(width: 18),
-              _Tab(tab: t, on: i == selected, onTap: () => onSelect(i)),
-            ],
-          ]),
-        ),
+        child: LayoutBuilder(builder: (context, c) {
+          final n = widget.tabs.length;
+          final inner = c.maxWidth - widget.margin * 2;
+          _slot = inner / (n < LineTabs.maxVisible ? (n == 0 ? 1 : n) : LineTabs.maxVisible);
+          final row = Row(children: [
+            for (final (i, t) in widget.tabs.indexed)
+              SizedBox(
+                width: _slot,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _Tab(tab: t, on: i == widget.selected, onTap: () => widget.onSelect(i)),
+                  ),
+                ),
+              ),
+          ]);
+          if (n <= LineTabs.maxVisible) {
+            return Padding(padding: EdgeInsets.symmetric(horizontal: widget.margin), child: row);
+          }
+          return SingleChildScrollView(
+            controller: _ctrl,
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: widget.margin),
+            child: row,
+          );
+        }),
       );
 }
 

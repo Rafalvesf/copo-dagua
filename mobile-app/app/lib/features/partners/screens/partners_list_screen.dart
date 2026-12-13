@@ -365,53 +365,60 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                   categoryOptionsAsync.maybeWhen(
                     data: (options) {
                       // Desenho fixo das categorias (2026-11-25).
-                      Widget pill(PartnerCategoryOption? o) => CategoryPill(
-                            label: o?.label ?? 'Todos',
-                            selected: o?.slug == _filter,
-                            onTap: () {
-                              setState(() => _filter = o?.slug);
-                              trackInterest(o?.slug, 'filter');
-                            },
-                          );
-
                       // "Todos" fica preso à esquerda (pedido 2026-11) e as
                       // categorias deslizam e desaparecem por baixo dele.
-                      const todosW = 72.0;
-                      const fadeStart = AppTheme.screenMargin + todosW;
-                      return SizedBox(
-                        height: 56,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 12, bottom: 6),
-                          child: Stack(
-                            children: [
-                              Positioned.fill(
-                                child: ShaderMask(
-                                  blendMode: BlendMode.dstIn,
-                                  shaderCallback: (r) => LinearGradient(
-                                    colors: const [Colors.transparent, Colors.transparent, Colors.black],
-                                    stops: [0, (fadeStart + 2) / r.width, (fadeStart + 16) / r.width],
-                                  ).createShader(r),
-                                  child: ListView.separated(
-                                    physics: const BouncingScrollPhysics(),
-                                    scrollDirection: Axis.horizontal,
-                                    padding: const EdgeInsets.only(left: fadeStart + 17, right: AppTheme.screenMargin),
-                                    itemCount: options.length,
-                                    separatorBuilder: (context, i) => const SizedBox(width: 8),
-                                    itemBuilder: (context, i) => pill(options[i]),
+                      // Pedido 2026-12-13: no máximo 3 à vista (o «Todos» e
+                      // duas), todas da mesma largura e com o texto ao
+                      // centro; as outras chegam-se a deslizar.
+                      return LayoutBuilder(builder: (context, c) {
+                        const gap = 8.0;
+                        final slot = (c.maxWidth - AppTheme.screenMargin * 2 - gap * 2) / 3;
+                        final fadeStart = AppTheme.screenMargin + slot;
+                        Widget sized(PartnerCategoryOption? o) =>
+                            SizedBox(width: slot, child: CategoryPill(
+                              label: o?.label ?? 'Todos',
+                              selected: o?.slug == _filter,
+                              expand: true,
+                              onTap: () {
+                                setState(() => _filter = o?.slug);
+                                trackInterest(o?.slug, 'filter');
+                              },
+                            ));
+                        return SizedBox(
+                          height: 56,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 12, bottom: 6),
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: ShaderMask(
+                                    blendMode: BlendMode.dstIn,
+                                    shaderCallback: (r) => LinearGradient(
+                                      colors: const [Colors.transparent, Colors.transparent, Colors.black],
+                                      stops: [0, (fadeStart + 2) / r.width, (fadeStart + gap) / r.width],
+                                    ).createShader(r),
+                                    child: ListView.separated(
+                                      physics: const BouncingScrollPhysics(),
+                                      scrollDirection: Axis.horizontal,
+                                      padding: EdgeInsets.only(left: fadeStart + gap, right: AppTheme.screenMargin),
+                                      itemCount: options.length,
+                                      separatorBuilder: (context, i) => const SizedBox(width: gap),
+                                      itemBuilder: (context, i) => sized(options[i]),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Positioned(
-                                left: AppTheme.screenMargin,
-                                top: 0,
-                                bottom: 0,
-                                width: todosW,
-                                child: pill(null),
-                              ),
-                            ],
+                                Positioned(
+                                  left: AppTheme.screenMargin,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: slot,
+                                  child: sized(null),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
+                        );
+                      });
                     },
                     orElse: () => const SkeletonPills(),
                   ),
