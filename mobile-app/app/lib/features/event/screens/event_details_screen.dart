@@ -2833,7 +2833,6 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
             SectionFrame(title: 'Fotos', children: [
               DashPhotos(onOpen: () => context.push('/gallery'), urls: [for (final p in photos) p.imageUrl], count: photos.length),
             ]),
-          if (!isPast) KeyedSubtree(key: sectionKeys?['invite'], child: _OrgInvite(event: w)),
           KeyedSubtree(key: sectionKeys?['manage'], child: _OrgManage(event: w)),
         ]));
         // Parceiros em destaque no fim (pedido do Rafael, 2026-11-22).
@@ -3102,30 +3101,6 @@ class _OrgBookings extends ConsumerWidget {
           ),
       ]),
       if (showEmpty) FrameButton44('Ver todas as reservas', outlined: true, onTap: () => context.push('/bookings')),
-    ]);
-  }
-}
-
-/// Convite: o código (toca para copiar), «Partilhar» e «Ver como convidado».
-class _OrgInvite extends StatelessWidget {
-  final Event event;
-  const _OrgInvite({required this.event});
-
-  @override
-  Widget build(BuildContext context) {
-    final code = event.guestCode;
-    return SectionFrame(title: 'Convite', children: [
-      KitGroup([
-        // Tocar abre a página «Convidar» (Convidados / Organizadores),
-        // pedido 2026-11-23.
-        KitRow(
-          title: code ?? 'O convite',
-          sub: code == null ? 'Convida pela app ou por link' : 'Código para entrar, convida pela app ou por link',
-          trailing: DashButton36('Convidar', onTap: () => context.push('/guests/convidar')),
-          onTap: () => context.push('/guests/convidar'),
-        ),
-        if (code != null) KitRow(title: 'Ver como convidado', chevron: true, onTap: () => context.push('/invite/$code')),
-      ]),
     ]);
   }
 }
