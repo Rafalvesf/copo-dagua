@@ -2270,10 +2270,10 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
     // 2026-11-21): foto com o véu escuro, o tipo, o nome e a data/local a
     // branco em baixo; partilhar e ⋯ à direita (a seta de voltar é a fixa
     // do §6). Tocar na foto muda a capa.
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(40)),
+    // Capa 240, reta (pedido 2026-12-13: «mantém o tamanho da imagem do C»).
+    return ClipRect(
       child: SizedBox(
-        height: 260 + inset,
+        height: 240 + inset,
         child: Stack(fit: StackFit.expand, children: [
           SnappyTap(
             onTap: _uploading ? null : _pickBanner,
