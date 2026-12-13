@@ -54,6 +54,31 @@ antigos ainda falam de pílulas e círculos pretos).
   2026-12-07: «muda os botões pretos para olive green») — substitui o preto
   de 2026-11-28. Ícones e etiquetas continuam pretos.
 - **Etiquetas verde-oliva** (pedido 2026-12-07: «muda as barras pretas para o olive green»): o dia e o preço nas fotos, «Grátis», «Novo na À Nossa!», a nota e os estados — fundo `#4F6B4A` (`AppTheme.action`) com o texto branco, retas (`PhotoPill`, `KitTag`, `InfoTag`, `StatusPill`). Onde o resto do documento diz «etiquetas pretas», lê-se verde-oliva.
+- **Paleta verde da mascote** (pedido 2026-12-13, mockup «Paleta»; manda
+  sobre os `#4F6B4A` e `#A9C79A` do resto do documento): o verde da app é o
+  **da mascote `#4C7758`** (`AppTheme.action`, verde 700) — botões
+  principais, etiquetas sólidas, filtro escolhido, visto, pino do local no
+  mapa. Escala: **900 `#263B2D`** (texto sobre verde claro), **800
+  `#3A5E46`** (botão a carregar), **700 `#4C7758`**, **300 `#A7C6B0`**
+  (barras de progresso), **100 `#E2EDE5`** (pílulas suaves, círculos,
+  pílula do separador ativo), **50 `#F1F6F2`** (caixas de destaque, p.ex.
+  «Está tudo tratado» com a mascote a piscar o olho). Estados com a versão
+  suave (`SoftPill`): pendente `#F2A01B` / `#FDF1DC` / texto `#8A5A00`,
+  urgente `#C8553D` / `#F8E4DF` / `#9A3B27`, informação `#3E5A7A` /
+  `#E4EAF1` / `#2C4258`. **Contadores verdes** (proposta A): as bolas
+  (`CountBadge`) verde 700 com o número branco e o aro branco; nas abas, a
+  escolhida verde 700 e as outras verde 100 com o número verde 900.
+  **Navbar:** o separador ativo verde 700 dentro de uma pílula verde 100
+  (48×30, cantos 6); os outros cinzentos. Os ícones do topo continuam
+  pretos.
+- **Aviso de pagamento** (pedido 2026-12-13, proposta C «valor e seta»;
+  `PayAlertCard`, `shared/widgets/pay_alert_card.dart`): cartão branco com
+  a linha fina, cantos 6, a **faixa 4 da cor do prazo** à esquerda (amarela;
+  vermelha a 3 dias ou menos), a foto 48 do parceiro, o nome 16, a meta 13 e
+  o prazo numa pílula suave («Faltam 7 dias», «Acaba amanhã»); à direita
+  **«PAGAR» 11 + o valor 20** e a **seta num quadrado verde 36** (cantos 6).
+  Toca-se no cartão todo; 10 entre cartões. No «Para fazer» do organizador e
+  do convidado, no Orçamento e na página da reserva.
 - **Abertura e ícone à maneira da Apple** (pedido 2026-12-13): o ícone da app é o bilhete feliz verde em fundo branco; a abertura da webapp (`#tt-splash`, `web/index.html`) é **branca com o bilhete verde 168 ao centro**, que entra de 0,97 e pisca uma vez, e «A preparar o brinde…» 13 `#57534E` em baixo (sem o «À Nossa!» nem os brilhos no verde).
 - **Painel do organizador com abas** (pedido 2026-12-13, proposta B; manda sobre o §6.5): a capa **240 reta** (o tamanho da proposta C) e o resumo «FALTAM N dias» com os convidados e «Lembrar»; depois as abas `LineTabs` **«Resumo» / «Convidados» / «Reservas» / «Programa»** (com o contador; sem «Programa» depois do evento). **Resumo:** PARA FAZER, NÚMEROS, SUGESTÕES, (fotos), GERIR e os parceiros em destaque (sem «Convite», pedido 2026-12-13; convida-se na aba Convidados). **Convidados:** «VÃO», «POR RESPONDER», «NÃO VÃO» (5 de cada, «Ver todos (N)»), «Ver lista» + «Convidar». **Reservas:** os parceiros do evento e «Ver todas as reservas» (vazio: a mascote e «Ver parceiros»). **Programa:** o programa. Tudo **sem molduras** (`FlatFrames` faz as `SectionFrame` ficarem com o `BigTitle` 22 e o número no círculo), linhas finas entre linhas; no «Para fazer», cada linha com a foto quadrada 52 do parceiro (pessoas redondas), nome 16, o ponto do prazo (amarelo / vermelho) e o botão verde 32 com cantos 6; os números sem caixas, à esquerda, com a linha fina entre filas. Os botões 36 (`DashButton36`) têm cantos 6.
 - **Partilhar o evento** (pedido 2026-12-13, proposta C «lista de opções»; `showEventShareSheet`, `features/guests/widgets/event_share_sheet.dart`): o botão partilhar abre o popup «Partilhar» 22 + «Convida para o evento.» 13, o evento em pequeno (capa quadrada reta 64, nome 16, «Sáb 10 jan 16:00, local» 13) e uma linha por opção (ícone num círculo `#F2F2F2` 44, nome 16, frase 13 e a seta), com a linha fina entre elas: «Enviar por WhatsApp», «Partilhar no Instagram», «Convidar pessoas da app», «Mostrar o QR», «Copiar link», «Mais opções». O popup tem cerca de 3/4 do ecrã e **as linhas repartem a altura toda**, sem branco vazio em baixo.

@@ -14,7 +14,7 @@ import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
 // nome e as outras só em ícone (discos brancos 28). Tocar abre o popup
 // «Conquistas».
 
-const _green = Color(0xFF4F6B4A);
+const _green = Color(0xFF4C7758);
 const _amber = Color(0xFFF2A01B);
 
 String _label(PartnerAchievement a) => switch (a) {

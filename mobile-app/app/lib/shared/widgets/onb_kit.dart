@@ -16,7 +16,7 @@ import 'package:copo_dagua_app/shared/widgets/step_slide.dart';
 /// tamanhos do DESIGN.md: título 28, subtítulo 14, botões 52, filtros 38,
 /// cartões cantos 22, grupos 12 com espaçamento 2.
 
-const _green = Color(0xFF4F6B4A);
+const _green = Color(0xFF4C7758);
 const _track = Color(0xFFE0E0E0);
 
 /// Barra de progresso (10, verde) com a percentagem à direita.

@@ -624,7 +624,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       case _Step.loading:
         return [
           const SizedBox(height: 40),
-          const Center(child: CircularProgressIndicator(color: Color(0xFF4F6B4A))),
+          const Center(child: CircularProgressIndicator(color: Color(0xFF4C7758))),
           const SizedBox(height: 14),
           Center(
             child: Text(_step == _Step.checking ? 'A verificar o pagamento…' : 'A preparar o pagamento…',
@@ -768,7 +768,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
             child: Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(color: Color(0xFF4F6B4A), shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: Color(0xFF4C7758), shape: BoxShape.circle),
               alignment: Alignment.center,
               child: const Icon(Hi.check, size: 34, color: Colors.white),
             ),
@@ -1099,7 +1099,7 @@ class _MethodRow extends StatelessWidget {
               height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? const Color(0xFF4F6B4A) : null,
+                color: selected ? const Color(0xFF4C7758) : null,
                 border: selected ? null : Border.all(color: const Color(0xFFC9C3B8), width: 1.5),
               ),
               alignment: Alignment.center,

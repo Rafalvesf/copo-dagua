@@ -17,6 +17,7 @@ import '../../../shared/text_case.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../shared/widgets/alert_outline.dart';
 import 'package:copo_dagua_app/shared/widgets/v2_kit.dart' show V2Avatar, kPhotoIconShadows;
+import '../../../shared/widgets/pay_alert_card.dart';
 import '../../../shared/widgets/section_frame.dart';
 import '../../../shared/widgets/line_tabs.dart' show LineTab, LineTabs;
 import '../../../shared/widgets/reduced_top_bar.dart';
@@ -1794,7 +1795,7 @@ class _Grid extends StatelessWidget {
 // ---------- Parte de baixo (canvas "Organizadores · O meu evento") ----------
 
 const _cardBorder = Color(0xFFDCD8CE);
-const _green = Color(0xFF4F6B4A);
+const _green = Color(0xFF4C7758);
 BoxDecoration _card({double radius = 22}) => BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(radius),
@@ -1802,8 +1803,6 @@ BoxDecoration _card({double radius = 22}) => BoxDecoration(
       boxShadow: const [BoxShadow(color: Color(0x0F171713), blurRadius: 18, offset: Offset(0, 6))],
     );
 
-const _monthsShort = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
-String _shortDay(DateTime d) => '${d.day} ${_monthsShort[d.month - 1]}';
 
 /// Pagamentos por fazer (despesas com data e sinais/restantes das
 /// reservas), por ordem de data — o mesmo cálculo de "Pagamentos próximos".
@@ -2603,9 +2602,14 @@ class _SqThumb extends StatelessWidget {
 }
 
 /// Linhas separadas pela linha fina (§1).
+/// Os avisos de pagamento (cartões) vão separados por 10, sem linha.
 List<Widget> _withLines(List<Widget> rows) => [
       for (final (i, r) in rows.indexed) ...[
-        if (i > 0) const Divider(height: 1, thickness: 1, color: AppTheme.line),
+        if (i > 0)
+          r is PayAlertCard || rows[i - 1] is PayAlertCard
+              ? const SizedBox(height: 10)
+              : const Divider(height: 1, thickness: 1, color: AppTheme.line),
+        if (i == 0 && r is PayAlertCard) const SizedBox(height: 4),
         r,
       ],
     ];
@@ -2683,8 +2687,6 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
       final tables = ref.watch(myEventTablesProvider(w.id)).value ?? const <EventTable>[];
       final withPayRow = <String>{};
       for (final (e, payId) in _duePayments(ref).where((p) => p.$1.eventId == w.id).take(3)) {
-        final left = e.dueDate!.difference(now).inDays;
-        final when = left < 0 ? 'o prazo já passou' : left == 0 ? 'até hoje' : left <= 3 ? 'faltam $left ${left == 1 ? 'dia' : 'dias'}' : 'até ${_shortDay(e.dueDate!)}';
         // Com menus (restaurante/catering, o organizador escolhe): escolhem-se
         // no momento de pagar — «Escolher e pagar», como no convidado
         // (pedido do Rafael, 2026-11-21).
@@ -2700,14 +2702,13 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
                 ? 'O pagamento'
                 : 'Sinal';
         final name = booking?.partnerName ?? e.title;
-        tasks.add(_orgTaskRow(
-          context,
+        // Aviso de pagamento C (pedido 2026-12-13): o valor e a seta.
+        tasks.add(PayAlertCard(
           title: name,
-          // Numa linha só (pedido 2026-11-22): «Sinal 1 386 € · até 30 nov».
-          sub: menus ? 'Menus e pagar, $when' : '$what ${euros(e.amount, cents: payId != null)}, $when',
-          action: menus ? 'Escolher' : 'Pagar',
-          urgent: toneForDue(e.dueDate) == AlertTone.urgent,
-          lead: _SqThumb(booking?.partnerLogoUrl, name),
+          sub: menus ? 'Menus e pagar' : what,
+          amount: euros(e.amount, cents: payId != null),
+          due: e.dueDate,
+          lead: _SqThumb(booking?.partnerLogoUrl, name, size: 48),
           // Popups por cima do painel (pedido 2026-11-22): extras e pagar,
           // como depois de aceitar uma proposta.
           onTap: () => table != null
@@ -2723,16 +2724,13 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         final d = t.choiceDeadline;
         final pays = t.myPayment?['status'] == 'pending' || (t.eachPays && !t.chose);
         final booking = allBookings.where((b) => b.id == t.bookingId).firstOrNull;
-        tasks.add(_orgTaskRow(
-          context,
+        tasks.add(PayAlertCard(
           title: t.partnerName,
-          sub: [
-            !t.chose ? (pays ? 'Menus e pagar' : 'Menus') : 'A tua parte ${euros(t.myAmount ?? 0)}',
-            if (d != null) 'até ${_shortDay(d)}',
-          ].join(', '),
-          action: !t.chose ? 'Escolher' : 'Pagar',
-          urgent: d != null && toneForDue(d) == AlertTone.urgent,
-          lead: _SqThumb(booking?.partnerLogoUrl, t.partnerName),
+          sub: !t.chose ? (pays ? 'Menus e pagar' : 'Menus') : 'A tua parte',
+          label: !t.chose ? 'ESCOLHER' : 'PAGAR',
+          amount: t.chose && t.myAmount != null ? euros(t.myAmount!) : null,
+          due: d,
+          lead: _SqThumb(booking?.partnerLogoUrl, t.partnerName, size: 48),
           onTap: () => chooseMenuAndPay(context, ref, w.id, t),
         ));
       }

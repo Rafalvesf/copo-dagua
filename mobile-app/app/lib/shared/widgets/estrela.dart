@@ -253,7 +253,7 @@ class _EstrelaMascotState extends State<EstrelaMascot> with SteadyTickerProvider
               clipBehavior: Clip.none,
               children: [
                 // Sombra no chão: encolhe quando a estrela sobe. Mancha
-                // irregular verde #4F6B4A (pedido 2026-11-28).
+                // irregular verde #4C7758 (pedido 2026-11-28).
                 if (widget.shadow)
                 Positioned(
                   left: w / 2 - 115 * k,

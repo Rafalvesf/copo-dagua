@@ -132,7 +132,7 @@ class _NavIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     // Redesign 2026-10 ("botão quando selecionado deve ser bolha
     // verde"): o ativo fica numa bolha verde com o ícone a branco.
-    final color = active ? AppTheme.ink : AppTheme.navIconMuted;
+    final color = active ? AppTheme.action : AppTheme.navIconMuted;
     return Semantics(
       button: true,
       selected: active,
@@ -152,7 +152,7 @@ class _NavIcon extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFEBEBEB) : Colors.transparent,
+          color: active ? AppTheme.green100 : Colors.transparent,
           borderRadius: BorderRadius.circular(kNavRadius - 10),
         ),
         child: Column(

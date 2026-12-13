@@ -195,7 +195,9 @@ class _NavIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     // Sem bolha (2026-11-11): ícones preenchidos; o separador ativo
     // fica com o ícone só com contorno.
-    final color = active ? AppTheme.ink : AppTheme.navIconMuted;
+    // Paleta verde (A, pedido 2026-12-13): o ativo verde dentro de uma
+    // pílula verde clara; os outros cinzentos.
+    final color = active ? AppTheme.action : AppTheme.navIconMuted;
     return Semantics(
       button: true,
       selected: active,
@@ -230,16 +232,26 @@ class _NavIcon extends StatelessWidget {
             // de "Os noivos" (ícone Material vs avatar), desalinhando
             // o texto entre os separadores.
             SizedBox(
-              height: 26,
+              height: 30,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Center(
-                    child: Icon(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: 48,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: active ? AppTheme.green100 : Colors.transparent,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Icon(
                         active ? activeIcon : icon,
                         color: color,
                         size: 24,
                       ),
+                    ),
                   ),
                   if (badgeCount > 0)
                     Positioned(

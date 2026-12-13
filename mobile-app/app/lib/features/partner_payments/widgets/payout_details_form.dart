@@ -539,7 +539,7 @@ class _DocTile extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: file != null ? const Color(0xFF4F6B4A) : AppTheme.ink, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: file != null ? const Color(0xFF4C7758) : AppTheme.ink, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: Icon(file != null ? Hi.check : Hi.plus, size: 18, color: Colors.white),
             ),

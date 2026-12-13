@@ -18,7 +18,7 @@ class TabCount extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? AppTheme.ink : const Color(0xFFDCDCDC),
+          color: active ? AppTheme.action : AppTheme.green100,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(count > 99 ? '99+' : '$count',
@@ -26,7 +26,7 @@ class TabCount extends StatelessWidget {
                 fontSize: 12,
                 height: 1,
                 fontWeight: FontWeight.w700,
-                color: active ? Colors.white : AppTheme.ink,
+                color: active ? Colors.white : AppTheme.green900,
                 fontFeatures: const [FontFeature.tabularFigures()])),
       );
 }

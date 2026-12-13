@@ -159,7 +159,7 @@ class _Tiles extends StatelessWidget {
           Positioned(
             left: w / 2 - 18,
             top: h / 2 - 36,
-            child: const Icon(Hi.mapPin, size: 36, color: Color(0xFF4F6B4A),
+            child: const Icon(Hi.mapPin, size: 36, color: Color(0xFF4C7758),
                 shadows: [Shadow(color: Color(0x40000000), blurRadius: 6, offset: Offset(0, 2))]),
           ),
           Positioned(

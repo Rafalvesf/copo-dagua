@@ -114,7 +114,7 @@ class _SnapCarouselState extends State<SnapCarousel> {
                   width: i == page ? 20 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: i == page ? const Color(0xFF4F6B4A) : const Color(0xFFCFC8B8),
+                    color: i == page ? const Color(0xFF4C7758) : const Color(0xFFCFC8B8),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),

@@ -29,7 +29,7 @@ class PartnerSuggestionCard extends ConsumerWidget {
     return FeaturedOverlayCard(
       onTap: onTap,
       image: k.coverPhotoUrl == null
-          ? Container(color: const Color(0xFFDDE5D3), child: const Icon(Hi.buildingStorefront, color: Color(0xFF4F6B4A)))
+          ? Container(color: const Color(0xFFDDE5D3), child: const Icon(Hi.buildingStorefront, color: Color(0xFF4C7758)))
           : SizedNetworkImage(k.coverPhotoUrl!, fit: BoxFit.cover),
       badge: rating == null || rating <= 0
           ? null

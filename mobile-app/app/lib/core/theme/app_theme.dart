@@ -35,7 +35,22 @@ class AppTheme {
 
   /// Botões principais: verde-oliva da marca (pedido 2026-12-07: «muda os
   /// botões pretos para olive green»).
-  static const action = Color(0xFF4F6B4A);
+  static const action = Color(0xFF4C7758);
+
+  /// Escala dos verdes à volta do verde da mascote `#4C7758` (paleta,
+  /// pedido do Rafael 2026-12-13). 700 = [action].
+  static const green900 = Color(0xFF263B2D); // texto sobre verde claro
+  static const green800 = Color(0xFF3A5E46); // botão a carregar
+  static const green100 = Color(0xFFE2EDE5); // pílulas suaves, círculos
+  static const green50 = Color(0xFFF1F6F2); // caixas de destaque
+
+  /// Estados com a versão suave (fundo claro, texto escuro da mesma cor).
+  static const pendingSoft = Color(0xFFFDF1DC);
+  static const pendingText = Color(0xFF8A5A00);
+  static const urgentSoft = Color(0xFFF8E4DF);
+  static const urgentText = Color(0xFF9A3B27);
+  static const infoSoft = Color(0xFFE4EAF1);
+  static const infoText = Color(0xFF2C4258);
 
   /// Linha fina (1 px) entre elementos da mesma secção — linhas de uma lista
   /// (pedido 2026-11-21).
@@ -45,7 +60,7 @@ class AppTheme {
   static const sectionLine = Color(0xFFCFCFCF);
 
   /// Verde clarinho da barra de progresso (pedido 2026-11-21).
-  static const progress = Color(0xFFA9C79A);
+  static const progress = Color(0xFFA7C6B0);
 
   /// Contorno preto 1,5 do destaque do painel do convidado (o resumo / o
   /// agora / a tua resposta) — só aí (pedido 2026-11-21).
@@ -63,7 +78,7 @@ class AppTheme {
   /// Verde principal da marca — cor única de acento (botões primários,
   /// estados ativos, barras de progresso). [accentOlive] e
   /// [accentOliveDark] eram dois tons; unificados num só verde.
-  static const brandGreen = Color(0xFF4F6B4A);
+  static const brandGreen = Color(0xFF4C7758);
 
   /// Cor de acento atual: o verde da marca, ou a cor escolhida pelo
   /// organizador em "Aparência do menu" (pedido 2026-10-18: "quando mudas

@@ -8,8 +8,8 @@ import '../../../shared/widgets/v2_kit.dart' show V2Avatar;
 import '../../../shared/widgets/export_card.dart';
 import '../../../core/exports/exports.dart';
 import '../../../shared/widgets/page_kit.dart';
+import '../../../shared/widgets/pay_alert_card.dart';
 import '../../../shared/widgets/section_frame.dart';
-import '../../../shared/widgets/alert_outline.dart';
 import '../../../shared/text_case.dart';
 import 'couple_bookings_screen.dart' show ReviewAction, cancelCoupleBookingFlow;
 import '../../../core/home/home_providers.dart';
@@ -103,14 +103,13 @@ class CoupleBookingDetailScreen extends ConsumerWidget {
                 children: [
                   for (final (i, (id, what, amount, due, open, opensAt)) in toPay.indexed) ...[
                     if (i > 0) const SizedBox(height: 10),
-                    FrameTaskRow(
-                      lead: V2Avatar(booking.partnerName, size: 44, imageUrl: booking.partnerLogoUrl),
-                      title: '$what, ${money(amount)}',
-                      sub: open
-                          ? (due != null ? 'até ${due.day}/${due.month}' : 'Por pagar')
-                          : 'Paga-se a partir de ${payDay(opensAt!)}',
-                      action: 'Pagar',
-                      urgent: open && toneForDue(due) == AlertTone.urgent,
+                    PayAlertCard(
+                      lead: V2Avatar(booking.partnerName, size: 48, imageUrl: booking.partnerLogoUrl),
+                      title: what,
+                      sub: booking.partnerName,
+                      amount: money(amount),
+                      due: open ? due : null,
+                      dueText: open ? null : 'Paga-se a partir de ${payDay(opensAt!)}',
                       onTap: open
                           ? () async {
                               await payBookingFlow(context, ref,
