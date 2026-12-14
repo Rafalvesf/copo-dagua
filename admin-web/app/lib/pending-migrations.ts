@@ -763,6 +763,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "A notificação de pedido sem resposta em 48 h passa a levar a foto e o link para a página do parceiro (botão «Ver perfil»); as que já foram enviadas ficam com o link. Corre depois da 253.",
     check: { kind: "marker", id: "254" },
   },
+  {
+    file: "255_taxas_lancamento.sql",
+    date: "2026-12-14",
+    title: "Condições do lançamento: 2 % + 0,50 € / 1 € e Pro a 29 €",
+    what: "Taxa do parceiro passa a 2 % + 0,50 € nos pedidos até 15 € e 2 % + 1 € acima (todos os parceiros); o Modo Pro passa a 29 €/mês com os 3 primeiros meses grátis. A taxa do cliente não muda.",
+    check: { kind: "column", table: "platform_settings", column: "partner_small_fixed_fee_cents" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

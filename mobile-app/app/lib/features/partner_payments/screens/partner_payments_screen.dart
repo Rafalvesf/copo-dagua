@@ -396,7 +396,7 @@ class _ToReceive extends ConsumerWidget {
       const SizedBox(height: 8),
       Text(
         'O sinal é libertado 48 h depois de o cliente o pagar; o restante, 3 dias depois do evento.'
-        '${feeCfg.isZero ? '' : ' Valores antes da taxa da À Nossa! (${feeCfg.describe((v) => euros(v))} do valor da reserva, IVA incluído), descontada nessa altura.'}',
+        '${feeCfg.isZero ? '' : ' Valores antes da taxa da À Nossa! (${feeCfg.describeWithFixed((v) => euros(v, cents: v % 1 != 0))} por pagamento, IVA incluído), descontada nessa altura.'}',
         style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
       ),
     ]);

@@ -308,13 +308,20 @@ final partnerFeeConfigProvider = FutureProvider<FeeConfig>((ref) async {
   try {
     final row = await platformSettingsRow();
     final uid = supabase.auth.currentUser?.id;
+    // Lançamento (migração 255): até 15 € o valor fixo é 0,50 €; acima, 1 €.
+    final small = FeeConfig(
+      fixed: ((row['fixed_fee_cents'] as num?)?.toDouble() ?? 100) / 100,
+      smallUpTo: ((row['partner_small_order_cents'] as num?)?.toDouble() ?? 1500) / 100,
+      smallFixed: ((row['partner_small_fixed_fee_cents'] as num?)?.toDouble() ?? 50) / 100,
+    );
     var feeBase = FeeConfig.parse(row['partner_fee_tiers'],
-        flatPct: (row['partner_fee_percentage'] as num?)?.toDouble() ?? 0);
+            flatPct: (row['partner_fee_percentage'] as num?)?.toDouble() ?? 0)
+        .withFixedOf(small);
     // Migração 180: a taxa do parceiro depende do país dele.
     if (uid != null) {
       final rates = await ref.read(partnerFeeRatesProvider(uid).future);
       if (rates != null) {
-        feeBase = FeeConfig(tiers: rates.partner.tiers, flatPct: rates.partner.flatPct);
+        feeBase = feeBase.copyWith(tiers: rates.partner.tiers, flatPct: rates.partner.flatPct);
       }
     }
     // Plano Pro (migração 161): comissão `pro_fee_discount` pontos mais baixa.
@@ -324,7 +331,7 @@ final partnerFeeConfigProvider = FutureProvider<FeeConfig>((ref) async {
         final until = DateTime.tryParse('${p?['pro_until'] ?? ''}');
         final d = (row['pro_fee_discount'] as num?)?.toDouble() ?? 0;
         if (until != null && until.isAfter(DateTime.now()) && d > 0) {
-          return FeeConfig(
+          return feeBase.copyWith(
             tiers: [for (final t in feeBase.tiers) (upTo: t.upTo, pct: (t.pct - d) < 0 ? 0.0 : t.pct - d)],
             flatPct: (feeBase.flatPct - d) < 0 ? 0 : feeBase.flatPct - d,
           );
