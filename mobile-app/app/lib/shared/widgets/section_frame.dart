@@ -47,8 +47,10 @@ class SectionFrame extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
         );
       }
+      // Espaços do mockup «abas em tamanho real» (2026-12-14): 20 acima do
+      // título e 4 até à primeira linha (as linhas já têm 11 em cima).
       return Padding(
-        padding: EdgeInsets.only(top: top + 12),
+        padding: EdgeInsets.only(top: top + 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           // Títulos 16 nas abas (pedido 2026-12-14: «a fonte muito grande»),
           // o número no círculo verde claro.
@@ -63,7 +65,7 @@ class SectionFrame extends StatelessWidget {
             const Spacer(),
             ?trailing,
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: 4),
           ...children,
         ]),
       );
