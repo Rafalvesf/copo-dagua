@@ -1,4 +1,5 @@
 import '../features/partner_profile/screens/partner_hours_screen.dart';
+import 'event/panel_request.dart';
 import '../features/partner_pro/partner_terms_screen.dart' show PartnerTermsScreen;
 import 'package:flutter/material.dart';
 import 'pending_deep_link.dart';
@@ -713,9 +714,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/budget',
-        // Orçamento de todos os eventos («Todos» e as pílulas): sem portão
-        // da app toda; cada evento mostra só o que o servidor deixa ver.
-        builder: (context, state) =>lazyPage([l10.loadLibrary], () =>  l10.BudgetScreen()),
+        // O Orçamento passou para a aba Reservas do painel do evento
+        // (pedido do Rafael, 2026-12-14): a página antiga saiu.
+        redirect: (context, state) {
+          orgPanelRequest.value = 2;
+          return '/evento';
+        },
       ),
       GoRoute(
         path: '/seating',
