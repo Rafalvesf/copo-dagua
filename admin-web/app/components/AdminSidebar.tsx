@@ -143,7 +143,8 @@ const icons = {
 function buildGroups(pendingPartners: number, openDisputes: number, openTickets: number, openReports: number, openTasks: number): NavGroup[] {
   return [
     {
-      items: [{ href: "/", label: "Início", icon: icons.home, badge: pendingPartners + openDisputes + openTickets + openReports }],
+      // A Analytics é a página de entrada (pedido do Rafael, 2026-12-14).
+      items: [{ href: "/analytics", label: "Analytics", icon: icons.chart, badge: pendingPartners + openDisputes + openTickets + openReports, also: ["/"] }],
     },
     {
       title: "Operação",
@@ -189,7 +190,6 @@ function buildGroups(pendingPartners: number, openDisputes: number, openTickets:
     {
       title: "Números",
       items: [
-        { href: "/analytics", label: "Analytics", icon: icons.chart },
         { href: "/funnel", label: "Funil", icon: icons.bar },
         { href: "/growth", label: "Plano de crescimento", icon: icons.chart },
       ],
