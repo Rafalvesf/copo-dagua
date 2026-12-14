@@ -108,5 +108,6 @@ export async function updateGrowthSettings(
     return { error: error.code === "42703" ? "Falta correr as migrações 160 e 161 (página Migrações)." : "Não tens permissão para alterar as definições da plataforma." };
   }
   revalidatePath("/settings");
+  revalidatePath("/commissions");
   return { error: null };
 }

@@ -21,7 +21,7 @@ export function ToggleSwitch({ categoryId, isActive }: { categoryId: string; isA
 }
 
 // Sempre visível por cima da tabela: nome + slug opcional.
-export function NewCategoryForm() {
+export function NewCategoryForm({ onDone }: { onDone?: () => void } = {}) {
   const [state, formAction, isPending] = useActionState(createCategory, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   return (
@@ -30,6 +30,7 @@ export function NewCategoryForm() {
       action={async (formData) => {
         await formAction(formData);
         formRef.current?.reset();
+        onDone?.();
       }}
       className="row"
       style={{ alignItems: "flex-end", gap: 10 }}
@@ -124,19 +125,55 @@ export function ShopsSwitch({ isOn }: { isOn: boolean }) {
   );
 }
 
-export function PilotButtons({ pilotOn }: { pilotOn: boolean }) {
+// «Só restaurantes / Tudo ligado» (mockup «Admin arrumado», 2026-12-14).
+export function PilotSegment({ pilotOn }: { pilotOn: boolean }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = (on: boolean) => startTransition(async () => setError((await setPilotRestaurants(on)).error));
   return (
-    <span className="row" style={{ gap: 8 }}>
-      <button type="button" className="btn btn-primary btn-sm" disabled={isPending || pilotOn} onClick={() => run(true)}>
-        {isPending ? "A mudar…" : "Piloto: só restaurantes"}
-      </button>
-      <button type="button" className="btn btn-ghost btn-sm" disabled={isPending} onClick={() => run(false)}>
-        Ligar tudo
-      </button>
-      {error && <span className="form-error" style={{ flexBasis: "100%" }}>{error}</span>}
+    <span className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
+      <span className="seg" role="group" aria-label="Piloto">
+        <button type="button" aria-pressed={pilotOn} disabled={isPending} onClick={() => !pilotOn && run(true)}>
+          Só restaurantes
+        </button>
+        <button type="button" aria-pressed={!pilotOn} disabled={isPending} onClick={() => pilotOn && run(false)}>
+          Tudo ligado
+        </button>
+      </span>
+      {error && <span className="form-error" style={{ flexBasis: "100%", textAlign: "right" }}>{error}</span>}
     </span>
+  );
+}
+
+// «+ Nova categoria» abre um popup com o nome e o slug.
+export function NewCategoryButton() {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={() => ref.current?.showModal()}>
+        + Nova categoria
+      </button>
+      <dialog ref={ref} className="admin-dialog" onClick={(e) => e.target === ref.current && ref.current?.close()}>
+        <div className="card-head" style={{ padding: 0, marginBottom: 14 }}>
+          <div>
+            <h2 className="card-title">Nova categoria</h2>
+            <p className="card-sub">Aparece na app quando estiver ligada.</p>
+          </div>
+        </div>
+        <NewCategoryForm onDone={() => ref.current?.close()} />
+      </dialog>
+    </>
+  );
+}
+
+// ⋯ de cada linha: por agora só «Eliminar» (só sem parceiros).
+export function RowMenu(props: { categoryId: string; categoryLabel: string; partnerCount: number }) {
+  return (
+    <details className="row-menu">
+      <summary aria-label="Mais opções">⋯</summary>
+      <div className="row-menu-pop">
+        <DeleteCategoryButton {...props} />
+      </div>
+    </details>
   );
 }

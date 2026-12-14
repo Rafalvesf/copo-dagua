@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { AccountStatusBadge } from "@/components/AccountStatusBadge";
@@ -32,6 +35,7 @@ const ROLE_FILTERS: { value: UserRole | "all" | "user"; label: string }[] = [
 export default async function UsersPage({ searchParams }: PageProps<"/users">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const role = typeof params.role === "string" ? params.role : "all";
 
   const supabase = await createClient();
@@ -56,11 +60,16 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
         title="Utilizadores"
         subtitle="Todas as contas: utilizadores, parceiros e equipa À Nossa!."
         actions={
-          <Link href="/users/new" className="btn btn-primary">
+          <>
+            <Link href="/users/new" className="btn btn-primary">
             + Novo utilizador
           </Link>
+            <PeriodPicker current={period} />
+          </>
         }
       />
+
+      <PageStats page="users" period={period} />
 
       <div className="toolbar">
         <FilterTabs current={role} items={ROLE_FILTERS.map((f) => ({ value: f.value, label: f.label, href: `/users?role=${f.value}` }))} />

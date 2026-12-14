@@ -9,7 +9,7 @@ import { initials } from "@/lib/format";
 import { ThemeToggle } from "./ThemeToggle";
 
 type NavItem = { href: string; label: string; icon: ReactNode; badge?: number; also?: string[] };
-type NavGroup = { title?: string; items: NavItem[] };
+type NavGroup = { title?: string; collapsible?: boolean; items: NavItem[] };
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -137,28 +137,19 @@ const icons = {
   ),
 } as const;
 
-// Menu (redesenho 2026-10-20): menos grupos e nomes do dia a dia.
-// Comissões e manutenção vivem agora dentro de Definições; Analytics de
-// tarefas é um separador de Tarefas.
+// Menu (pedido do Rafael, 2026-12-14, mockup «Admin arrumado»): 7 grupos
+// pela frequência de uso. «Bastidores» fecha por omissão. Taxas e Premium
+// saem das Definições (que ficam só com as regras e a manutenção).
 function buildGroups(pendingPartners: number, openDisputes: number, openTickets: number, openReports: number, openTasks: number): NavGroup[] {
   return [
     {
-      items: [
-        { href: "/", label: "Início", icon: icons.home },
-        { href: "/analytics", label: "Analytics", icon: icons.chart },
-        { href: "/growth", label: "Plano de crescimento", icon: icons.chart },
-        { href: "/funnel", label: "Funil", icon: icons.chart },
-        { href: "/newsletter", label: "Pré-registos", icon: icons.users },
-        { href: "/pending", label: "Pendentes", icon: icons.list, badge: openTasks },
-        { href: "/migrations", label: "Migrações", icon: icons.list },
-        { href: "/learned", label: "Achievements Learned", icon: icons.star },
-      ],
+      items: [{ href: "/", label: "Início", icon: icons.home, badge: pendingPartners + openDisputes + openTickets + openReports }],
     },
     {
       title: "Operação",
       items: [
-        { href: "/partners", label: "Parceiros", icon: icons.store, badge: pendingPartners },
         { href: "/bookings", label: "Reservas", icon: icons.ticket },
+        { href: "/partners", label: "Parceiros", icon: icons.store, badge: pendingPartners },
         { href: "/weddings", label: "Eventos", icon: icons.party },
         { href: "/users", label: "Utilizadores", icon: icons.users },
       ],
@@ -169,23 +160,47 @@ function buildGroups(pendingPartners: number, openDisputes: number, openTickets:
         { href: "/payments", label: "Pagamentos", icon: icons.coin },
         { href: "/refunds", label: "Reembolsos", icon: icons.refund },
         { href: "/disputes", label: "Disputas", icon: icons.scale, badge: openDisputes },
+        { href: "/commissions", label: "Taxas e Premium", icon: icons.coin },
       ],
     },
     {
-      title: "Conteúdo",
-      items: [
-        { href: "/categories", label: "Categorias", icon: icons.tag },
-        { href: "/moderation", label: "Avaliações", icon: icons.star },
-        { href: "/blocked-words", label: "Palavras bloqueadas", icon: icons.scale },
-        { href: "/reports", label: "Denúncias", icon: icons.scale, badge: openReports },
-        { href: "/task-templates", label: "Tarefas", icon: icons.list, also: ["/task-analytics"] },
-      ],
-    },
-    {
-      title: "Ajuda",
+      title: "Moderação e apoio",
       items: [
         { href: "/support", label: "Suporte", icon: icons.headset, badge: openTickets },
-        { href: "/messages", label: "Mensagens", icon: icons.users },
+        { href: "/reports", label: "Denúncias", icon: icons.flag, badge: openReports },
+        { href: "/moderation", label: "Avaliações", icon: icons.star },
+        { href: "/blocked-words", label: "Palavras bloqueadas", icon: icons.scale },
+      ],
+    },
+    {
+      title: "Marketplace",
+      items: [
+        { href: "/categories", label: "Categorias e piloto", icon: icons.tag },
+        { href: "/task-templates", label: "Tarefas sugeridas", icon: icons.list, also: ["/task-analytics"] },
+      ],
+    },
+    {
+      title: "Comunicar",
+      items: [
+        { href: "/messages", label: "Mensagens", icon: icons.bell },
+        { href: "/newsletter", label: "Pré-registos", icon: icons.users },
+      ],
+    },
+    {
+      title: "Números",
+      items: [
+        { href: "/analytics", label: "Analytics", icon: icons.chart },
+        { href: "/funnel", label: "Funil", icon: icons.bar },
+        { href: "/growth", label: "Plano de crescimento", icon: icons.chart },
+      ],
+    },
+    {
+      title: "Bastidores",
+      collapsible: true,
+      items: [
+        { href: "/pending", label: "Pendentes", icon: icons.list, badge: openTasks },
+        { href: "/migrations", label: "Migrações", icon: icons.list },
+        { href: "/learned", label: "Aprendido", icon: icons.star },
       ],
     },
   ];
@@ -225,7 +240,8 @@ export function AdminSidebar({
   }
 
   const groups = buildGroups(pendingCount, openDisputes, openTickets, openReports, openTasks);
-  const settingsItem: NavItem = { href: "/settings", label: "Definições", icon: icons.settings, also: ["/commissions"] };
+  const settingsItem: NavItem = { href: "/settings", label: "Definições", icon: icons.settings };
+  const [backstageOpen, setBackstageOpen] = useState(false);
   // Telemóvel: o menu é uma gaveta que fecha sozinha ao mudar de página.
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -281,14 +297,26 @@ export function AdminSidebar({
           </button>
         </div>
 
-        {groups.map((group, gi) => (
-          <div key={group.title ?? gi} className="sb-group">
-            {group.title && <p className="sb-group-title">{group.title}</p>}
-            {group.items.map((item) => (
-              <SidebarLink key={item.href} item={item} active={isActive(pathname, item)} />
-            ))}
-          </div>
-        ))}
+        {groups.map((group, gi) => {
+          const anyActive = group.items.some((i) => isActive(pathname, i));
+          const shown = !group.collapsible || backstageOpen || anyActive;
+          const badges = group.items.reduce((n, i) => n + (i.badge ?? 0), 0);
+          return (
+            <div key={group.title ?? gi} className="sb-group">
+              {group.title &&
+                (group.collapsible ? (
+                  <button type="button" className="sb-group-title sb-group-toggle" aria-expanded={shown} onClick={() => setBackstageOpen((v) => !v)}>
+                    {group.title} <span aria-hidden>{shown ? "⌄" : "›"}</span>
+                    {!shown && badges > 0 && <span className="sb-count" style={{ marginLeft: "auto" }}>{badges}</span>}
+                  </button>
+                ) : (
+                  <p className="sb-group-title">{group.title}</p>
+                ))}
+              {shown &&
+                group.items.map((item) => <SidebarLink key={item.href} item={item} active={isActive(pathname, item)} />)}
+            </div>
+          );
+        })}
 
         <div style={{ marginTop: "auto" }}>
           <div className="sb-group">

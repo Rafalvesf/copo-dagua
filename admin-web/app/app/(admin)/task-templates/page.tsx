@@ -1,4 +1,7 @@
 import { requireAdmin } from "@/lib/dal";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { EVENT_TYPES } from "@/lib/event-types";
 import { createClient } from "@/lib/supabase/server";
 import { ToggleSwitch, NewTaskTemplateForm, RowActions } from "./task-template-controls";
@@ -17,6 +20,7 @@ const PRIORITY_LABEL: Record<string, string> = {
 export default async function TaskTemplatesPage({ searchParams }: PageProps<"/task-templates">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const typeFilter = typeof params.type === "string" && EVENT_TYPES[params.type] ? params.type : "all";
 
   const supabase = await createClient();
@@ -60,8 +64,15 @@ export default async function TaskTemplatesPage({ searchParams }: PageProps<"/ta
       <PageHeader
         title="Tarefas sugeridas"
         subtitle="As tarefas que a app sugere a cada organizador. Quando aparecem e quando ficam concluídas escolhe-se de uma lista fixa de regras."
-        actions={<NewTaskTemplateForm categories={activeCategories} />}
+        actions={
+          <>
+            <NewTaskTemplateForm categories={activeCategories} />
+            <PeriodPicker current={period} />
+          </>
+        }
       />
+
+      <PageStats page="tasks" period={period} />
       <SubNav current="/task-templates" items={TASK_TABS} />
       <div className="toolbar">
         <FilterTabs

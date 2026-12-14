@@ -1,4 +1,7 @@
 import { requireAdmin } from "@/lib/dal";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { createClient } from "@/lib/supabase/server";
 import { ModerationActions } from "./moderation-controls";
 import type { Review, ReviewStatus } from "@/lib/types";
@@ -29,6 +32,7 @@ type ReviewRow = Review & {
 export default async function ModerationPage({ searchParams }: PageProps<"/moderation">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const status = typeof params.status === "string" ? params.status : "all";
 
   const supabase = await createClient();
@@ -56,7 +60,10 @@ export default async function ModerationPage({ searchParams }: PageProps<"/moder
       <PageHeader
         title="Avaliações"
         subtitle="Avaliações dos organizadores depois de uma reserva concluída. As denunciadas aparecem primeiro; remover só esconde do perfil público (nada é apagado)."
+        actions={<PeriodPicker current={period} />}
       />
+
+      <PageStats page="reviews" period={period} />
 
       <div className="toolbar">
         <FilterTabs current={status} items={FILTERS.map((f) => ({ ...f, href: `/moderation?status=${f.value}` }))} />

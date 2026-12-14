@@ -1,35 +1,24 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/dal";
-import { auditActionLabel } from "@/lib/audit-labels";
 import { createClient } from "@/lib/supabase/server";
 import { LiveRefresh } from "@/components/LiveRefresh";
-import { KpiCard } from "@/components/KpiCard";
-import { BookingsBarChart } from "@/components/BookingsBarChart";
 import { BookingStatusBadge } from "@/components/BookingStatusBadge";
-import { DashboardGrid } from "@/components/DashboardGrid";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { StatsPanel } from "@/components/stats/StatsPanel";
+import { netPartnerAmount } from "@/lib/analytics";
+import { compareLabel, panelProps, periodRanges, readPeriod, stableNow, stat } from "@/lib/period";
 import { fmtDate, fmtDateTime, fmtEur } from "@/lib/format";
 import type { BookingStatus } from "@/lib/types";
 
-type ActivityEntry = {
-  id: string;
-  action: string;
-  target_table: string;
-  created_at: string;
-  actor: { full_name: string } | { full_name: string }[] | null;
-};
+// Início (pedido do Rafael, 2026-12-14, mockup «Admin com tempo e
+// gráficos»): o período em cima, os cartões a deslizar, um gráfico, e por
+// baixo «Precisa de ti», «Por categoria» e «Últimas reservas».
 
 type PartnerRef = { business_name: string } | { business_name: string }[] | null;
 type ExpiringBooking = { id: string; booking_number: string; hold_expires_at: string; partner: PartnerRef };
 type StalePartner = { id: string; business_name: string; submitted_at: string };
 type FlaggedBooking = { id: string; booking_number: string; status: string; partner: PartnerRef };
-type SupportTicketRow = {
-  id: string;
-  subject: string;
-  category: "general" | "dispute_delay";
-  status: string;
-  created_at: string;
-  profiles: { full_name: string } | { full_name: string }[] | null;
-};
+type SupportTicketRow = { id: string; subject: string; status: string; created_at: string };
 
 type RecentBooking = {
   id: string;
@@ -43,131 +32,60 @@ type RecentBooking = {
   proposal: { title: string } | { title: string }[] | null;
 };
 
+type StatBooking = {
+  created_at: string;
+  total_amount: number;
+  status: BookingStatus;
+  partner: { partner_profile_categories: { partner_categories: { label_pt: string } | null }[] } | null;
+};
+type StatPayment = { paid_at: string | null; amount: number; status: string; refunded_amount: number | null; partner_fee_amount: number | null };
+
 const URGENT_HOLD_WINDOW_HOURS = 6;
 const STALE_APPROVAL_DAYS = 3;
-const PERIOD_DAYS = 30;
+const LIMIT = 10000;
 
 function one<T>(rel: T | T[] | null): T | null {
   return Array.isArray(rel) ? (rel[0] ?? null) : rel;
 }
 
-// Deltas comparam sempre "novidade no período" (últimos 30 dias) vs. o
-// período de 30 dias imediatamente anterior — não totais acumulados
-// (esses já são o número grande de cada cartão). Ver KpiCard.tsx.
-function deltaPct(current: number, previous: number): number | null {
-  if (previous === 0) return current === 0 ? null : 100;
-  return ((current - previous) / previous) * 100;
-}
-
-// Agrega uma lista de linhas com `created_at` em N baldes de dias iguais
-// dentro da janela [since, now) — usado para as sparklines dos KPIs.
-function bucketize(rows: { created_at: string }[], buckets: number, windowDays: number, since: Date): number[] {
-  const bucketMs = (windowDays * 24 * 60 * 60 * 1000) / buckets;
-  const out = new Array(buckets).fill(0);
-  for (const row of rows) {
-    const idx = Math.floor((new Date(row.created_at).getTime() - since.getTime()) / bucketMs);
-    if (idx >= 0 && idx < buckets) out[idx] += 1;
-  }
-  return out;
-}
-
-function bucketizeSum(rows: { created_at: string; amount: number }[], buckets: number, windowDays: number, since: Date): number[] {
-  const bucketMs = (windowDays * 24 * 60 * 60 * 1000) / buckets;
-  const out = new Array(buckets).fill(0);
-  for (const row of rows) {
-    const idx = Math.floor((new Date(row.created_at).getTime() - since.getTime()) / bucketMs);
-    if (idx >= 0 && idx < buckets) out[idx] += row.amount;
-  }
-  return out;
-}
-
-const DONUT_COLORS: Record<string, string> = {
-  confirmed: "var(--accent)",
-  awaiting_deposit: "var(--chart-2)",
-  completed: "var(--chart-3)",
-  cancelled: "var(--chart-4)",
-  expired: "var(--chart-5)",
-  disputed: "var(--danger-fg)",
-};
-
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const { fullName } = await requireAdmin();
   const supabase = await createClient();
+  const params = await searchParams;
+  const period = readPeriod(params.p);
+  const nowMs = stableNow();
+  const r = periodRanges(period, nowMs);
+  const since = new Date(r.prevStart).toISOString();
+  const soon = new Date(nowMs + URGENT_HOLD_WINDOW_HOURS * 3600000).toISOString();
+  const staleBefore = new Date(nowMs - STALE_APPROVAL_DAYS * 86400000).toISOString();
 
-  // `now` fixado a um único `Date.now()`, arredondado à meia-noite UTC, e
-  // tudo o resto derivado dele — nunca uma segunda chamada independente a
-  // `new Date()`/`Date.now()`. O Next.js pode executar este Server
-  // Component mais do que uma vez no mesmo pedido (uma passagem para o
-  // HTML inicial, outra para o payload RSC usado na hidratação); duas
-  // chamadas a `Date.now()` feitas em momentos ligeiramente diferentes
-  // podiam produzir textos de data diferentes entre as duas passagens
-  // (ex: as legendas diárias de `BookingsBarChart`), causando um erro de
-  // hidratação real — foi exatamente o que aconteceu aqui 2026-08-30,
-  // com `isoDaysAgo()`/`isoHoursFromNow()` (que cada uma chama
-  // `Date.now()` outra vez) usadas em vários pontos espalhados. O
-  // arredondamento à meia-noite UTC garante que as duas passagens
-  // produzem o mesmo valor mesmo que caiam em milissegundos diferentes,
-  // desde que não atravessem a própria meia-noite (risco aceite, o pior
-  // cenário é uma diferença de um dia numa janela de 30/60 dias).
-  // Alertas novos (2026-10-20): disputas por decidir, reembolsos por
-  // tratar e parceiros à espera de aprovação sem pagamentos ativos.
-  // Cada um devolve 0 se a respetiva tabela/coluna ainda não existir.
-  const [openDisputesQ, refundsPendingQ, partnersNoStripeQ] = await Promise.all([
+  const [
+    openDisputesQ,
+    refundsPendingQ,
+    partnersNoStripeQ,
+    openReportsQ,
+    pendingPartners,
+    expiringHolds,
+    stalePartners,
+    flaggedBookings,
+    recentBookings,
+    openSupportTickets,
+    statBookingsQ,
+    statPaymentsQ,
+    statUsersQ,
+    statPartnersQ,
+    statEventsQ,
+    settingsQ,
+  ] = await Promise.all([
     supabase.from("disputes").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase
       .from("payments")
       .select("id, bookings!inner(status)", { count: "exact", head: true })
       .eq("status", "paid")
       .in("bookings.status", ["cancelled_by_couple", "cancelled_by_partner"]),
-    supabase
-      .from("partner_profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "pending_review")
-      .eq("stripe_charges_enabled", false),
-  ]);
-  const openDisputesCount = openDisputesQ.count ?? 0;
-  const refundsPendingCount = refundsPendingQ.count ?? 0;
-  const partnersNoStripeCount = partnersNoStripeQ.count ?? 0;
-
-  const now = new Date();
-  now.setUTCHours(0, 0, 0, 0);
-  const nowMs = now.getTime();
-  const dayMs = 24 * 60 * 60 * 1000;
-  const cutoff30 = new Date(nowMs - PERIOD_DAYS * dayMs).toISOString();
-  const cutoff60 = new Date(nowMs - PERIOD_DAYS * 2 * dayMs).toISOString();
-  const since60 = new Date(nowMs - PERIOD_DAYS * 2 * dayMs);
-  const since30 = new Date(nowMs - PERIOD_DAYS * dayMs);
-
-  const soon = new Date(nowMs + URGENT_HOLD_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
-  const staleBefore = new Date(nowMs - STALE_APPROVAL_DAYS * dayMs).toISOString();
-  const cutoff365 = new Date(nowMs - 365 * dayMs).toISOString();
-
-  const [
-    couples,
-    couplesSince60,
-    publishedPartners,
-    partnersReviewedSince60,
-    pendingPartners,
-    bookingsSince60,
-    bookingsSince365,
-    expiringHolds,
-    stalePartners,
-    flaggedBookings,
-    activity,
-    recentBookings,
-    openSupportTickets,
-  ] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "couple"),
-    supabase.from("profiles").select("created_at").eq("role", "couple").gte("created_at", cutoff60),
-    supabase.from("partner_profiles").select("id", { count: "exact", head: true }).eq("status", "published"),
-    supabase
-      .from("partner_profiles")
-      .select("created_at:reviewed_at")
-      .eq("status", "published")
-      .gte("reviewed_at", cutoff60),
+    supabase.from("partner_profiles").select("id", { count: "exact", head: true }).eq("status", "pending_review").eq("stripe_charges_enabled", false),
+    supabase.from("content_reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("partner_profiles").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
-    supabase.from("bookings").select("created_at, total_amount, status").gte("created_at", cutoff60),
-    supabase.from("bookings").select("created_at").gte("created_at", cutoff365),
     supabase
       .from("bookings")
       .select("id, booking_number, hold_expires_at, partner:partner_profiles!bookings_partner_id_fkey(business_name)")
@@ -185,119 +103,69 @@ export default async function DashboardPage() {
       .select("id, booking_number, status, partner:partner_profiles!bookings_partner_id_fkey(business_name)")
       .in("status", ["disputed", "payment_overdue"]),
     supabase
-      .from("audit_logs")
-      .select("id, action, target_table, created_at, actor:profiles!audit_logs_actor_id_fkey(full_name)")
-      .order("created_at", { ascending: false })
-      .limit(10),
-    supabase
       .from("bookings")
       .select(
         "id, booking_number, event_date, total_amount, status, created_at, couple:profiles!bookings_couple_id_fkey(full_name), partner:partner_profiles!bookings_partner_id_fkey(business_name), proposal:proposals!bookings_proposal_id_fkey(title)",
       )
       .order("created_at", { ascending: false })
-      .limit(8),
-    supabase
-      .from("support_tickets")
-      .select("id, subject, category, status, created_at, profiles!support_tickets_user_id_fkey(full_name)")
-      .in("status", ["open", "pending"])
-      .order("created_at", { ascending: false })
       .limit(6),
+    supabase.from("support_tickets").select("id, subject, status, created_at").in("status", ["open", "pending"]).order("created_at", { ascending: false }).limit(6),
+    supabase
+      .from("bookings")
+      .select("created_at, total_amount, status, partner:partner_profiles!bookings_partner_id_fkey(partner_profile_categories(partner_categories(label_pt)))")
+      .gte("created_at", since)
+      .range(0, LIMIT - 1),
+    supabase.from("payments").select("paid_at, amount, status, refunded_amount, partner_fee_amount").gte("paid_at", since).range(0, LIMIT - 1),
+    supabase.from("profiles").select("created_at").gte("created_at", since).range(0, LIMIT - 1),
+    supabase.from("partner_profiles").select("reviewed_at").eq("status", "published").gte("reviewed_at", since).range(0, LIMIT - 1),
+    supabase.from("events").select("created_at").gte("created_at", since).range(0, LIMIT - 1),
+    supabase.from("platform_settings").select("platform_commission_percentage").eq("id", 1).single(),
   ]);
+  const openDisputesCount = openDisputesQ.count ?? 0;
+  const refundsPendingCount = refundsPendingQ.count ?? 0;
+  const partnersNoStripeCount = partnersNoStripeQ.count ?? 0;
+  const openReportsCount = openReportsQ.count ?? 0;
 
-  const couplesRows60 = (couplesSince60.data ?? []) as { created_at: string }[];
-  const couplesNew30 = couplesRows60.filter((r) => r.created_at >= cutoff30).length;
-  const couplesNewPrev30 = couplesRows60.length - couplesNew30;
-
-  const partnersRows60 = (partnersReviewedSince60.data ?? []) as { created_at: string }[];
-  const partnersNew30 = partnersRows60.filter((r) => r.created_at >= cutoff30).length;
-  const partnersNewPrev30 = partnersRows60.length - partnersNew30;
-
-  const bookingsRows60 = (bookingsSince60.data ?? []) as { created_at: string; total_amount: number; status: BookingStatus }[];
-  const bookingsRows30 = bookingsRows60.filter((r) => r.created_at >= cutoff30);
-  const bookingsRowsPrev30 = bookingsRows60.filter((r) => r.created_at < cutoff30);
-  const bookings30Count = bookingsRows30.length;
-  const bookingsPrev30Count = bookingsRowsPrev30.length;
-
-  const revenueStatuses: BookingStatus[] = ["confirmed", "completed"];
-  const volume30 = bookingsRows30
-    .filter((r) => revenueStatuses.includes(r.status))
-    .reduce((sum, r) => sum + Number(r.total_amount), 0);
-  const volumePrev30 = bookingsRowsPrev30
-    .filter((r) => revenueStatuses.includes(r.status))
-    .reduce((sum, r) => sum + Number(r.total_amount), 0);
-
-  const kpis = [
-    {
-      icon: <UsersIcon />,
-      label: "Utilizadores com evento",
-      value: (couples.count ?? 0).toLocaleString("pt-PT"),
-      deltaPct: deltaPct(couplesNew30, couplesNewPrev30),
-      trend: bucketize(couplesRows60, 8, PERIOD_DAYS * 2, since60),
-    },
-    {
-      icon: <StoreIcon />,
-      label: "Parceiros publicados",
-      value: (publishedPartners.count ?? 0).toLocaleString("pt-PT"),
-      deltaPct: deltaPct(partnersNew30, partnersNewPrev30),
-      trend: bucketize(partnersRows60, 8, PERIOD_DAYS * 2, since60),
-      href: "/partners?status=published",
-    },
-    {
-      icon: <CalendarIcon />,
-      label: "Reservas · 30 dias",
-      value: bookings30Count.toLocaleString("pt-PT"),
-      deltaPct: deltaPct(bookings30Count, bookingsPrev30Count),
-      trend: bucketize(bookingsRows30, 8, PERIOD_DAYS, since30),
-      href: "/bookings",
-    },
-    {
-      icon: <CoinIcon />,
-      label: "Volume · 30 dias",
-      value: `${volume30.toLocaleString("pt-PT")} €`,
-      deltaPct: deltaPct(volume30, volumePrev30),
-      trend: bucketizeSum(
-        bookingsRows30.filter((r) => revenueStatuses.includes(r.status)).map((r) => ({ created_at: r.created_at, amount: Number(r.total_amount) })),
-        8,
-        PERIOD_DAYS,
-        since30,
-      ),
-    },
+  // ---- Números do período ----
+  const pct = Number((settingsQ.data?.platform_commission_percentage as number | undefined) ?? 0);
+  const bookings = (statBookingsQ.data ?? []) as unknown as StatBooking[];
+  const payments = ((statPaymentsQ.data ?? []) as StatPayment[]).filter((p) => p.status === "paid" || Number(p.refunded_amount ?? 0) > 0);
+  const net = (p: StatPayment) => netPartnerAmount(Number(p.amount), p.status, Number(p.refunded_amount ?? 0), pct);
+  const metrics = [
+    stat("bookings", "Reservas", bookings, (b) => b.created_at, r),
+    stat("paid", "Pago na app", payments, (p) => p.paid_at, r, { format: "eur", value: (p) => net(p) * (1 + pct / 100) }),
+    stat("revenue", "Receita À Nossa!", payments, (p) => p.paid_at, r, {
+      format: "eur",
+      value: (p) => (net(p) * pct) / 100 + Number(p.partner_fee_amount ?? 0),
+    }),
+    stat("users", "Novos utilizadores", (statUsersQ.data ?? []) as { created_at: string }[], (u) => u.created_at, r),
+    stat("partners", "Novos parceiros", (statPartnersQ.data ?? []) as { reviewed_at: string }[], (x) => x.reviewed_at, r),
+    stat("events", "Eventos criados", (statEventsQ.data ?? []) as { created_at: string }[], (x) => x.created_at, r),
+    stat("cancelled", "Canceladas", bookings.filter((b) => b.status === "cancelled_by_couple" || b.status === "cancelled_by_partner"), (b) => b.created_at, r, {
+      invert: true,
+    }),
   ];
 
-  const bookingsRows365 = (bookingsSince365.data ?? []) as { created_at: string }[];
-
-  const statusCounts: Record<string, number> = {
-    confirmed: 0,
-    awaiting_deposit: 0,
-    completed: 0,
-    cancelled: 0,
-    expired: 0,
-    disputed: 0,
-  };
-  for (const r of bookingsRows30) {
-    if (r.status === "cancelled_by_couple" || r.status === "cancelled_by_partner") statusCounts.cancelled += 1;
-    else if (r.status === "payment_overdue") statusCounts.disputed += 1;
-    else if (r.status in statusCounts) statusCounts[r.status] += 1;
+  // Reservas do período por categoria (a primeira do parceiro).
+  const byCat = new Map<string, number>();
+  for (const b of bookings) {
+    const t = new Date(b.created_at).getTime();
+    if (t < r.start || t >= r.end) continue;
+    const label = b.partner?.partner_profile_categories?.[0]?.partner_categories?.label_pt ?? "Sem categoria";
+    byCat.set(label, (byCat.get(label) ?? 0) + 1);
   }
-  const donutSlices = [
-    { label: "Confirmadas", value: statusCounts.confirmed, color: DONUT_COLORS.confirmed },
-    { label: "A aguardar sinal", value: statusCounts.awaiting_deposit, color: DONUT_COLORS.awaiting_deposit },
-    { label: "Concluídas", value: statusCounts.completed, color: DONUT_COLORS.completed },
-    { label: "Canceladas", value: statusCounts.cancelled, color: DONUT_COLORS.cancelled },
-    { label: "Expiradas", value: statusCounts.expired, color: DONUT_COLORS.expired },
-    { label: "Disputa / atraso", value: statusCounts.disputed, color: DONUT_COLORS.disputed },
-  ];
+  const cats = [...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const catMax = cats[0]?.[1] ?? 1;
 
   const expiring = (expiringHolds.data ?? []) as ExpiringBooking[];
   const stale = (stalePartners.data ?? []) as StalePartner[];
   const flagged = (flaggedBookings.data ?? []) as FlaggedBooking[];
-  const entries = (activity.data ?? []) as unknown as ActivityEntry[];
   const recent = (recentBookings.data ?? []) as unknown as RecentBooking[];
   const supportTicketRows = (openSupportTickets.data ?? []) as unknown as SupportTicketRow[];
 
   const firstName = fullName.split(" ")[0];
   const openTickets = supportTicketRows.length;
-  const nowLabel = new Date().toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Lisbon" });
+  const nowLabel = new Date(nowMs).toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Lisbon" });
 
   type Todo = { key: string; href: string; title: string; detail: string; tone: "danger" | "warning" | "info" };
   const todos: Todo[] = [
@@ -335,131 +203,102 @@ export default async function DashboardPage() {
                 : "Rever perfil e aprovar",
         }]
       : []),
+    ...(openReportsCount > 0
+      ? [{ key: "rep", href: "/reports", tone: "warning" as const, title: `${openReportsCount} ${openReportsCount === 1 ? "denúncia" : "denúncias"} por decidir`, detail: "Decidir em menos de 24 horas" }]
+      : []),
     ...(openTickets > 0
       ? [{ key: "sup", href: "/support", tone: "info" as const, title: `${openTickets} ${openTickets === 1 ? "pedido" : "pedidos"} de suporte`, detail: supportTicketRows[0]?.subject ?? "Por responder" }]
       : []),
   ];
 
-  const todoPanel = (
-    <section className="card" style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      <div className="card-head" style={{ paddingBottom: 10 }}>
-        <div>
-          <h2 className="card-title">Precisa de ti</h2>
-          <p className="card-sub">{todos.length === 0 ? "Está tudo em dia." : `${todos.length} ${todos.length === 1 ? "assunto" : "assuntos"} por tratar`}</p>
-        </div>
-      </div>
-      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", borderTop: "1px solid var(--border)" }}>
-        {todos.length === 0 ? (
-          <div className="empty">
-            <p className="empty-title">Nada pendente</p>
-            Disputas, reembolsos, aprovações e suporte aparecem aqui.
-          </div>
-        ) : (
-          <ul className="list">
-            {todos.map((t) => (
-              <li key={t.key} style={{ padding: 0 }}>
-                <Link href={t.href} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 20px", width: "100%" }}>
-                  <span
-                    aria-hidden
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: "50%",
-                      flexShrink: 0,
-                      background: t.tone === "danger" ? "var(--danger-fg)" : t.tone === "warning" ? "var(--warning-fg)" : "var(--info-fg)",
-                    }}
-                  />
-                  <span className="list-main">
-                    <span className="list-title" style={{ display: "block" }}>{t.title}</span>
-                    <span className="list-sub" style={{ display: "block" }}>{t.detail}</span>
-                  </span>
-                  <span className="subtle" aria-hidden>›</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </section>
-  );
+  const action = (t: Todo) => (t.tone === "danger" ? "Abrir" : t.key === "sup" ? "Responder" : t.key === "pp" ? "Rever" : "Ver");
+  const toneColor = (t: Todo) => (t.tone === "danger" ? "var(--stat-down)" : t.tone === "warning" ? "#f2a01b" : "#3e5a7a");
 
   return (
-    <div className="dash">
-      <header className="page-header" style={{ flexShrink: 0 }}>
+    <div className="page">
+      <header className="page-header">
         <div className="page-header-text">
           <p className="page-eyebrow" style={{ marginBottom: 4 }}>{nowLabel.charAt(0).toUpperCase() + nowLabel.slice(1)}</p>
           <h1 className="page-title">Olá, {firstName}</h1>
         </div>
         <div className="page-actions">
           <LiveRefresh intervalSeconds={20} />
-          <Link href="/analytics" className="btn btn-secondary btn-sm">
-            Ver analytics
-          </Link>
+          <PeriodPicker current={period} />
         </div>
       </header>
 
-      <DashboardGrid
-        items={[
-          ...kpis.map((kpi, i) => ({
-            id: `kpi-${i}`,
-            content: <KpiCard key={kpi.label} {...kpi} />,
-            defaultLayout: { x: i * 3, y: 0, w: 3, h: 5 },
-          })),
-          {
-            id: "urgentes",
-            defaultLayout: { x: 0, y: 5, w: 4, h: 12 },
-            content: todoPanel,
-          },
-          {
-            id: "reservas-chart",
-            defaultLayout: { x: 4, y: 5, w: 5, h: 12 },
-            content: (
-              <section className="card card-body" style={{ height: "100%", overflow: "hidden" }}>
-                <BookingsBarChart rows={bookingsRows365} nowMs={nowMs} />
-              </section>
-            ),
-          },
-          {
-            id: "estado-donut",
-            defaultLayout: { x: 9, y: 5, w: 3, h: 12 },
-            content: (
-              <section className="card card-body" style={{ height: "100%", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-                <h2 className="card-title" style={{ flexShrink: 0 }}>Estado das reservas</h2>
-                <p className="card-sub" style={{ marginBottom: 10, flexShrink: 0 }}>Últimos 30 dias</p>
-                <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 9, flex: 1, minHeight: 0, overflowY: "auto" }}>
-                  {donutSlices.map((sl) => {
-                    const max = Math.max(1, ...donutSlices.map((x) => x.value));
-                    return (
-                      <li key={sl.label} style={{ fontSize: 13, opacity: sl.value === 0 ? 0.55 : 1 }}>
-                        <div className="row" style={{ justifyContent: "space-between", marginBottom: 4, flexWrap: "nowrap" }}>
-                          <span>{sl.label}</span>
-                          <span className="strong tnum">{sl.value}</span>
-                        </div>
-                        <div className="bar-track">
-                          <div className="bar-fill" style={{ width: `${(sl.value / max) * 100}%`, background: sl.color }} />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ),
-          },
-          {
-            id: "reservas-recentes",
-            defaultLayout: { x: 0, y: 17, w: 8, h: 12 },
-            content: (
-              <section className="card" style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-                <div className="card-head" style={{ paddingBottom: 12 }}>
-                  <h2 className="card-title">Últimas reservas</h2>
-                  <Link href="/bookings" className="link" style={{ fontSize: 13 }}>
-                    Ver todas
+      <StatsPanel {...panelProps(period, r, metrics)} />
+
+      <div className="dash-row">
+        <section className="card" style={{ flex: 1.2 }}>
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">Precisa de ti</h2>
+              <p className="card-sub">{todos.length === 0 ? "Está tudo em dia." : `${todos.length} ${todos.length === 1 ? "assunto" : "assuntos"}, o mais urgente primeiro`}</p>
+            </div>
+          </div>
+          {todos.length === 0 ? (
+            <div className="empty" style={{ borderTop: "1px solid var(--border)" }}>
+              <p className="empty-title">Nada pendente</p>
+              Disputas, reembolsos, aprovações, denúncias e suporte aparecem aqui.
+            </div>
+          ) : (
+            <ul className="list" style={{ borderTop: "1px solid var(--border)" }}>
+              {todos.map((t) => (
+                <li key={t.key} style={{ padding: 0 }}>
+                  <Link href={t.href} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", width: "100%" }}>
+                    <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: toneColor(t) }} />
+                    <span className="list-main">
+                      <span className="list-title" style={{ display: "block" }}>{t.title}</span>
+                      <span className="list-sub" style={{ display: "block" }}>{t.detail}</span>
+                    </span>
+                    <span className={`btn btn-sm ${t.tone === "danger" ? "btn-primary" : "btn-secondary"}`}>{action(t)}</span>
                   </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card" style={{ flex: 1 }}>
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">Por categoria</h2>
+              <p className="card-sub">Reservas {compareLabel(period) === "que ontem" ? "de hoje" : "no período"}</p>
+            </div>
+          </div>
+          {cats.length === 0 ? (
+            <div className="empty">Sem reservas no período.</div>
+          ) : (
+            <div style={{ paddingBottom: 10 }}>
+              {cats.map(([label, n]) => (
+                <div key={label} className="hbar">
+                  <span className="hbar-n">{label}</span>
+                  <span className="hbar-b">
+                    <i style={{ width: `${(n / catMax) * 100}%` }} />
+                  </span>
+                  <span className="hbar-x">{n}</span>
                 </div>
-                <div className="table-wrap" style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-                  {recent.length === 0 ? (
-                    <div className="empty">Sem reservas ainda.</div>
-                  ) : (
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="card" style={{ marginTop: 16 }}>
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">Últimas reservas</h2>
+            <p className="card-sub">Em tempo real</p>
+          </div>
+          <Link href="/bookings" className="btn btn-secondary btn-sm">
+            Ver todas
+          </Link>
+        </div>
+        <div className="table-wrap">
+          {recent.length === 0 ? (
+            <div className="empty">Sem reservas ainda.</div>
+          ) : (
                     <table className="table">
                       <thead>
                         <tr>
@@ -496,88 +335,10 @@ export default async function DashboardPage() {
                         })}
                       </tbody>
                     </table>
-                  )}
-                </div>
-              </section>
-            ),
-          },
-          {
-            id: "atividade",
-            defaultLayout: { x: 8, y: 17, w: 4, h: 12 },
-            content: (
-              <section className="card" style={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-                <div className="card-head" style={{ paddingBottom: 10 }}>
-                  <h2 className="card-title">Atividade da equipa</h2>
-                </div>
-                <div style={{ flex: 1, minHeight: 0, overflowY: "auto", borderTop: "1px solid var(--border)" }}>
-                  {entries.length === 0 ? (
-                    <div className="empty">Sem atividade registada.</div>
-                  ) : (
-                    <ul className="list">
-                      {entries.map((entry) => {
-                        const actor = one(entry.actor);
-                        return (
-                          <li key={entry.id}>
-                            <span className="avatar" style={{ width: 28, height: 28, fontSize: 11 }} aria-hidden>
-                              {(actor?.full_name ?? "S").slice(0, 1)}
-                            </span>
-                            <div className="list-main">
-                              <p>
-                                <span className="strong">{actor?.full_name ?? "Sistema"}</span> {auditActionLabel(entry.action)}
-                              </p>
-                              <p className="list-sub">{fmtDateTime(entry.created_at)}</p>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              </section>
-            ),
-          },
-        ]}
-      />
+          )}
+        </div>
+      </section>
     </div>
-  );
-}
-
-function UsersIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="8" r="3.2" />
-      <path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5" />
-      <circle cx="17.5" cy="9" r="2.5" />
-      <path d="M15.8 14.2c2.4.3 4.2 2.3 4.2 5" />
-    </svg>
-  );
-}
-
-function StoreIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V9" />
-      <path d="M3.5 9h17l-.9 4.5a2 2 0 0 1-2 1.6h-11.2a2 2 0 0 1-2-1.6L3.5 9Z" />
-      <path d="M6 15v4.5A.5.5 0 0 0 6.5 20h11a.5.5 0 0 0 .5-.5V15" />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3.5" y="5" width="17" height="15" rx="2" />
-      <path d="M8 3v4M16 3v4M3.5 10h17" />
-    </svg>
-  );
-}
-
-function CoinIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 8v8M9.3 15.2c.4.7 1.4 1.2 2.7 1.2 1.7 0 3-.8 3-2.1 0-3-5.5-1.4-5.5-4.3 0-1.3 1.3-2.1 3-2.1 1.3 0 2.3.5 2.7 1.2" />
-    </svg>
   );
 }
 

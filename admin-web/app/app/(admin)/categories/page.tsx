@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
-import { ToggleSwitch, NewCategoryForm, DeleteCategoryButton, ShopsSwitch, PilotButtons } from "./category-controls";
+import { ToggleSwitch, ShopsSwitch, PilotSegment, NewCategoryButton, RowMenu } from "./category-controls";
 import type { PartnerCategory } from "@/lib/types";
 import { Card, Empty, PageHeader } from "@/components/ui";
 
@@ -29,79 +29,92 @@ export default async function CategoriesPage() {
 
   return (
     <div className="page">
-      <PageHeader title="Categorias" subtitle={`As áreas de serviço do Marketplace (${active} ativas de ${rows.length}). Uma categoria inativa deixa de aparecer na app, mas os parceiros mantêm-na.`} />
+      <PageHeader title="Categorias e piloto" subtitle="O que aparece na página Parceiros da app. Desligar esconde, não apaga: os parceiros mantêm a categoria." />
 
-      <Card title="Piloto">
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-          <span className="muted" style={{ fontSize: 13, flex: "1 1 260px" }}>
+      <div className="pilot-banner" data-on={pilotOn}>
+        <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+          <p className="pilot-title">{pilotOn ? "Piloto ligado: só restaurantes" : "Tudo ligado"}</p>
+          <p className="pilot-sub">
             {pilotOn
-              ? "Piloto ligado: na app só aparecem os restaurantes."
-              : "Liga só os restaurantes e desliga as outras categorias e as Lojas. «Ligar tudo» volta a mostrar tudo."}
-          </span>
-          <PilotButtons pilotOn={pilotOn} />
+              ? `As outras ${rows.length - 1} categorias e as Lojas estão escondidas na app.`
+              : "Liga só os restaurantes e desliga as outras categorias e as Lojas."}
+          </p>
         </div>
-      </Card>
+        <PilotSegment pilotOn={pilotOn} />
+      </div>
 
       <Card flush>
-        <div className="table-wrap">
-          <table className="table">
-            <tbody>
-              <tr>
-                <td>
-                  <span className="cell-main">Lojas</span>
-                  <span className="cell-sub">Presentes e produtos (separador «Lojas» em Parceiros)</span>
-                </td>
-                <td style={{ width: 1 }}>
-                  <ShopsSwitch isOn={shopsOn} />
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">Na app</h2>
+            <p className="card-sub">{active} {active === 1 ? "ligada" : "ligadas"} de {rows.length}{shopsOn ? ", Lojas ligadas" : ", Lojas desligadas"}</p>
+          </div>
+          <NewCategoryButton />
         </div>
-      </Card>
-
-      <Card title="Nova categoria">
-        <NewCategoryForm />
-      </Card>
-
-      <Card flush>
         {error ? (
           <Empty title="Não foi possível carregar a lista" />
-        ) : rows.length === 0 ? (
-          <Empty title="Ainda sem categorias" />
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Categoria</th>
-                  <th className="num">Parceiros</th>
-                  <th>Visível na app</th>
+                  <th>Separador Lojas</th>
+                  <th className="num" />
+                  <th>Na app</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
-                {rows.map((c) => {
-                  const partnerCount = countByCategory.get(c.id) ?? 0;
-                  return (
-                    <tr key={c.id}>
-                      <td>
-                        <span className="cell-main">{c.label_pt}</span>
-                        <span className="cell-sub">{c.slug}</span>
-                      </td>
-                      <td className="num">{partnerCount}</td>
-                      <td>
-                        <div className="row" style={{ flexWrap: "nowrap" }}>
-                          <ToggleSwitch categoryId={c.id} isActive={c.is_active} />
-                          <span className="muted" style={{ fontSize: 13 }}>{c.is_active ? "Sim" : "Não"}</span>
-                        </div>
-                      </td>
-                      <td className="num">
-                        <DeleteCategoryButton categoryId={c.id} categoryLabel={c.label_pt} partnerCount={partnerCount} />
-                      </td>
-                    </tr>
-                  );
-                })}
+                <tr>
+                  <td>
+                    <span className="cell-main">Lojas</span>
+                    <span className="cell-sub">Presentes e produtos, o separador «Lojas» em Parceiros</span>
+                  </td>
+                  <td className="num" />
+                  <td>
+                    <ShopsSwitch isOn={shopsOn} />
+                  </td>
+                  <td />
+                </tr>
+              </tbody>
+              <thead>
+                <tr>
+                  <th>Empresas</th>
+                  <th className="num">Parceiros</th>
+                  <th>Na app</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="muted">Ainda sem categorias.</td>
+                  </tr>
+                ) : (
+                  [...rows]
+                    .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.label_pt.localeCompare(b.label_pt, "pt"))
+                    .map((c) => {
+                      const partnerCount = countByCategory.get(c.id) ?? 0;
+                      return (
+                        <tr key={c.id}>
+                          <td>
+                            <span className="cell-main">{c.label_pt}</span>
+                            <span className="cell-sub">{c.slug}</span>
+                          </td>
+                          <td className="num">{partnerCount}</td>
+                          <td>
+                            <div className="row" style={{ flexWrap: "nowrap" }}>
+                              <ToggleSwitch categoryId={c.id} isActive={c.is_active} />
+                              <span className="muted" style={{ fontSize: 13 }}>{c.is_active ? "Sim" : "Não"}</span>
+                            </div>
+                          </td>
+                          <td className="num">
+                            <RowMenu categoryId={c.id} categoryLabel={c.label_pt} partnerCount={partnerCount} />
+                          </td>
+                        </tr>
+                      );
+                    })
+                )}
               </tbody>
             </table>
           </div>

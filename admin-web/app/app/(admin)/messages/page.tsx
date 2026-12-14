@@ -1,4 +1,7 @@
 import { requireAdmin } from "@/lib/dal";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { createClient } from "@/lib/supabase/server";
 import { Alert, Card, Empty, PageHeader } from "@/components/ui";
 import { fmtDateTime } from "@/lib/format";
@@ -30,6 +33,7 @@ const AUDIENCE: Record<string, string> = {
 export default async function MessagesPage({ searchParams }: PageProps<"/messages">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const to = typeof params.to === "string" ? params.to : undefined;
 
   const supabase = await createClient();
@@ -67,7 +71,10 @@ export default async function MessagesPage({ searchParams }: PageProps<"/message
       <PageHeader
         title="Mensagens"
         subtitle="Envia uma mensagem da Equipa À Nossa! a uma pessoa ou a um grupo: notificação, banner de novidade ou mensagem direta no Chat."
+        actions={<PeriodPicker current={period} />}
       />
+
+      <PageStats page="messages" period={period} />
       <div className="grid grid-main-side">
         <Card title="Nova mensagem">
           <SendMessageForm

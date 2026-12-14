@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { PaymentStatusBadge } from "@/components/PaymentStatusBadge";
 import { Card, Empty, FilterTabs, PageHeader, Stat } from "@/components/ui";
 import { fmtDate, fmtEur } from "@/lib/format";
-import { netPartnerAmount } from "@/lib/analytics";
 import type { PaymentStatus } from "@/lib/types";
 
 type PaymentRow = {
@@ -40,6 +42,7 @@ const PAYMENT_TYPE_LABELS: Record<string, string> = {
 export default async function PaymentsPage({ searchParams }: PageProps<"/payments">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const statusFilter = typeof params.status === "string" && FILTERS.some((f) => f.value === params.status) ? params.status : "all";
 
   const supabase = await createClient();
@@ -52,12 +55,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
   ]);
   const payments = (allPayments ?? []) as unknown as PaymentRow[];
   const pct = Number((settingsRow?.platform_commission_percentage as number | undefined) ?? 0);
-  const net = (p: PaymentRow) => netPartnerAmount(Number(p.amount), p.status, Number(p.refunded_amount ?? 0), pct);
 
-  // Só o que ficou pago (sem reembolsos) conta como volume e receita.
-  const kept = payments.filter((p) => p.status === "paid" || Number(p.refunded_amount ?? 0) > 0);
-  const partnerVolume = kept.reduce((s, p) => s + net(p), 0);
-  const revenue = (partnerVolume * pct) / 100;
   const pendingVolume = payments.filter((p) => p.status === "pending").reduce((s, p) => s + Number(p.amount), 0);
   const overdue = payments.filter((p) => p.status === "pending" && p.due_at && new Date(p.due_at) < new Date());
   const overdueVolume = overdue.reduce((s, p) => s + Number(p.amount), 0);
@@ -71,15 +69,18 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
         title="Pagamentos"
         subtitle={`Sinais e pagamentos finais feitos na app (Stripe). O organizador paga o valor do parceiro + ${pct}% de comissão À Nossa!.`}
         actions={
-          <Link href="/refunds" className="btn btn-secondary">
+          <>
+            <Link href="/refunds" className="btn btn-secondary">
             Reembolsos
           </Link>
+            <PeriodPicker current={period} />
+          </>
         }
       />
 
-      <div className="grid grid-4">
-        <Stat label="Pago pelos organizadores" value={fmtEur(partnerVolume * (1 + pct / 100), true)} hint="já sem reembolsos" />
-        <Stat label={`Receita À Nossa! (${pct}%)`} value={fmtEur(revenue, true)} hint="comissão bruta, antes das taxas Stripe" />
+      <PageStats page="payments" period={period} />
+
+      <div className="grid grid-2">
         <Stat label="Por pagar" value={fmtEur(pendingVolume)} hint={`${count("pending")} pagamentos pendentes`} />
         <Stat label="Em atraso" value={fmtEur(overdueVolume)} hint={`${overdue.length} fora do prazo`} tone={overdue.length > 0 ? "danger" : undefined} />
       </div>

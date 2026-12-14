@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { RefundPaymentForm, RunRefundButton } from "@/components/RefundForms";
@@ -31,8 +34,9 @@ type Pay = {
 
 const TYPE_LABELS: Record<string, string> = { deposit: "Sinal", final_payment: "Restante" };
 
-export default async function RefundsPage() {
+export default async function RefundsPage({ searchParams }: PageProps<"/refunds">) {
   await requireAdmin();
+  const period = readPeriod((await searchParams).p);
   const supabase = await createClient();
 
   const select =
@@ -86,19 +90,19 @@ export default async function RefundsPage() {
     }
   }
 
-  const totalDone = done.reduce((a, p) => a + Number(p.refunded_amount), 0);
 
   return (
     <div className="page">
       <PageHeader
         title="Reembolsos"
         subtitle="Dinheiro a devolver de reservas canceladas ou em disputa, e o que já foi devolvido. As regras automáticas tratam da maioria; aqui ficam os casos que precisam de ti."
+        actions={<PeriodPicker current={period} />}
       />
 
-      <div className="grid grid-3">
+      <PageStats page="refunds" period={period} />
+
+      <div className="grid grid-2">
         <Stat label="Por tratar" value={String(pending.length)} hint="pagamentos de reservas canceladas" tone={pending.length > 0 ? "warning" : undefined} />
-        <Stat label="Reembolsos feitos" value={String(done.length)} hint="últimos 50" />
-        <Stat label="Total devolvido" value={eur(totalDone)} hint="aos organizadores" />
       </div>
 
       {error && <Alert tone="danger">Não foi possível carregar os reembolsos.</Alert>}
