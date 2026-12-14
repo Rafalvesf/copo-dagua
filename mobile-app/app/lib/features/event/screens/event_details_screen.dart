@@ -1,5 +1,6 @@
 import '../../../core/chat/group_chat.dart' show openEventGroup, eventGroupUnreadProvider;
 import '../../guests/widgets/invite_sheet.dart' show openInvite;
+import '../../guests/widgets/guest_sheet.dart' show showGuestSheet;
 import '../../../shared/widgets/count_badge.dart' show WithCount;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:copo_dagua_app/shared/utils_clipboard.dart';
@@ -3028,7 +3029,7 @@ class _OrgGuestsState extends ConsumerState<_OrgGuests> {
       _ => const Icon(Hi.chevronRight, size: 18, color: Color(0xFF8A8580)),
     };
     return SnappyTap(
-      onTap: () => context.push('/guests'),
+      onTap: () => showGuestSheet(context, g),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 11),
         child: Row(children: [
