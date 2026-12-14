@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/models.dart';
 import '../supabase/supabase_config.dart';
 import '../event/event_controller.dart';
+import '../home/home_providers.dart' show organizerFeeConfigProvider, totalWithCommission;
+import '../payments/fee_config.dart' show FeeConfig;
 
 class BudgetState {
   final bool loading;
@@ -125,9 +127,17 @@ class BudgetController extends Notifier<BudgetState> {
   Future<Map<(String, String), double>> _appPaymentsByCategory(String eventId) async {
     final bookingRows = await supabase
         .from('bookings')
-        .select('id, status, total_amount, partner_profiles(partner_profile_categories(partner_categories(slug, label_pt)))')
+        .select('id, status, total_amount, deposit_amount, partner_profiles(partner_profile_categories(partner_categories(slug, label_pt)))')
         .eq('wedding_id', eventId);
     const active = {'awaiting_deposit', 'confirmed', 'payment_overdue', 'disputed', 'completed'};
+    // Com a taxa de serviço (pedido do Rafael, 2026-12-14): o gasto é o que
+    // pagam de facto, como nos cartões de pagar e nas Reservas.
+    FeeConfig fee;
+    try {
+      fee = await ref.read(organizerFeeConfigProvider.future);
+    } catch (_) {
+      fee = const FeeConfig();
+    }
     final categoryOf = <String, (String, String)>{};
     final totals = <(String, String), double>{};
     final cancelled = <String>[];
@@ -138,7 +148,9 @@ class BudgetController extends Notifier<BudgetState> {
       final id = r['id'] as String;
       categoryOf[id] = key;
       if (active.contains(r['status'])) {
-        totals[key] = (totals[key] ?? 0) + ((r['total_amount'] as num?)?.toDouble() ?? 0);
+        final total = (r['total_amount'] as num?)?.toDouble() ?? 0;
+        final deposit = (r['deposit_amount'] as num?)?.toDouble();
+        totals[key] = (totals[key] ?? 0) + (total > 0 ? totalWithCommission(total, deposit, fee.effectivePct(total)) : 0);
       } else {
         cancelled.add(id);
       }

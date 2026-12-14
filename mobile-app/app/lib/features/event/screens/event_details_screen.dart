@@ -3374,10 +3374,12 @@ class _OrgReservationsTab extends ConsumerWidget {
     final spent = budget == null ? 0.0 : budget.categories.fold<double>(0, (t, c) => t + c.amount);
     final ceiling = budget?.total ?? 0;
     final dueBookings = payCards.whereType<PayAlertCard>().length;
+    // «POR PAGAR» com a taxa de serviço (pedido 2026-12-14), como os cartões.
+    final orgFee = ref.watch(organizerFeeConfigProvider).value ?? const FeeConfig();
     double toPay = 0;
     for (final b in bookings) {
-      if (b.pendingDepositPaymentId != null) toPay += b.depositAmount ?? 0;
-      if (b.pendingFinalPaymentId != null) toPay += b.finalPaymentAmount ?? 0;
+      if (b.pendingDepositPaymentId != null) toPay += amountWithCommission(b.depositAmount ?? 0, orgFee.effectivePct(b.amount));
+      if (b.pendingFinalPaymentId != null) toPay += amountWithCommission(b.finalPaymentAmount ?? 0, orgFee.effectivePct(b.amount));
     }
     if (bookings.isEmpty && payCards.isEmpty && missing.isEmpty && ceiling == 0) {
       return _TabEmpty(
