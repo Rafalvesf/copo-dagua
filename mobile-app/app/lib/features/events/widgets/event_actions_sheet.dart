@@ -8,17 +8,34 @@ import '../../../core/event/event_controller.dart';
 import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
+import 'package:copo_dagua_app/shared/hero_icons.dart';
 
 /// Arquivar ou apagar um evento (migração 185): na página do evento (⋯) e
 /// com um toque longo no cartão em "Os meus eventos". O apagar pede
 /// confirmação dentro da própria folha.
-Future<void> showEventActionsSheet(BuildContext context, WidgetRef ref, {required String eventId, required String name, required bool isOwner}) async {
+/// Uma opção extra no topo da folha (pedido 2026-12-14: o que estava em
+/// «Gerir» passou para o ⋯ da capa — Ver como convidado, Para os
+/// convidados, Mudar a capa, Definições do evento).
+class EventAction {
+  final IconData icon;
+  final String title;
+  final String sub;
+  final VoidCallback onTap;
+  const EventAction(this.icon, this.title, this.sub, this.onTap);
+}
+
+Future<void> showEventActionsSheet(BuildContext context, WidgetRef ref,
+    {required String eventId, required String name, required bool isOwner, String? subtitle, List<EventAction> extra = const []}) async {
   final messenger = ScaffoldMessenger.of(context);
   final done = await showIslandSheet<String>(
     context: context,
-    builder: (ctx) => _EventActions(eventId: eventId, name: name, isOwner: isOwner),
+    builder: (ctx) => _EventActions(eventId: eventId, name: name, isOwner: isOwner, subtitle: subtitle, extra: extra),
   );
   if (done == null) return;
+  if (done.startsWith('extra:')) {
+    extra[int.parse(done.substring(6))].onTap();
+    return;
+  }
   final me = ref.read(authControllerProvider).profile?.id;
   if (me != null) await ref.read(eventControllerProvider.notifier).load(me);
   ref.invalidate(hiddenEventsProvider);
@@ -33,7 +50,9 @@ class _EventActions extends StatefulWidget {
   final String eventId;
   final String name;
   final bool isOwner;
-  const _EventActions({required this.eventId, required this.name, required this.isOwner});
+  final String? subtitle;
+  final List<EventAction> extra;
+  const _EventActions({required this.eventId, required this.name, required this.isOwner, this.subtitle, this.extra = const []});
 
   @override
   State<_EventActions> createState() => _EventActionsState();
@@ -62,15 +81,30 @@ class _EventActionsState extends State<_EventActions> {
     }
   }
 
-  Widget _row(String label, {String? sub, Color color = AppTheme.ink, required VoidCallback? onTap}) => SnappyTap(
+  // Linha do mockup (2026-12-14): ícone num círculo #F2F2F2 44, nome 16,
+  // frase 13 e a seta, com a linha fina entre linhas.
+  Widget _row(String label, {required IconData icon, String? sub, Color color = AppTheme.ink, required VoidCallback? onTap, bool first = false}) => SnappyTap(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(color: const Color(0xFFF2F2F2), borderRadius: BorderRadius.circular(16)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
-            if (sub != null) Text(sub, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          constraints: const BoxConstraints(minHeight: 64),
+          decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppTheme.line))),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 20, color: color == AppTheme.ink ? const Color(0xFF3A3733) : color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+                if (sub != null) Text(sub, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              ]),
+            ),
+            const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
           ]),
         ),
       );
@@ -81,19 +115,27 @@ class _EventActionsState extends State<_EventActions> {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(widget.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-        const SizedBox(height: 14),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        if (widget.subtitle != null) Text(widget.subtitle!, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+        const SizedBox(height: 8),
         if (!_confirmDelete) ...[
+          for (var i = 0; i < widget.extra.length; i++)
+            _row(widget.extra[i].title,
+                icon: widget.extra[i].icon,
+                sub: widget.extra[i].sub,
+                first: i == 0,
+                onTap: _busy ? null : () => Navigator.of(context).pop('extra:$i')),
           _row('Arquivar evento',
+              icon: Hi.archiveBox,
+              first: widget.extra.isEmpty,
               sub: 'Sai das tuas listas. Os convidados continuam a vê-lo.',
               onTap: _busy ? null : () => _run(() => archiveEvent(widget.eventId), 'archived')),
-          if (widget.isOwner) ...[
-            const SizedBox(height: 8),
+          if (widget.isOwner)
             _row('Apagar evento',
+                icon: Hi.trash,
                 sub: 'Deixa de aparecer a todos. Podes restaurá-lo.',
                 color: AppStatusColors.declined,
                 onTap: _busy ? null : () => setState(() => _confirmDelete = true)),
-          ],
         ] else ...[
           Text('Apagar «${widget.name}»? Deixa de aparecer a ti, aos convidados e no Descobrir. Fica nas Definições, de onde o podes restaurar.',
               style: const TextStyle(fontSize: 14, height: 1.4, color: AppTheme.ink)),

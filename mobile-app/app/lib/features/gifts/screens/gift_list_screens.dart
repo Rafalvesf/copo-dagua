@@ -23,6 +23,9 @@ import '../../../core/partners/partner_pro.dart' show proPartnerIdsProvider;
 import '../../../shared/widgets/address_picker.dart' show AddressField;
 import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
+import '../../../core/gifts/envelopes.dart' show GiftEnvelope, eventEnvelopesProvider, envelopeEuros;
+import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
+import '../../../shared/widgets/v2_kit.dart' show V2Avatar;
 
 /// Lista de presentes (migração 160).
 ///  • Organizador: desejos (bloco de notas do que precisa) e produtos da
@@ -108,7 +111,7 @@ class OrganizerGiftListScreen extends ConsumerWidget {
                         const SizedBox(width: 4),
                         const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
                       ]),
-                      onTap: () => _editIban(context, ref, eventId, iban),
+                      onTap: () => editGiftIban(context, ref, eventId, iban),
                     ),
                     KitRow(title: 'Envelopes recebidos', chevron: true, onTap: () => context.push('/envelopes')),
                   ]),
@@ -162,36 +165,6 @@ class OrganizerGiftListScreen extends ConsumerWidget {
         },
       ),
     );
-  }
-
-  /// IBAN do envelope (em dinheiro ou por transferência), em `events.gift_iban`.
-  Future<void> _editIban(BuildContext context, WidgetRef ref, String eventId, String? current) async {
-    final controller = TextEditingController(text: current ?? '');
-    final v = await showIslandDialog<String>(
-      context: context,
-      builder: (d) => IslandAlert(
-        title: const Text('IBAN para o envelope'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(hintText: 'PT50 …'),
-        ),
-        actions: [
-          PressScale(child: TextButton(onPressed: () => Navigator.of(d).pop(), child: const Text('Cancelar'))),
-          PressScale(child: FilledButton(onPressed: () => Navigator.of(d).pop(controller.text.trim()), child: const Text('Guardar'))),
-        ],
-      ),
-    );
-    if (v == null) return;
-    try {
-      await supabase.from('events').update({'gift_iban': v.isEmpty ? null : v}).eq('id', eventId);
-      ref.invalidate(_giftIbanProvider(eventId));
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível guardar o IBAN.')));
-      }
-    }
   }
 }
 
@@ -1072,5 +1045,244 @@ class _GiftReturnScreenState extends ConsumerState<GiftReturnScreen> {
         ),
       ),
     );
+  }
+}
+
+/// IBAN do envelope (em dinheiro ou por transferência), em `events.gift_iban`.
+Future<void> editGiftIban(BuildContext context, WidgetRef ref, String eventId, String? current) async {
+  final controller = TextEditingController(text: current ?? '');
+  final v = await showIslandDialog<String>(
+    context: context,
+    builder: (d) => IslandAlert(
+      title: const Text('IBAN para o envelope'),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.characters,
+        decoration: const InputDecoration(hintText: 'PT50 …'),
+      ),
+      actions: [
+        PressScale(child: TextButton(onPressed: () => Navigator.of(d).pop(), child: const Text('Cancelar'))),
+        PressScale(child: FilledButton(onPressed: () => Navigator.of(d).pop(controller.text.trim()), child: const Text('Guardar'))),
+      ],
+    ),
+  );
+  if (v == null) return;
+  try {
+    await supabase.from('events').update({'gift_iban': v.isEmpty ? null : v}).eq('id', eventId);
+    ref.invalidate(_giftIbanProvider(eventId));
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível guardar o IBAN.')));
+    }
+  }
+}
+
+// =====================================================================
+// Aba «Presentes» do painel do organizador (pedido do Rafael, 2026-12-14,
+// mockup «Presentes passa a aba»): os números, «Receber» (envelope com o
+// IBAN e a morada), os envelopes, a lista e quem ofereceu.
+// =====================================================================
+
+class OrganizerGiftsTab extends ConsumerWidget {
+  final String eventId;
+  const OrganizerGiftsTab({super.key, required this.eventId});
+
+  static Widget _num(String label, String value, String sub) => Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppTheme.inkMuted)),
+            Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
+            Text(sub, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          ]),
+        ),
+      );
+
+  static Widget _lines(List<Widget> rows) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, r) in rows.indexed) ...[
+          if (i > 0) const Divider(height: 1, thickness: 1, color: AppTheme.line),
+          r,
+        ],
+      ]);
+
+  static Widget _row({required Widget lead, required String title, String? sub, Widget? trailing, VoidCallback? onTap}) => SnappyTap(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: Row(children: [
+            lead,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                if (sub != null && sub.isNotEmpty)
+                  Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              ]),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing],
+          ]),
+        ),
+      );
+
+  static Widget _circle(IconData icon) => Container(
+        width: 44,
+        height: 44,
+        decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: Icon(icon, size: 20, color: const Color(0xFF3A3733)),
+      );
+
+  static const _chev = Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = ref.watch(giftListProvider(eventId)).value ?? const <GiftItem>[];
+    final givers = ref.watch(giftGiversProvider(eventId)).value ?? const <GiftGiver>[];
+    final envelopes = ref.watch(eventEnvelopesProvider(eventId)).value ?? const <GiftEnvelope>[];
+    final iban = ref.watch(_giftIbanProvider(eventId)).value?.replaceAll(' ', '');
+    final given = items.where((i) => i.taken >= i.wanted && i.wanted > 0).length;
+    final envTotal = envelopes.fold<double>(0, (a, e) => a + e.amount);
+    void newWish() => showWishSheet(context, ref, eventId: eventId);
+
+    Widget itemRow(GiftItem i) {
+      final (pill, tone) = i.complete
+          ? ('Oferecido', SoftTone.green)
+          : i.wanted > 1 && i.taken > 0
+              ? ('${i.taken} de ${i.wanted}', SoftTone.info)
+              : ('Por oferecer', SoftTone.pending);
+      return _row(
+        lead: SizedBox(
+          width: 52,
+          height: 52,
+          child: i.photoUrl == null
+              ? Container(color: AppTheme.inset, alignment: Alignment.center, child: Icon(i.isProduct ? Hi.gift : Hi.documentText, size: 22, color: const Color(0xFF3A3733)))
+              : Image.network(i.photoUrl!, fit: BoxFit.cover, cacheWidth: 156,
+                  errorBuilder: (_, e, s) => Container(color: AppTheme.inset), frameBuilder: skeletonImageFrame),
+        ),
+        title: i.title,
+        sub: [
+          if (i.isProduct) i.partnerName ?? 'Loja' else 'Desejo',
+          if (i.price != null && i.price! > 0) (i.isProduct ? giftEuros(i.price!) : '~${giftEuros(i.price!)}'),
+        ].join(', '),
+        trailing: SoftPill(pill, tone),
+        onTap: () => _itemOptions(context, ref, eventId, i),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 4),
+      Row(children: [
+        _num('JÁ OFERECIDOS', '$given', items.isEmpty ? 'ainda sem lista' : 'de ${items.length} ${items.length == 1 ? 'presente' : 'presentes'}'),
+        const SizedBox(width: 16),
+        _num('ENVELOPES', envelopeEuros(envTotal), envelopes.isEmpty ? 'ainda nenhum' : '${envelopes.length} ${envelopes.length == 1 ? 'envelope' : 'envelopes'}'),
+      ]),
+      SectionFrame(title: 'Receber', children: [
+        _lines([
+          _row(
+            lead: _circle(Hi.envelope),
+            title: 'Envelope',
+            sub: 'Em dinheiro ou por transferência',
+            trailing: _chev,
+            onTap: () => context.push('/envelopes'),
+          ),
+          _row(
+            lead: _circle(Hi.buildingLibrary),
+            title: 'IBAN',
+            sub: iban == null || iban.isEmpty ? 'Por pôr' : 'Terminado em ${iban.substring(iban.length < 4 ? 0 : iban.length - 4)}',
+            trailing: _chev,
+            onTap: () => editGiftIban(context, ref, eventId, iban),
+          ),
+        ]),
+        if (items.any((i) => i.isProduct)) ...[
+          const SizedBox(height: 8),
+          _DeliveryAddressCard(eventId: eventId),
+        ],
+      ]),
+      if (envelopes.isNotEmpty)
+        SectionFrame(title: 'Envelopes (${envelopes.length})', children: [
+          _lines([
+            for (final e in envelopes.take(5))
+              _row(
+                lead: V2Avatar(e.guestName, size: 44),
+                title: e.guestName,
+                sub: e.message?.isNotEmpty == true ? '«${e.message}»' : (e.received ? 'Chegou' : 'Por chegar'),
+                trailing: Text(envelopeEuros(e.amount), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                onTap: () => context.push('/envelopes'),
+              ),
+          ]),
+          if (envelopes.length > 5) ...[
+            const SizedBox(height: 12),
+            FrameButton44('Ver todos (${envelopes.length})', outlined: true, onTap: () => context.push('/envelopes')),
+          ],
+        ]),
+      SectionFrame(title: items.isEmpty ? 'Lista' : 'Lista (${items.length})', children: [
+        if (items.isEmpty)
+          TabEmptyState(
+            title: 'Ainda sem presentes',
+            text: 'Junta o que precisam ou escolhe da loja.',
+            action: FrameButton44('Novo desejo', onTap: newWish),
+          )
+        else ...[
+          _lines([for (final i in items) itemRow(i)]),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(child: FrameButton44('Ver a loja', outlined: true, onTap: () => context.push('/gift-shop'))),
+            const SizedBox(width: 10),
+            Expanded(child: FrameButton44('Novo desejo', onTap: newWish)),
+          ]),
+        ],
+      ]),
+      if (givers.isNotEmpty)
+        SectionFrame(title: 'Quem ofereceu (${givers.length})', children: [
+          _lines([
+            for (final g in givers)
+              _row(
+                lead: V2Avatar(g.name, size: 44),
+                title: g.name,
+                sub: [
+                  '${g.title}${g.quantity > 1 ? ' × ${g.quantity}' : ''}',
+                  g.kind == 'product' ? 'pago na loja' : 'compra fora da app',
+                ].join(', '),
+              ),
+          ]),
+        ]),
+      const SizedBox(height: 120),
+    ]);
+  }
+
+  /// Tocar num presente: editar (só desejos) ou tirar da lista.
+  static Future<void> _itemOptions(BuildContext context, WidgetRef ref, String eventId, GiftItem i) async {
+    final v = await showIslandSheet<String>(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(i.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          Text(_progress(i), style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          const SizedBox(height: 8),
+          _lines([
+            if (!i.isProduct)
+              _row(lead: _circle(Hi.pencilSquare), title: 'Editar', trailing: _chev, onTap: () => Navigator.of(ctx).pop('edit')),
+            _row(lead: _circle(Hi.trash), title: 'Tirar da lista', trailing: _chev, onTap: () => Navigator.of(ctx).pop('remove')),
+          ]),
+        ]),
+      ),
+    );
+    if (!context.mounted || v == null) return;
+    if (v == 'edit') {
+      await showWishSheet(context, ref, eventId: eventId, existing: i);
+    } else if (v == 'remove') {
+      try {
+        await removeGiftItem(i.id);
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível tirar da lista.')));
+        }
+      }
+      ref.invalidate(giftListProvider(eventId));
+    }
   }
 }

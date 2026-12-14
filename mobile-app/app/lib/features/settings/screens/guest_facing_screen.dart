@@ -269,36 +269,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _preview() {
-    final w = widget.event;
-    final info = _current();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => GuestEventDetailsScreen(
-          preview: true,
-          event: GuestEvent(
-            eventId: w.id,
-            partnerName1: w.partnerName1,
-            partnerName2: w.partnerName2,
-            eventDate: w.eventDate,
-            venue: w.venue,
-            location: w.location,
-            quote: w.quote,
-            coverPhotoUrl: w.coverPhotoUrl,
-            ceremonyTime: info.ceremonyTime,
-            welcomeMessage: info.welcomeMessage?.trim().isEmpty == true ? null : info.welcomeMessage?.trim(),
-            themeColors: info.themeColors,
-            eventType: w.eventType,
-            program: info.program.where((p) => !p.isEmpty).toList(),
-            dressCode: info.dressCode?.trim().isEmpty == true ? null : info.dressCode?.trim(),
-            venueAddress: info.venueAddress?.trim().isEmpty == true ? null : info.venueAddress?.trim(),
-            venueLatitude: info.venueLatitude,
-            venueLongitude: info.venueLongitude,
-          ),
-        ),
-      ),
-    );
-  }
+  void _preview() => previewAsGuest(context, widget.event, _current());
 
   Future<void> _shareLink(String link) async {
     try {
@@ -2418,3 +2389,34 @@ final _ticketFeeProvider = FutureProvider<({double pct, double fixed})>((ref) as
     return (pct: 4.0, fixed: 1.0);
   }
 });
+
+/// «Ver como convidado»: a página do evento tal como os convidados a veem.
+/// Também no ⋯ da capa do painel (pedido 2026-12-14).
+void previewAsGuest(BuildContext context, Event w, GuestFacingInfo info) {
+  Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => GuestEventDetailsScreen(
+          preview: true,
+          event: GuestEvent(
+            eventId: w.id,
+            partnerName1: w.partnerName1,
+            partnerName2: w.partnerName2,
+            eventDate: w.eventDate,
+            venue: w.venue,
+            location: w.location,
+            quote: w.quote,
+            coverPhotoUrl: w.coverPhotoUrl,
+            ceremonyTime: info.ceremonyTime,
+            welcomeMessage: info.welcomeMessage?.trim().isEmpty == true ? null : info.welcomeMessage?.trim(),
+            themeColors: info.themeColors,
+            eventType: w.eventType,
+            program: info.program.where((p) => !p.isEmpty).toList(),
+            dressCode: info.dressCode?.trim().isEmpty == true ? null : info.dressCode?.trim(),
+            venueAddress: info.venueAddress?.trim().isEmpty == true ? null : info.venueAddress?.trim(),
+            venueLatitude: info.venueLatitude,
+            venueLongitude: info.venueLongitude,
+          ),
+        ),
+      ),
+    );
+}
