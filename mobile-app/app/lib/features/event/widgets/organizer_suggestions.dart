@@ -439,3 +439,16 @@ IconData _categoryIcon(String slug) => switch (slug) {
       'transport' => Hi.truck,
       _ => Hi.sparkles,
     };
+
+/// As categorias que o tipo de evento costuma precisar e ainda sem reserva
+/// nem proposta — (slug, nome) — para «AINDA FALTA» na aba Reservas.
+List<(String, String)> orgMissingCategories(EventType type, Iterable<String?> startedLabels) {
+  final started = startedLabels.whereType<String>().toSet();
+  return [
+    for (final g in orgCategoryGroups(type))
+      if (!g.any((c) => started.contains(_labels[c.$1]))) g.first,
+  ];
+}
+
+/// O ícone de uma categoria (o mesmo das sugestões).
+IconData orgCategoryIcon(String slug) => _categoryIcon(slug);
