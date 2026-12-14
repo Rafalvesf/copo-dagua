@@ -2525,6 +2525,20 @@ Future<void> _pickCoverPhoto(BuildContext context, WidgetRef ref) async {
 }
 
 
+/// Botão verde 32 com cantos 6 (§0), o das linhas das Reservas.
+/// Aba vazia do painel (pedido 2026-12-14): a mascote a dormir ao centro,
+/// o título 16, a frase 13 e o botão ao centro (não a toda a largura), com
+/// margens à volta — o mesmo em Convidados, Reservas e Programa.
+class _TabEmpty extends StatelessWidget {
+  final String title;
+  final String text;
+  final Widget action;
+  const _TabEmpty({required this.title, required this.text, required this.action});
+
+  @override
+  Widget build(BuildContext context) => TabEmptyState(title: title, text: text, action: action);
+}
+
 class _Btn32 extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
