@@ -1,4 +1,5 @@
 import 'package:copo_dagua_app/shared/hero_icons.dart';
+import '../widgets/guest_sheet.dart' show showGuestSheet;
 import '../widgets/invite_sheet.dart' show openInvite;
 import 'package:copo_dagua_app/shared/utils_clipboard.dart';
 import 'package:flutter/material.dart';
@@ -134,7 +135,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
             RsvpStatus.declined => const KitTag('Não vai', kind: KitTagKind.neutral),
             _ => const KitTag('Por responder', kind: KitTagKind.pending),
           },
-          onTap: () => context.push('/guests/${guest.id}'),
+          onTap: () => showGuestSheet(context, guest),
         );
     Widget group(String key, String title, List<Guest> list) {
       final open = _expanded.contains(key);
