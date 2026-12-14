@@ -1,4 +1,3 @@
-import '../../../shared/widgets/category_chips.dart';
 import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../shared/text_case.dart' show capFirst;
@@ -28,7 +27,7 @@ import '../../../shared/widgets/floating_bottom_nav.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/snappy_tap.dart';
-import '../../../shared/widgets/line_tabs.dart' show BigTitle;
+import '../../../shared/widgets/line_tabs.dart' show BigTitle, LineTab, LineTabs;
 import '../../../shared/widgets/v2_kit.dart';
 import 'partner_detail_screen.dart';
 import '../widgets/partner_cards.dart' show FavoriteHeart, PartnerBigCard, PartnerCarousel, PartnerListRow;
@@ -273,29 +272,16 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                 // Sem as Lojas (desligadas no admin, piloto 2026-12-14), não
                 // há escolha: só Empresas.
                 if (!widget.selectionMode && (ref.watch(shopsEnabledProvider).value ?? true))
+                  // Como as abas do painel (pedido 2026-12-14): a escolhida
+                  // um pouco maior e a verde.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
-                    child: Row(children: [
-                      Expanded(
-                        child: _ModeTile(
-                          icon: Hi.briefcase,
-                          title: 'Empresas',
-                          subtitle: 'Contratar e reservar',
-                          on: _tab == 0,
-                          onTap: () => setState(() => _tab = 0),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _ModeTile(
-                          icon: Hi.gift,
-                          title: 'Lojas',
-                          subtitle: 'Comprar presentes',
-                          on: _tab == 1,
-                          onTap: () => setState(() => _tab = 1),
-                        ),
-                      ),
-                    ]),
+                    padding: const EdgeInsets.only(top: 6),
+                    child: LineTabs(
+                      accent: true,
+                      tabs: const [LineTab('Empresas'), LineTab('Lojas')],
+                      selected: _tab,
+                      onSelect: (i) => setState(() => _tab = i),
+                    ),
                   ),
                 if (!(_tab == 1 && !widget.selectionMode)) ...[
                 Padding(
@@ -365,55 +351,22 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                       // Pedido 2026-12-13: no máximo 3 à vista (o «Todos» e
                       // duas), todas da mesma largura e com o texto ao
                       // centro; as outras chegam-se a deslizar.
-                      return LayoutBuilder(builder: (context, c) {
-                        const gap = 8.0;
-                        final slot = (c.maxWidth - AppTheme.screenMargin * 2 - gap * 2) / 3;
-                        final fadeStart = AppTheme.screenMargin + slot;
-                        Widget sized(PartnerCategoryOption? o) =>
-                            SizedBox(width: slot, child: CategoryPill(
-                              label: o?.label ?? 'Todos',
-                              selected: o?.slug == _filter,
-                              expand: true,
-                              onTap: () {
-                                setState(() => _filter = o?.slug);
-                                trackInterest(o?.slug, 'filter');
-                              },
-                            ));
-                        return SizedBox(
-                          height: 56,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 12, bottom: 6),
-                            child: Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: ShaderMask(
-                                    blendMode: BlendMode.dstIn,
-                                    shaderCallback: (r) => LinearGradient(
-                                      colors: const [Colors.transparent, Colors.transparent, Colors.black],
-                                      stops: [0, (fadeStart + 2) / r.width, (fadeStart + gap) / r.width],
-                                    ).createShader(r),
-                                    child: ListView.separated(
-                                      physics: const BouncingScrollPhysics(),
-                                      scrollDirection: Axis.horizontal,
-                                      padding: EdgeInsets.only(left: fadeStart + gap, right: AppTheme.screenMargin),
-                                      itemCount: options.length,
-                                      separatorBuilder: (context, i) => const SizedBox(width: gap),
-                                      itemBuilder: (context, i) => sized(options[i]),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  left: AppTheme.screenMargin,
-                                  top: 0,
-                                  bottom: 0,
-                                  width: slot,
-                                  child: sized(null),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      });
+                      // Como as abas do painel (pedido 2026-12-14): «Todos» e
+                      // as categorias, 3 à vista, a escolhida maior e verde.
+                      final sel = _filter == null ? 0 : options.indexWhere((o) => o.slug == _filter) + 1;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: LineTabs(
+                          accent: true,
+                          tabs: [const LineTab('Todos'), for (final o in options) LineTab(o.label)],
+                          selected: sel < 0 ? 0 : sel,
+                          onSelect: (i) {
+                            final o = i == 0 ? null : options[i - 1];
+                            setState(() => _filter = o?.slug);
+                            trackInterest(o?.slug, 'filter');
+                          },
+                        ),
+                      );
                     },
                     orElse: () => const SkeletonPills(),
                   ),
@@ -1013,49 +966,6 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Empresas / Lojas no topo de Parceiros (mockup «Parceiros», 2026-11-30):
-/// duas pílulas 38 a dividir a largura, com o ícone para as distinguir; a
-/// escolhida preta, a outra branca com a linha preta.
-class _ModeTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool on;
-  final VoidCallback onTap;
-  const _ModeTile({required this.icon, required this.title, required this.subtitle, required this.on, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = on ? Colors.white : AppTheme.ink;
-    return Semantics(
-      button: true,
-      selected: on,
-      label: '$title, $subtitle',
-      child: SnappyTap(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          height: 38,
-          alignment: Alignment.center,
-          // Mockup «tri» (2026-12-14): a escolhida verde, cantos 6.
-          decoration: ShapeDecoration(
-            color: on ? AppTheme.action : Colors.white,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(6)),
-              side: on ? BorderSide.none : const BorderSide(color: AppTheme.ink, width: 1.5),
-            ),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 16, color: fg),
-            const SizedBox(width: 6),
-            Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
-          ]),
         ),
       ),
     );
