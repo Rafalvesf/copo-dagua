@@ -43,7 +43,8 @@ class _Person {
   final String? avatarUrl;
   final String? username;
   final bool invited;
-  const _Person(this.id, this.name, this.avatarUrl, this.username, this.invited);
+  final bool mutual;
+  const _Person(this.id, this.name, this.avatarUrl, this.username, this.invited, this.mutual);
 
   factory _Person.fromRow(Map<String, dynamic> r) => _Person(
         r['id'] as String,
@@ -51,6 +52,7 @@ class _Person {
         r['avatar_url'] as String?,
         r['username'] as String?,
         r['invited'] == true,
+        r['mutual'] == true,
       );
 }
 
@@ -64,6 +66,8 @@ class InviteSheet extends ConsumerStatefulWidget {
 
 class _InviteSheetState extends ConsumerState<InviteSheet> {
   final _search = TextEditingController();
+  final _pages = PageController();
+  int _page = 0;
   List<_Person>? _people;
   final _picked = <String>{};
   bool _sending = false;
@@ -74,13 +78,18 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
   @override
   void initState() {
     super.initState();
-    _search.addListener(() => setState(() {}));
+    _search.addListener(() {
+      // Ao pesquisar, volta à primeira página.
+      if (_pages.hasClients && _page != 0) _pages.jumpToPage(0);
+      setState(() => _page = 0);
+    });
     _load();
   }
 
   @override
   void dispose() {
     _search.dispose();
+    _pages.dispose();
     super.dispose();
   }
 
@@ -89,8 +98,17 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
       final rows = await supabase.rpc('event_followed_people', params: {'p_wedding_id': e.id});
       if (!mounted) return;
       final list = [for (final r in (rows as List).cast<Map<String, dynamic>>()) _Person.fromRow(r)];
-      // Quem ainda não foi convidado primeiro.
-      list.sort((a, b) => (a.invited ? 1 : 0).compareTo(b.invited ? 1 : 0));
+      // Primeiro quem ainda não foi convidado e, entre esses, quem se segue
+      // um ao outro (os mais próximos); a ordem do servidor desempata.
+      int rank(_Person p) => (p.invited ? 2 : 0) + (p.mutual ? 0 : 1);
+      final indexed = list.indexed.toList()
+        ..sort((a, b) {
+          final r = rank(a.$2).compareTo(rank(b.$2));
+          return r != 0 ? r : a.$1.compareTo(b.$1);
+        });
+      list
+        ..clear()
+        ..addAll(indexed.map((x) => x.$2));
       setState(() => _people = list);
     } catch (_) {
       if (mounted) setState(() => _people = const []);
@@ -208,37 +226,64 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
             : all.where((p) => p.name.toLowerCase().contains(q) || (p.username ?? '').toLowerCase().contains(q)).toList();
     final n = _picked.length;
 
+    // Só 4 à vista (pedido 2026-12-14): os mais próximos primeiro; desliza
+    // para o lado para encontrar mais.
     Widget people;
     if (list == null) {
-      people = const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppTheme.action));
+      people = const SizedBox(
+        height: 84,
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppTheme.action)),
+      );
     } else if (list.isEmpty) {
-      people = Center(
-        child: Text(
-          q.isNotEmpty ? 'Ninguém com esse nome.' : 'Ainda não segues ninguém na app. Envia o convite por baixo.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
+      people = SizedBox(
+        height: 84,
+        child: Center(
+          child: Text(
+            q.isNotEmpty ? 'Ninguém com esse nome.' : 'Ainda não segues ninguém na app. Envia o convite por baixo.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
+          ),
         ),
       );
     } else {
-      // As pessoas repartem a altura que sobra (sem branco por baixo).
-      people = GridView.builder(
-        padding: const EdgeInsets.only(top: 14, bottom: 8),
-        physics: const BouncingScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4,
-          mainAxisSpacing: 16,
-          mainAxisExtent: 84,
+      final pageCount = (list.length + 3) ~/ 4;
+      people = Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          height: 84,
+          child: PageView.builder(
+            controller: _pages,
+            physics: const BouncingScrollPhysics(),
+            itemCount: pageCount,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (_, page) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (var k = 0; k < 4; k++)
+                Expanded(child: page * 4 + k < list.length ? _person(list[page * 4 + k]) : const SizedBox()),
+            ]),
+          ),
         ),
-        itemCount: list.length,
-        itemBuilder: (_, i) => _person(list[i]),
-      );
+        if (pageCount > 1) ...[
+          const SizedBox(height: 10),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (var i = 0; i < pageCount && i < 8; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: i == _page ? 16 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i == _page ? AppTheme.action : AppTheme.sectionLine,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+          ]),
+        ],
+      ]);
     }
 
-    return SizedBox(
-      height: mq.size.height * 0.78,
-      child: Padding(
+    // A altura do conteúdo, sem branco por baixo.
+    return Padding(
         padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + mq.padding.bottom),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Convidar', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
           const SizedBox(height: 2),
           Text('Para ${e.displayNames}', maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -270,7 +315,9 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
           ),
           const SizedBox(height: 20),
           const Text('PESSOAS DA À NOSSA!', style: _caps),
-          Expanded(child: people),
+          const SizedBox(height: 14),
+          people,
+          const SizedBox(height: 18),
           const Divider(height: 1, thickness: 1, color: AppTheme.line),
           const SizedBox(height: 16),
           const Text('OU ENVIA O CONVITE', style: _caps),
@@ -299,7 +346,6 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
             ),
           ),
         ]),
-      ),
     );
   }
 }
