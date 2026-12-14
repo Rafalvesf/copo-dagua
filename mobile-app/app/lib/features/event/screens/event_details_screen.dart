@@ -3457,6 +3457,7 @@ Future<void> _openMore(BuildContext context, WidgetRef ref, Event w) {
     eventId: w.id,
     name: capFirst(w.displayNames),
     isOwner: w.ownerId == ref.read(authControllerProvider).profile?.id,
+    subtitle: [w.eventType.label, if (w.eventDate != null) formatShortDatePt(w.eventDate!)].join(', '),
     extra: [
       EventAction(Hi.eye, 'Ver como convidado', 'A página do evento como eles a veem', () async {
         final info = await ref.read(orgGuestFacingProvider(w.id).future);
