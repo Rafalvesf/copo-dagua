@@ -10,6 +10,9 @@ import '../../../shared/widgets/section_frame.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/event/guest_facing.dart';
+import '../../../core/event/event_controller.dart';
+import '../../../core/event/date_format_pt.dart';
+import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
 import '../../../shared/widgets/v2_kit.dart';
 import 'package:copo_dagua_app/shared/widgets/island_sheet.dart';
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
@@ -151,6 +154,8 @@ class _EventProgramSectionState extends ConsumerState<EventProgramSection> {
     // Parceiros já com reserva ativa (aceites). Uma etapa com um parceiro que
     // ainda não está aqui fica "à espera que aceite".
     final confirmed = ref.watch(confirmedPartnerIdsProvider(widget.eventId)).value ?? const <String>{};
+    final eventDate = ref.watch(eventControllerProvider).event?.eventDate;
+    final waiting = _items.where((it) => it.partnerId.trim().isNotEmpty && !confirmed.contains(it.partnerId.trim())).length;
 
     // Mockup «Painel do organizador · secções com moldura» (2026-11-22):
     // o programa todo numa moldura cinzenta e «+ Adicionar momento» em
@@ -164,6 +169,15 @@ class _EventProgramSectionState extends ConsumerState<EventProgramSection> {
           if (_items.isEmpty)
             _EmptyCard(onAdd: _add)
           else ...[
+            // O dia, quantos momentos e quantos à espera (pedido 2026-12-14).
+            Padding(
+              padding: const EdgeInsets.only(top: 14, bottom: 6),
+              child: Wrap(spacing: 8, runSpacing: 8, children: [
+                if (eventDate != null) SoftPill(formatShortDatePt(eventDate).replaceFirst(',', ''), SoftTone.green),
+                SoftPill('${_items.length} ${_items.length == 1 ? 'momento' : 'momentos'}', SoftTone.info),
+                if (waiting > 0) SoftPill('$waiting à espera', SoftTone.pending),
+              ]),
+            ),
             // Altura exata (linhas × _rowHeight): limites fixos para a
             // ReorderableListView, sem linhas sobrepostas.
             SizedBox(
@@ -188,8 +202,8 @@ class _EventProgramSectionState extends ConsumerState<EventProgramSection> {
                 },
               ),
             ),
-            const SizedBox(height: 12),
-            FrameOutlineButton('+ Adicionar momento', onTap: _add),
+            const SizedBox(height: 14),
+            FrameButton44('Adicionar momento', onTap: _add),
           ],
         ],
       ),

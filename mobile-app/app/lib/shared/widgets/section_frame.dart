@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import 'alert_outline.dart';
 import 'estrela.dart';
-import 'line_tabs.dart' show BigTitle, TabCount;
+import 'line_tabs.dart' show TabCount;
 import 'snappy_tap.dart';
 import 'v2_kit.dart' show V2Avatar;
 import 'package:copo_dagua_app/shared/widgets/enter_scale.dart';
@@ -50,9 +50,16 @@ class SectionFrame extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.only(top: top + 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          // Títulos 16 nas abas (pedido 2026-12-14: «a fonte muito grande»),
+          // o número no círculo verde claro.
           Row(children: [
-            Flexible(child: BigTitle(text)),
-            if (n != null) ...[const SizedBox(width: 8), TabCount(n, active: true)],
+            Flexible(
+              child: Text(text.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, letterSpacing: 0.5, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            ),
+            if (n != null) ...[const SizedBox(width: 8), TabCount(n, active: false)],
             const Spacer(),
             ?trailing,
           ]),

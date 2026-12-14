@@ -12,13 +12,14 @@ import '../widgets/event_program_section.dart';
 import '../widgets/organizer_suggestions.dart';
 import '../widgets/fresh_event_panel.dart';
 import '../../guest_home/widgets/guest_dashboard.dart' show DashTopCard, DashNow, DashAllDone, DashTasksEmpty, DashPhotos, DashButton36, dashWhenAt;
-import '../../../shared/widgets/page_kit.dart' show KitCaps, KitGroup, KitRow, KitTag, KitTagKind, LockedTopBar;
+import '../../../shared/widgets/page_kit.dart' show KitCaps, KitGroup, KitRow, LockedTopBar;
 import '../../../core/events/event_pass.dart' show GuestSection, GuestSections, guestSectionsProvider;
 import '../../../shared/text_case.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../shared/widgets/alert_outline.dart';
 import 'package:copo_dagua_app/shared/widgets/v2_kit.dart' show V2Avatar, kPhotoIconShadows;
 import '../../../shared/widgets/pay_alert_card.dart';
+import '../../../shared/widgets/search_pill.dart';
 import '../../../shared/widgets/section_frame.dart';
 import '../../../shared/widgets/line_tabs.dart' show LineTab, LineTabs;
 import '../../../shared/widgets/reduced_top_bar.dart';
@@ -54,7 +55,7 @@ import '../../../core/events/events_providers.dart' show joinRequestsProvider, J
 import '../../../shared/widgets/island_sheet.dart';
 import 'package:copo_dagua_app/shared/widgets/sized_network_image.dart';
 import '../../../core/partners/promotions.dart' show featuredForMeProvider, FeaturedPick, trackPromotionClick;
-import '../../../core/partners/partner_providers.dart' show partnerByIdProvider;
+import '../../../core/partners/partner_providers.dart' show partnerByIdProvider, PartnerPickerArgs;
 import '../../partners/screens/partner_detail_screen.dart' show PartnerDetailScreen;
 import '../../partners/widgets/partner_cards.dart' show PartnerCarousel;
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
@@ -286,6 +287,37 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
             imageExtent: layout == MenuLayout.classic && hasCover ? 214 : 0,
             rotate: false,
           ),
+        ),
+        // «Convidar» fixo por cima da navbar na aba Convidados (pedido
+        // 2026-12-14, mockup «abas em tamanho real»).
+        ValueListenableBuilder<int>(
+          valueListenable: orgPanelTab,
+          builder: (context, tab, _) {
+            final hasGuests = ref.watch(guestsControllerProvider).guests.isNotEmpty;
+            if (tab != 1 || !hasGuests) return const SizedBox.shrink();
+            return Positioned(
+              left: AppTheme.screenMargin,
+              right: AppTheme.screenMargin,
+              bottom: 104 + MediaQuery.paddingOf(context).bottom,
+              child: SnappyTap(
+                onTap: () => openInvite(context),
+                semanticLabel: 'Convidar',
+                child: Container(
+                  height: 52,
+                  decoration: const ShapeDecoration(
+                    color: AppTheme.action,
+                    shadows: [BoxShadow(color: Color(0x2E171713), blurRadius: 24, offset: Offset(0, 8))],
+                    shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
+                  ),
+                  child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Icon(Hi.plus, size: 18, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text('Convidar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ]),
+                ),
+              ),
+            );
+          },
         ),
         const Positioned(
           left: 0,
@@ -2645,6 +2677,13 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
   int _tab = 0;
 
   @override
+  void dispose() {
+    // Sem painel, sem o «Convidar» fixo.
+    WidgetsBinding.instance.addPostFrameCallback((_) => orgPanelTab.value = 0);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final w = widget.event;
     final sectionKeys = widget.sectionKeys;
@@ -2819,6 +2858,9 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
       if (showProgram) LineTab('Programa', count: program.length),
     ];
     final tab = _tab.clamp(0, tabs.length - 1);
+    if (orgPanelTab.value != tab) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => orgPanelTab.value = tab);
+    }
     Widget padded(List<Widget> children) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
@@ -2854,9 +2896,9 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         // Parceiros em destaque no fim (pedido do Rafael, 2026-11-22).
         if (!isPast) content.add(_Suggestions(event: w));
       case 1: // Convidados
-        content.add(padded([_OrgGuests(guests: guests)]));
+        content.add(padded([_OrgGuests(eventId: w.id, guests: guests)]));
       case 2: // Reservas
-        content.add(padded([KeyedSubtree(key: sectionKeys?['bookings'], child: _OrgBookings(bookings: bookings, showEmpty: true))]));
+        content.add(padded([KeyedSubtree(key: sectionKeys?['bookings'], child: _OrgReservationsTab(event: w, bookings: bookings, payCards: tasks.whereType<PayAlertCard>().toList()))]));
       default: // Programa
         content.add(KeyedSubtree(key: sectionKeys?['program'], child: EventProgramSection(eventId: w.id)));
     }
@@ -2875,14 +2917,136 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
   }
 }
 
-/// Aba «Convidados»: quem vai, quem ainda não respondeu e quem não vai, 5 de
-/// cada (a lista toda em «Ver todos»).
-class _OrgGuests extends StatelessWidget {
+/// A aba aberta do painel do organizador (0 Resumo, 1 Convidados…), para o
+/// «Convidar» fixo por cima da navbar.
+final orgPanelTab = ValueNotifier<int>(0);
+
+/// Aba «Convidados» (pedido do Rafael, 2026-12-14, mockup «abas em tamanho
+/// real»): trata-se tudo aqui — os filtros «Todos / Vão / Faltam», a
+/// pesquisa, «PEDIDOS PARA ENTRAR», «POR RESPONDER» (com o estado numa
+/// pílula suave, «Lembrar os N» e «Ver os N»), «VÃO» e «NÃO VÃO». O
+/// «Convidar» fica fixo por cima da navbar (ver [orgPanelTab]).
+class _OrgGuests extends ConsumerStatefulWidget {
+  final String eventId;
   final List<Guest> guests;
-  const _OrgGuests({required this.guests});
+  const _OrgGuests({required this.eventId, required this.guests});
+
+  @override
+  ConsumerState<_OrgGuests> createState() => _OrgGuestsState();
+}
+
+class _OrgGuestsState extends ConsumerState<_OrgGuests> {
+  /// 0 todos, 1 vão, 2 faltam responder.
+  int _filter = 0;
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  static String _short(DateTime d) => '${d.day} ${monthNamesPt[d.month - 1].substring(0, 3).toLowerCase()}';
+
+  String _meta(Guest g) {
+    final parts = <String>[];
+    if (g.plusOneName?.isNotEmpty == true) parts.add('Com ${g.plusOneName!.split(' ').first}');
+    switch (g.rsvpStatus) {
+      case RsvpStatus.confirmed:
+        if (parts.isEmpty) parts.add('Vai só');
+        if (g.dietaryRestrictions?.trim().isNotEmpty == true) parts.add(g.dietaryRestrictions!.trim());
+      case RsvpStatus.pending:
+        parts.add(g.inviteSentAt == null ? 'Convite por enviar' : 'Convite enviado a ${_short(g.inviteSentAt!)}');
+      case RsvpStatus.declined:
+        if (g.rsvpRespondedAt != null) parts.add('Respondeu a ${_short(g.rsvpRespondedAt!)}');
+    }
+    return parts.isEmpty ? g.group : parts.join(', ');
+  }
+
+  Widget _row(Guest g) {
+    final Widget trailing = switch (g.rsvpStatus) {
+      RsvpStatus.pending => g.inviteSentAt == null
+          ? const SoftPill('Por enviar', SoftTone.info)
+          : const SoftPill('Sem resposta', SoftTone.pending),
+      RsvpStatus.declined => const SoftPill('Não vai', SoftTone.urgent),
+      _ => const Icon(Hi.chevronRight, size: 18, color: Color(0xFF8A8580)),
+    };
+    return SnappyTap(
+      onTap: () => context.push('/guests'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Row(children: [
+          V2Avatar(g.name, size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              Text(_meta(g), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          trailing,
+        ]),
+      ),
+    );
+  }
+
+  Widget _pill(String label, int n, int i) {
+    final on = _filter == i;
+    return Expanded(
+      child: SnappyTap(
+        onTap: () => setState(() => _filter = i),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? AppTheme.action : Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: on ? null : Border.all(color: AppTheme.ink, width: 1.5),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
+            const SizedBox(width: 6),
+            Container(
+              constraints: const BoxConstraints(minWidth: 20),
+              height: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: on ? Colors.white : AppTheme.green100, borderRadius: BorderRadius.circular(10)),
+              child: Text('$n',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: on ? AppTheme.action : AppTheme.green900,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _two(String a, VoidCallback onA, String b, VoidCallback onB) => Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Row(children: [
+          Expanded(child: FrameButton44(a, outlined: true, onTap: onA)),
+          const SizedBox(width: 10),
+          Expanded(child: FrameButton44(b, outlined: true, onTap: onB)),
+        ]),
+      );
 
   @override
   Widget build(BuildContext context) {
+    final guests = widget.guests;
     if (guests.isEmpty) {
       return _TabEmpty(
         title: 'Ainda sem convidados',
@@ -2890,51 +3054,100 @@ class _OrgGuests extends StatelessWidget {
         action: _Btn32('Convidar', onTap: () => openInvite(context)),
       );
     }
-    Widget group(String title, RsvpStatus status) {
-      final list = guests.where((g) => g.rsvpStatus == status).toList();
-      if (list.isEmpty) return const SizedBox.shrink();
-      return SectionFrame(title: '$title (${list.length})', children: [
-        ..._withLines([
-          for (final g in list.take(5))
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(children: [
-                V2Avatar(g.name, size: 44),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                    if (g.plusOneName?.isNotEmpty == true)
-                      Text('Traz ${g.plusOneName}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-                  ]),
-                ),
-              ]),
-            ),
-        ]),
-        if (list.length > 5)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: _Btn32('Ver todos (${list.length})', outlined: true, onTap: () => context.push('/guests')),
-            ),
-          ),
+    final going = guests.where((g) => g.rsvpStatus == RsvpStatus.confirmed).toList();
+    final pending = guests.where((g) => g.rsvpStatus == RsvpStatus.pending).toList();
+    final declined = guests.where((g) => g.rsvpStatus == RsvpStatus.declined).toList();
+    final requests = ref.watch(joinRequestsProvider(widget.eventId)).value ?? const <JoinRequest>[];
+    final q = _search.text.trim().toLowerCase();
+
+    final head = <Widget>[
+      const SizedBox(height: 14),
+      Row(children: [
+        _pill('Todos', guests.length, 0),
+        const SizedBox(width: 8),
+        _pill('Vão', going.length, 1),
+        const SizedBox(width: 8),
+        _pill('Faltam', pending.length, 2),
+      ]),
+      const SizedBox(height: 10),
+      SearchPill(controller: _search, hint: 'Procurar convidado'),
+    ];
+
+    // A pesquisar ou com um filtro: a lista toda dessa escolha.
+    if (q.isNotEmpty || _filter != 0) {
+      final base = switch (_filter) { 1 => going, 2 => pending, _ => guests };
+      final list = q.isEmpty ? base : base.where((g) => g.name.toLowerCase().contains(q)).toList();
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ...head,
+        const SizedBox(height: 8),
+        if (list.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Text('Ninguém com esse nome.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          )
+        else
+          ..._withLines([for (final g in list.take(40)) _row(g)]),
+        if (list.length > 40) _two('Ver todos (${list.length})', () => context.push('/guests'), 'Convidar', () => openInvite(context)),
+        const SizedBox(height: 72),
       ]);
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      group('Vão', RsvpStatus.confirmed),
-      group('Por responder', RsvpStatus.pending),
-      group('Não vão', RsvpStatus.declined),
-      Padding(
-        padding: const EdgeInsets.only(top: 20),
-        child: Row(children: [
-          Expanded(child: FrameButton44('Ver lista', outlined: true, onTap: () => context.push('/guests'))),
-          const SizedBox(width: 10),
-          Expanded(child: FrameButton44('Convidar', onTap: () => openInvite(context))),
+      ...head,
+      if (requests.isNotEmpty)
+        SectionFrame(title: 'Pedidos para entrar (${requests.length})', children: [
+          ..._withLines([
+            for (final r in requests.take(kListPreview))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Row(children: [
+                  V2Avatar(r.name, size: 44),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                      Text(
+                          [
+                            () {
+                              final d = DateTime.now().difference(r.createdAt).inDays;
+                              return d <= 0 ? 'Pediu hoje' : d == 1 ? 'Pediu ontem' : 'Pediu há $d dias';
+                            }(),
+                            if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}',
+                          ].join(', '),
+                          style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                    ]),
+                  ),
+                  _Btn32('Ver', onTap: () => context.push('/guests/pedidos?id=${r.id}')),
+                ]),
+              ),
+          ]),
+          if (requests.length > kListPreview)
+            MoreFacesRow(
+              rest: [for (final r in requests.skip(kListPreview)) (r.name, null)],
+              noun: 'pedido',
+              nounPlural: 'pedidos',
+              action: 'Ver',
+              onTap: () => context.push('/guests/pedidos'),
+            ),
         ]),
-      ),
+      if (pending.isNotEmpty)
+        SectionFrame(title: 'Por responder (${pending.length})', children: [
+          ..._withLines([for (final g in pending.take(5)) _row(g)]),
+          _two('Lembrar os ${pending.length}', () => _openRemind(context, ref), 'Ver os ${pending.length}',
+              () => setState(() => _filter = 2)),
+        ]),
+      if (going.isNotEmpty)
+        SectionFrame(title: 'Vão (${going.length})', children: [
+          ..._withLines([for (final g in going.take(5)) _row(g)]),
+          if (going.length > 5) _two('Ver os ${going.length}', () => setState(() => _filter = 1), 'Ver lista', () => context.push('/guests')),
+        ]),
+      if (declined.isNotEmpty)
+        SectionFrame(title: 'Não vão (${declined.length})', children: [
+          ..._withLines([for (final g in declined.take(5)) _row(g)]),
+        ]),
+      // Espaço para o «Convidar» fixo por cima da navbar.
+      const SizedBox(height: 72),
     ]);
   }
 }
@@ -3047,74 +3260,138 @@ class _OrgTile extends StatelessWidget {
       );
 }
 
-/// Reservas: uma linha por parceiro com o estado numa etiqueta.
-class _OrgBookings extends ConsumerWidget {
+/// Aba «Reservas» (pedido do Rafael, 2026-12-14, mockup «abas em tamanho
+/// real»): «PARA PAGAR» com os avisos de pagamento, «RESERVAS» com a foto
+/// quadrada 52, o estado numa pílula suave e os 4 passos (pedido, aceite,
+/// pago, confirmado), e «AINDA FALTA» com as categorias sem reserva.
+class _OrgReservationsTab extends ConsumerWidget {
+  final Event event;
   final List<CoupleBooking> bookings;
+  final List<Widget> payCards;
+  const _OrgReservationsTab({required this.event, required this.bookings, required this.payCards});
 
-  /// Na aba «Reservas»: sem nenhuma, a mascote e «Ver parceiros».
-  final bool showEmpty;
-  const _OrgBookings({required this.bookings, this.showEmpty = false});
-
-  /// O pagamento por fazer desta reserva → os popups de pagar (extras e
-  /// pagar), como no «Para fazer»; sem nenhum, a página das reservas.
-  Future<void> _pay(BuildContext context, WidgetRef ref, CoupleBooking b) async {
-    String? payId;
-    try {
-      final row = await supabase
-          .from('payments')
-          .select('id')
-          .eq('booking_id', b.id)
-          .eq('status', 'pending')
-          .order('due_at')
-          .limit(1)
-          .maybeSingle();
-      payId = row?['id'] as String?;
-    } catch (_) {}
-    if (!context.mounted) return;
-    if (payId == null) {
-      context.push('/bookings');
-      return;
-    }
-    await payBookingFlow(context, ref, paymentId: payId, bookingId: b.id, partnerName: b.partnerName);
-  }
+  static int _step(BookingStatus s) => switch (s) {
+        BookingStatus.novo || BookingStatus.emAnalise => 1,
+        BookingStatus.aceite => 2,
+        BookingStatus.confirmado || BookingStatus.concluido => 4,
+        BookingStatus.recusado => 0,
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (bookings.isEmpty) {
-      if (!showEmpty) return const SizedBox.shrink();
+    final proposals = [
+      for (final p in ref.watch(pendingProposalsProvider).value ?? const <ReceivedProposal>[])
+        if (p.eventId == event.id) p,
+    ];
+    final missing = orgMissingCategories(event.eventType, [for (final b in bookings) b.category, for (final p in proposals) p.category]);
+    if (bookings.isEmpty && payCards.isEmpty && missing.isEmpty) {
       return _TabEmpty(
         title: 'Ainda sem parceiros',
         text: 'Os pedidos, as propostas e as reservas deste evento aparecem aqui.',
         action: _Btn32('Ver parceiros', onTap: () => context.push('/partners')),
       );
     }
-    String day(CoupleBooking b) => '${b.serviceDate.day} ${monthNamesPt[b.serviceDate.month - 1].substring(0, 3).toLowerCase()}';
-    // Por pagar: botão preto «Pagar» em vez da etiqueta (pedido
-    // 2026-11-22); restaurantes não têm sinal (191): «por pagar».
-    Widget trailing(CoupleBooking b) => switch (b.status) {
-          BookingStatus.confirmado => const KitTag('Confirmada'),
-          BookingStatus.concluido => const KitTag('Concluída'),
-          BookingStatus.aceite => DashButton36('Pagar', onTap: () => _pay(context, ref, b)),
-          BookingStatus.emAnalise => const KitTag('Em análise', kind: KitTagKind.neutral),
-          _ => const KitTag('Pedido enviado', kind: KitTagKind.neutral),
-        };
-    // Na aba Reservas o nome já está na aba (pedido 2026-12-14).
-    return SectionFrame(title: '', children: [
-      KitGroup([
-        for (final b in bookings)
-          KitRow(
-            lead: V2Avatar(b.partnerName, size: 44, imageUrl: b.partnerLogoUrl),
-            title: b.partnerName,
-            sub: [
-              if (b.category?.isNotEmpty == true) b.category!,
-              day(b),
-              if (b.status == BookingStatus.aceite) b.depositIsFull ? 'por pagar' : 'falta o sinal',
-            ].join(', '),
-            trailing: trailing(b),
-            onTap: () => context.push('/bookings'),
-          ),
+
+    Widget row(CoupleBooking b) {
+      final (label, tone) = switch (b.status) {
+        BookingStatus.confirmado => ('Confirmada', SoftTone.green),
+        BookingStatus.concluido => ('Concluída', SoftTone.green),
+        BookingStatus.aceite => ('Por pagar', SoftTone.pending),
+        BookingStatus.emAnalise => ('Em análise', SoftTone.info),
+        _ => ('Pedido', SoftTone.info),
+      };
+      final state = switch (b.status) {
+        BookingStatus.confirmado || BookingStatus.concluido => 'pago',
+        BookingStatus.aceite => b.depositIsFull ? 'por pagar' : 'falta o sinal',
+        _ => 'à espera do parceiro',
+      };
+      final k = _step(b.status);
+      return SnappyTap(
+        onTap: () => context.push('/bookings'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _SqThumb(b.partnerLogoUrl, b.partnerName, size: 52),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(
+                    child: Text(b.partnerName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                  ),
+                  const SizedBox(width: 8),
+                  SoftPill(label, tone),
+                ]),
+                Text([if (b.category?.isNotEmpty == true) b.category!, if (b.amount > 0) euros(b.amount), state].join(', '),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  for (var i = 0; i < 4; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: Container(
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: i < k ? AppTheme.action : const Color(0xFFE0E0E0),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ],
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (payCards.isNotEmpty)
+        SectionFrame(title: 'Para pagar (${payCards.length})', children: [
+          for (final (i, c) in payCards.indexed) ...[if (i > 0) const SizedBox(height: 10), c],
+        ]),
+      if (bookings.isNotEmpty)
+        SectionFrame(title: 'Reservas (${bookings.length})', children: [
+          ..._withLines([for (final b in bookings) row(b)]),
+        ]),
+      if (missing.isNotEmpty)
+        SectionFrame(title: 'Ainda falta (${missing.length})', children: [
+          ..._withLines([
+            for (final m in missing)
+              SnappyTap(
+                onTap: () => context.push('/partners', extra: PartnerPickerArgs(categorySlug: m.$1)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  child: Row(children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
+                      child: Icon(orgCategoryIcon(m.$1), size: 20, color: const Color(0xFF3A3733)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(m.$2, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                        const Text('Sem reserva nem proposta', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                      ]),
+                    ),
+                    _Btn32('Ver', outlined: true, onTap: () => context.push('/partners', extra: PartnerPickerArgs(categorySlug: m.$1))),
+                  ]),
+                ),
+              ),
+          ]),
+        ]),
+      const SizedBox(height: 16),
+      Row(children: [
+        Expanded(child: FrameButton44('Ver parceiros', outlined: true, onTap: () => context.push('/partners'))),
+        if (bookings.isNotEmpty) ...[
+          const SizedBox(width: 10),
+          Expanded(child: FrameButton44('Ver todas', outlined: true, onTap: () => context.push('/bookings'))),
+        ],
       ]),
-      if (showEmpty) FrameButton44('Ver todas as reservas', outlined: true, onTap: () => context.push('/bookings')),
     ]);
   }
 }
