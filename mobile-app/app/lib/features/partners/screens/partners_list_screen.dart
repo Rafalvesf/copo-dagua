@@ -28,9 +28,10 @@ import '../../../shared/widgets/floating_bottom_nav.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/snappy_tap.dart';
+import '../../../shared/widgets/line_tabs.dart' show BigTitle;
 import '../../../shared/widgets/v2_kit.dart';
 import 'partner_detail_screen.dart';
-import '../widgets/partner_cards.dart' show FavoriteHeart, PartnerBigCard, PartnerCarousel, PartnerListRow, SectionHeading;
+import '../widgets/partner_cards.dart' show FavoriteHeart, PartnerBigCard, PartnerCarousel, PartnerListRow;
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/money.dart';
 import '../../../core/partner_profile/partner_location.dart';
@@ -541,11 +542,18 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                             ),
                           ),
                         for (final (i, sec) in sections.indexed) ...[
-                          SectionHeading(
-                            sec.$1,
-                            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, i == 0 ? 12 : 4, AppTheme.screenMargin, 12),
-                            action: sec.$4 == null ? null : 'Ver todos',
-                            onAction: sec.$4 == null ? null : () => setState(() => _filter = sec.$4),
+                          // Títulos grossos 22 em maiúsculas (mockup «tri»).
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, i == 0 ? 20 : 26, AppTheme.screenMargin, 14),
+                            child: Row(children: [
+                              Expanded(child: BigTitle(sec.$1)),
+                              if (sec.$4 != null)
+                                SnappyTap(
+                                  onTap: () => setState(() => _filter = sec.$4),
+                                  child: const Text('Ver todos',
+                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.action)),
+                                ),
+                            ]),
                           ),
                           PartnerCarousel(
                             partners: sec.$2,
@@ -1031,10 +1039,13 @@ class _ModeTile extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           height: 38,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? AppTheme.ink : Colors.white,
-            borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: AppTheme.ink, width: 1.5),
+          // Mockup «tri» (2026-12-14): a escolhida verde, cantos 6.
+          decoration: ShapeDecoration(
+            color: on ? AppTheme.action : Colors.white,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: const BorderRadius.all(Radius.circular(6)),
+              side: on ? BorderSide.none : const BorderSide(color: AppTheme.ink, width: 1.5),
+            ),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 16, color: fg),
