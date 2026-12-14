@@ -1073,10 +1073,9 @@ class _MissingHero extends ConsumerWidget {
     final names = [for (final m in missing.take(2)) m.$2.toLowerCase()];
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
-      child: PageHeroCard(
+      child: HeroGreenCard(
         kicker: 'Para ${capFirst(ev.displayNames)}',
-        title: 'Ainda falta ${names.join(' e ')}',
-        text: missing.length > 2 ? 'E mais ${missing.length - 2}. Vê os parceiros por categoria.' : 'Vê os parceiros por categoria.',
+        title: missing.length > 2 ? 'Ainda falta ${names.join(', ')} e mais ${missing.length - 2}' : 'Ainda falta ${names.join(' e ')}',
         cta: 'Ver ${names.first}',
         reaction: Estrela.ideia,
         onTap: () => onPick(missing.first.$1),

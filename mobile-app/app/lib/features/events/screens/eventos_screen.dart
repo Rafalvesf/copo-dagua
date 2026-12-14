@@ -349,10 +349,10 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       if (first != null && pending.isEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 16),
-          child: PageHeroCard(
-            kicker: 'O próximo',
+          child: HeroInfoCard(
+            big: '${first.$1.day}',
+            small: const ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][first.$1.month - 1],
             title: '${first.$2}, ${inDays(first.$1)}',
-            text: formatShortDatePt(first.$1).replaceFirst(',', ''),
             cta: 'Abrir o evento',
             reaction: Estrela.piscar,
             onTap: first.$3,
@@ -457,11 +457,11 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       if (organizer && ownNext.isEmpty && !filtering)
         Padding(
           padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
-          child: PageHeroCard(
+          child: HeroGreenCard(
             kicker: 'Planeia com amigos',
             title: 'Vais sair este fim de semana?',
-            text: 'Cria o plano e convida os amigos num minuto.',
             cta: 'Criar um evento',
+            reaction: Estrela.feliz,
             onTap: () => context.push('/novo-evento'),
           ),
         ),

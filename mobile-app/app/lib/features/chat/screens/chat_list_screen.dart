@@ -594,13 +594,9 @@ class _ProposalHero extends ConsumerWidget {
     final p = list.first;
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 6),
-      child: PageHeroCard(
-        kicker: 'À tua espera',
+      child: HeroLineCard(
         title: 'Responde a ${p.partnerName}',
-        text: list.length > 1
-            ? 'Enviou uma proposta de ${euros(p.price)}. Tens mais ${list.length - 1} por responder.'
-            : 'Enviou uma proposta de ${euros(p.price)}.',
-        cta: list.length > 1 ? 'Ver propostas' : 'Ver proposta',
+        text: list.length > 1 ? 'Proposta de ${euros(p.price)}, e mais ${list.length - 1}' : 'Proposta de ${euros(p.price)}',
         reaction: Estrela.surpresa,
         onTap: () => context.push('/bookings'),
       ),

@@ -1,4 +1,6 @@
 import '../../profile/screens/account_settings_screen.dart' show SettingsPushOut, showSettingsPanel;
+import '../../../shared/widgets/page_hero_card.dart' show HeroInfoCard;
+import '../../../shared/widgets/estrela.dart' show Estrela;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import '../../payments/payment_due_prompt.dart';
 import 'package:flutter/material.dart';
@@ -670,6 +672,28 @@ class _MyProfileCardState extends ConsumerState<_MyProfileCard> {
           followers: pub?.followers ?? 0,
           following: pub?.following ?? 0,
           events: pub?.events ?? 0),
+      // Caixa de destaque do Perfil (pedido 2026-12-14, mockup «boxes2», D):
+      // a percentagem do perfil e o que falta; a 100 % não aparece.
+      if (pub != null) ...() {
+        final missing = <(String, VoidCallback?)>[
+          if (profile.avatarUrl == null || profile.avatarUrl!.isEmpty) ('a foto', widget.onChangePhoto),
+          if (pub.username == null || pub.username!.trim().isEmpty) ('o @', () => showEditProfileSheet(context, ref, pub)),
+          if (bio == null || bio.isEmpty) ('a bio', () => showEditProfileSheet(context, ref, pub)),
+        ];
+        if (missing.isEmpty) return const <Widget>[];
+        final pct = ((3 - missing.length + 1) / 4 * 100).round();
+        return <Widget>[
+          const SizedBox(height: 16),
+          HeroInfoCard(
+            big: '$pct',
+            small: '%',
+            title: 'Falta ${missing.first.$1} no teu perfil',
+            cta: 'Completar',
+            reaction: Estrela.contente,
+            onTap: () => missing.first.$2?.call(),
+          ),
+        ];
+      }(),
       const SizedBox(height: 16),
       Row(children: [
         Expanded(
