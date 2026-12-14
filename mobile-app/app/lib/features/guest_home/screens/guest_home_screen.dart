@@ -302,6 +302,8 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
     }
 
     final (label, big, unit) = dashWhen(event);
+    // Topo, proposta A (pedido 2026-12-14): «180 dias» no cartão.
+    final topBig = (label == 'Faltam' || label == 'Foi há') ? '$big ${unit.split(',').first}' : big;
     final title = isToday ? 'É hoje!' : event.displayNames;
     final meta = isToday
         ? [event.displayNames, if (place.isNotEmpty) place].join(', ')
@@ -332,10 +334,12 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       // Disse que não vai: o resumo «Faltam…» com «Não vais · Mudar»,
       // presentes e anfitriões (mockup 2026-11-21).
       body.addAll([
-        DashSummary(
+        DashTopCard(
+          date: date,
+          time: event.ceremonyTime,
+          place: place,
           label: label,
-          big: big,
-          unit: unit,
+          big: topBig,
           who: 'Não vais',
           whoSub: 'Podes mudar a resposta',
           whoNames: const [],
@@ -358,10 +362,12 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       if (started) {
         body.addAll([const KitCaps('Agora', top: 16, line: false), DashNow(program: program)]);
       } else {
-        body.add(DashSummary(
+        body.add(DashTopCard(
+          date: date,
+          time: event.ceremonyTime,
+          place: place,
           label: label,
-          big: big,
-          unit: unit,
+          big: topBig,
           who: who,
           whoSub: whoSub,
           whoNames: ['Tu', ...withNames],
@@ -417,7 +423,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
     }
 
     // Sem linha logo a seguir à caixa branca de destaque (2026-11-21).
-    final hi = body.indexWhere((w) => w is DashSummary || w is DashNow);
+    final hi = body.indexWhere((w) => w is DashTopCard || w is DashNow);
     if (hi >= 0 && hi + 1 < body.length && body[hi + 1] is KitCaps) {
       final c = body[hi + 1] as KitCaps;
       body[hi + 1] = KitCaps(c.text, top: 20, trailing: c.trailing, line: false);
@@ -425,12 +431,15 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       body.removeAt(hi + 2);
     }
 
+    // O cartão do resumo entra na capa quando é o primeiro (proposta A).
+    final overlap = body.isNotEmpty && body.first is DashTopCard;
     void exit() => context.canPop() ? context.pop() : context.go('/eventos?tab=meus');
     final list = ListView(
       controller: _scroll,
       padding: const EdgeInsets.only(bottom: 130),
       children: [
         DashCover(
+          overlap: overlap,
           event: event,
           title: title,
           meta: meta,
@@ -439,9 +448,12 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
           groupUnread: unread,
           onMap: hasPlace && !declined && !isPast ? goToPlace : null,
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+        Transform.translate(
+          offset: Offset(0, overlap ? -48 : 0),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+          ),
         ),
       ],
     );
@@ -454,7 +466,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
         top: 0,
         child: ReducedTopBar(
           scroll: _scroll,
-          showAfter: 190,
+          showAfter: 230,
           leading: ReducedTopAction(Hi.arrowLeft, label: 'Sair do evento', onTap: exit),
           thumb: cover != null && cover.isNotEmpty
               ? Image.network(cover, fit: BoxFit.cover,
