@@ -18,13 +18,18 @@ export function fmtStat(v: number, f: StatFormat): string {
   return int.format(Math.round(v));
 }
 
-function delta(m: StatMetric, compare: string): { text: string; tone: "up" | "down" | "flat" } {
-  if (m.note) return { text: m.note, tone: "flat" };
-  if (!m.prev) return { text: m.value ? `Novo ${compare.replace(/^que /, "face a ")}` : "Sem movimento", tone: "flat" };
+// Como no mockup: «+18 % que os 30 dias antes».
+function DeltaText({ m, compare }: { m: StatMetric; compare: string }) {
+  if (m.note) return <>{m.note}</>;
+  if (!m.prev) return <>{m.value ? "Sem histórico" : "Sem movimento"}</>;
   const pct = ((m.value - m.prev) / Math.abs(m.prev)) * 100;
-  if (Math.abs(pct) < 0.5) return { text: `Igual ${compare.replace(/^que /, "a ")}`, tone: "flat" };
-  const good = pct > 0 !== Boolean(m.invert);
-  return { text: `${pct > 0 ? "+" : "−"}${Math.abs(pct).toLocaleString("pt-PT", { maximumFractionDigits: 0 })} % ${compare}`, tone: good ? "up" : "down" };
+  if (Math.abs(pct) < 0.5) return <>Igual {compare.replace(/^que os /, "aos ").replace(/^que o /, "ao ").replace(/^que /, "a ")}</>;
+  return (
+    <>
+      {pct > 0 ? "+" : "−"}
+      {Math.abs(pct).toLocaleString("pt-PT", { maximumFractionDigits: 0 })} % {compare}
+    </>
+  );
 }
 
 function Spark({ data, tone }: { data: number[]; tone: string }) {
@@ -32,12 +37,16 @@ function Spark({ data, tone }: { data: number[]; tone: string }) {
   const min = Math.min(...data, 0);
   const n = data.length;
   if (n < 2) return null;
-  const pts = data.map((v, i) => `${(i / (n - 1)) * 100},${30 - ((v - min) / (max - min || 1)) * 26 - 2}`).join(" ");
+  const pts = data.map((v, i) => `${(i / (n - 1)) * 120},${32 - ((v - min) / (max - min || 1)) * 28}`).join(" ");
   return (
-    <svg className="stat-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden>
-      <polyline points={pts} fill="none" stroke={tone} strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    <svg className="stat-spark" width={120} height={34} viewBox="0 0 120 34" aria-hidden>
+      <polyline points={pts} fill="none" stroke={tone} strokeWidth={2} strokeLinejoin="round" />
     </svg>
   );
+}
+
+function isGood(m: StatMetric): boolean {
+  return m.value >= m.prev !== Boolean(m.invert);
 }
 
 export function StatsPanel({
@@ -92,14 +101,16 @@ export function StatsPanel({
       <div className="stats-swipe">
         <div className="stats-row" ref={row}>
           {metrics.map((x, i) => {
-            const d = delta(x, compare);
-            const tone = d.tone === "down" ? "var(--stat-down)" : "var(--accent)";
+            const good = isGood(x);
+            const tone = !x.prev ? "flat" : good ? "up" : "down";
             return (
               <button key={x.key} type="button" className="stat-card" aria-pressed={i === sel} onClick={() => setSel(i)}>
                 <span className="stat-k">{x.label}</span>
                 <span className="stat-v">{fmtStat(x.value, x.format)}</span>
-                <span className={`stat-d stat-d-${d.tone}`}>{d.text}</span>
-                <Spark data={x.series} tone={tone} />
+                <span className={`stat-d stat-d-${x.note ? "flat" : tone}`}>
+                  <DeltaText m={x} compare={compare} />
+                </span>
+                <Spark data={x.series} tone={tone === "down" ? "var(--stat-down)" : "var(--accent)"} />
               </button>
             );
           })}
@@ -130,13 +141,15 @@ export function StatsPanel({
               <h2 className="card-title">{m.label}</h2>
               <p className="card-sub">{title.charAt(0).toUpperCase() + title.slice(1)}. A linha é o período anterior.</p>
             </div>
-            <div className="stats-tabs">
-              {metrics.slice(0, 4).map((x, i) => (
-                <button key={x.key} type="button" aria-pressed={i === sel} onClick={() => setSel(i)}>
-                  {x.label}
-                </button>
-              ))}
-            </div>
+            {metrics.length > 1 && (
+              <div className="stats-tabs">
+                {metrics.slice(0, 4).map((x, i) => (
+                  <button key={x.key} type="button" aria-pressed={i === sel} onClick={() => setSel(i)}>
+                    {x.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="stats-plot" onMouseLeave={() => setHover(null)}>
             <div className="stats-grid" aria-hidden>

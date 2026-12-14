@@ -243,7 +243,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
               Disputas, reembolsos, aprovações, denúncias e suporte aparecem aqui.
             </div>
           ) : (
-            <ul className="list" style={{ borderTop: "1px solid var(--border)" }}>
+            <ul className="list todo-list" style={{ borderTop: "1px solid var(--border)" }}>
               {todos.map((t) => (
                 <li key={t.key} style={{ padding: 0 }}>
                   <Link href={t.href} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", width: "100%" }}>
@@ -252,7 +252,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
                       <span className="list-title" style={{ display: "block" }}>{t.title}</span>
                       <span className="list-sub" style={{ display: "block" }}>{t.detail}</span>
                     </span>
-                    <span className={`btn btn-sm ${t.tone === "danger" ? "btn-primary" : "btn-secondary"}`}>{action(t)}</span>
+                    <span className={`btn todo-btn ${t.tone === "danger" ? "btn-primary" : "btn-secondary"}`}>{action(t)}</span>
                   </Link>
                 </li>
               ))}
