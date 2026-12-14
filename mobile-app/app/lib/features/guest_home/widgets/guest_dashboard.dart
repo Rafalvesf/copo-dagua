@@ -349,14 +349,17 @@ class DashAllDone extends StatelessWidget {
   const DashAllDone({super.key, this.done = 'Menus escolhidos e a tua parte paga.'});
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+  // Paleta (pedido 2026-12-13): numa caixa verde 50, com a mascote.
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(color: AppTheme.green50, borderRadius: BorderRadius.circular(6)),
         child: Row(children: [
           const EstrelaMascot(Estrela.piscar, size: 64, semanticLabel: ''),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Está tudo tratado', style: _title17),
+              Text('Está tudo tratado', style: _title17.copyWith(color: AppTheme.green900)),
               Text(done, style: _meta),
             ]),
           ),

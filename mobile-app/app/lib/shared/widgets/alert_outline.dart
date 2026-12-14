@@ -12,7 +12,7 @@ enum AlertTone { pending, urgent, invite }
 Color alertColor(AlertTone t) => switch (t) {
       AlertTone.pending => const Color(0xFFF2A01B),
       AlertTone.urgent => const Color(0xFFC8553D),
-      AlertTone.invite => const Color(0xFF4F6B4A),
+      AlertTone.invite => const Color(0xFF4C7758),
     };
 
 /// Urgente quando o prazo acaba em 3 dias ou menos (ou já acabou).

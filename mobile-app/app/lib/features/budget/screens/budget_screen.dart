@@ -24,8 +24,8 @@ import '../../../shared/widgets/floating_filter_bar.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/page_kit.dart';
+import '../../../shared/widgets/pay_alert_card.dart';
 import '../../../shared/widgets/section_frame.dart';
-import '../../../shared/widgets/alert_outline.dart';
 import '../../../shared/widgets/v2_kit.dart' show V2Avatar;
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/money.dart';
@@ -513,13 +513,16 @@ class _ExpenseList extends ConsumerWidget {
       final i = expense.id.indexOf(':pay:');
       // Reservas por pagar: o aviso com «Pagar» (abre o pagamento).
       if (expense.id.startsWith('booking:') && !expense.paid && i > 0) {
-        rows.add(FrameTaskRow(
-          lead: V2Avatar(_after(expense.title), size: 44),
-          title: _after(expense.title),
-          sub: '${_before(expense.title)} ${euros(expense.amount)}${expense.dueDate == null ? '' : ', até ${_dm(expense.dueDate!)}'}',
-          action: 'Pagar',
-          urgent: toneForDue(expense.dueDate) == AlertTone.urgent,
-          onTap: () => openPaymentFlow(context, ref, expense.id.substring(i + 5)),
+        rows.add(Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: PayAlertCard(
+            lead: V2Avatar(_after(expense.title), size: 48),
+            title: _after(expense.title),
+            sub: _before(expense.title),
+            amount: euros(expense.amount),
+            due: expense.dueDate,
+            onTap: () => openPaymentFlow(context, ref, expense.id.substring(i + 5)),
+          ),
         ));
         continue;
       }

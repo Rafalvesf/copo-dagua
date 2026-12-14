@@ -450,7 +450,7 @@ class FlowField extends StatelessWidget {
         const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.only(left: 8),
-          child: Text('✓ $okText', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4F6B4A))),
+          child: Text('✓ $okText', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4C7758))),
         ),
       ],
     ]);

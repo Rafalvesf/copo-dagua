@@ -145,7 +145,7 @@ class _GuestFormSheetState extends State<_GuestFormSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? const Color(0xFF4F6B4A) : (outline ? Colors.white : const Color(0xFFF2F2F2)),
+              color: on ? const Color(0xFF4C7758) : (outline ? Colors.white : const Color(0xFFF2F2F2)),
               borderRadius: BorderRadius.circular(19),
               border: outline && !on ? Border.all(color: const Color(0xFF171713), width: 1.5) : null,
             ),
@@ -179,7 +179,7 @@ class _GuestFormSheetState extends State<_GuestFormSheet> {
               height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: on ? const Color(0xFF4F6B4A) : null,
+                color: on ? const Color(0xFF4C7758) : null,
                 border: on ? null : Border.all(color: const Color(0xFFC9C3B8), width: 1.5),
               ),
               child: on ? const Icon(Hi.check, size: 14, color: Colors.white) : null,

@@ -27,7 +27,7 @@ class TchinSplash extends StatelessWidget {
   });
 
   /// Verde-eucalipto da abertura (igual a `MenuColor` eucalipto).
-  static const eucalyptus = Color(0xFF4F6B4A);
+  static const eucalyptus = Color(0xFF4C7758);
 
   static double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 

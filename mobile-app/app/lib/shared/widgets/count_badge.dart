@@ -16,7 +16,7 @@ class CountBadge extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppTheme.ink,
+            color: AppTheme.action,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.white, width: 2),
           ),

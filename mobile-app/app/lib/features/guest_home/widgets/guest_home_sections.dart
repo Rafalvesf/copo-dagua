@@ -14,7 +14,7 @@ import '../../../core/guest_home/guest_home_providers.dart';
 import '../../../core/home/home_providers.dart' show amountWithCommission, guestShareFeePct;
 import '../../../core/payments/payments.dart' show PayArgs;
 import '../../../shared/money.dart';
-import '../../../shared/widgets/alert_outline.dart';
+import '../../../shared/widgets/pay_alert_card.dart';
 import '../../../core/models/models.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/event/date_format_pt.dart';
@@ -33,7 +33,7 @@ import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
 // o dia, local; no próprio dia "a decorrer", mesa em grande e fotos.
 
 const guestHeroGreen = Color(0xFF3F5A3B);
-const guestButtonGreen = Color(0xFF4F6B4A);
+const guestButtonGreen = Color(0xFF4C7758);
 const guestPageGradient = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
@@ -766,9 +766,7 @@ class GuestTablesAlerts extends ConsumerWidget {
 
   Widget _alert(BuildContext context, WidgetRef ref, EventTable t) {
     final deadline = t.choiceDeadline;
-    final tone = deadline == null ? AlertTone.pending : toneForDue(deadline);
-    final until = deadline == null ? null : 'Até ${shortDate(deadline)}';
-    final String caps;
+    String? amount;
     final String title;
     final String sub;
     final String cta;
@@ -780,63 +778,36 @@ class GuestTablesAlerts extends ConsumerWidget {
       if (t.onlyAllergies) {
         // A comida paga-a outro: os anfitriões escolhem o menu; eu só digo
         // as alergias (e posso juntar extras) — pedido 2026-11-22.
-        caps = 'FALTAM AS ALERGIAS';
         title = (t.allergyPeople ?? 1) > 1 ? 'As alergias do teu convite' : 'Diz se tens alergias';
         cta = 'Responder';
       } else {
-        caps = t.eachPays ? 'FALTA ESCOLHER E PAGAR' : (many ? 'FALTAM OS MENUS' : 'FALTA O TEU MENU');
         title = t.eachPays ? 'Menus e a tua parte' : (many ? 'Os menus do teu convite' : 'Escolhe o teu menu');
         cta = t.eachPays ? 'Escolher e pagar' : 'Escolher';
       }
-      sub = [?until, t.partnerName].join(', ');
+      sub = t.partnerName;
       onTap = () => chooseMenuAndPay(context, ref, eventId, t);
     } else if (t.eachChooses) {
-      caps = 'FALTA PAGAR';
-      title = 'A tua parte, ${euros(t.myAmount ?? 0)}';
-      sub = [?until, (t.myChoice?['package_snapshot'] as Map?)?['name'] as String? ?? t.partnerName].join(', ');
+      title = 'A tua parte';
+      sub = (t.myChoice?['package_snapshot'] as Map?)?['name'] as String? ?? t.partnerName;
       cta = 'Pagar';
+      amount = euros(t.myAmount ?? 0);
       onTap = () => _payChoice(context, ref, t);
     } else {
-      caps = 'FALTA PAGAR';
-      title = 'A tua parte, ${euros(t.myAmount ?? 0)}';
-      sub = [?until, (t.package?['name'] as String?) ?? t.partnerName].join(', ');
+      title = 'A tua parte';
+      sub = (t.package?['name'] as String?) ?? t.partnerName;
       cta = 'Pagar';
+      amount = euros(t.myAmount ?? 0);
       onTap = () => _pay(context, ref, t);
     }
-    final capsColor = switch (tone) {
-      AlertTone.urgent => const Color(0xFFC8553D),
-      AlertTone.invite => const Color(0xFF3F7A4F),
-      _ => AppTheme.inkMuted,
-    };
-    return SnappyTap(
+    // Aviso de pagamento C (pedido 2026-12-13): o valor e a seta.
+    return PayAlertCard(
+      lead: V2Avatar(t.partnerName, size: 48),
+      title: title,
+      sub: sub,
+      due: deadline,
+      label: cta.split(' ').first.toUpperCase(),
+      amount: amount,
       onTap: onTap,
-      child: AlertOutline(
-        tone: tone,
-        radius: 22,
-        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-        child: Row(children: [
-          AlertDot(tone),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(caps, style: TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w700, color: capsColor)),
-              Text(title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-            ]),
-          ),
-          const SizedBox(width: 10),
-          Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(18)),
-            child: Text(cta, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
-          ),
-        ]),
-      ),
     );
   }
 }

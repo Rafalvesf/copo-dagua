@@ -82,7 +82,7 @@ class TeamBannerCard extends ConsumerWidget {
         decoration: BoxDecoration(
           color: AppTheme.accentOliveDark,
           borderRadius: BorderRadius.circular(22),
-          boxShadow: const [BoxShadow(color: Color(0x264F6B4A), blurRadius: 18, offset: Offset(0, 8))],
+          boxShadow: const [BoxShadow(color: Color(0x264C7758), blurRadius: 18, offset: Offset(0, 8))],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

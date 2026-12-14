@@ -88,7 +88,7 @@ class _SnappyTapState extends State<SnappyTap> {
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF4F6B4A), width: 2),
+                border: Border.all(color: const Color(0xFF4C7758), width: 2),
               ),
               child: content,
             )

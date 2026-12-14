@@ -42,7 +42,7 @@ Future<pw.ThemeData> _pdfTheme() async {
   return pw.ThemeData.withFont(base: reg, bold: bold, italic: italic, fontFallback: [fbReg, fbBold]);
 }
 
-const _green = PdfColor.fromInt(0xFF4F6B4A);
+const _green = PdfColor.fromInt(0xFF4C7758);
 const _muted = PdfColor.fromInt(0xFF6B6A66);
 
 pw.Widget _header(String title, String owner) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
