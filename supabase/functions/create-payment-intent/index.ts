@@ -254,6 +254,12 @@ Deno.serve(async (req) => {
     : payment.quote_request_id
     ? await requestPromotionExtraPct(admin, payment.quote_request_id as string)
     : 0;
+  // Lançamento (pedido do Rafael, 2026-12-14; migração 255): a taxa do
+  // parceiro é 2 % + 0,50 € nos pedidos até 15 € e 2 % + 1 € acima.
+  const smallOrderCents = Number(sett.partner_small_order_cents ?? 1500);
+  const partnerFixedCents = bookingTotalCents <= smallOrderCents
+    ? Math.max(0, Math.round(Number(sett.partner_small_fixed_fee_cents ?? 50)))
+    : fixedCents;
   // O crédito do parceiro só se gasta quando ele paga taxa.
   const partnerCredit = partnerFree ? { pct: 0, points: 0 } : await takeFeeDiscount(admin, payment.partner_id as string, payment.id as string);
   const partnerDiscountPct = partnerCredit.pct;
@@ -265,7 +271,7 @@ Deno.serve(async (req) => {
       Math.max(bookingTotalCents, partnerAmountCents),
       proTiers(partnerTiers, partnerPoints),
       Math.max(0, partnerFeePct - partnerPoints),
-    ) + Math.round((partnerAmountCents * promoExtraPct) / 100) + fixedCents,
+    ) + Math.round((partnerAmountCents * promoExtraPct) / 100) + partnerFixedCents,
   ), partnerDiscountPct);
   const bookingNumber = (payment.bookings as unknown as { booking_number: string } | null)?.booking_number ?? "";
   const label = payment.type === "deposit" ? "Sinal" : payment.type === "guest_share" ? "A tua parte" : "Pagamento final";
