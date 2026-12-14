@@ -67,6 +67,10 @@ class DashCover extends StatelessWidget {
 
   /// Mensagens por ler no grupo (0 = sem contador).
   final int groupUnread;
+
+  /// O cartão do resumo entra 48 na capa (proposta A, pedido 2026-12-14):
+  /// capa 280 reta, o nome sobe e a data/local passam para o cartão.
+  final bool overlap;
   const DashCover({
     super.key,
     required this.event,
@@ -76,6 +80,7 @@ class DashCover extends StatelessWidget {
     this.onGroup,
     this.onMap,
     this.groupUnread = 0,
+    this.overlap = false,
   });
 
   @override
@@ -83,9 +88,9 @@ class DashCover extends StatelessWidget {
     final inset = MediaQuery.paddingOf(context).top;
     final photo = event.coverPhotoUrl;
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(40)),
+      borderRadius: overlap ? BorderRadius.zero : const BorderRadius.vertical(bottom: Radius.circular(40)),
       child: SizedBox(
-        height: 260 + inset,
+        height: (overlap ? 280 : 260) + inset,
         child: Stack(fit: StackFit.expand, children: [
           photo == null
               ? const ColoredBox(color: Color(0xFF8E7A62))
@@ -120,7 +125,7 @@ class DashCover extends StatelessWidget {
           Positioned(
             left: AppTheme.screenMargin,
             right: AppTheme.screenMargin,
-            bottom: 22,
+            bottom: overlap ? 64 : 22,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(event.eventType.label.toUpperCase(),
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: Color(0xE6FFFFFF))),
@@ -129,7 +134,7 @@ class DashCover extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
-              if (meta.isNotEmpty) ...[
+              if (meta.isNotEmpty && !overlap) ...[
                 const SizedBox(height: 4),
                 Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xEBFFFFFF))),
               ],
