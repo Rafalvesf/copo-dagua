@@ -55,7 +55,10 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
   const nowMs = new Date().getTime();
   const r = periodRanges(range, nowMs);
   const sinceIso = new Date(r.prevStart).toISOString();
-  const href = (t: string, p: string) => `/analytics?tab=${t}&p=${p}#analise`;
+  // Resumo (a primeira página) ou Detalhado (os separadores), no mesmo sítio
+  // (pedido 2026-12-14: «alternar Resumo / Detalhado»).
+  const detail = params.vista === "detalhe";
+  const href = (t: string, p: string) => `/analytics?vista=detalhe&tab=${t}&p=${p}`;
 
   const db = createAdminClient();
   const q = (table: string, cols: string) => db.from(table).select(cols).range(0, LIMIT - 1);
@@ -428,13 +431,21 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
           <h1 className="page-title">Olá, {firstName}</h1>
         </div>
         <div className="page-actions">
+          <nav className="seg" aria-label="Vista">
+            <Link href={`/analytics?p=${range}`} aria-current={!detail ? "page" : undefined}>
+              Resumo
+            </Link>
+            <Link href={href(tab, range)} aria-current={detail ? "page" : undefined}>
+              Detalhado
+            </Link>
+          </nav>
           <PeriodPicker current={range} />
         </div>
       </header>
-      <TodayOverview period={range} r={r} nowMs={nowMs} />
+      {!detail && <TodayOverview period={range} r={r} nowMs={nowMs} />}
       <nav className="subnav an-tabs-bottom" id="analise" aria-label="Separadores">
         {TABS.map((t) => (
-          <Link key={t.key} href={href(t.key, range)} aria-current={t.key === tab ? "page" : undefined}>
+          <Link key={t.key} href={href(t.key, range)} aria-current={detail && t.key === tab ? "page" : undefined}>
             {t.label}
           </Link>
         ))}
@@ -442,7 +453,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
           {r.label}, comparado com {r.prevLabel}
         </span>
       </nav>
-      {content}
+      {detail && content}
     </div>
   );
 }

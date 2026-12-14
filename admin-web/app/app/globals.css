@@ -2034,3 +2034,7 @@ a.tov-kpi:active { transform: scale(0.97); }
   .tov-ring { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tov-big { font-size: 36px; }
 }
+
+/* Resumo / Detalhado (2026-12-14) */
+.seg a { padding: 7px 12px; font-size: 13px; font-weight: 700; color: var(--ink-muted); display: inline-block; }
+.seg a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
