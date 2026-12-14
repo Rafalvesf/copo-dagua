@@ -170,7 +170,7 @@ class _PartnerPromotionCardState extends ConsumerState<PartnerPromotionCard> {
         p.on
             ? PressScale(child: OutlinedButton(
                 onPressed: _busy ? null : _stop,
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
                 child: const Text('Desligar destaque'),
               ))
             : PressScale(child: FilledButton.icon(
@@ -181,7 +181,7 @@ class _PartnerPromotionCardState extends ConsumerState<PartnerPromotionCard> {
                   backgroundColor: AppTheme.action,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(46),
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 ),
               )),
       ]),

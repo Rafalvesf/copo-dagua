@@ -169,7 +169,7 @@ class _RejectProposalSheetState extends State<RejectProposalSheet> {
               foregroundColor: Colors.white,
               disabledBackgroundColor: AppTheme.ink.withValues(alpha: 0.35),
               disabledForegroundColor: Colors.white,
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+              shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             child: const Text('Recusar proposta'),

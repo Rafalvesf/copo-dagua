@@ -111,7 +111,7 @@ class PayAlertCard extends StatelessWidget {
                         width: 36,
                         height: 36,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+                        decoration: ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
                         child: const Icon(Hi.chevronRight, size: 18, color: Colors.white),
                       ),
                     ]),

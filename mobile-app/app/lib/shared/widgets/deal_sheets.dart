@@ -278,7 +278,7 @@ class _Buttons extends StatelessWidget {
                   foregroundColor: AppTheme.ink,
                   backgroundColor: Colors.white,
                   side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                   textStyle: style,
                 ),
                 child: Text(outline!),
@@ -296,7 +296,7 @@ class _Buttons extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: style,
               ),
               child: Text(main, maxLines: 1, overflow: TextOverflow.ellipsis),

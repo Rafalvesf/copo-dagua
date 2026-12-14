@@ -820,7 +820,7 @@ class KitAlert extends StatelessWidget {
               foregroundColor: Colors.white,
               minimumSize: const Size(0, 36),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+              shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 13, fontWeight: FontWeight.w700),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),

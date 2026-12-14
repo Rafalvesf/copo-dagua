@@ -86,7 +86,7 @@ Widget _btn(String label, VoidCallback? onTap, {bool outlined = false}) => Sized
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.ink,
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
               ),
               child: Text(label),
@@ -96,7 +96,7 @@ Widget _btn(String label, VoidCallback? onTap, {bool outlined = false}) => Sized
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
               ),
               child: Text(label),

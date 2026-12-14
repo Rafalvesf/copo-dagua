@@ -76,7 +76,7 @@ class _PushOptInCardState extends State<PushOptInCard> {
               const SizedBox(height: 10),
               PressScale(child: FilledButton(
                 onPressed: _busy ? null : _enable,
-                style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
                 child: Text(_busy ? 'A ativar…' : 'Ativar notificações'),
               )),
             ],

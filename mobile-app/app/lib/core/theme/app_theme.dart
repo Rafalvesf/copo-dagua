@@ -413,13 +413,13 @@ class AppTheme {
         confirmButtonStyle: FilledButton.styleFrom(
           backgroundColor: accentOliveDark,
           foregroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         ),
         cancelButtonStyle: TextButton.styleFrom(
           foregroundColor: ink,
           backgroundColor: const Color(0xFFF2F2F2),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         ),
       ),
@@ -459,13 +459,13 @@ class AppTheme {
         confirmButtonStyle: FilledButton.styleFrom(
           backgroundColor: accentOliveDark,
           foregroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         ),
         cancelButtonStyle: TextButton.styleFrom(
           foregroundColor: ink,
           backgroundColor: const Color(0xFFF2F2F2),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         ),
       ),
@@ -474,7 +474,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(52),
           backgroundColor: action,
           foregroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           textStyle: buttonText,
         ),
       ),
@@ -483,7 +483,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(52),
           backgroundColor: action,
           foregroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           textStyle: buttonText,
         ),
       ),
@@ -492,7 +492,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(52),
           foregroundColor: ink,
           side: BorderSide(color: ink),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           textStyle: buttonText,
         ),
       ),
@@ -624,6 +624,8 @@ class AppRadius {
   static const double xl = 24; // cards principais
   static const double xxl = 28; // sheets, cards hero
   static const double pill = 999; // pílulas e círculos
+  /// Botões (pedido 2026-12-14): cantos contínuos 14 (`RoundedSuperellipseBorder`).
+  static const double button = 14;
 }
 
 /// Paleta extraída dos mockups de referência — superfícies pastel

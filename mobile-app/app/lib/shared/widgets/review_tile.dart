@@ -268,9 +268,9 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: const Color(0xFFF2F2F2),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+        shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
         child: InkWell(
-          customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          customBorder: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),

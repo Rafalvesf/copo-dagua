@@ -971,7 +971,7 @@ class _TaskPill extends StatelessWidget {
               foregroundColor: Colors.white,
               minimumSize: const Size(0, 32),
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+              shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               textStyle: const TextStyle(
                   fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 13, fontWeight: FontWeight.w700),
@@ -1373,7 +1373,7 @@ class _PublicEventScreenState extends ConsumerState<PublicEventScreen> {
             child: Container(
               height: 52,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+              decoration: ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
               child: _busy
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : Text(cta, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),

@@ -290,7 +290,7 @@ class _InviteSheetState extends ConsumerState<InviteSheet> {
               child: Container(
                 height: 52,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+                decoration: ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
                 child: _sending
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                     : Text(n == 0 ? 'Escolhe quem convidar' : (n == 1 ? 'Convidar 1 pessoa' : 'Convidar $n pessoas'),
