@@ -443,7 +443,7 @@ class V2BigButton extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 16, fontWeight: FontWeight.w700),
               ),
               child: _label(),
@@ -453,7 +453,7 @@ class V2BigButton extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.ink,
                 side: BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 16, fontWeight: FontWeight.w700),
               ),
               child: _label(),

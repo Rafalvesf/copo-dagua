@@ -845,11 +845,13 @@ class _SuggestionsState extends ConsumerState<_Suggestions> {
                       child: Container(
                         height: 32,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: on ? Colors.white : AppTheme.action,
-                          border: on ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+                        decoration: ShapeDecoration(
+                    color: on ? Colors.white : AppTheme.action,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.button),
+                      side: on ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none,
+                    ),
+                  ),
                         child: Text(on ? 'A seguir' : 'Seguir',
                             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? AppTheme.ink : Colors.white)),
                       ),

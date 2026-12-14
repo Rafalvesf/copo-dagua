@@ -319,7 +319,7 @@ class _EmptyCard extends StatelessWidget {
             height: 32,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+            decoration: ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
             child: const Text('Adicionar momento',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
           ),

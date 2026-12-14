@@ -27,7 +27,7 @@ antigos ainda falam de pílulas e círculos pretos).
   pílulas com **cantos 6** (ligeira curva). Os cartões com foto já não têm
   moldura nem caixa: foto reta, o texto alinhado com ela por baixo.
 - **Pesquisa:** cinzenta `#F2F2F2`, **sem linha**, cantos 6, altura 48.
-- **Botões:** os mesmos de antes com cantos 6; no perfil, «Seguir» /
+- **Botões:** os mesmos de antes com **cantos contínuos 14** (pedido 2026-12-14: «os botões principais sempre radius contínuos»; `RoundedSuperellipseBorder`, `AppRadius.button` — principais, com contorno e os pequenos das linhas; pesquisa, filtros e pílulas ficam com cantos 6); no perfil, «Seguir» /
   «Mensagem» / «Editar perfil» / «Partilhar perfil» com altura **40**.
 - **Títulos de secção grossos** (`BigTitle`, `line_tabs.dart`): em
   maiúsculas, Louis George Café negrito engrossado com o traço da mesma cor e

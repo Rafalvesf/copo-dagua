@@ -444,7 +444,7 @@ class _PillButton extends StatelessWidget {
             disabledBackgroundColor: AppTheme.ink.withValues(alpha: 0.35),
             foregroundColor: Colors.white,
             disabledForegroundColor: Colors.white,
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+            shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
             textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: AppFontSize.lg, fontWeight: FontWeight.w700),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [

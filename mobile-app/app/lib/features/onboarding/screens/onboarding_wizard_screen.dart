@@ -675,7 +675,7 @@ class _PickPill extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(18, 0, 14, 0),
           decoration: const ShapeDecoration(
             color: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
+            shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
           ),
           child: Row(children: [
             Icon(icon, size: 18, color: AppTheme.ink),

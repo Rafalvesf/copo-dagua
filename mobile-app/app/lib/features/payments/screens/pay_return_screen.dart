@@ -104,7 +104,7 @@ class _PayReturnScreenState extends ConsumerState<PayReturnScreen> {
                     const SizedBox(height: 20),
                     PressScale(child: FilledButton(
                       onPressed: () => context.go('/bookings'),
-                      style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+                      style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
                       child: const Text('Ver reservas'),
                     )),
                   ])

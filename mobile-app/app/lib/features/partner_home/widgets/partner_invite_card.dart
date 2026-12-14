@@ -115,7 +115,7 @@ class PartnerInviteCard extends ConsumerWidget {
             backgroundColor: AppTheme.action,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(46),
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+            shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           ),
         )),
         const SizedBox(height: 10),

@@ -477,7 +477,7 @@ class _NewOfferSheetState extends ConsumerState<_NewOfferSheet> {
           label: Text(text, style: TextStyle(color: value == null ? AppTheme.inkMuted : AppTheme.ink)),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+            shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           ),
         )),
       );
@@ -590,7 +590,7 @@ class _NewOfferSheetState extends ConsumerState<_NewOfferSheet> {
                 style: FilledButton.styleFrom(
                   backgroundColor: c,
                   minimumSize: const Size.fromHeight(52),
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 ),
                 child: Text(_saving ? 'A guardar…' : 'Guardar'),
               )),
