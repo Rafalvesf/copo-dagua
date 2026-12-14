@@ -3090,7 +3090,8 @@ class _OrgBookings extends ConsumerWidget {
           BookingStatus.emAnalise => const KitTag('Em análise', kind: KitTagKind.neutral),
           _ => const KitTag('Pedido enviado', kind: KitTagKind.neutral),
         };
-    return SectionFrame(title: 'Reservas', children: [
+    // Na aba Reservas o nome já está na aba (pedido 2026-12-14).
+    return SectionFrame(title: '', children: [
       KitGroup([
         for (final b in bookings)
           KitRow(

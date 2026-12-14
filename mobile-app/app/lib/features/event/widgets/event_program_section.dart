@@ -158,7 +158,8 @@ class _EventProgramSectionState extends ConsumerState<EventProgramSection> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
       child: SectionFrame(
-        title: 'Programa',
+        // Na aba Programa o nome já está na aba (pedido 2026-12-14).
+        title: '',
         children: [
           if (_items.isEmpty)
             _EmptyCard(onAdd: _add)

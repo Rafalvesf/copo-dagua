@@ -39,6 +39,14 @@ class SectionFrame extends StatelessWidget {
       final m = RegExp(r'^(.*?)\s*\((\d+)\)$').firstMatch(title);
       final text = m?.group(1) ?? title;
       final n = m == null ? null : int.tryParse(m.group(2)!);
+      // Sem título (pedido 2026-12-14): numa aba que já diz o que é
+      // («Reservas», «Programa»), a secção não repete o nome.
+      if (title.isEmpty) {
+        return Padding(
+          padding: EdgeInsets.only(top: top),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children),
+        );
+      }
       return Padding(
         padding: EdgeInsets.only(top: top + 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
