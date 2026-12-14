@@ -51,7 +51,11 @@ class LineTabs extends StatefulWidget {
   final int selected;
   final ValueChanged<int> onSelect;
   final double margin;
-  const LineTabs({super.key, required this.tabs, required this.selected, required this.onSelect, this.margin = AppTheme.screenMargin});
+
+  /// A escolhida um pouco maior (16) e a verde, com o traço verde (pedido
+  /// 2026-12-14: categorias e Empresas / Lojas dos Parceiros).
+  final bool accent;
+  const LineTabs({super.key, required this.tabs, required this.selected, required this.onSelect, this.margin = AppTheme.screenMargin, this.accent = false});
 
   /// Quantas abas se veem de uma vez.
   static const maxVisible = 3;
@@ -117,7 +121,7 @@ class _LineTabsState extends State<LineTabs> {
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: _Tab(tab: t, on: i == widget.selected, onTap: () => widget.onSelect(i)),
+                    child: _Tab(tab: t, on: i == widget.selected, accent: widget.accent, onTap: () => widget.onSelect(i)),
                   ),
                 ),
               ),
@@ -139,8 +143,9 @@ class _LineTabsState extends State<LineTabs> {
 class _Tab extends StatelessWidget {
   final LineTab tab;
   final bool on;
+  final bool accent;
   final VoidCallback onTap;
-  const _Tab({required this.tab, required this.on, required this.onTap});
+  const _Tab({required this.tab, required this.on, required this.onTap, this.accent = false});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -152,11 +157,19 @@ class _Tab extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: on ? AppTheme.ink : Colors.transparent, width: 2.5)),
+              border: Border(bottom: BorderSide(color: on ? (accent ? AppTheme.action : AppTheme.ink) : Colors.transparent, width: 2.5)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(tab.label,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? AppTheme.ink : AppTheme.inkMuted)),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 180),
+                style: TextStyle(
+                  fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                  fontSize: on && accent ? 16 : 14,
+                  fontWeight: FontWeight.w700,
+                  color: on ? (accent ? AppTheme.action : AppTheme.ink) : AppTheme.inkMuted,
+                ),
+                child: Text(tab.label),
+              ),
               if (tab.count > 0) ...[const SizedBox(width: 6), TabCount(tab.count, active: on)],
             ]),
           ),
