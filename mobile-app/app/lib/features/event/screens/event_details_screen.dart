@@ -3,7 +3,6 @@ import '../../../core/event/panel_request.dart';
 import '../../budget/screens/budget_screen.dart' show openAddExpense, showBudgetCeilingSheet;
 import '../../bookings/widgets/service_preferences_frame.dart' show servicePreferencesProvider, openServicePreference;
 import '../../../core/budget/budget_controller.dart' show budgetControllerProvider;
-import '../../../core/budget/expense_controller.dart' show expenseControllerProvider;
 import '../../guests/widgets/invite_sheet.dart' show openInvite;
 import '../../guests/widgets/guest_sheet.dart' show showGuestSheet;
 import '../../../shared/widgets/count_badge.dart' show WithCount;
@@ -3374,14 +3373,15 @@ class _OrgReservationsTab extends ConsumerWidget {
     final budget = ref.watch(budgetControllerProvider).budget;
     final spent = budget == null ? 0.0 : budget.categories.fold<double>(0, (t, c) => t + c.amount);
     final ceiling = budget?.total ?? 0;
-    final outside = ref.watch(expenseControllerProvider).expenses;
     final dueBookings = payCards.whereType<PayAlertCard>().length;
-    double toPay = outside.where((e) => !e.paid).fold<double>(0, (t, e) => t + e.amount);
+    // «POR PAGAR» com a taxa de serviço (pedido 2026-12-14), como os cartões.
+    final orgFee = ref.watch(organizerFeeConfigProvider).value ?? const FeeConfig();
+    double toPay = 0;
     for (final b in bookings) {
-      if (b.pendingDepositPaymentId != null) toPay += b.depositAmount ?? 0;
-      if (b.pendingFinalPaymentId != null) toPay += b.finalPaymentAmount ?? 0;
+      if (b.pendingDepositPaymentId != null) toPay += amountWithCommission(b.depositAmount ?? 0, orgFee.effectivePct(b.amount));
+      if (b.pendingFinalPaymentId != null) toPay += amountWithCommission(b.finalPaymentAmount ?? 0, orgFee.effectivePct(b.amount));
     }
-    if (bookings.isEmpty && payCards.isEmpty && missing.isEmpty && outside.isEmpty && ceiling == 0) {
+    if (bookings.isEmpty && payCards.isEmpty && missing.isEmpty && ceiling == 0) {
       return _TabEmpty(
         title: 'Ainda sem parceiros',
         text: 'Os pedidos, as propostas e as reservas deste evento aparecem aqui.',
@@ -3499,27 +3499,6 @@ class _OrgReservationsTab extends ConsumerWidget {
         ),
       ),
     );
-    // «Pagas por fora»: as despesas escritas à mão, com «Marcar pago».
-    Widget outsideRow(Expense e) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                Text(
-                    [euros(e.amount), if (e.dueDate != null && !e.paid) 'até ${e.dueDate!.day} ${const ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][e.dueDate!.month - 1]}']
-                        .join(', '),
-                    style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              ]),
-            ),
-            const SizedBox(width: 8),
-            e.paid
-                ? const SoftPill('Pago', SoftTone.green)
-                : _Btn32('Marcar pago', outlined: true, onTap: () => ref.read(expenseControllerProvider.notifier).togglePaid(e.id)),
-          ]),
-        );
-    final outsideSorted = [...outside.where((e) => !e.paid), ...outside.where((e) => e.paid)];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       box,
       if (payCards.isNotEmpty)
@@ -3529,10 +3508,6 @@ class _OrgReservationsTab extends ConsumerWidget {
       if (bookings.isNotEmpty)
         SectionFrame(title: 'Reservas (${bookings.length})', children: [
           ..._withLines([for (final b in bookings) row(b)]),
-        ]),
-      if (outsideSorted.isNotEmpty)
-        SectionFrame(title: 'Pagas por fora (${outsideSorted.length})', children: [
-          ..._withLines([for (final e in outsideSorted) outsideRow(e)]),
         ]),
       if (missing.isNotEmpty)
         SectionFrame(title: 'Ainda falta (${missing.length})', children: [
