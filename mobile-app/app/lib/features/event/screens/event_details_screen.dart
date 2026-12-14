@@ -1,4 +1,9 @@
 import '../../../core/chat/group_chat.dart' show openEventGroup, eventGroupUnreadProvider;
+import '../../../core/event/panel_request.dart';
+import '../../budget/screens/budget_screen.dart' show openAddExpense, showBudgetCeilingSheet;
+import '../../bookings/widgets/service_preferences_frame.dart' show servicePreferencesProvider, openServicePreference;
+import '../../../core/budget/budget_controller.dart' show budgetControllerProvider;
+import '../../../core/budget/expense_controller.dart' show expenseControllerProvider;
 import '../../guests/widgets/invite_sheet.dart' show openInvite;
 import '../../guests/widgets/guest_sheet.dart' show showGuestSheet;
 import '../../../shared/widgets/count_badge.dart' show WithCount;
@@ -23,6 +28,7 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../shared/widgets/alert_outline.dart';
 import 'package:copo_dagua_app/shared/widgets/v2_kit.dart' show V2Avatar, kPhotoIconShadows;
 import '../../../shared/widgets/pay_alert_card.dart';
+import '../../../shared/widgets/app_progress.dart' show AppProgressBar;
 import '../../../shared/widgets/search_pill.dart';
 import '../../../shared/widgets/section_frame.dart';
 import '../../../shared/widgets/line_tabs.dart' show LineTab, LineTabs;
@@ -2622,8 +2628,24 @@ class _OrgBody extends ConsumerStatefulWidget {
 class _OrgBodyState extends ConsumerState<_OrgBody> {
   int _tab = 0;
 
+  // `/budget` e o «Orçamento» dos Números abrem a aba Reservas (2026-12-14).
+  void _onPanelRequest() {
+    final t = orgPanelRequest.value;
+    if (t == null || !mounted) return;
+    orgPanelRequest.value = null;
+    setState(() => _tab = t);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    orgPanelRequest.addListener(_onPanelRequest);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onPanelRequest());
+  }
+
   @override
   void dispose() {
+    orgPanelRequest.removeListener(_onPanelRequest);
     // Sem painel, sem o «Convidar» fixo.
     WidgetsBinding.instance.addPostFrameCallback((_) => orgPanelTab.value = 0);
     super.dispose();
@@ -2730,7 +2752,7 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
               : payId != null
                   ? payBookingFlow(context, ref,
                       paymentId: payId, bookingId: booking?.id, partnerName: booking?.partnerName ?? e.title)
-                  : context.push('/budget'),
+                  : orgPanelRequest.value = 2,
         ));
       }
       for (final t in tables) {
@@ -3227,7 +3249,11 @@ class _OrgNumbers extends ConsumerWidget {
     final tiles = <Widget>[];
     void add(String label, String value, String sub, String route) {
       if (!_routeAllowed(route, perms)) return;
-      tiles.add(_OrgTile(label: label, value: value, sub: sub, onTap: () => context.push(route)));
+      tiles.add(_OrgTile(
+          label: label,
+          value: value,
+          sub: sub,
+          onTap: () => route == '/budget' ? orgPanelRequest.value = 2 : context.push(route)));
     }
 
     // Orçamento, Convidados e Reservas aparecem sempre, mesmo a 0; Mesas só
@@ -3334,8 +3360,28 @@ class _OrgReservationsTab extends ConsumerWidget {
       for (final p in ref.watch(pendingProposalsProvider).value ?? const <ReceivedProposal>[])
         if (p.eventId == event.id) p,
     ];
-    final missing = orgMissingCategories(event.eventType, [for (final b in bookings) b.category, for (final p in proposals) p.category]);
-    if (bookings.isEmpty && payCards.isEmpty && missing.isEmpty) {
+    // «Ainda falta» sem o que já trataram ou dispensam (2026-12-14).
+    final prefs = ref.watch(servicePreferencesProvider(event.id)).value ?? const <String, String>{};
+    final groups = orgCategoryGroups(event.eventType);
+    bool handled(String slug) {
+      final g = groups.where((g) => g.any((c) => c.$1 == slug)).firstOrNull ?? [(slug, '')];
+      return g.any((c) => prefs[c.$1] == 'already_booked' || prefs[c.$1] == 'not_needed');
+    }
+    final missing = [
+      for (final m in orgMissingCategories(event.eventType, [for (final b in bookings) b.category, for (final p in proposals) p.category]))
+        if (!handled(m.$1)) m,
+    ];
+    final budget = ref.watch(budgetControllerProvider).budget;
+    final spent = budget == null ? 0.0 : budget.categories.fold<double>(0, (t, c) => t + c.amount);
+    final ceiling = budget?.total ?? 0;
+    final outside = ref.watch(expenseControllerProvider).expenses;
+    final dueBookings = payCards.whereType<PayAlertCard>().length;
+    double toPay = outside.where((e) => !e.paid).fold<double>(0, (t, e) => t + e.amount);
+    for (final b in bookings) {
+      if (b.pendingDepositPaymentId != null) toPay += b.depositAmount ?? 0;
+      if (b.pendingFinalPaymentId != null) toPay += b.finalPaymentAmount ?? 0;
+    }
+    if (bookings.isEmpty && payCards.isEmpty && missing.isEmpty && outside.isEmpty && ceiling == 0) {
       return _TabEmpty(
         title: 'Ainda sem parceiros',
         text: 'Os pedidos, as propostas e as reservas deste evento aparecem aqui.',
@@ -3398,14 +3444,95 @@ class _OrgReservationsTab extends ConsumerWidget {
       );
     }
 
+    // A caixa do orçamento (mockup «resorc», 2026-12-14): o gasto, o teto,
+    // «POR PAGAR» e «Mudar o teto ›», que abre o popup do teto.
+    final box = SnappyTap(
+      onTap: () => showBudgetCeilingSheet(context, ref),
+      child: Container(
+        margin: const EdgeInsets.only(top: 16),
+        decoration: const ShapeDecoration(
+          color: AppTheme.green50,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(Radius.circular(6)),
+            side: BorderSide(color: AppTheme.green100),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(width: 4, color: AppTheme.action),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('ORÇAMENTO',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: AppTheme.action)),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(euros(spent),
+                              style: const TextStyle(fontSize: 40, height: 1.1, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
+                        ),
+                        Text(ceiling > 0 ? 'gastos de ${euros(ceiling)} de teto' : 'gastos, ainda sem teto',
+                            style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                      ]),
+                    ),
+                    const SizedBox(width: 10),
+                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      const Text('POR PAGAR',
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: AppTheme.inkMuted)),
+                      Text(euros(toPay), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                      const SizedBox(height: 2),
+                      Text(ceiling > 0 ? 'Mudar o teto ›' : 'Definir o teto ›',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.action)),
+                    ]),
+                  ]),
+                  const SizedBox(height: 10),
+                  AppProgressBar(value: ceiling > 0 ? (spent / ceiling).clamp(0, 1).toDouble() : 0, height: 10, color: AppTheme.action),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+    // «Pagas por fora»: as despesas escritas à mão, com «Marcar pago».
+    Widget outsideRow(Expense e) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                Text(
+                    [euros(e.amount), if (e.dueDate != null && !e.paid) 'até ${e.dueDate!.day} ${const ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][e.dueDate!.month - 1]}']
+                        .join(', '),
+                    style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            e.paid
+                ? const SoftPill('Pago', SoftTone.green)
+                : _Btn32('Marcar pago', outlined: true, onTap: () => ref.read(expenseControllerProvider.notifier).togglePaid(e.id)),
+          ]),
+        );
+    final outsideSorted = [...outside.where((e) => !e.paid), ...outside.where((e) => e.paid)];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      box,
       if (payCards.isNotEmpty)
-        SectionFrame(title: 'Para pagar (${payCards.length})', children: [
+        SectionFrame(title: 'Para pagar ($dueBookings)', children: [
           for (final (i, c) in payCards.indexed) ...[if (i > 0) const SizedBox(height: 10), c],
         ]),
       if (bookings.isNotEmpty)
         SectionFrame(title: 'Reservas (${bookings.length})', children: [
           ..._withLines([for (final b in bookings) row(b)]),
+        ]),
+      if (outsideSorted.isNotEmpty)
+        SectionFrame(title: 'Pagas por fora (${outsideSorted.length})', children: [
+          ..._withLines([for (final e in outsideSorted) outsideRow(e)]),
         ]),
       if (missing.isNotEmpty)
         SectionFrame(title: 'Ainda falta (${missing.length})', children: [
@@ -3429,6 +3556,9 @@ class _OrgReservationsTab extends ConsumerWidget {
                         const Text('Sem reserva nem proposta', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                       ]),
                     ),
+                    _Btn32('Já tratámos', outlined: true,
+                        onTap: () => openServicePreference(context, ref, eventId: event.id, slug: m.$1, label: m.$2)),
+                    const SizedBox(width: 6),
                     _Btn32('Ver', outlined: true, onTap: () => context.push('/partners', extra: PartnerPickerArgs(categorySlug: m.$1))),
                   ]),
                 ),
@@ -3437,11 +3567,9 @@ class _OrgReservationsTab extends ConsumerWidget {
         ]),
       const SizedBox(height: 16),
       Row(children: [
-        Expanded(child: FrameButton44('Ver parceiros', outlined: true, onTap: () => context.push('/partners'))),
-        if (bookings.isNotEmpty) ...[
-          const SizedBox(width: 10),
-          Expanded(child: FrameButton44('Ver todas', outlined: true, onTap: () => context.push('/bookings'))),
-        ],
+        Expanded(child: FrameButton44('Juntar despesa', outlined: true, onTap: () => openAddExpense(context, ref))),
+        const SizedBox(width: 10),
+        Expanded(child: FrameButton44('Ver parceiros', onTap: () => context.push('/partners'))),
       ]),
     ]);
   }

@@ -1,4 +1,5 @@
 import '../../../shared/widgets/time_wheels.dart';
+import '../../../shared/widgets/app_progress.dart' show AppProgressBar;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:copo_dagua_app/shared/widgets/booked_partner_badge.dart';
@@ -1059,4 +1060,259 @@ String _after(String t) {
   final sep = t.contains(' · ') ? ' · ' : ', ';
   final i = t.indexOf(sep);
   return i < 0 ? t : t.substring(i + sep.length);
+}
+
+// =====================================================================
+// O Orçamento passou para a aba Reservas do painel (pedido do Rafael,
+// 2026-12-14, mockups «resorc» e «teto»): estas peças abrem-se de lá.
+// =====================================================================
+
+/// «Juntar despesa»: o mesmo popup da antiga página do Orçamento.
+Future<void> openAddExpense(BuildContext context, WidgetRef ref) async {
+  final eventId = ref.read(eventControllerProvider).event?.id;
+  if (eventId == null) return;
+  final ceiling = ref.read(budgetControllerProvider).budget?.total;
+  final spent = ref.read(expenseControllerProvider).expenses.fold<double>(0, (a, e) => a + e.amount);
+  final evName = ref.read(eventControllerProvider).event?.displayNames;
+  String eur(double v) => '${v.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]} ')} €';
+  final result = await showIslandSheet<_AddExpenseResult>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => _AddExpenseSheet(
+      subtitle: [?evName, if (ceiling != null && ceiling > 0) 'teto de ${eur(ceiling)}'].join(', '),
+      ceiling: ceiling != null && ceiling > 0 ? ceiling : null,
+      spent: spent,
+    ),
+  );
+  if (result == null) return;
+  await ref.read(expenseControllerProvider.notifier).addExpense(Expense(
+        id: '',
+        eventId: eventId,
+        title: result.title,
+        amount: result.amount,
+        dueDate: result.dueDate,
+        categorySlug: result.categorySlug,
+        paid: result.paid,
+      ));
+}
+
+/// «Mudar o teto» (mockup «teto»): o teto do orçamento grande ao centro,
+/// com «−» / «+» (de 500 em 500) e as sugestões, a barra do gasto e
+/// «TETO POR CATEGORIA» (tocar muda o de cada uma); «Tirar o teto» +
+/// «Guardar».
+Future<void> showBudgetCeilingSheet(BuildContext context, WidgetRef ref) async {
+  final b = ref.read(budgetControllerProvider).budget;
+  if (b == null) return;
+  final v = await showIslandSheet<double>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _CeilingSheet(initial: b.total),
+  );
+  if (v == null) return;
+  try {
+    await ref.read(budgetControllerProvider.notifier).updateTotal(v);
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível guardar o teto.')));
+    }
+  }
+}
+
+class _CeilingSheet extends ConsumerStatefulWidget {
+  final double initial;
+  const _CeilingSheet({required this.initial});
+
+  @override
+  ConsumerState<_CeilingSheet> createState() => _CeilingSheetState();
+}
+
+class _CeilingSheetState extends ConsumerState<_CeilingSheet> {
+  late double _v = widget.initial;
+
+  String _eur(double v) => euros(v);
+
+  Future<void> _type() async {
+    final v = await _askAmount(context, 'Teto do orçamento', _v);
+    if (v != null) setState(() => _v = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final budget = ref.watch(budgetControllerProvider).budget;
+    final ev = ref.watch(eventControllerProvider).event;
+    final eb = budget == null ? null : computeEffectiveBudget(budget, const []);
+    final spent = eb?.spent ?? 0;
+    final cats = eb == null ? const <EffectiveBudgetCategory>[] : eb.categories.where((c) => c.amount > 0 || c.allocated > 0).toList();
+    final base = ((spent / 1000).ceil() * 1000).toDouble();
+    final presets = <double>{if (base > 0) base, base + 5000 <= 0 ? 10000 : base + 5000, base + 10000 <= 0 ? 20000 : base + 10000}.toList()..sort();
+    final shownPresets = presets.length >= 3 ? presets.take(3).toList() : [10000.0, 15000.0, 20000.0];
+    const caps = TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppTheme.ink);
+
+    Widget round(String t, VoidCallback onTap) => SnappyTap(
+          onTap: onTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
+            child: Text(t, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          ),
+        );
+
+    final btnText = const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 15, fontWeight: FontWeight.w700);
+    const btnShape = RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)));
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          const Text('Mudar o teto', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          if (ev != null)
+            Text([capFirst(ev.displayNames), ev.eventType.label.toLowerCase()].join(', '),
+                style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          const SizedBox(height: 18),
+          const Text('TETO DO ORÇAMENTO',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: AppTheme.action)),
+          const SizedBox(height: 6),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            round('−', () => setState(() => _v = (_v - 500).clamp(0, 10000000).toDouble())),
+            const SizedBox(width: 16),
+            Flexible(
+              child: SnappyTap(
+                onTap: _type,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
+                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.action, width: 2))),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(_v == 0 ? 'Sem teto' : _eur(_v),
+                        style: const TextStyle(fontSize: 48, height: 1, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            round('+', () => setState(() => _v = _v + 500)),
+          ]),
+          const SizedBox(height: 8),
+          Text(
+            _v > 0 ? 'Já gastaram ${_eur(spent)}, ${_v >= spent ? 'ficam ${_eur(_v - spent)}' : 'passam ${_eur(spent - _v)}'}' : 'Já gastaram ${_eur(spent)}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            for (final (i, p) in shownPresets.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: SnappyTap(
+                  onTap: () => setState(() => _v = p),
+                  child: Container(
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: ShapeDecoration(
+                      color: _v == p ? AppTheme.action : Colors.white,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: const BorderRadius.all(Radius.circular(6)),
+                        side: _v == p ? BorderSide.none : const BorderSide(color: AppTheme.ink, width: 1.5),
+                      ),
+                    ),
+                    child: Text(_eur(p),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _v == p ? Colors.white : AppTheme.ink)),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+          const SizedBox(height: 12),
+          AppProgressBar(value: _v <= 0 ? 0 : (spent / _v).clamp(0, 1).toDouble(), height: 10, color: AppTheme.action),
+          if (cats.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Row(children: [
+              const Text('TETO POR CATEGORIA', style: caps),
+              const SizedBox(width: 8),
+              Container(
+                constraints: const BoxConstraints(minWidth: 20),
+                height: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppTheme.green100, borderRadius: BorderRadius.circular(10)),
+                child: Text('${cats.length}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.green900)),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            for (final (i, c) in cats.indexed) ...[
+              if (i > 0) const Divider(height: 1, thickness: 1, color: AppTheme.line),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(c.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                      Text('${_eur(c.amount)} gastos', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                    ]),
+                  ),
+                  SnappyTap(
+                    onTap: () => _editCategoryCap(context, ref, c.name, c.allocated),
+                    child: Container(
+                      height: 36,
+                      constraints: const BoxConstraints(minWidth: 96),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      alignment: Alignment.centerRight,
+                      decoration: const ShapeDecoration(
+                        color: AppTheme.inset,
+                        shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                      ),
+                      child: Text(c.allocated > 0 ? _eur(c.allocated) : 'Sem teto',
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: c.allocated > 0 ? AppTheme.ink : const Color(0xFF8A8580))),
+                    ),
+                  ),
+                ]),
+              ),
+            ],
+            const Divider(height: 1, thickness: 1, color: AppTheme.line),
+            const SizedBox(height: 8),
+            const Text('Toca num valor para o mudar. Sem teto, a categoria só conta o que gastaram.',
+                style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          ],
+          const SizedBox(height: 20),
+          Row(children: [
+            Expanded(
+              child: PressScale(child: OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(0.0),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.ink,
+                  minimumSize: const Size.fromHeight(52),
+                  side: const BorderSide(color: AppTheme.ink, width: 1.5),
+                  shape: btnShape,
+                  textStyle: btnText,
+                ),
+                child: const Text('Tirar o teto'),
+              )),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: PressScale(child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(_v),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.action,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: btnShape,
+                  textStyle: btnText,
+                ),
+                child: const Text('Guardar'),
+              )),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
 }

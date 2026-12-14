@@ -310,3 +310,54 @@ class _Check extends StatelessWidget {
         child: selected ? const Icon(Hi.check, size: 14, color: Colors.white) : null,
       );
 }
+
+/// As preferências por categoria de um evento (slug → `needed` /
+/// `already_booked` / `not_needed`). Usado pelo «Ainda falta» da aba
+/// Reservas (pedido 2026-12-14): o que já trataram ou dispensam sai.
+final servicePreferencesProvider = FutureProvider.autoDispose.family<Map<String, String>, String>((ref, eventId) async {
+  try {
+    final rows = await supabase
+        .from('wedding_service_preferences')
+        .select('partner_category_slug, preference')
+        .eq('wedding_id', eventId);
+    return {
+      for (final r in (rows as List).cast<Map<String, dynamic>>())
+        r['partner_category_slug'] as String: r['preference'] as String,
+    };
+  } catch (_) {
+    return const {};
+  }
+});
+
+/// «Já tratámos» de uma linha do «Ainda falta»: o mesmo popup das três
+/// opções; ao guardar, a lista atualiza-se.
+Future<void> openServicePreference(BuildContext context, WidgetRef ref,
+    {required String eventId, required String slug, required String label}) async {
+  final current = ref.read(servicePreferencesProvider(eventId)).value?[slug];
+  final picked = await showIslandSheet<(String, String?)>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _PreferenceSheet(
+      label: label,
+      preference: current == null || current == 'needed' ? 'already_booked' : current,
+      askName: true,
+    ),
+  );
+  if (picked == null) return;
+  final n = picked.$1 == 'already_booked' && picked.$2 != null && picked.$2!.trim().isNotEmpty ? picked.$2!.trim() : null;
+  try {
+    await supabase.from('wedding_service_preferences').upsert({
+      'wedding_id': eventId,
+      'partner_category_slug': slug,
+      'preference': picked.$1,
+      'external_partner_name': n,
+      'updated_at': DateTime.now().toIso8601String(),
+    });
+    ref.invalidate(servicePreferencesProvider(eventId));
+    ref.read(taskEngineControllerProvider.notifier).recompute();
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível guardar. Tenta outra vez.')));
+    }
+  }
+}
