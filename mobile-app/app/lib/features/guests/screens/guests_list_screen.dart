@@ -1,4 +1,5 @@
 import 'package:copo_dagua_app/shared/hero_icons.dart';
+import '../widgets/invite_sheet.dart' show openInvite;
 import 'package:copo_dagua_app/shared/utils_clipboard.dart';
 import 'package:flutter/material.dart';
 import '../../../core/events/events_providers.dart';
@@ -158,7 +159,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
               rotateBack: false,
               children: [
                 KitHeader(actions: [
-                  if (event != null) V2RoundButton(icon: Hi.share, tooltip: 'Convidar', onTap: () => context.push('/guests/convidar')),
+                  if (event != null) V2RoundButton(icon: Hi.share, tooltip: 'Convidar', onTap: () => openInvite(context)),
                   KitAddButton(tooltip: 'Adicionar convidado', onTap: _addGuest),
                 ]),
                 KitTitle('Convidados',
@@ -236,7 +237,7 @@ class _GuestsListScreenState extends ConsumerState<GuestsListScreen> {
                       title: 'Ainda sem convidados',
                       text: 'Partilha o convite ou junta-os à mão.',
                       actions: [
-                        if (event != null) FrameButton44('Convidar', onTap: () => context.push('/guests/convidar')),
+                        if (event != null) FrameButton44('Convidar', onTap: () => openInvite(context)),
                         FrameButton44('+ Juntar à mão', outlined: true, onTap: _addGuest),
                       ],
                     ),

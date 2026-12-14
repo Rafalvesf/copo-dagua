@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../guests/widgets/invite_sheet.dart' show openInvite;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -241,7 +242,7 @@ class OrgSuggestions extends ConsumerWidget {
         icon: Hi.userPlus,
           title: 'Convidar quem segues',
           sub: '$followed ${followed == 1 ? 'pessoa que segues ainda não está' : 'pessoas que segues ainda não estão'} no evento',
-          onTap: () => context.push('/guests/convidar'),
+          onTap: () => openInvite(context),
         ));
       }
       if (info != null) {

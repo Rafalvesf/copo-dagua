@@ -1,4 +1,5 @@
 import '../../../core/chat/group_chat.dart' show openEventGroup, eventGroupUnreadProvider;
+import '../../guests/widgets/invite_sheet.dart' show openInvite;
 import '../../../shared/widgets/count_badge.dart' show WithCount;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:copo_dagua_app/shared/utils_clipboard.dart';
@@ -2674,7 +2675,7 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
       change = 'Convidar';
       filled = true;
       // A página «Convidar» que já temos (pedido 2026-11-22).
-      onChange = () => context.push('/guests/convidar');
+      onChange = () => openInvite(context);
     } else if (isPast) {
       who = '${going.length} ${going.length == 1 ? 'foi' : 'foram'}';
       whoSub = photos.isEmpty ? 'De ${guests.length} convidados' : '${photos.length} ${photos.length == 1 ? 'foto partilhada' : 'fotos partilhadas'} pelos convidados';
@@ -2884,7 +2885,7 @@ class _OrgGuests extends StatelessWidget {
       return _TabEmpty(
         title: 'Ainda sem convidados',
         text: 'Partilha o convite ou junta-os à mão.',
-        action: _Btn32('Convidar', onTap: () => context.push('/guests/convidar')),
+        action: _Btn32('Convidar', onTap: () => openInvite(context)),
       );
     }
     Widget group(String title, RsvpStatus status) {
@@ -2929,7 +2930,7 @@ class _OrgGuests extends StatelessWidget {
         child: Row(children: [
           Expanded(child: FrameButton44('Ver lista', outlined: true, onTap: () => context.push('/guests'))),
           const SizedBox(width: 10),
-          Expanded(child: FrameButton44('Convidar', onTap: () => context.push('/guests/convidar'))),
+          Expanded(child: FrameButton44('Convidar', onTap: () => openInvite(context))),
         ]),
       ),
     ]);

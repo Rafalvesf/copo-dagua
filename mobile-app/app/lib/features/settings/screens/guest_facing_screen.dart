@@ -1,4 +1,5 @@
 import '../../../shared/widgets/time_wheels.dart';
+import '../../guests/widgets/invite_sheet.dart' show openInvite;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:copo_dagua_app/shared/utils_clipboard.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -409,7 +410,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
                               ]),
                             ),
                           ],
-                          FrameButton44('Partilhar convite', onTap: () => context.push('/guests/convidar')),
+                          FrameButton44('Partilhar convite', onTap: () => openInvite(context)),
                         ]),
                           ]),
                         ),
