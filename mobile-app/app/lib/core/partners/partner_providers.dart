@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../platform/platform_settings.dart' show platformSettingsRow;
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException, PostgrestFilterBuilder;
 
 import '../models/models.dart';
@@ -21,7 +22,13 @@ final partnersProvider = FutureProvider.family<List<Partner>, String?>((
   categorySlug,
 ) async {
   final rows = await _selectPartners((q) => q.eq('status', 'published'));
-  final partners = rows.map(_partnerFromRow).toList();
+  // Só parceiros com pelo menos uma categoria ligada no admin (piloto só
+  // com restaurantes, pedido 2026-12-14).
+  final active = await ref.watch(activeCategorySlugsProvider.future);
+  final partners = [
+    for (final p in rows.map(_partnerFromRow))
+      if (active == null || p.categorySlugs.any(active.contains)) p,
+  ];
   if (categorySlug == null) return partners;
   return partners.where((p) => p.categorySlugs.contains(categorySlug)).toList();
 });
@@ -122,6 +129,28 @@ Partner _partnerFromRow(Map<String, dynamic> row) {
     referenceNote: row['pricing_mode'] == 'quote_only' ? (row['reference_note'] as String?)?.trim() : null,
   );
 }
+
+/// Os slugs das categorias ligadas no admin (`is_active`). null se a
+/// consulta falhar (então não se filtra nada).
+final activeCategorySlugsProvider = FutureProvider<Set<String>?>((ref) async {
+  try {
+    final rows = await supabase.from('partner_categories').select('slug').eq('is_active', true);
+    return {for (final r in rows as List) (r as Map)['slug'] as String};
+  } catch (_) {
+    return null;
+  }
+});
+
+/// As Lojas (presentes) ligadas no admin (`platform_settings.shops_enabled`,
+/// migração 256). Sem a coluna, ligadas.
+final shopsEnabledProvider = FutureProvider<bool>((ref) async {
+  try {
+    final r = await platformSettingsRow();
+    return r['shops_enabled'] as bool? ?? true;
+  } catch (_) {
+    return true;
+  }
+});
 
 /// Taxonomia real de categorias, para a barra de filtro do Marketplace
 /// — substitui a lista fixa `PartnerCategory.values`.

@@ -267,7 +267,9 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                   ),
                 // Empresas (contratar, reservar) vs Lojas (presentes e
                 // produtos), por cima das categorias (2026-11-11).
-                if (!widget.selectionMode)
+                // Sem as Lojas (desligadas no admin, piloto 2026-12-14), não
+                // há escolha: só Empresas.
+                if (!widget.selectionMode && (ref.watch(shopsEnabledProvider).value ?? true))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
                     child: Row(children: [
