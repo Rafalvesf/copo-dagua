@@ -770,6 +770,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Taxa do parceiro: 4 % + 0,50 € nos pedidos até 15 € e 4 % + 1 € acima; no Premium, 2 % + 0,50 € / 2 % + 1 €. O Premium passa a 29 €/mês com os 3 primeiros meses grátis. A taxa do cliente não muda.",
     check: { kind: "column", table: "platform_settings", column: "partner_small_fixed_fee_cents" },
   },
+  {
+    file: "256_lojas_ligar_desligar.sql",
+    date: "2026-12-14",
+    title: "Ligar e desligar as Lojas",
+    what: "Junta o interruptor das Lojas (presentes e produtos) às Definições da plataforma. Desligadas, a página Parceiros deixa de mostrar o separador «Lojas». Precisa disto para o botão «Lojas» e o «Piloto: só restaurantes» da página Categorias.",
+    check: { kind: "column", table: "platform_settings", column: "shops_enabled" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

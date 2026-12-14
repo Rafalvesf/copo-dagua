@@ -198,6 +198,8 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
   Widget build(BuildContext context) {
     // Pro sobe na lista (migração 161): reconstrói quando a lista chega.
     ref.watch(proPartnerIdsProvider);
+    // Lojas desligadas no admin: volta sempre às Empresas.
+    if (!(ref.watch(shopsEnabledProvider).value ?? true)) _tab = 0;
     final categoryOptionsAsync = ref.watch(partnerCategoryOptionsProvider);
     final partnersAsync = ref.watch(
       partnersProvider(widget.selectionMode ? widget.categorySlug : _filter),
@@ -268,7 +270,9 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                   ),
                 // Empresas (contratar, reservar) vs Lojas (presentes e
                 // produtos), por cima das categorias (2026-11-11).
-                if (!widget.selectionMode)
+                // Sem as Lojas (desligadas no admin, piloto 2026-12-14), não
+                // há escolha: só Empresas.
+                if (!widget.selectionMode && (ref.watch(shopsEnabledProvider).value ?? true))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
                     child: Row(children: [

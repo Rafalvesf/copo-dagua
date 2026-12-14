@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
-import { ToggleSwitch, NewCategoryForm, DeleteCategoryButton } from "./category-controls";
+import { ToggleSwitch, NewCategoryForm, DeleteCategoryButton, ShopsSwitch, PilotButtons } from "./category-controls";
 import type { PartnerCategory } from "@/lib/types";
 import { Card, Empty, PageHeader } from "@/components/ui";
 
@@ -22,9 +22,43 @@ export default async function CategoriesPage() {
   const rows = (categories ?? []) as PartnerCategory[];
   const active = rows.filter((c) => c.is_active).length;
 
+  // Lojas (migração 256); sem a coluna, ficam ligadas.
+  const { data: settings } = await supabase.from("platform_settings").select("*").eq("id", 1).maybeSingle();
+  const shopsOn = (settings as { shops_enabled?: boolean } | null)?.shops_enabled ?? true;
+  const pilotOn = !shopsOn && rows.every((c) => c.is_active === (c.slug === "restaurants"));
+
   return (
     <div className="page">
       <PageHeader title="Categorias" subtitle={`As áreas de serviço do Marketplace (${active} ativas de ${rows.length}). Uma categoria inativa deixa de aparecer na app, mas os parceiros mantêm-na.`} />
+
+      <Card title="Piloto">
+        <div className="row" style={{ justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <span className="muted" style={{ fontSize: 13, flex: "1 1 260px" }}>
+            {pilotOn
+              ? "Piloto ligado: na app só aparecem os restaurantes."
+              : "Liga só os restaurantes e desliga as outras categorias e as Lojas. «Ligar tudo» volta a mostrar tudo."}
+          </span>
+          <PilotButtons pilotOn={pilotOn} />
+        </div>
+      </Card>
+
+      <Card flush>
+        <div className="table-wrap">
+          <table className="table">
+            <tbody>
+              <tr>
+                <td>
+                  <span className="cell-main">Lojas</span>
+                  <span className="cell-sub">Presentes e produtos (separador «Lojas» em Parceiros)</span>
+                </td>
+                <td style={{ width: 1 }}>
+                  <ShopsSwitch isOn={shopsOn} />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       <Card title="Nova categoria">
         <NewCategoryForm />
