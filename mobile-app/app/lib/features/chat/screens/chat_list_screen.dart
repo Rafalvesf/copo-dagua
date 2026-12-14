@@ -29,6 +29,10 @@ import '../../../shared/widgets/search_pill.dart';
 import '../../../shared/widgets/line_tabs.dart';
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/widgets/mascot.dart';
+import '../../../shared/widgets/page_hero_card.dart';
+import '../../../shared/widgets/estrela.dart' show Estrela;
+import '../../../shared/money.dart' show euros;
+import '../../../core/home/home_providers.dart' show pendingProposalsProvider;
 import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
@@ -398,6 +402,9 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                     ),
                   ]),
                 ),
+                // Caixa de destaque (pedido 2026-12-14, mockup «principais»):
+                // a proposta mais antiga por responder.
+                const _ProposalHero(),
                 const SizedBox(height: 10),
                 LineTabs(
                   tabs: [
@@ -572,5 +579,27 @@ class _GroupAvatar extends StatelessWidget {
           ),
         ),
     ]);
+  }
+}
+
+/// «À tua espera»: a proposta de um parceiro por responder; abre as Reservas,
+/// onde se aceita ou recusa. Sem propostas, não aparece.
+class _ProposalHero extends ConsumerWidget {
+  const _ProposalHero();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(pendingProposalsProvider).value ?? const [];
+    if (list.isEmpty) return const SizedBox.shrink();
+    final p = list.first;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 6),
+      child: HeroLineCard(
+        title: 'Responde a ${p.partnerName}',
+        text: list.length > 1 ? 'Proposta de ${euros(p.price)}, e mais ${list.length - 1}' : 'Proposta de ${euros(p.price)}',
+        reaction: Estrela.surpresa,
+        onTap: () => context.push('/bookings'),
+      ),
+    );
   }
 }

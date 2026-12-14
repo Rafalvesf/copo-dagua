@@ -45,6 +45,8 @@ import '../../../shared/widgets/v2_kit.dart';
 import '../../../shared/widgets/page_kit.dart' show KitTag;
 import '../../../shared/widgets/line_tabs.dart' show BigTitle, LineTab, LineTabs;
 import '../../../shared/widgets/section_frame.dart' show FrameEmpty;
+import '../../../shared/widgets/page_hero_card.dart';
+import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../core/events/tickets.dart' show BoughtTicket, myBoughtTicketsProvider;
 import '../../../core/events/interests.dart';
 import '../widgets/interest_row.dart';
@@ -277,10 +279,53 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final ownNext = [for (final e in own) if (!past(e.eventDate)) e];
     final guestNext = [for (final e in guest) if (!past(e.eventDate)) e];
     // «A seguir»: os meus e os de convidado juntos, o mais perto primeiro.
-    final next = <(DateTime?, Widget)>[
-      for (final e in ownNext) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
-      for (final e in guestNext) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
-    ]..sort((a, b) => asc(a.$1, b.$1));
+    // «A seguir» só com os próximos 7 dias (pedido 2026-12-14), numa
+    // agenda por dia — diferente dos cartões grandes das outras abas.
+    final week = day0.add(const Duration(days: 7));
+    bool soon(DateTime? d) => d != null && !past(d) && !DateTime(d.year, d.month, d.day).isAfter(week);
+    final next = <_AgendaItem>[
+      for (final e in ownNext)
+        if (soon(e.eventDate))
+          _AgendaItem(
+            date: e.eventDate!,
+            title: capFirst(e.displayNames),
+            meta: ['Organizas', if ((e.venue ?? e.location)?.trim().isNotEmpty == true) (e.venue?.trim().isNotEmpty == true ? e.venue! : e.location!)].join(', '),
+            cover: e.coverPhotoUrl,
+            onTap: () async {
+              await ref.read(eventControllerProvider.notifier).select(e.id);
+              if (context.mounted) context.push('/evento');
+            },
+          ),
+      for (final e in guestNext)
+        if (soon(e.eventDate))
+          _AgendaItem(
+            date: e.eventDate!,
+            title: capFirst(e.displayNames),
+            meta: [
+              guestRole(e.eventId),
+              if (e.ceremonyTime?.trim().isNotEmpty == true) e.ceremonyTime!.trim(),
+              if ((e.venue ?? e.location)?.trim().isNotEmpty == true) (e.venue?.trim().isNotEmpty == true ? e.venue! : e.location!),
+            ].join(', '),
+            cover: e.coverPhotoUrl,
+            onTap: () => context.push('/guest-home/${e.eventId}'),
+          ),
+    ]..sort((a, b) => a.date.compareTo(b.date));
+    // O próximo de todos (para a caixa de destaque e para o «A seguir» vazio).
+    final upcoming = <(DateTime, String, VoidCallback)>[
+      for (final e in ownNext)
+        if (e.eventDate != null)
+          (e.eventDate!, capFirst(e.displayNames), () async {
+            await ref.read(eventControllerProvider.notifier).select(e.id);
+            if (context.mounted) context.push('/evento');
+          }),
+      for (final e in guestNext)
+        if (e.eventDate != null) (e.eventDate!, capFirst(e.displayNames), () => context.push('/guest-home/${e.eventId}')),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final first = upcoming.firstOrNull;
+    String inDays(DateTime d) {
+      final n = DateTime(d.year, d.month, d.day).difference(day0).inDays;
+      return n == 0 ? 'é hoje' : n == 1 ? 'é amanhã' : 'faltam $n dias';
+    }
     final pastCards = <(DateTime?, Widget)>[
       for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
       for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
@@ -299,6 +344,20 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final mineContent = <Widget>[
       if (pending.isNotEmpty) _Pad(_InviteNotice(event: pending.first, more: pending.length - 1)),
       for (final inv in orgInvites) _Pad(_OrganizerInviteNotice(invite: inv)),
+      // Caixa de destaque (pedido 2026-12-14, mockup «principais»): o
+      // próximo evento e o botão para o abrir.
+      if (first != null && pending.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 16),
+          child: HeroInfoCard(
+            big: '${first.$1.day}',
+            small: const ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][first.$1.month - 1],
+            title: '${first.$2}, ${inDays(first.$1)}',
+            cta: 'Abrir o evento',
+            reaction: Estrela.piscar,
+            onTap: first.$3,
+          ),
+        ),
       // Abas (pedido 2026-12-07, proposta B «Abas e cartões largos»): cada
       // evento num cartão a toda a largura, com o dia e o papel na foto.
       LineTabs(
@@ -314,13 +373,18 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       const SizedBox(height: 16),
       ...switch (_mineTab) {
         0 => next.isEmpty
-            ? [
-                _RowLabel('Criar um evento'),
-                const _Pad(_CelebrateCard()),
-                const SizedBox(height: 12),
-                const _Pad(_InviteTile()),
-              ]
-            : stack([for (final c in next) c.$2]),
+            ? first != null
+                ? [
+                    empty('Nada nos próximos 7 dias',
+                        'O próximo é ${first.$2}, ${formatShortDatePt(first.$1).replaceFirst(',', '')}.'),
+                  ]
+                : [
+                    _RowLabel('Criar um evento'),
+                    const _Pad(_CelebrateCard()),
+                    const SizedBox(height: 12),
+                    const _Pad(_InviteTile()),
+                  ]
+            : [_Pad(_Agenda(items: next))],
         1 => ownNext.isEmpty
             ? [
                 empty('Ainda não organizas nenhum evento', 'Toca no «+» em cima para criar o teu.'),
@@ -388,6 +452,19 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
         child: SearchPill(controller: _search, hint: 'Procurar por nome ou zona'),
       ),
+      // Caixa de destaque do Explorar (pedido 2026-12-14): quem ainda não
+      // organiza nada que venha aí é convidado a criar um evento.
+      if (organizer && ownNext.isEmpty && !filtering)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+          child: HeroGreenCard(
+            kicker: 'Planeia com amigos',
+            title: 'Vais sair este fim de semana?',
+            cta: 'Criar um evento',
+            reaction: Estrela.feliz,
+            onTap: () => context.push('/novo-evento'),
+          ),
+        ),
       if (loading)
         const Padding(padding: EdgeInsets.only(top: 24), child: SkeletonPhotoCardList(count: 2, cardHeight: null))
       else if (items.isEmpty)
@@ -1873,5 +1950,78 @@ class ProfileInterestsSection extends ConsumerWidget {
         ),
       ),
     ]);
+  }
+}
+
+/// Um evento dos próximos 7 dias na agenda do «A seguir».
+class _AgendaItem {
+  final DateTime date;
+  final String title;
+  final String meta;
+  final String? cover;
+  final VoidCallback onTap;
+  const _AgendaItem({required this.date, required this.title, required this.meta, required this.cover, required this.onTap});
+}
+
+/// «A seguir» em agenda (pedido 2026-12-14): os dias («HOJE», «AMANHÃ»,
+/// «SEX 18 DEZ») em maiúsculas 12 e, em cada um, uma linha por evento —
+/// capa quadrada reta 56, nome 16, «papel, hora, local» 13 e a seta —, com
+/// a linha fina entre linhas.
+class _Agenda extends StatelessWidget {
+  final List<_AgendaItem> items;
+  const _Agenda({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final day0 = DateTime(now.year, now.month, now.day);
+    String label(DateTime d) {
+      final n = DateTime(d.year, d.month, d.day).difference(day0).inDays;
+      if (n == 0) return 'HOJE';
+      if (n == 1) return 'AMANHÃ';
+      return formatShortDatePt(d).replaceFirst(',', '').toUpperCase();
+    }
+
+    final out = <Widget>[];
+    String? last;
+    for (final it in items) {
+      final l = label(it.date);
+      if (l != last) {
+        out.add(Padding(
+          padding: EdgeInsets.only(top: last == null ? 0 : 20, bottom: 4),
+          child: Text(l, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppTheme.inkMuted)),
+        ));
+        last = l;
+      } else {
+        out.add(const Divider(height: 1, thickness: 1, color: AppTheme.line));
+      }
+      out.add(SnappyTap(
+        onTap: it.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(children: [
+            SizedBox(
+              width: 56,
+              height: 56,
+              child: it.cover?.isNotEmpty == true
+                  ? Image.network(it.cover!, fit: BoxFit.cover, cacheWidth: 168,
+                      errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF3A3733)))
+                  : const ColoredBox(color: Color(0xFF3A3733), child: Center(child: Icon(Hi.ticket, size: 22, color: Colors.white))),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                const SizedBox(height: 2),
+                Text(it.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              ]),
+            ),
+            const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
+          ]),
+        ),
+      ));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: out);
   }
 }
