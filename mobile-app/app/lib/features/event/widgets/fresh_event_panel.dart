@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../guests/widgets/invite_sheet.dart' show openInvite;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -326,7 +327,7 @@ class _HeroState extends ConsumerState<_Hero> {
           child: PressScale(
             child: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
-              onPressed: () => context.push('/guests/convidar'),
+              onPressed: () => openInvite(context),
               child: const Text('Convidar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),

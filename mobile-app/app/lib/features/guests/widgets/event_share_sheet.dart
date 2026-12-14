@@ -11,6 +11,7 @@ import '../../../shared/utils_clipboard.dart';
 import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../events/screens/ticket_pass_screens.dart' show brandQr;
+import 'invite_sheet.dart';
 
 /// Popup «Partilhar» do evento (pedido do Rafael, 2026-12-13, proposta C
 /// «lista de opções»): o evento em pequeno e uma linha por opção, a ocupar
@@ -21,7 +22,7 @@ Future<void> showEventShareSheet(BuildContext context, Event event) => showIslan
       builder: (_) => EventShareSheet(event: event),
     );
 
-String _inviteText(Event e) {
+String eventInviteText(Event e) {
   final url = e.inviteUrl;
   final code = e.guestCode;
   return 'Estás convidado/a para o evento de ${e.displayNames}!'
@@ -53,13 +54,13 @@ class _EventShareSheetState extends State<EventShareSheet> {
   }
 
   Future<void> _whatsapp() async {
-    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(_inviteText(e))}');
+    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(eventInviteText(e))}');
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Future<void> _otherApps() async {
     try {
-      await SharePlus.instance.share(ShareParams(text: _inviteText(e), subject: 'Convite, ${e.displayNames}'));
+      await SharePlus.instance.share(ShareParams(text: eventInviteText(e), subject: 'Convite, ${e.displayNames}'));
     } catch (_) {}
   }
 
@@ -69,31 +70,7 @@ class _EventShareSheetState extends State<EventShareSheet> {
     setState(() => _copied = ok);
   }
 
-  void _showQr() {
-    final data = e.inviteUrl ?? e.guestCode;
-    if (data == null) return;
-    showIslandSheet(
-      context: context,
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('O QR do convite', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-          const SizedBox(height: 4),
-          const Text('Para lerem com a câmara.', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
-            child: brandQr(data, 220, label: 'QR do convite'),
-          ),
-          if (e.guestCode != null) ...[
-            const SizedBox(height: 12),
-            Text('Código ${e.guestCode}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-          ],
-        ]),
-      ),
-    );
-  }
+  void _showQr() => showEventQrSheet(context, e);
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +86,13 @@ class _EventShareSheetState extends State<EventShareSheet> {
       _Opt(Hi.users, 'Convidar pessoas da app', 'Quem segues e já tem conta', () {
         final router = GoRouter.of(context);
         Navigator.of(context).pop();
-        router.push('/guests/convidar');
+        // O popup «Convidar» (pedido 2026-12-14); sem contexto, a página.
+        final ctx = router.routerDelegate.navigatorKey.currentContext;
+        if (ctx != null) {
+          showInviteSheet(ctx, e);
+        } else {
+          router.push('/guests/convidar');
+        }
       }),
       _Opt(Hi.qrCode, 'Mostrar o QR', 'Para lerem com a câmara', _showQr),
       _Opt(_copied ? Hi.check : Hi.documentDuplicate, _copied ? 'Link copiado' : 'Copiar link', 'Cola onde quiseres', _copy),
@@ -188,4 +171,31 @@ class _Opt extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// O QR do convite num popup (partilhar e convidar).
+void showEventQrSheet(BuildContext context, Event e) {
+  final data = e.inviteUrl ?? e.guestCode;
+  if (data == null) return;
+  showIslandSheet(
+    context: context,
+    builder: (_) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('O QR do convite', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        const SizedBox(height: 4),
+        const Text('Para lerem com a câmara.', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
+          child: brandQr(data, 220, label: 'QR do convite'),
+        ),
+        if (e.guestCode != null) ...[
+          const SizedBox(height: 12),
+          Text('Código ${e.guestCode}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+        ],
+      ]),
+    ),
+  );
 }

@@ -1,0 +1,305 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/event/event_controller.dart';
+import '../../../core/guests/guest_controller.dart';
+import '../../../core/models/models.dart';
+import '../../../core/supabase/supabase_config.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../shared/hero_icons.dart';
+import '../../../shared/utils_clipboard.dart';
+import '../../../shared/widgets/island_sheet.dart';
+import '../../../shared/widgets/snappy_tap.dart';
+import '../../../shared/widgets/v2_kit.dart' show V2Avatar;
+import 'event_share_sheet.dart' show eventInviteText, showEventQrSheet;
+
+/// Popup «Convidar» (pedido do Rafael, 2026-12-14, mockup «Convidar, em
+/// popup»): a pesquisa, as pessoas da À Nossa! lado a lado (4 por linha,
+/// tocar escolhe — o visto verde), «OU ENVIA O CONVITE» com WhatsApp,
+/// Copiar link, QR e Mais, e «Convidar N pessoas». As pessoas ocupam o
+/// espaço todo do popup, sem branco por baixo.
+Future<void> showInviteSheet(BuildContext context, Event event) => showIslandSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => InviteSheet(event: event),
+    );
+
+/// Abre o popup «Convidar» para o evento aberto; sem evento, a página.
+void openInvite(BuildContext context) {
+  final event = ProviderScope.containerOf(context, listen: false).read(eventControllerProvider).event;
+  if (event == null) {
+    context.push('/guests/convidar');
+  } else {
+    showInviteSheet(context, event);
+  }
+}
+
+class _Person {
+  final String id;
+  final String name;
+  final String? avatarUrl;
+  final String? username;
+  final bool invited;
+  const _Person(this.id, this.name, this.avatarUrl, this.username, this.invited);
+
+  factory _Person.fromRow(Map<String, dynamic> r) => _Person(
+        r['id'] as String,
+        ((r['full_name'] as String?)?.trim().isNotEmpty ?? false) ? (r['full_name'] as String).trim() : 'Sem nome',
+        r['avatar_url'] as String?,
+        r['username'] as String?,
+        r['invited'] == true,
+      );
+}
+
+class InviteSheet extends ConsumerStatefulWidget {
+  final Event event;
+  const InviteSheet({super.key, required this.event});
+
+  @override
+  ConsumerState<InviteSheet> createState() => _InviteSheetState();
+}
+
+class _InviteSheetState extends ConsumerState<InviteSheet> {
+  final _search = TextEditingController();
+  List<_Person>? _people;
+  final _picked = <String>{};
+  bool _sending = false;
+  bool _copied = false;
+
+  Event get e => widget.event;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => setState(() {}));
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final rows = await supabase.rpc('event_followed_people', params: {'p_wedding_id': e.id});
+      if (!mounted) return;
+      final list = [for (final r in (rows as List).cast<Map<String, dynamic>>()) _Person.fromRow(r)];
+      // Quem ainda não foi convidado primeiro.
+      list.sort((a, b) => (a.invited ? 1 : 0).compareTo(b.invited ? 1 : 0));
+      setState(() => _people = list);
+    } catch (_) {
+      if (mounted) setState(() => _people = const []);
+    }
+  }
+
+  Future<void> _invite() async {
+    if (_picked.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    var failed = 0;
+    for (final id in _picked.toList()) {
+      try {
+        await supabase.rpc('invite_followed', params: {'p_wedding_id': e.id, 'p_profile_id': id});
+      } catch (_) {
+        failed++;
+      }
+    }
+    try {
+      await ref.read(guestsControllerProvider.notifier).load(e.id);
+    } catch (_) {}
+    if (!mounted) return;
+    final n = _picked.length - failed;
+    Navigator.of(context).pop();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(failed > 0
+          ? 'Não foi possível convidar $failed. Tenta outra vez.'
+          : (n == 1 ? 'Convite enviado' : '$n convites enviados')),
+    ));
+  }
+
+  Future<void> _whatsapp() async {
+    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(eventInviteText(e))}');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _more() async {
+    try {
+      await SharePlus.instance.share(ShareParams(text: eventInviteText(e), subject: 'Convite, ${e.displayNames}'));
+    } catch (_) {}
+  }
+
+  Future<void> _copy() async {
+    final ok = await copyText(e.inviteUrl ?? e.guestCode ?? '');
+    if (mounted) setState(() => _copied = ok);
+  }
+
+  static const _caps = TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted);
+
+  Widget _person(_Person p) {
+    final on = _picked.contains(p.id);
+    final first = p.name.split(' ').first;
+    return SnappyTap(
+      onTap: p.invited ? null : () => setState(() => on ? _picked.remove(p.id) : _picked.add(p.id)),
+      semanticLabel: p.invited ? '$first, já convidado' : first,
+      child: Opacity(
+        opacity: p.invited ? 0.45 : 1,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Stack(clipBehavior: Clip.none, children: [
+            V2Avatar(p.name, size: 56, imageUrl: p.avatarUrl),
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: on || p.invited ? AppTheme.action : Colors.white,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [BoxShadow(color: on || p.invited ? AppTheme.action : AppTheme.sectionLine, spreadRadius: 1.5)],
+                ),
+                child: on || p.invited ? const Icon(Hi.check, size: 12, color: Colors.white) : null,
+              ),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          Text(first,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+                  color: on ? AppTheme.ink : AppTheme.inkMuted)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _way(IconData icon, String label, VoidCallback onTap) => Expanded(
+        child: SnappyTap(
+          onTap: onTap,
+          semanticLabel: label,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: const BoxDecoration(color: AppTheme.inset, shape: BoxShape.circle),
+              child: Icon(icon, size: 22, color: AppTheme.ink),
+            ),
+            const SizedBox(height: 6),
+            Text(label, maxLines: 1, style: const TextStyle(fontSize: 13, color: AppTheme.ink)),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final q = _search.text.trim().toLowerCase();
+    final all = _people;
+    final list = all == null
+        ? null
+        : q.isEmpty
+            ? all
+            : all.where((p) => p.name.toLowerCase().contains(q) || (p.username ?? '').toLowerCase().contains(q)).toList();
+    final n = _picked.length;
+
+    Widget people;
+    if (list == null) {
+      people = const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppTheme.action));
+    } else if (list.isEmpty) {
+      people = Center(
+        child: Text(
+          q.isNotEmpty ? 'Ninguém com esse nome.' : 'Ainda não segues ninguém na app. Envia o convite por baixo.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
+        ),
+      );
+    } else {
+      // As pessoas repartem a altura que sobra (sem branco por baixo).
+      people = GridView.builder(
+        padding: const EdgeInsets.only(top: 14, bottom: 8),
+        physics: const BouncingScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          mainAxisSpacing: 16,
+          mainAxisExtent: 84,
+        ),
+        itemCount: list.length,
+        itemBuilder: (_, i) => _person(list[i]),
+      );
+    }
+
+    return SizedBox(
+      height: mq.size.height * 0.78,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + mq.padding.bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Convidar', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          const SizedBox(height: 2),
+          Text('Para ${e.displayNames}', maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          const SizedBox(height: 14),
+          Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
+            child: Row(children: [
+              const Icon(Hi.magnifyingGlass, size: 18, color: AppTheme.inkMuted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: _search,
+                  style: const TextStyle(fontSize: 15, color: AppTheme.ink),
+                  decoration: const InputDecoration(
+                    isCollapsed: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    hintText: 'Procurar pelo nome ou @',
+                    hintStyle: TextStyle(fontSize: 15, color: Color(0xFF8A8580)),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 20),
+          const Text('PESSOAS DA À NOSSA!', style: _caps),
+          Expanded(child: people),
+          const Divider(height: 1, thickness: 1, color: AppTheme.line),
+          const SizedBox(height: 16),
+          const Text('OU ENVIA O CONVITE', style: _caps),
+          const SizedBox(height: 14),
+          Row(children: [
+            _way(Hi.chatBubbleOvalLeft, 'WhatsApp', _whatsapp),
+            _way(_copied ? Hi.check : Hi.documentDuplicate, _copied ? 'Copiado' : 'Copiar link', _copy),
+            _way(Hi.qrCode, 'QR', () => showEventQrSheet(context, e)),
+            _way(Hi.share, 'Mais', _more),
+          ]),
+          const SizedBox(height: 20),
+          SnappyTap(
+            onTap: n == 0 || _sending ? null : _invite,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 150),
+              opacity: n == 0 ? 0.4 : 1,
+              child: Container(
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+                child: _sending
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                    : Text(n == 0 ? 'Escolhe quem convidar' : (n == 1 ? 'Convidar 1 pessoa' : 'Convidar $n pessoas'),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
