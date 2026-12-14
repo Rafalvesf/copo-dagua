@@ -766,8 +766,8 @@ export const MIGRATIONS: PendingMigration[] = [
   {
     file: "255_taxas_lancamento.sql",
     date: "2026-12-14",
-    title: "Condições do lançamento: 2 % + 0,50 € / 1 € e Pro a 29 €",
-    what: "Taxa do parceiro passa a 2 % + 0,50 € nos pedidos até 15 € e 2 % + 1 € acima (todos os parceiros); o Modo Pro passa a 29 €/mês com os 3 primeiros meses grátis. A taxa do cliente não muda.",
+    title: "Condições do lançamento: 4 % / 2 % (Premium) + 0,50 € / 1 €, Premium a 29 €",
+    what: "Taxa do parceiro: 4 % + 0,50 € nos pedidos até 15 € e 4 % + 1 € acima; no Premium, 2 % + 0,50 € / 2 % + 1 €. O Premium passa a 29 €/mês com os 3 primeiros meses grátis. A taxa do cliente não muda.",
     check: { kind: "column", table: "platform_settings", column: "partner_small_fixed_fee_cents" },
   },
 ];

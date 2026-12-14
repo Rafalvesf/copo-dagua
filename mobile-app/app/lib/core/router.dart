@@ -1,4 +1,5 @@
 import '../features/partner_profile/screens/partner_hours_screen.dart';
+import '../features/partner_pro/partner_terms_screen.dart' show PartnerTermsScreen;
 import 'package:flutter/material.dart';
 import 'pending_deep_link.dart';
 import 'invite/public_invite.dart' show PendingInvite;
@@ -177,6 +178,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Termos e Política de Privacidade — públicos (abrem do registo).
       if (location == '/termos' || location == '/privacidade' || location == '/apagar-conta') return null;
+
+      // Condições para parceiros (2026-12-14) — públicas, para mostrar aos
+      // restaurantes.
+      if (location == '/condicoes') return null;
 
       // `/register` sem uma role válida na URL (ver a nota na rota
       // `/register` abaixo) volta sempre ao início («Começar») em vez de
@@ -448,6 +453,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/username', builder: (context, state) =>lazyPage([l62.loadLibrary], () =>  l62.UsernameScreen())),
       // Plano Pro dos parceiros (migração 161).
       GoRoute(path: '/partner-pro', builder: (context, state) => PartnerProScreen(returned: state.uri.queryParameters['ok'] == '1')),
+      GoRoute(path: '/condicoes', builder: (context, state) => const PartnerTermsScreen()),
       // QR da conta (migração 228): quem lê abre «Quem é». `/entrada/` fica
       // para os QR lidos por apps antigas (códigos fixos dão «QR inválido»).
       // «Entrada»: o QR da conta e todos os eventos onde dá entrada (2026-11-23).

@@ -221,6 +221,7 @@ class _PartnerProScreenState extends ConsumerState<PartnerProScreen> {
           ),
         const KitCaps('Sem e com Premium'),
         CompareTable(_compare(pro, baseFee)),
+        KitRow(title: 'Ver as condições', sub: 'A taxa por pedido, com exemplos', chevron: true, onTap: () => context.push('/condicoes')),
         const SizedBox(height: 12),
         NumberCard(
           label: 'As contas',

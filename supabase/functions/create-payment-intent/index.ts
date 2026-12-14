@@ -255,7 +255,7 @@ Deno.serve(async (req) => {
     ? await requestPromotionExtraPct(admin, payment.quote_request_id as string)
     : 0;
   // Lançamento (pedido do Rafael, 2026-12-14; migração 255): a taxa do
-  // parceiro é 2 % + 0,50 € nos pedidos até 15 € e 2 % + 1 € acima.
+  // parceiro é 4 % (Premium 2 %) + 0,50 € nos pedidos até 15 € e + 1 € acima.
   const smallOrderCents = Number(sett.partner_small_order_cents ?? 1500);
   const partnerFixedCents = bookingTotalCents <= smallOrderCents
     ? Math.max(0, Math.round(Number(sett.partner_small_fixed_fee_cents ?? 50)))
