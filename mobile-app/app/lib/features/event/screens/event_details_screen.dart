@@ -10,7 +10,7 @@ import '../../settings/screens/settings_screen.dart' show EditEventPage, PanelPa
 import '../widgets/event_program_section.dart';
 import '../widgets/organizer_suggestions.dart';
 import '../widgets/fresh_event_panel.dart';
-import '../../guest_home/widgets/guest_dashboard.dart' show DashSummary, DashNow, DashAllDone, DashTasksEmpty, DashPhotos, DashButton36, dashWhenAt;
+import '../../guest_home/widgets/guest_dashboard.dart' show DashTopCard, DashNow, DashAllDone, DashTasksEmpty, DashPhotos, DashButton36, dashWhenAt;
 import '../../../shared/widgets/page_kit.dart' show KitCaps, KitGroup, KitRow, KitTag, KitTagKind, LockedTopBar;
 import '../../../core/events/event_pass.dart' show GuestSection, GuestSections, guestSectionsProvider;
 import '../../../shared/text_case.dart';
@@ -237,7 +237,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
           top: 0,
           child: ReducedTopBar(
             scroll: _scroll,
-            showAfter: layout == MenuLayout.classic ? 170 : 110,
+            showAfter: layout == MenuLayout.classic ? 210 : 110,
             thumb: hasCover
                 ? Image.network(event.coverPhotoUrlCacheBusted!, fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) => V2Avatar(capFirst(event.displayNames), size: 32), frameBuilder: skeletonImageFrame)
@@ -282,7 +282,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
             controller: _scroll,
             onBack: () => leave(context),
             backLabel: 'Voltar a Eventos',
-            imageExtent: layout == MenuLayout.classic && hasCover ? 174 : 0,
+            imageExtent: layout == MenuLayout.classic && hasCover ? 214 : 0,
             rotate: false,
           ),
         ),
@@ -558,7 +558,7 @@ class _PageBody extends ConsumerWidget {
       // para fazer, sugestões, programa, números, reservas, convite e gerir.
       // As tarefas pré-feitas («Próximos passos») e o carrossel de
       // sugestões de parceiros saíram.
-      _OrgBody(event: event, sectionKeys: sectionKeys),
+      _OrgBody(event: event, sectionKeys: sectionKeys, overlapCover: classic),
     ];
     final padding = EdgeInsets.fromLTRB(0, classic ? 0 : 40 + MediaQuery.paddingOf(context).top, 0, 140);
     if (!scrollable) {
@@ -2259,20 +2259,18 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
     final w = widget.event;
     final look = _look(context, ref);
     final photo = w.coverPhotoUrlCacheBusted;
-    final place = [
-      if (w.eventDate != null) '${w.eventDate!.day} ${monthNamesPt[w.eventDate!.month - 1].toLowerCase()} ${w.eventDate!.year}',
-      if (w.venue?.isNotEmpty == true) w.venue! else if (w.location?.isNotEmpty == true) w.location!,
-    ].join(', ');
     // Altura das horas e da bateria: a capa começa por trás delas.
     final inset = MediaQuery.paddingOf(context).top;
     // Capa como a do painel do convidado (mockups «Painel do organizador»,
     // 2026-11-21): foto com o véu escuro, o tipo, o nome e a data/local a
     // branco em baixo; partilhar e ⋯ à direita (a seta de voltar é a fixa
     // do §6). Tocar na foto muda a capa.
-    // Capa 240, reta (pedido 2026-12-13: «mantém o tamanho da imagem do C»).
+    // Capa reta (pedido 2026-12-13); proposta A (2026-12-14): 280, com o
+    // cartão do resumo a entrar 48 em baixo — o nome sobe e a data e o
+    // local passam para o cartão.
     return ClipRect(
       child: SizedBox(
-        height: 240 + inset,
+        height: 280 + inset,
         child: Stack(fit: StackFit.expand, children: [
           SnappyTap(
             onTap: _uploading ? null : _pickBanner,
@@ -2338,7 +2336,7 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
           Positioned(
             left: AppTheme.screenMargin,
             right: AppTheme.screenMargin,
-            bottom: 22,
+            bottom: 64,
             child: IgnorePointer(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(w.typeLabel.toUpperCase(),
@@ -2348,10 +2346,6 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: photo != null ? Colors.white : AppTheme.ink)),
-                if (place.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(place, style: TextStyle(fontSize: 13, color: photo != null ? Colors.white : AppTheme.inkMuted)),
-                ],
               ]),
             ),
           ),
@@ -2632,7 +2626,10 @@ class _OrgBody extends ConsumerStatefulWidget {
 
   /// Chaves das secções, para os atalhos do topo reduzido.
   final Map<String, GlobalKey>? sectionKeys;
-  const _OrgBody({required this.event, this.sectionKeys});
+
+  /// O resumo entra 48 na capa (proposta A, pedido 2026-12-14).
+  final bool overlapCover;
+  const _OrgBody({required this.event, this.sectionKeys, this.overlapCover = false});
 
   @override
   ConsumerState<_OrgBody> createState() => _OrgBodyState();
@@ -2791,13 +2788,18 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         if (b.eventId == w.id && b.status != BookingStatus.recusado) b,
     ];
 
-    final summary = isToday && DashNow.started(program)
+    final showNow = isToday && DashNow.started(program);
+    final summary = showNow
         ? <Widget>[const KitCaps('Agora', top: 16, line: false), DashNow(program: program)]
         : <Widget>[
-            DashSummary(
+            // Topo, proposta A (pedido 2026-12-14): o cartão com o dia, o
+            // local, o «Faltam» e os convidados.
+            DashTopCard(
+              date: w.eventDate,
+              time: info?.ceremonyTime,
+              place: w.venue?.isNotEmpty == true ? w.venue : w.location,
               label: label,
-              big: big,
-              unit: unit,
+              big: (label == 'Faltam' || label == 'Foi há') ? '$big ${unit.split(',').first}' : big,
               who: who,
               whoSub: whoSub,
               whoNames: [for (final g in going.take(3)) g.name.split(' ').first],
@@ -2856,7 +2858,7 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         content.add(KeyedSubtree(key: sectionKeys?['program'], child: EventProgramSection(eventId: w.id)));
     }
 
-    return FlatFrames(
+    final body = FlatFrames(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         padded(summary),
         const SizedBox(height: 16),
@@ -2864,6 +2866,9 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         ...content,
       ]),
     );
+    // No «Agora» do dia, o destaque fica por baixo da capa, sem entrar.
+    if (!widget.overlapCover || showNow) return body;
+    return Transform.translate(offset: const Offset(0, -48), child: body);
   }
 }
 
