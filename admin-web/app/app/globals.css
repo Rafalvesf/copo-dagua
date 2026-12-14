@@ -1871,25 +1871,23 @@ a.list-row:hover .list-title,
 
 
 /* ---------- Período, cartões a deslizar e gráfico (2026-12-14) ---------- */
-.period { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; }
-.period a { padding: 6px 11px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
-.period a:hover { color: var(--ink); background: var(--surface-2); }
+.period { display: inline-flex; gap: 4px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; }
+.period a { padding: 6px 11px; border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+.period a:hover { color: var(--ink); }
 .period a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
-
 .stats { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; min-width: 0; }
 .stats-swipe { position: relative; min-width: 0; }
 .stats-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px; }
 .stats-row::-webkit-scrollbar { display: none; }
-.stat-card { flex: 0 0 calc((100% - 36px) / 4); scroll-snap-align: start; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; color: var(--ink); font: inherit; transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
+.stat-card { flex: 0 0 calc((100% - 36px) / 4); scroll-snap-align: start; text-align: left; display: flex; flex-direction: column; gap: 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; color: var(--ink); font: inherit; transition: transform 150ms ease-out; }
 .stat-card:active { transform: scale(0.97); }
-.stat-card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); border-color: transparent; }
-.stat-k { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
-.stat-v { font-family: var(--font-serif), Georgia, serif; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; }
-.stat-d { font-size: 12px; font-weight: 600; }
+.stat-k { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-muted); }
+.stat-v { font-family: var(--font-serif), Georgia, serif; font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; margin: 6px 0 2px; white-space: nowrap; }
+.stat-d { font-size: 12px; font-weight: 700; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat-d-up { color: var(--accent); }
 .stat-d-down { color: var(--stat-down); }
 .stat-d-flat { color: var(--ink-subtle); }
-.stat-spark { width: 100%; height: 30px; margin-top: 6px; }
+.stat-spark { display: block; max-width: 100%; }
 .stats-arrow { position: absolute; top: calc(50% - 10px); transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-pop); font-size: 18px; font-weight: 700; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
 .stats-arrow-l { left: -12px; }
 .stats-arrow-r { right: -12px; }
@@ -1899,8 +1897,9 @@ a.list-row:hover .list-title,
 
 .stats-chart .card-head { flex-wrap: wrap; gap: 10px; }
 .stats-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-.stats-tabs button { padding: 5px 10px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-muted); background: none; border: 0; cursor: pointer; }
-.stats-tabs button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+.stats-tabs button { padding: 5px 10px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink-muted); background: none; border: 0; cursor: pointer; }
+.stats-tabs button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.stats-chart .card-title { font-family: var(--font-serif), Georgia, serif; font-size: 17px; font-weight: 700; }
 .stats-plot { position: relative; height: 180px; margin: 4px 20px 0; }
 .stats-grid { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; }
 .stats-grid i { border-top: 1px solid var(--border); }
@@ -1938,12 +1937,12 @@ a.list-row:hover .list-title,
 @media (max-width: 900px) { .dash-row { flex-direction: column; } }
 
 /* Categorias e piloto (2026-12-14) */
-.pilot-banner { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: center; padding: 16px 20px; margin-bottom: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
-.pilot-banner[data-on="true"] { background: var(--accent-soft); border-color: var(--accent); }
-.pilot-title { font-family: var(--font-serif), Georgia, serif; font-size: 17px; font-weight: 600; }
+.pilot-banner { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: center; padding: 16px 20px; margin-bottom: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.pilot-banner[data-on="true"] { background: var(--accent-soft); border-color: var(--danger-line); }
+.pilot-title { font-family: var(--font-serif), Georgia, serif; font-size: 17px; font-weight: 700; }
 .pilot-sub { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
 .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; background: var(--surface); }
-.seg button { padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 600; border: 0; background: none; color: var(--ink-muted); cursor: pointer; }
+.seg button { padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 700; border: 0; background: none; color: var(--ink-muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .admin-dialog { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; width: min(560px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop); }
 .admin-dialog::backdrop { background: var(--overlay); }
@@ -1952,3 +1951,11 @@ a.list-row:hover .list-title,
 .row-menu summary::-webkit-details-marker { display: none; }
 .row-menu[open] summary { background: var(--surface-2); }
 .row-menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-pop); padding: 8px; white-space: nowrap; }
+
+/* Tamanhos do mockup «Admin com tempo e gráficos» (pedido 2026-12-14). */
+.page-title { font-size: 28px; font-weight: 700; }
+.card-title { font-family: var(--font-serif), Georgia, serif; font-size: 17px; font-weight: 700; }
+.card-sub { font-size: 13px; }
+.todo-list .list-title { font-size: 14px; font-weight: 700; }
+.todo-list .list-sub { font-size: 13px; }
+.todo-btn { height: auto; padding: 7px 12px; font-size: 13px; font-weight: 700; border-radius: 8px; }
