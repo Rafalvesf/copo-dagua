@@ -210,6 +210,117 @@ class DashSummary extends StatelessWidget {
       );
 }
 
+/// Topo do painel, proposta A (pedido do Rafael, 2026-12-14): cartão
+/// branco com a sombra da navbar que entra 48 na capa; o dia num quadrado
+/// verde 56 (mês 11 + dia 22), «Sábado, 16:00» 16 e o local 13; à direita
+/// «FALTAM» 11 + «180 dias» 24; a linha fina e, por baixo, os convidados
+/// com a ação (como no [DashSummary]).
+class DashTopCard extends StatelessWidget {
+  final DateTime? date;
+  final String? time;
+  final String? place;
+  final String label;
+  final String big;
+  final String? who;
+  final String? whoSub;
+  final List<String> whoNames;
+  final VoidCallback? onChange;
+  final String changeLabel;
+  final bool changeFilled;
+  const DashTopCard({
+    super.key,
+    required this.date,
+    required this.time,
+    required this.place,
+    required this.label,
+    required this.big,
+    this.who,
+    this.whoSub,
+    this.whoNames = const [],
+    this.onChange,
+    this.changeLabel = 'Ver',
+    this.changeFilled = false,
+  });
+
+  static const _weekdays = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+  @override
+  Widget build(BuildContext context) {
+    final d = date;
+    final whenLine = d == null
+        ? 'Data por anunciar'
+        : [_weekdays[d.weekday - 1], if (time?.isNotEmpty == true) time!].join(', ');
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(6),
+        boxShadow: const [BoxShadow(color: Color(0x1F171713), blurRadius: 24, offset: Offset(0, 8))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+            child: d == null
+                ? const Icon(Hi.calendar, size: 24, color: Colors.white)
+                : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(monthNamesPt[d.month - 1].substring(0, 3).toUpperCase(),
+                        style: const TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: Colors.white)),
+                    Text('${d.day}',
+                        style: const TextStyle(
+                            fontSize: 22, height: 1, fontWeight: FontWeight.w700, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()])),
+                  ]),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(whenLine, maxLines: 1, overflow: TextOverflow.ellipsis, style: _title17),
+              Text(place?.isNotEmpty == true ? place! : 'Local por definir',
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: _meta),
+            ]),
+          ),
+          if (d != null) ...[
+            const SizedBox(width: 10),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+              Text(label.toUpperCase(),
+                  style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+              Text(big,
+                  style: const TextStyle(
+                      fontSize: 24, height: 1.1, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
+            ]),
+          ],
+        ]),
+        if (who != null) ...[
+          const SizedBox(height: 14),
+          const Divider(height: 1, thickness: 1, color: AppTheme.line),
+          const SizedBox(height: 14),
+          Row(children: [
+            if (whoNames.isNotEmpty) ...[
+              SizedBox(
+                width: 32.0 + 22 * (math.min(whoNames.length, 3) - 1).clamp(0, 2).toDouble(),
+                height: 32,
+                child: Stack(children: [
+                  for (final (i, n) in whoNames.take(3).indexed) Positioned(left: 22.0 * i, child: V2Avatar(n, size: 32)),
+                ]),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(who!, style: _title17),
+                if (whoSub != null) Text(whoSub!, style: _meta),
+              ]),
+            ),
+            if (onChange != null) DashButton36(changeLabel, onTap: onChange!, outlined: !changeFilled),
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
 /// «Agora»: o momento do programa a decorrer, a barra e «A seguir» — o
 /// destaque do dia (caixa branca com contorno).
 class DashNow extends StatefulWidget {
