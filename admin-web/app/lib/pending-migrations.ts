@@ -777,6 +777,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Junta o interruptor das Lojas (presentes e produtos) às Definições da plataforma. Desligadas, a página Parceiros deixa de mostrar o separador «Lojas». Precisa disto para o botão «Lojas» e o «Piloto: só restaurantes» da página Categorias.",
     check: { kind: "column", table: "platform_settings", column: "shops_enabled" },
   },
+  {
+    file: "257_modo_criador.sql",
+    date: "2026-12-14",
+    title: "Modo criador: lugares, cartões e publicidade",
+    what: "Cria os lugares da app onde podem ir cartões (Explorar, Parceiros, Meus eventos, Mensagens, Perfil), os cartões e as vistas e toques. As regras ficam na base de dados: um cartão por lugar, cada desenho no seu sítio, publicidade só onde é permitida e no máximo 2 cartões e 1 patrocinado por página. Precisa disto para o Modo criador do admin.",
+    check: { kind: "table", table: "app_cards" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
