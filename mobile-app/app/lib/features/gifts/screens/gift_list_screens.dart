@@ -1144,6 +1144,12 @@ class OrganizerGiftsTab extends ConsumerWidget {
     final iban = ref.watch(_giftIbanProvider(eventId)).value?.replaceAll(' ', '');
     final given = items.where((i) => i.taken >= i.wanted && i.wanted > 0).length;
     final envTotal = envelopes.fold<double>(0, (a, e) => a + e.amount);
+    // Mockup «Presentes passa a aba» (2026-12-14): «OFERECIDO» em euros
+    // (envelopes e o que já foi oferecido da lista) de quanto vale a lista, e
+    // «PRESENTES» quantos foram oferecidos.
+    final listValue = items.fold<double>(0, (a, i) => a + (i.price ?? 0) * i.wanted);
+    final offered = envTotal + items.fold<double>(0, (a, i) => a + (i.price ?? 0) * i.taken.clamp(0, i.wanted));
+    final presents = given + envelopes.length;
     void newWish() => showWishSheet(context, ref, eventId: eventId);
 
     Widget itemRow(GiftItem i) {
@@ -1174,17 +1180,18 @@ class OrganizerGiftsTab extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 4),
       Row(children: [
-        _num('JÁ OFERECIDOS', '$given', items.isEmpty ? 'ainda sem lista' : 'de ${items.length} ${items.length == 1 ? 'presente' : 'presentes'}'),
+        _num('OFERECIDO', envelopeEuros(offered), listValue > 0 ? 'de ${envelopeEuros(listValue)} na lista' : 'ainda nada'),
         const SizedBox(width: 16),
-        _num('ENVELOPES', envelopeEuros(envTotal), envelopes.isEmpty ? 'ainda nenhum' : '${envelopes.length} ${envelopes.length == 1 ? 'envelope' : 'envelopes'}'),
+        _num('PRESENTES', items.isEmpty ? '$presents' : '$presents de ${items.length + envelopes.length}',
+            '$given da lista, ${envelopes.length} ${envelopes.length == 1 ? 'envelope' : 'envelopes'}'),
       ]),
       SectionFrame(title: 'Receber', children: [
         _lines([
           _row(
             lead: _circle(Hi.envelope),
             title: 'Envelope',
-            sub: 'Em dinheiro ou por transferência',
-            trailing: _chev,
+            sub: 'Dinheiro ou transferência',
+            trailing: iban == null || iban.isEmpty ? const SoftPill('Falta o IBAN', SoftTone.pending) : const SoftPill('Ligado', SoftTone.green),
             onTap: () => context.push('/envelopes'),
           ),
           _row(
@@ -1207,7 +1214,7 @@ class OrganizerGiftsTab extends ConsumerWidget {
               _row(
                 lead: V2Avatar(e.guestName, size: 44),
                 title: e.guestName,
-                sub: e.message?.isNotEmpty == true ? '«${e.message}»' : (e.received ? 'Chegou' : 'Por chegar'),
+                sub: '${e.received ? 'Chegou' : 'Por chegar'}, ${e.createdAt.day} ${const ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][e.createdAt.month - 1]}',
                 trailing: Text(envelopeEuros(e.amount), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 onTap: () => context.push('/envelopes'),
               ),
@@ -1222,15 +1229,15 @@ class OrganizerGiftsTab extends ConsumerWidget {
           TabEmptyState(
             title: 'Ainda sem presentes',
             text: 'Junta o que precisam ou escolhe da loja.',
-            action: FrameButton44('Novo desejo', onTap: newWish),
+            action: FrameButton44('Adicionar presente', onTap: newWish),
           )
         else ...[
-          _lines([for (final i in items) itemRow(i)]),
+          _lines([for (final i in items.take(5)) itemRow(i)]),
           const SizedBox(height: 14),
           Row(children: [
-            Expanded(child: FrameButton44('Ver a loja', outlined: true, onTap: () => context.push('/gift-shop'))),
+            Expanded(child: FrameButton44('Ver a lista toda', outlined: true, onTap: () => context.push('/gift-list'))),
             const SizedBox(width: 10),
-            Expanded(child: FrameButton44('Novo desejo', onTap: newWish)),
+            Expanded(child: FrameButton44('Adicionar presente', onTap: newWish)),
           ]),
         ],
       ]),
