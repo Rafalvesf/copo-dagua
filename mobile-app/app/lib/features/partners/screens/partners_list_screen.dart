@@ -1,4 +1,9 @@
 import '../../../shared/widgets/category_chips.dart';
+import '../../../shared/widgets/page_hero_card.dart';
+import '../../../shared/widgets/estrela.dart' show Estrela;
+import '../../../shared/text_case.dart' show capFirst;
+import '../../../core/home/home_providers.dart' show coupleBookingsProvider, pendingProposalsProvider;
+import '../../event/widgets/organizer_suggestions.dart' show orgMissingCategories;
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 
 import 'package:flutter/material.dart';
@@ -407,6 +412,7 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                     },
                     orElse: () => const SkeletonPills(),
                   ),
+                if (!widget.selectionMode && _tab == 0 && _filter == null) _MissingHero(onPick: (slug) => setState(() => _filter = slug)),
                 if (widget.selectionMode)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -1036,6 +1042,44 @@ class _ModeTile extends StatelessWidget {
             Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// Caixa de destaque dos Parceiros (pedido 2026-12-14, mockup «principais»):
+/// o que ainda falta no evento aberto (que ainda vem aí), e o botão que
+/// filtra os parceiros dessa categoria. Sem nada a faltar, não aparece.
+class _MissingHero extends ConsumerWidget {
+  final ValueChanged<String> onPick;
+  const _MissingHero({required this.onPick});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ev = ref.watch(eventControllerProvider).event;
+    if (ev == null) return const SizedBox.shrink();
+    final now = DateTime.now();
+    if (ev.eventDate != null && ev.eventDate!.isBefore(DateTime(now.year, now.month, now.day))) return const SizedBox.shrink();
+    final bookings = ref.watch(coupleBookingsProvider).value;
+    if (bookings == null) return const SizedBox.shrink();
+    final proposals = ref.watch(pendingProposalsProvider).value ?? const [];
+    final missing = orgMissingCategories(ev.eventType, [
+      for (final b in bookings)
+        if (b.eventId == ev.id) b.category,
+      for (final p in proposals)
+        if (p.eventId == ev.id) p.category,
+    ]);
+    if (missing.isEmpty) return const SizedBox.shrink();
+    final names = [for (final m in missing.take(2)) m.$2.toLowerCase()];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+      child: PageHeroCard(
+        kicker: 'Para ${capFirst(ev.displayNames)}',
+        title: 'Ainda falta ${names.join(' e ')}',
+        text: missing.length > 2 ? 'E mais ${missing.length - 2}. Vê os parceiros por categoria.' : 'Vê os parceiros por categoria.',
+        cta: 'Ver ${names.first}',
+        reaction: Estrela.ideia,
+        onTap: () => onPick(missing.first.$1),
       ),
     );
   }
