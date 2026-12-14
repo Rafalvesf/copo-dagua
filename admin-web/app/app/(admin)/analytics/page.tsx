@@ -3,11 +3,13 @@ import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { EVENT_TYPES } from "@/lib/event-types";
-import { Card, PageHeader } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { MetricCard, MiniStat } from "@/components/analytics/MetricCard";
+import { TodayOverview } from "@/components/landing/TodayOverview";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { LiveRefresh } from "@/components/LiveRefresh";
+import { periodRanges, readPeriod } from "@/lib/period";
 import {
-  RANGES,
-  type RangeKey,
   avg,
   duration,
   eur,
@@ -18,7 +20,6 @@ import {
   monthKey,
   netPartnerAmount,
   pct,
-  ranges,
   ratio,
   sumBy,
   topN,
@@ -45,15 +46,16 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 export default async function AnalyticsPage({ searchParams }: PageProps<"/analytics">) {
-  await requireAdmin();
+  const { fullName } = await requireAdmin();
   const params = await searchParams;
-  const range: RangeKey = (["7", "30", "90", "365"] as const).includes(params.p as RangeKey) ? (params.p as RangeKey) : "30";
+  // Primeira página do admin (pedido 2026-12-14): abre em «Hoje».
+  const range = readPeriod(params.p, "1");
   const tab: TabKey = TABS.some((t) => t.key === params.tab) ? (params.tab as TabKey) : "dinheiro";
 
   const nowMs = new Date().getTime();
-  const r = ranges(range, nowMs);
+  const r = periodRanges(range, nowMs);
   const sinceIso = new Date(r.prevStart).toISOString();
-  const href = (t: string, p: string) => `/analytics?tab=${t}&p=${p}`;
+  const href = (t: string, p: string) => `/analytics?tab=${t}&p=${p}#analise`;
 
   const db = createAdminClient();
   const q = (table: string, cols: string) => db.from(table).select(cols).range(0, LIMIT - 1);
@@ -413,27 +415,32 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
     );
   }
 
+  const firstName = fullName.split(" ")[0];
+  const nowLabel = new Date(nowMs).toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "short", timeZone: "Europe/Lisbon" }).replace(/\./g, "");
+
   return (
-    <div className="page">
-      <PageHeader title="Analytics" subtitle="Dados reais da app, comparados com o período anterior." />
-      <div className="an-toolbar">
-        <nav className="tabs" aria-label="Período">
-          {RANGES.map((x) => (
-            <Link key={x.value} href={href(tab, x.value)} className="tab" aria-current={x.value === range ? "page" : undefined}>
-              {x.label}
-            </Link>
-          ))}
-        </nav>
-        <span className="an-compare">
-          {r.label} · comparado com {r.prevLabel}
-        </span>
-      </div>
-      <nav className="subnav" aria-label="Separadores">
+    <div className="page" style={{ gap: 14 }}>
+      <header className="page-header" style={{ paddingTop: 0 }}>
+        <div className="page-header-text">
+          <p className="page-eyebrow" style={{ marginBottom: 2 }}>
+            {nowLabel.charAt(0).toUpperCase() + nowLabel.slice(1)}, <LiveRefresh intervalSeconds={30} />
+          </p>
+          <h1 className="page-title">Olá, {firstName}</h1>
+        </div>
+        <div className="page-actions">
+          <PeriodPicker current={range} />
+        </div>
+      </header>
+      <TodayOverview period={range} r={r} nowMs={nowMs} />
+      <nav className="subnav an-tabs-bottom" id="analise" aria-label="Separadores">
         {TABS.map((t) => (
           <Link key={t.key} href={href(t.key, range)} aria-current={t.key === tab ? "page" : undefined}>
             {t.label}
           </Link>
         ))}
+        <span className="subtle" style={{ marginLeft: "auto", fontSize: 12, paddingBottom: 10, whiteSpace: "nowrap" }}>
+          {r.label}, comparado com {r.prevLabel}
+        </span>
       </nav>
       {content}
     </div>
