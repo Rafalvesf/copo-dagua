@@ -12,7 +12,10 @@ import '../widgets/event_program_section.dart';
 import '../widgets/organizer_suggestions.dart';
 import '../widgets/fresh_event_panel.dart';
 import '../../guest_home/widgets/guest_dashboard.dart' show DashTopCard, DashNow, DashAllDone, DashTasksEmpty, DashPhotos, DashButton36, dashWhenAt;
-import '../../../shared/widgets/page_kit.dart' show KitCaps, KitGroup, KitRow, LockedTopBar;
+import '../../../shared/widgets/page_kit.dart' show KitCaps, LockedTopBar;
+import '../../gifts/screens/gift_list_screens.dart' show OrganizerGiftsTab;
+import '../../../core/gifts/gift_shop.dart' show giftListProvider;
+import '../../settings/screens/guest_facing_screen.dart' show previewAsGuest;
 import '../../../core/events/event_pass.dart' show GuestSection, GuestSections, guestSectionsProvider;
 import '../../../shared/text_case.dart';
 import '../../../core/auth/auth_controller.dart';
@@ -260,10 +263,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                   onTap: () => _openEventGroup(context, ref, event.id),
                   count: ref.watch(eventGroupUnreadProvider(event.id)).value ?? 0),
               ReducedTopAction(Hi.share, label: 'Partilhar o convite', onTap: () => shareEventInvite(context, event)),
-              ReducedTopAction(Hi.ellipsisHorizontal, label: 'Mais opções', onTap: () => showEventActionsSheet(context, ref,
-                  eventId: event.id,
-                  name: capFirst(event.displayNames),
-                  isOwner: event.ownerId == ref.read(authControllerProvider).profile?.id)),
+              ReducedTopAction(Hi.ellipsisHorizontal, label: 'Mais opções', onTap: () => _openMore(context, ref, event)),
             ],
             sections: [
               ('Para fazer', _sectionKeys['todo']!),
@@ -271,7 +271,6 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
               ('Números', _sectionKeys['numbers']!),
               ('Reservas', _sectionKeys['bookings']!),
               ('Convite', _sectionKeys['invite']!),
-              ('Gerir', _sectionKeys['manage']!),
             ],
           ),
         ),
@@ -566,10 +565,7 @@ class _PageBody extends ConsumerWidget {
         event: event,
         onCover: () => _pickCoverPhoto(context, ref),
         onShare: () => shareEventInvite(context, event),
-        onMore: () => showEventActionsSheet(context, ref,
-            eventId: event.id,
-            name: capFirst(event.displayNames),
-            isOwner: event.ownerId == ref.read(authControllerProvider).profile?.id),
+        onMore: () => _openMore(context, ref, event),
       );
       const freshPadding = EdgeInsets.only(bottom: 140);
       if (!scrollable) return Padding(padding: freshPadding, child: fresh);
@@ -2360,10 +2356,7 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
               _round(Hi.share, 'Partilhar o convite', () => shareEventInvite(context, w)),
               const SizedBox(width: 8),
               // Arquivar ou apagar o evento (185).
-              _round(Hi.ellipsisHorizontal, 'Mais opções', () => showEventActionsSheet(context, ref,
-                  eventId: w.id,
-                  name: capFirst(w.displayNames),
-                  isOwner: w.ownerId == ref.read(authControllerProvider).profile?.id)),
+              _round(Hi.ellipsisHorizontal, 'Mais opções', () => _openMore(context, ref, w)),
             ]),
           ),
           Positioned(
@@ -2531,68 +2524,6 @@ Future<void> _pickCoverPhoto(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// Uma linha do «Para fazer»: ponto da cor do prazo, título, meta e o botão.
-/// Um aviso do «Para fazer» (mockup «Painel do organizador · secções com
-/// moldura», 2026-11-22): a sua própria linha amarela ou vermelha (pelo
-/// prazo), com o brilho só na linha e sem fundo; à esquerda a imagem do
-/// parceiro ou do que se trata (sem bolinha); título e meta numa linha só.
-Widget _orgTaskRow(BuildContext context,
-        {required String title,
-        required String sub,
-        required String action,
-        required VoidCallback onTap,
-        required Widget lead,
-        bool urgent = false}) =>
-    // Estilo novo (pedido 2026-12-13, proposta B): sem moldura, como as linhas
-    // das Reservas — a foto, o nome 16, o ponto do prazo e o botão verde 32.
-    SnappyTap(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(children: [
-          lead,
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              const SizedBox(height: 2),
-              Row(children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: alertColor(urgent ? AlertTone.urgent : AlertTone.pending),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, height: 1.3, color: AppTheme.inkMuted)),
-                ),
-              ]),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          _Btn32(action, onTap: onTap),
-        ]),
-      ),
-    );
-
-/// Botão verde 32 com cantos 6 (§0), o das linhas das Reservas.
-/// Aba vazia do painel (pedido 2026-12-14): a mascote a dormir ao centro,
-/// o título 16, a frase 13 e o botão ao centro (não a toda a largura), com
-/// margens à volta — o mesmo em Convidados, Reservas e Programa.
-class _TabEmpty extends StatelessWidget {
-  final String title;
-  final String text;
-  final Widget action;
-  const _TabEmpty({required this.title, required this.text, required this.action});
-
-  @override
-  Widget build(BuildContext context) => TabEmptyState(title: title, text: text, action: action);
-}
 
 class _Btn32 extends StatelessWidget {
   final String label;
@@ -2732,13 +2663,26 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
     // «Para fazer»: só o que existe mesmo — pagamentos com prazo, propostas
     // dos parceiros e pedidos para entrar.
     final tasks = <Widget>[];
+    // «Para fazer» do Resumo, proposta B (pedido 2026-12-14): uma linha por
+    // categoria — pagar, propostas e pedidos para entrar —; o detalhe fica
+    // nas abas Reservas e Convidados.
+    var payTotal = 0.0;
+    DateTime? payDue;
+    final payWho = <(String?, String)>[];
+    void notePay(double? amount, DateTime? due, String? logo, String name) {
+      payTotal += amount ?? 0;
+      if (due != null && (payDue == null || due.isBefore(payDue!))) payDue = due;
+      payWho.add((logo, name));
+    }
+    final proposals = <ReceivedProposal>[];
+    var requests = const <JoinRequest>[];
     if (perms.can(OrganizerPerm.tarefas)) {
       final allBookings = ref.watch(coupleBookingsProvider).value ?? const <CoupleBooking>[];
       // Mesas em que cada um escolhe o menu (216): o organizador escolhe o
       // seu, o de quem vem com ele e o de quem paga.
       final tables = ref.watch(myEventTablesProvider(w.id)).value ?? const <EventTable>[];
       final withPayRow = <String>{};
-      for (final (e, payId) in _duePayments(ref).where((p) => p.$1.eventId == w.id).take(3)) {
+      for (final (e, payId) in _duePayments(ref).where((p) => p.$1.eventId == w.id)) {
         // Com menus (restaurante/catering, o organizador escolhe): escolhem-se
         // no momento de pagar — «Escolher e pagar», como no convidado
         // (pedido do Rafael, 2026-11-21).
@@ -2754,6 +2698,7 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
                 ? 'O pagamento'
                 : 'Sinal';
         final name = booking?.partnerName ?? e.title;
+        notePay(e.amount, e.dueDate, booking?.partnerLogoUrl, name);
         // Aviso de pagamento C (pedido 2026-12-13): o valor e a seta.
         tasks.add(PayAlertCard(
           title: name,
@@ -2776,6 +2721,7 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         final d = t.choiceDeadline;
         final pays = t.myPayment?['status'] == 'pending' || (t.eachPays && !t.chose);
         final booking = allBookings.where((b) => b.id == t.bookingId).firstOrNull;
+        notePay(t.chose ? t.myAmount : null, d, booking?.partnerLogoUrl, t.partnerName);
         tasks.add(PayAlertCard(
           title: t.partnerName,
           sub: !t.chose ? (pays ? 'Menus e pagar' : 'Menus') : 'A tua parte',
@@ -2786,45 +2732,53 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
           onTap: () => chooseMenuAndPay(context, ref, w.id, t),
         ));
       }
-      for (final p in ref.watch(pendingProposalsProvider).value ?? const <ReceivedProposal>[]) {
-        if (p.eventId != w.id) continue;
-        tasks.add(_orgTaskRow(
-          context,
-          title: p.partnerName,
-          sub: ['Proposta ${euros(p.price)}', if (p.category?.isNotEmpty == true) p.category!].join(', '),
-          action: 'Ver',
-          lead: _SqThumb(null, p.partnerName),
-          onTap: () => context.push('/bookings'),
-        ));
-      }
-      // Cada pedido para entrar é uma tarefa (pedido 2026-11-23): a pessoa,
-      // quando pediu e «Ver», que abre o pedido para aceitar ou recusar.
-      final requests = ref.watch(joinRequestsProvider(w.id)).value ?? const <JoinRequest>[];
-      for (final r in requests.take(kListPreview)) {
-        final days = DateTime.now().difference(r.createdAt).inDays;
-        tasks.add(_orgTaskRow(
-          context,
-          title: r.name,
-          sub: [
-            'Pediu para entrar',
-            days <= 0 ? 'hoje' : days == 1 ? 'ontem' : 'há $days dias',
-            if ((r.bringing ?? 0) > 0) 'traz ${r.bringing}',
-          ].join(', '),
-          action: 'Ver',
-          lead: V2Avatar(r.name, size: 52),
-          onTap: () => context.push('/guests/pedidos?id=${r.id}'),
-        ));
-      }
-      if (requests.length > kListPreview) {
-        tasks.add(MoreFacesRow(
-          rest: [for (final r in requests.skip(kListPreview)) (r.name, null)],
-          noun: 'pedido',
-          nounPlural: 'pedidos',
-          action: 'Ver',
-          onTap: () => context.push('/guests/pedidos'),
-        ));
-      }
+      proposals.addAll([
+        for (final p in ref.watch(pendingProposalsProvider).value ?? const <ReceivedProposal>[])
+          if (p.eventId == w.id) p,
+      ]);
+      requests = ref.watch(joinRequestsProvider(w.id)).value ?? const <JoinRequest>[];
     }
+    String names(List<String> n) => n.isEmpty
+        ? ''
+        : n.length == 1
+            ? n.first
+            : n.length == 2
+                ? '${n[0]} e ${n[1]}'
+                : '${n[0]} e mais ${n.length - 1}';
+    String lowerFirst(String t) => t.isEmpty ? t : t[0].toLowerCase() + t.substring(1);
+    final payCards = tasks.whereType<PayAlertCard>().toList();
+    final todoCount = payCards.length + proposals.length + requests.length;
+    final payWhen = PayAlertCard.dueLabel(payDue);
+    final todo = <Widget>[
+      if (payCards.isNotEmpty)
+        _TodoGroupRow(
+          faces: [for (final (logo, n) in payWho.take(3)) _SqThumb(logo, n, size: 36)],
+          title: payTotal > 0 ? 'Pagar ${euros(payTotal)}' : (payCards.length == 1 ? 'Escolher os menus' : 'Escolher e pagar'),
+          sub: payCards.length == 1
+              ? [payWho.first.$2, if (payWhen != null) lowerFirst(payWhen)].join(', ')
+              : payWhen != null
+                  ? 'O primeiro: ${lowerFirst(payWhen)}'
+                  : '${payCards.length} pagamentos',
+          dot: payDue != null && toneForDue(payDue) == AlertTone.urgent ? alertColor(AlertTone.urgent) : alertColor(AlertTone.pending),
+          onTap: () => setState(() => _tab = 2),
+        ),
+      if (proposals.isNotEmpty)
+        _TodoGroupRow(
+          faces: [for (final p in proposals.take(3)) _SqThumb(null, p.partnerName, size: 36)],
+          title: proposals.length == 1 ? 'Responder a 1 proposta' : 'Responder a ${proposals.length} propostas',
+          sub: names([for (final p in proposals) p.partnerName]),
+          dot: alertColor(AlertTone.pending),
+          onTap: () => setState(() => _tab = 2),
+        ),
+      if (requests.isNotEmpty)
+        _TodoGroupRow(
+          faces: [for (final r in requests.take(3)) V2Avatar(r.name, size: 36)],
+          title: requests.length == 1 ? '1 pedido para entrar' : '${requests.length} pedidos para entrar',
+          sub: names([for (final r in requests) r.name]),
+          dot: const Color(0xFF3E5A7A),
+          onTap: () => setState(() => _tab = 1),
+        ),
+    ];
     final bookings = [
       for (final b in ref.watch(coupleBookingsProvider).value ?? const <CoupleBooking>[])
         if (b.eventId == w.id && b.status != BookingStatus.recusado) b,
@@ -2851,10 +2805,22 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
             ),
           ];
     final showProgram = !isPast;
+    // Presentes passou a aba (pedido 2026-12-14), quando está ligado.
+    final sections = ref.watch(guestSectionsProvider(w.id)).value ?? const GuestSections();
+    final showGifts = sections.shows(GuestSection.presentes) && _routeAllowed('/gift-list', perms);
+    final gifts = showGifts ? (ref.watch(giftListProvider(w.id)).value?.length ?? 0) : 0;
+    final keys = <String>[
+      'resumo',
+      'convidados',
+      'reservas',
+      if (showGifts) 'presentes',
+      if (showProgram) 'programa',
+    ];
     final tabs = <LineTab>[
-      LineTab('Resumo', count: tasks.length),
+      LineTab('Resumo', count: todoCount),
       LineTab('Convidados', count: pending),
       LineTab('Reservas', count: bookings.length),
+      if (showGifts) LineTab('Presentes', count: gifts),
       if (showProgram) LineTab('Programa', count: program.length),
     ];
     final tab = _tab.clamp(0, tabs.length - 1);
@@ -2867,17 +2833,17 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         );
 
     final content = <Widget>[];
-    switch (tab) {
-      case 0: // Resumo
+    switch (keys[tab]) {
+      case 'resumo':
         content.add(padded([
           if (perms.can(OrganizerPerm.tarefas))
             KeyedSubtree(
               key: sectionKeys?['todo'],
               child: SectionFrame(
-                title: tasks.isNotEmpty ? 'Para fazer (${tasks.length})' : 'Para fazer',
+                title: todoCount > 0 ? 'Para fazer ($todoCount)' : 'Para fazer',
                 children: [
-                  if (tasks.isNotEmpty)
-                    ..._withLines(tasks)
+                  if (todo.isNotEmpty)
+                    ..._withLines(todo)
                   else if (bookings.isNotEmpty || guests.isNotEmpty)
                     const DashAllDone(done: 'Pagamentos em dia e propostas respondidas.')
                   else
@@ -2891,15 +2857,16 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
             SectionFrame(title: 'Fotos', children: [
               DashPhotos(onOpen: () => context.push('/gallery'), urls: [for (final p in photos) p.imageUrl], count: photos.length),
             ]),
-          KeyedSubtree(key: sectionKeys?['manage'], child: _OrgManage(event: w)),
         ]));
         // Parceiros em destaque no fim (pedido do Rafael, 2026-11-22).
         if (!isPast) content.add(_Suggestions(event: w));
-      case 1: // Convidados
+      case 'convidados':
         content.add(padded([_OrgGuests(eventId: w.id, guests: guests)]));
-      case 2: // Reservas
-        content.add(padded([KeyedSubtree(key: sectionKeys?['bookings'], child: _OrgReservationsTab(event: w, bookings: bookings, payCards: tasks.whereType<PayAlertCard>().toList()))]));
-      default: // Programa
+      case 'reservas':
+        content.add(padded([KeyedSubtree(key: sectionKeys?['bookings'], child: _OrgReservationsTab(event: w, bookings: bookings, payCards: payCards))]));
+      case 'presentes':
+        content.add(padded([OrganizerGiftsTab(eventId: w.id)]));
+      default: // programa
         content.add(KeyedSubtree(key: sectionKeys?['program'], child: EventProgramSection(eventId: w.id)));
     }
 
@@ -2914,6 +2881,73 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
     // No «Agora» do dia, o destaque fica por baixo da capa, sem entrar.
     if (!widget.overlapCover || showNow) return body;
     return Transform.translate(offset: const Offset(0, -48), child: body);
+  }
+}
+
+/// Uma linha do «Para fazer» por categoria (proposta B, 2026-12-14): as
+/// fotos 36 sobrepostas, o título 16, o ponto da cor do prazo com a frase 13
+/// e a seta num quadrado verde 32.
+class _TodoGroupRow extends StatelessWidget {
+  final List<Widget> faces;
+  final String title;
+  final String sub;
+  final Color dot;
+  final VoidCallback onTap;
+  const _TodoGroupRow({required this.faces, required this.title, required this.sub, required this.dot, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return SnappyTap(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(children: [
+          SizedBox(
+            width: 36.0 + (faces.length - 1).clamp(0, 2) * 26,
+            height: 40,
+            child: Stack(children: [
+              for (final (i, f) in faces.take(3).indexed)
+                Positioned(
+                  left: i * 26.0,
+                  top: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: ClipOval(child: SizedBox(width: 36, height: 36, child: f)),
+                  ),
+                ),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              const SizedBox(height: 2),
+              Row(children: [
+                Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                ),
+              ]),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: const ShapeDecoration(
+              color: AppTheme.action,
+              shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(Hi.chevronRight, size: 16, color: Colors.white),
+          ),
+        ]),
+      ),
+    );
   }
 }
 
@@ -3396,60 +3430,32 @@ class _OrgReservationsTab extends ConsumerWidget {
   }
 }
 
-/// Gerir (pedido do Rafael, 2026-11-22): presentes e a página dos
-/// convidados; os convidados e as mesas estão nos quadrados. As Definições
-/// do evento ficam à parte, por baixo de uma linha grossa e com o botão
-/// redondo preto (§2), mais à vista.
-class _OrgManage extends ConsumerWidget {
-  final Event event;
-  const _OrgManage({required this.event});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final perms = ref.watch(myEventPermsProvider).value ?? OrganizerPerms.all;
-    final sections = ref.watch(guestSectionsProvider(event.id)).value ?? const GuestSections();
-    void settings() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _EventSettingsPage(event: event)));
-    final rows = [
-      if (sections.shows(GuestSection.presentes) && _routeAllowed('/gift-list', perms))
-        KitRow(title: 'Presentes', sub: 'Lista e envelope', chevron: true, onTap: () => context.push('/gift-list')),
+
+/// O ⋯ da capa (pedido 2026-12-14): o que estava em «Gerir» — Ver como
+/// convidado, Para os convidados, Mudar a capa e Definições do evento — e,
+/// por baixo, arquivar e apagar.
+Future<void> _openMore(BuildContext context, WidgetRef ref, Event w) {
+  final perms = ref.read(myEventPermsProvider).value ?? OrganizerPerms.all;
+  return showEventActionsSheet(
+    context,
+    ref,
+    eventId: w.id,
+    name: capFirst(w.displayNames),
+    isOwner: w.ownerId == ref.read(authControllerProvider).profile?.id,
+    extra: [
+      EventAction(Hi.eye, 'Ver como convidado', 'A página do evento como eles a veem', () async {
+        final info = await ref.read(orgGuestFacingProvider(w.id).future);
+        if (context.mounted) previewAsGuest(context, w, info);
+      }),
       if (_routeAllowed('/guest-page', perms))
-        KitRow(title: 'Página dos convidados', sub: 'O que os convidados veem', chevron: true, onTap: () => context.push('/guest-page')),
-    ];
-    return SectionFrame(title: 'Gerir', children: [
-      if (rows.isNotEmpty) ...[
-        KitGroup(rows),
-        const SizedBox(height: 12),
-        const Divider(height: 2, thickness: 2, color: AppTheme.sectionLine),
-      ],
-      SnappyTap(
-        onTap: settings,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
-          child: Row(children: [
-            const Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text('Definições do evento', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                SizedBox(height: 2),
-                Text('Detalhes, convidados, conteúdo e arquivo', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              ]),
-            ),
-            Semantics(
-              button: true,
-              label: 'Definições do evento',
-              child: Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                child: const Icon(Hi.cog6Tooth, size: 24, color: AppTheme.ink),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    ]);
-  }
+        EventAction(Hi.home, 'Para os convidados', 'Boas-vindas, estadia e transporte', () => context.push('/guest-page')),
+      EventAction(Hi.photo, 'Mudar a capa', 'Escolher outra foto', () => _pickCoverPhoto(context, ref)),
+      EventAction(Hi.cog6Tooth, 'Definições do evento', 'Organizadores, convite e conteúdo',
+          () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _EventSettingsPage(event: w)))),
+    ],
+  );
 }
-
 
 /// Grupo do evento no topo do painel do organizador, como no do convidado
 /// (pedido 2026-11-25): o balão com o número por ler; abre o grupo.
