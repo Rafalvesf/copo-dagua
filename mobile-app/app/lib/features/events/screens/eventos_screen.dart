@@ -1693,9 +1693,11 @@ class _ExploreItem {
 
   /// O id para o «Interessado» (evento ou evento real).
   final String interestId;
+  final bool interestExternal;
 
   const _ExploreItem({
     required this.interestId,
+    this.interestExternal = false,
     required this.day,
     required this.dayTag,
     required this.title,
@@ -1745,6 +1747,7 @@ class _ExploreItem {
       photo: () => ExternalEventPhoto.card(e),
       route: '/evento-real/${e.id}',
       interestId: e.id,
+      interestExternal: true,
     );
   }
 
@@ -1762,6 +1765,7 @@ class _ExploreItem {
           : SizedNetworkImage(i.cover!, fit: BoxFit.cover),
       route: i.external ? '/evento-real/${i.id}' : '/evento/${i.id}',
       interestId: i.id,
+      interestExternal: i.external,
     );
   }
 }
@@ -1799,7 +1803,7 @@ class _SquareEventCard extends StatelessWidget {
                 Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               const SizedBox(height: 8),
               KitTag(item.price),
-              InterestedTag(eventId: item.interestId),
+              InterestedTag(eventId: item.interestId, external: item.interestExternal),
             ]),
           ),
         ),
@@ -1839,7 +1843,7 @@ class _WideEventCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 3),
                 child: Text(item.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               ),
-            InterestedTag(eventId: item.interestId),
+            InterestedTag(eventId: item.interestId, external: item.interestExternal),
           ]),
         ),
       );
