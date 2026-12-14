@@ -865,8 +865,9 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
 ## 6.2 Parceiros e perfis (mockups «Parceiros e perfis», 2026-11-20)
 
 - **Página Parceiros** (pedido do Rafael, 2026-11-20, mockup «Parceiros ·
-  cartões novos»; topo de 2026-11-30): a localidade à esquerda (pílula 44
-  branca com a **linha preta 1,5**, pino, nome 14 negrito e a seta) e os
+  cartões novos»; topo de 2026-11-30): a localidade à esquerda (**o mesmo
+  desenho do Explorar**, pedido 2026-12-14: sem caixa, o pino 18 e a zona 16
+  negrito, «Todas as zonas» sem zona) e os
   favoritos (preto 44) à direita, alinhados ao centro; **Empresas / Lojas em duas pílulas 38** a dividir a
   largura, **com o ícone** (pasta / presente) para se distinguirem, a
   escolhida preta; a pesquisa; as categorias em pílulas; sem parceiros na

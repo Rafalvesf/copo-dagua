@@ -237,38 +237,23 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                     child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Flexible(child: SnappyTap(
                     onTap: () => _showLocationPicker(locationOptions),
-                    child: Container(
+                    semanticLabel: 'Escolher a zona',
+                    // O mesmo desenho do Explorar (pedido 2026-12-14): o
+                    // pino 18 e a zona 16 negrito, sem caixa.
+                    child: SizedBox(
                       height: 44,
-                      constraints: const BoxConstraints(maxWidth: 170),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        // Branca com a linha preta 1,5 (pedido 2026-11-30).
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                        border: Border.all(color: AppTheme.ink, width: 1.5),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Hi.mapPin, size: 16, color: AppTheme.ink),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              effectiveLocation.isEmpty ? 'Todas' : effectiveLocation,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppTheme.ink,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                              ),
-                            ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Hi.mapPin, size: 18, color: AppTheme.ink),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            effectiveLocation.isEmpty ? 'Todas as zonas' : effectiveLocation,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink),
                           ),
-                          const SizedBox(width: 2),
-                          const Icon(Hi.chevronDown, size: 14, color: AppTheme.ink),
-                        ],
-                      ),
+                        ),
+                      ]),
                     ),
                   )),
                       const Spacer(),
