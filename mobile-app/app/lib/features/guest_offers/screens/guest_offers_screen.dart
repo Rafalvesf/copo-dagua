@@ -173,7 +173,7 @@ class _OfferCard extends ConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.action,
               minimumSize: const Size.fromHeight(46),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+              shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
             ),
             child: Text(soldOut
                 ? 'Esgotado'
@@ -296,7 +296,7 @@ class _ReserveSheetState extends ConsumerState<_ReserveSheet> {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 minimumSize: const Size.fromHeight(52),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               ),
               child: Text(_busy ? 'A abrir pagamento…' : 'Pagar ${euros(total, cents: true)}'),
             )),

@@ -91,10 +91,12 @@ class CtaPill extends StatelessWidget {
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
+        decoration: const ShapeDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: AppTheme.ink, width: 1.5),
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)),
+            side: BorderSide(color: AppTheme.ink, width: 1.5),
+          ),
         ),
         child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.ink)),
       );

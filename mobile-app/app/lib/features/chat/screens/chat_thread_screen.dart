@@ -895,7 +895,7 @@ class _PayOrLaterSheet extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, fontFamily: AppTheme.fontFamily),
               ),
               child: Text(canPayNow ? 'Pagar ${euros(payAmount)}' : 'OK'),

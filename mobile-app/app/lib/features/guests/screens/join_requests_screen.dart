@@ -232,7 +232,7 @@ class _RequestProfile extends ConsumerWidget {
                 alignment: Alignment.center,
                 decoration: ShapeDecoration(
                   color: category == c ? AppTheme.accentOliveDark : AppTheme.inset,
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 ),
                 child: Text(c,
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: category == c ? Colors.white : AppTheme.ink)),

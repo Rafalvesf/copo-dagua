@@ -2139,7 +2139,7 @@ class _RemindSheetState extends State<_RemindSheet> {
           backgroundColor: AppTheme.action,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(46),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
         );
     return SingleChildScrollView(
@@ -2182,7 +2182,7 @@ class _RemindSheetState extends State<_RemindSheet> {
                 foregroundColor: AppTheme.ink,
                 side: const BorderSide(color: Color(0xFFDCD8CE), width: 1.5),
                 minimumSize: const Size.fromHeight(46),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
               ),
             )),
@@ -2575,10 +2575,12 @@ class _Btn32 extends StatelessWidget {
           height: 32,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: outlined ? Colors.white : AppTheme.action,
-            border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-            borderRadius: BorderRadius.circular(6),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none,
+            ),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),

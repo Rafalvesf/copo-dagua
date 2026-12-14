@@ -109,7 +109,7 @@ class FlowCta extends StatelessWidget {
         child: Container(
           height: 64,
           padding: const EdgeInsets.fromLTRB(26, 0, 9, 0),
-          decoration: const ShapeDecoration(color: AppTheme.action, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+          decoration: const ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
           child: Row(children: [
             Expanded(
               child: Text(label,
@@ -408,7 +408,7 @@ class FlowField extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: ShapeDecoration(
           color: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: error != null ? red : AppTheme.ink, width: 1.5)),
+          shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)), side: BorderSide(color: error != null ? red : AppTheme.ink, width: 1.5)),
         ),
         child: Row(children: [
           if (prefix != null) Text(prefix!, style: style.copyWith(color: AppTheme.inkMuted)),
@@ -607,7 +607,7 @@ class FlowSocialButton extends StatelessWidget {
           height: 64,
           decoration: ShapeDecoration(
             color: apple ? AppTheme.ink : Colors.white,
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
+            shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
           ),
           alignment: Alignment.center,
           child: loading
@@ -663,7 +663,7 @@ class FlowPillGrid extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: ShapeDecoration(
                     color: selected.contains(t) ? AppTheme.ink : Colors.white,
-                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
+                    shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
                   ),
                   child: Text(t,
                       maxLines: 1,

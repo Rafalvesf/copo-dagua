@@ -141,7 +141,7 @@ class _GuestFacingScreenState extends ConsumerState<GuestFacingScreen> {
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(50),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               ),
               child: const Text('Feito', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             )),
@@ -986,7 +986,7 @@ class _InviteLinkCard extends ConsumerWidget {
                 backgroundColor: Colors.white.withValues(alpha: 0.18),
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(44),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               ),
             )),
           ),
@@ -1000,7 +1000,7 @@ class _InviteLinkCard extends ConsumerWidget {
                 backgroundColor: Colors.white,
                 foregroundColor: AppTheme.accentOliveDark,
                 minimumSize: const Size.fromHeight(44),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               ),
             )),
           ),
@@ -1400,7 +1400,7 @@ class _CompanionsSectionState extends ConsumerState<_CompanionsSection> {
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(50),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               ),
               child: const Text('Feito', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             )),
@@ -1808,7 +1808,7 @@ class _AccessCardState extends ConsumerState<_AccessCard> {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
               ),
               child: _savingPrice
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
@@ -1976,7 +1976,7 @@ class _CapacityBlockState extends ConsumerState<_CapacityBlock> {
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.action,
               foregroundColor: Colors.white,
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+              shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
             ),
             child: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
@@ -2143,7 +2143,7 @@ class _CodeHero extends ConsumerWidget {
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(44),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: btnText,
               ),
               child: const FittedBox(child: Text('Partilhar convite')),
@@ -2159,7 +2159,7 @@ class _CodeHero extends ConsumerWidget {
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
                 minimumSize: const Size.fromHeight(44),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 textStyle: btnText,
               ),
               child: const FittedBox(child: Text('Ver como convidado')),

@@ -177,7 +177,7 @@ class _PayDoneScreenState extends State<PayDoneScreen> with SteadyTickerProvider
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.white,
                       foregroundColor: _green,
-                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                      shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                       textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: AppFontSize.lg, fontWeight: FontWeight.w700),
                     ),
                     child: Text(a.primaryLabel),

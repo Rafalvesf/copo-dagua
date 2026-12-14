@@ -29,11 +29,13 @@ class ProfileButton extends StatelessWidget {
           height: height,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: dark ? AppTheme.action : Colors.white,
-            borderRadius: BorderRadius.circular(6),
-            border: dark ? null : Border.all(color: AppTheme.ink, width: 1.5),
+          decoration: ShapeDecoration(
+          color: dark ? AppTheme.action : Colors.white,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            side: dark ? BorderSide.none : const BorderSide(color: AppTheme.ink, width: 1.5),
           ),
+        ),
           child: Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

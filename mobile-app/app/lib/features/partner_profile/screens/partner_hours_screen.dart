@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/opening_hours.dart';
@@ -74,7 +75,7 @@ class _PartnerHoursScreenState extends ConsumerState<PartnerHoursScreen> {
             height: 52,
             child: PressScale(child: FilledButton(
               onPressed: _saving || h == null ? null : _save,
-              style: FilledButton.styleFrom(shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+              style: FilledButton.styleFrom(shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
               child: Text(_saving ? 'A guardar…' : 'Guardar'),
             )),
           ),

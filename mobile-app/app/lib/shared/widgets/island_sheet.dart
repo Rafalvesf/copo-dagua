@@ -327,7 +327,7 @@ Future<bool> askLeaveIsland(BuildContext context) async {
                 child: PressScale(child: OutlinedButton(
                   onPressed: () => Navigator.of(ctx).pop(true),
                   style: OutlinedButton.styleFrom(
-                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                    shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                     side: const BorderSide(color: AppTheme.ink, width: 1.5),
                     foregroundColor: AppTheme.ink,
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
@@ -345,7 +345,7 @@ Future<bool> askLeaveIsland(BuildContext context) async {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppTheme.action,
                     foregroundColor: Colors.white,
-                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                    shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                   child: const Text('Continuar'),
@@ -425,7 +425,7 @@ class IslandAlert extends StatelessWidget {
     // (deep fix 2026-11-11).
     const c = AppTheme.action;
     final base = Theme.of(context);
-    const pill = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)));
+    const pill = RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)));
     final theme = base.copyWith(
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -579,7 +579,7 @@ class IslandMenuButton<T> extends StatelessWidget {
               child: PressScale(child: OutlinedButton(
                 onPressed: () => Navigator.of(ctx).pop(),
                 style: OutlinedButton.styleFrom(
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                   side: const BorderSide(color: AppTheme.ink, width: 1.5),
                   foregroundColor: AppTheme.ink,
                   textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),

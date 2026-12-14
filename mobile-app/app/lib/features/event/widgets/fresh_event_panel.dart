@@ -326,7 +326,7 @@ class _HeroState extends ConsumerState<_Hero> {
           height: 52,
           child: PressScale(
             child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
               onPressed: () => openInvite(context),
               child: const Text('Convidar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
@@ -557,7 +557,7 @@ class _Stop extends StatelessWidget {
                   if (current)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: const ShapeDecoration(color: AppTheme.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+                      decoration: const ShapeDecoration(color: AppTheme.ink, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
                       child: const Text('Agora', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                     ),
                 ]),
@@ -625,7 +625,7 @@ class _PeopleSheetState extends State<_PeopleSheet> {
               height: 52,
               child: PressScale(
                 child: FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)))),
+                  style: FilledButton.styleFrom(backgroundColor: AppTheme.action, shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)))),
                   onPressed: () => Navigator.of(context).pop(_value),
                   child: const Text('Guardar', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),

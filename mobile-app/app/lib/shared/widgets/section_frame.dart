@@ -96,12 +96,12 @@ class FrameOutlineButton extends StatelessWidget {
         button: true,
         child: InkWell(
           onTap: onTap,
-          customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          customBorder: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           child: Container(
             height: 44,
             alignment: Alignment.center,
             decoration: const ShapeDecoration(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
+              shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)), side: BorderSide(color: AppTheme.ink, width: 1.5)),
             ),
             child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
           ),
@@ -124,10 +124,12 @@ class FrameButton36 extends StatelessWidget {
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: outlined ? Colors.transparent : AppTheme.action,
-            border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-            borderRadius: BorderRadius.circular(6),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none,
+            ),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
@@ -151,11 +153,13 @@ class FrameButton44 extends StatelessWidget {
           child: Container(
             height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: outlined ? Colors.transparent : AppTheme.action,
-              border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-              borderRadius: BorderRadius.circular(6),
+            decoration: ShapeDecoration(
+            color: outlined ? Colors.transparent : AppTheme.action,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none,
             ),
+          ),
             child: Text(label,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
           ),

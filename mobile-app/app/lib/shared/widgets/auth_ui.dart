@@ -249,7 +249,7 @@ class AuthPrimaryButton extends StatelessWidget {
           backgroundColor: AppTheme.action,
           disabledBackgroundColor: AppTheme.action.withValues(alpha: 0.45),
           foregroundColor: Colors.white,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
           textStyle: const TextStyle(
             fontFamily: AppTheme.fontFamily,
             fontFamilyFallback: AppTheme.fontFamilyFallback,
@@ -286,7 +286,7 @@ class AuthSocialButton extends StatelessWidget {
             backgroundColor: Colors.white,
             foregroundColor: AppTheme.ink,
             side: const BorderSide(color: AppTheme.borderMuted),
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+            shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
             textStyle: const TextStyle(
               fontFamily: AppTheme.fontFamily,
               fontFamilyFallback: AppTheme.fontFamilyFallback,

@@ -275,7 +275,7 @@ class _GuestFormSheetState extends State<_GuestFormSheet> {
                       backgroundColor: Colors.white,
                       foregroundColor: const Color(0xFF171713),
                       side: const BorderSide(color: Color(0xFF171713), width: 1.5),
-                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                      shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                     child: const Text('Guardar e outro'),
@@ -292,7 +292,7 @@ class _GuestFormSheetState extends State<_GuestFormSheet> {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppTheme.action,
                     foregroundColor: Colors.white,
-                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                    shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                   child: const Text('Guardar'),

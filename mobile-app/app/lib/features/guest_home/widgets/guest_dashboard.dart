@@ -44,10 +44,12 @@ class DashButton36 extends StatelessWidget {
           height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: outlined ? Colors.white : AppTheme.action,
-            border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
-            borderRadius: BorderRadius.circular(6),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none,
+            ),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
@@ -267,7 +269,7 @@ class DashTopCard extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+            decoration: ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
             child: d == null
                 ? const Icon(Hi.calendar, size: 24, color: Colors.white)
                 : Column(mainAxisAlignment: MainAxisAlignment.center, children: [

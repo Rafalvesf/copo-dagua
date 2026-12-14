@@ -600,7 +600,7 @@ class _Pill extends StatelessWidget {
                 foregroundColor: AppTheme.ink,
                 backgroundColor: Colors.white,
                 side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 textStyle: style,
               ),
@@ -611,7 +611,7 @@ class _Pill extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.action,
                 foregroundColor: Colors.white,
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 textStyle: style,
               ),

@@ -254,7 +254,7 @@ class _InviteEnvelopeScreenState extends State<InviteEnvelopeScreen> with Single
                     style: FilledButton.styleFrom(
                       backgroundColor: _paper,
                       foregroundColor: _ink,
-                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                      shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                       textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                     child: const Text('Abrir convite'),

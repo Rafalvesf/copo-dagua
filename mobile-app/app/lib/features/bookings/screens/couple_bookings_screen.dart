@@ -585,7 +585,7 @@ class _PayBar extends StatelessWidget {
                 child: Container(
                   height: 52,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+                  decoration: ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.button))),
                   child: busy
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Text(button!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -900,10 +900,12 @@ class _SmallBtn extends StatelessWidget {
           height: 32,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: outlined ? Colors.white : AppTheme.action,
-            borderRadius: BorderRadius.circular(6),
-            border: outlined ? Border.all(color: AppTheme.ink, width: 1.5) : null,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              side: outlined ? const BorderSide(color: AppTheme.ink, width: 1.5) : BorderSide.none,
+            ),
           ),
           child: Text(label,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: outlined ? AppTheme.ink : Colors.white)),
@@ -1161,7 +1163,7 @@ class _ProposalRowState extends ConsumerState<_ProposalRow> {
                   foregroundColor: AppTheme.ink,
                   side: const BorderSide(color: AppTheme.ink, width: 1.5),
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 ),
                 child: const Text('Recusar'),
               )),
@@ -1174,7 +1176,7 @@ class _ProposalRowState extends ConsumerState<_ProposalRow> {
                   backgroundColor: AppTheme.action,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
                 ),
                 child: Text(_accepting ? 'A aceitar...' : 'Aceitar'),
               )),
@@ -1233,7 +1235,7 @@ class ReviewAction extends ConsumerWidget {
               foregroundColor: AppTheme.accentOliveDark,
               side: BorderSide(color: AppTheme.accentOliveDark),
               padding: const EdgeInsets.symmetric(vertical: 10),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+              shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
             ),
             child: Text('Avaliar ${booking.partnerName}'),
           )),
@@ -1421,7 +1423,7 @@ class ReviewFormSheetState extends ConsumerState<ReviewFormSheet> {
               backgroundColor: AppTheme.action,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+              shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
             ),
             child: Text(
               _submitting
