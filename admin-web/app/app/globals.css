@@ -2038,3 +2038,14 @@ a.tov-kpi:active { transform: scale(0.97); }
 /* Resumo / Detalhado (2026-12-14) */
 .seg a { padding: 7px 12px; font-size: 13px; font-weight: 700; color: var(--ink-muted); display: inline-block; }
 .seg a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+
+/* Menu lateral compacto, como no mockup (pedido 2026-12-14): cabe num ecrã
+   16:10 sem scroll e sem a barra de deslizar. */
+.admin-sidebar { padding: 14px 12px 12px; scrollbar-width: none; }
+.admin-sidebar::-webkit-scrollbar { display: none; }
+.sb-brand { padding: 0 10px 10px; }
+.sb-group { margin-bottom: 8px; }
+.sb-group-title { margin-bottom: 2px; }
+.sb-link { height: 28px; font-size: 13.5px; border-radius: 8px; }
+.sb-link svg { width: 15px; height: 15px; }
+.sb-footer { padding-top: 10px; }
