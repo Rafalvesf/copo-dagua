@@ -110,21 +110,54 @@ class _InterestRowState extends ConsumerState<InterestRow> {
 
 /// «♥ Interessado» por baixo dos cartões do Explorar quando marquei o
 /// evento (mockup 2026-11-30): coração vermelho 20 e o texto 15 negrito.
-class InterestedTag extends ConsumerWidget {
+/// Nos cartões do Explorar (mockup «tri», 2026-12-14): «Tenho interesse»
+/// com o coração de traço, ou «Interessado» com o coração vermelho; tocar
+/// marca ou desmarca logo.
+class InterestedTag extends ConsumerStatefulWidget {
   final String eventId;
-  const InterestedTag({super.key, required this.eventId});
+  final bool external;
+  const InterestedTag({super.key, required this.eventId, this.external = false});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mine = ref.watch(myInterestsProvider).value?.contains(eventId) ?? false;
-    if (!mine) return const SizedBox.shrink();
-    return const Padding(
-      padding: EdgeInsets.only(top: 8),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Hi.heart, size: 20, color: _red),
-        SizedBox(width: 6),
-        Text('Interessado', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-      ]),
+  ConsumerState<InterestedTag> createState() => _InterestedTagState();
+}
+
+class _InterestedTagState extends ConsumerState<InterestedTag> {
+  bool? _mine;
+  bool _busy = false;
+
+  Future<void> _toggle(bool current) async {
+    if (_busy) return;
+    final on = !current;
+    setState(() {
+      _mine = on;
+      _busy = true;
+    });
+    try {
+      await setInterest((id: widget.eventId, external: widget.external), on);
+      ref.invalidate(myInterestsProvider);
+    } catch (_) {
+      if (mounted) setState(() => _mine = !on);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mine = _mine ?? (ref.watch(myInterestsProvider).value?.contains(widget.eventId) ?? false);
+    return SnappyTap(
+      onTap: () => _toggle(mine),
+      semanticLabel: mine ? 'Interessado' : 'Tenho interesse',
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(mine ? Hi.heart : Hi.heartOutline, size: 20, color: mine ? _red : AppTheme.ink),
+          const SizedBox(width: 6),
+          Text(mine ? 'Interessado' : 'Tenho interesse',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        ]),
+      ),
     );
   }
 }
