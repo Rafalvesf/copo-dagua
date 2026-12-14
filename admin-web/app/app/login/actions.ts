@@ -43,5 +43,5 @@ export async function login(
     return { error: GENERIC_ERROR };
   }
 
-  redirect("/partners");
+  redirect("/analytics");
 }
