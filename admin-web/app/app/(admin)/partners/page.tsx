@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { PartnerStatusBadge } from "@/components/PartnerStatusBadge";
@@ -22,6 +25,7 @@ type Row = Pick<PartnerProfile, "id" | "business_name" | "status" | "submitted_a
 export default async function PartnersPage({ searchParams }: PageProps<"/partners">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const status = isStatus(params.status) ? params.status : "pending_review";
 
   const supabase = await createClient();
@@ -40,7 +44,9 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
 
   return (
     <div className="page">
-      <PageHeader title="Parceiros" subtitle="Fornecedores e espaços do Marketplace. Revê os perfis novos e aprova-os quando tiverem tudo pronto." />
+      <PageHeader title="Parceiros" subtitle="Fornecedores e espaços do Marketplace. Revê os perfis novos e aprova-os quando tiverem tudo pronto." actions={<PeriodPicker current={period} />} />
+
+      <PageStats page="partners" period={period} />
 
       <div className="toolbar">
         <FilterTabs

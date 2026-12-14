@@ -1,4 +1,7 @@
 import { requireAdmin } from "@/lib/dal";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { createClient } from "@/lib/supabase/server";
 import { ResolveTicketForm } from "./resolve-form";
 import { Badge, Card, Empty, FilterTabs, PageHeader } from "@/components/ui";
@@ -29,6 +32,7 @@ type TicketRow = SupportTicket & { profiles: Pick<Profile, "full_name" | "role">
 export default async function SupportPage({ searchParams }: PageProps<"/support">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const status = typeof params.status === "string" ? params.status : "open";
 
   const supabase = await createClient();
@@ -74,7 +78,10 @@ export default async function SupportPage({ searchParams }: PageProps<"/support"
       <PageHeader
         title="Suporte"
         subtitle="Pedidos de ajuda enviados a partir da app. Problemas com uma reserva concreta tratam-se em Disputas."
+        actions={<PeriodPicker current={period} />}
       />
+
+      <PageStats page="support" period={period} />
 
       {ratings.length > 0 && (
         <Card>

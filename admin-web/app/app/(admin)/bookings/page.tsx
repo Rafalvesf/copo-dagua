@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { BookingStatusBadge } from "@/components/BookingStatusBadge";
@@ -33,6 +36,7 @@ type Row = {
 export default async function BookingsPage({ searchParams }: PageProps<"/bookings">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const filter = FILTERS.find((f) => f.value === params.status) ?? FILTERS[0];
 
   const supabase = await createClient();
@@ -54,7 +58,10 @@ export default async function BookingsPage({ searchParams }: PageProps<"/booking
       <PageHeader
         title="Reservas"
         subtitle="Cada reserva nasce de uma proposta aceite. O número (CAS-1, BAT-1…) é por parceiro, por isso aparece sempre com o nome do parceiro."
+        actions={<PeriodPicker current={period} />}
       />
+
+      <PageStats page="bookings" period={period} />
 
       <div className="toolbar">
         <FilterTabs

@@ -1,4 +1,7 @@
 import { requireAdmin } from "@/lib/dal";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Empty, FilterTabs, PageHeader } from "@/components/ui";
 import { SignupsSheet, type Signup } from "./SignupsSheet";
@@ -13,6 +16,7 @@ export default async function NewsletterPage({
 }: PageProps<"/newsletter">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const kind = params.tipo === "parceiro" ? "parceiro" : "organizador";
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -37,8 +41,15 @@ export default async function NewsletterPage({
       <PageHeader
         title="Pré-registos"
         subtitle="Quem se inscreveu no site antes das lojas. Escreve o email, vê como chega a cada pessoa e envia daqui (Resend) ou descarrega para o Excel."
-        actions={<BulkExport partners={partners} organizers={organizers} />}
+        actions={
+          <>
+            <BulkExport partners={partners} organizers={organizers} />
+            <PeriodPicker current={period} />
+          </>
+        }
       />
+
+      <PageStats page="newsletter" period={period} />
       <FilterTabs
         current={kind}
         items={[

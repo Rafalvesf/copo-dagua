@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { PeriodPicker } from "@/components/stats/PeriodPicker";
+import { PageStats } from "@/components/stats/PageStats";
+import { readPeriod } from "@/lib/period";
 import { requireAdmin } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { EVENT_TYPES, eventStatusLabel, eventTypeLabel } from "@/lib/event-types";
@@ -24,6 +27,7 @@ type Row = {
 export default async function WeddingsPage({ searchParams }: PageProps<"/weddings">) {
   await requireAdmin();
   const params = await searchParams;
+  const period = readPeriod(params.p);
   const type = typeof params.type === "string" ? params.type : "all";
 
   const supabase = await createClient();
@@ -39,7 +43,9 @@ export default async function WeddingsPage({ searchParams }: PageProps<"/wedding
 
   return (
     <div className="page">
-      <PageHeader title="Eventos" subtitle="Todos os eventos criados pelos organizadores na app: casamentos, batizados, aniversários, empresas…" />
+      <PageHeader title="Eventos" subtitle="Todos os eventos criados pelos organizadores na app: casamentos, batizados, aniversários, empresas…" actions={<PeriodPicker current={period} />} />
+
+      <PageStats page="events" period={period} />
 
       <div className="toolbar">
         <FilterTabs current={type} items={filters.map((f) => ({ ...f, href: f.value === "all" ? "/weddings" : `/weddings?type=${f.value}` }))} />
