@@ -286,6 +286,36 @@ class FrameEmpty extends StatelessWidget {
       );
 }
 
+/// Aba vazia (painel do organizador com abas, pedido 2026-12-14): margens
+/// 32 em cima e em baixo e 24 dos lados, a mascote a dormir 96 ao centro,
+/// o título 16, a frase 13 (as duas ao centro) e o botão ao centro, 16
+/// abaixo do texto.
+class TabEmptyState extends StatelessWidget {
+  final String title;
+  final String text;
+  final Widget action;
+  final Estrela reaction;
+  const TabEmptyState({super.key, required this.title, required this.text, required this.action, this.reaction = Estrela.dormir});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+          EstrelaMascot(reaction, size: 96, semanticLabel: ''),
+          const SizedBox(height: 12),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          const SizedBox(height: 4),
+          Text(text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, height: 1.4, color: AppTheme.inkMuted)),
+          const SizedBox(height: 16),
+          action,
+        ]),
+      );
+}
+
 /// Nota 13 `#57534E` dentro de uma moldura.
 class FrameNote extends StatelessWidget {
   final String text;

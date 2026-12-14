@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/budget/booked_partners.dart';
 import '../../../core/models/models.dart';
 import '../../../shared/widgets/section_frame.dart';
-import '../../../shared/widgets/estrela.dart';
+import '../../../shared/widgets/snappy_tap.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/event/guest_facing.dart';
 import '../../../shared/widgets/v2_kit.dart';
@@ -307,18 +307,22 @@ String _shortDate(String iso) {
 class _EmptyCard extends StatelessWidget {
   final VoidCallback onAdd;
   const _EmptyCard({required this.onAdd});
+  // O mesmo vazio das outras abas do painel (pedido 2026-12-14).
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          const EstrelaMascot(Estrela.dormir, size: 76),
-          const SizedBox(height: 8),
-          const Text('Ainda sem programa', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-          const SizedBox(height: 4),
-          const Text('Junta os momentos do dia: a cerimónia, o jantar, a festa. Os convidados veem-no no painel deles.',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-          const SizedBox(height: 14),
-          FrameOutlineButton('+ Adicionar momento', onTap: onAdd),
-        ],
+  Widget build(BuildContext context) => TabEmptyState(
+        title: 'Ainda sem programa',
+        text: 'Junta os momentos do dia: a cerimónia, o jantar, a festa. Os convidados veem-no no painel deles.',
+        action: SnappyTap(
+          onTap: onAdd,
+          child: Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+            child: const Text('Adicionar momento',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+          ),
+        ),
       );
 }
 

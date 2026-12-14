@@ -2554,6 +2554,19 @@ Widget _orgTaskRow(BuildContext context,
     );
 
 /// Botão verde 32 com cantos 6 (§0), o das linhas das Reservas.
+/// Aba vazia do painel (pedido 2026-12-14): a mascote a dormir ao centro,
+/// o título 16, a frase 13 e o botão ao centro (não a toda a largura), com
+/// margens à volta — o mesmo em Convidados, Reservas e Programa.
+class _TabEmpty extends StatelessWidget {
+  final String title;
+  final String text;
+  final Widget action;
+  const _TabEmpty({required this.title, required this.text, required this.action});
+
+  @override
+  Widget build(BuildContext context) => TabEmptyState(title: title, text: text, action: action);
+}
+
 class _Btn32 extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
@@ -2863,13 +2876,10 @@ class _OrgGuests extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (guests.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: FrameEmpty(
-          title: 'Ainda sem convidados',
-          text: 'Partilha o convite ou junta-os à mão.',
-          actions: [_Btn32('Convidar', onTap: () => context.push('/guests/convidar'))],
-        ),
+      return _TabEmpty(
+        title: 'Ainda sem convidados',
+        text: 'Partilha o convite ou junta-os à mão.',
+        action: _Btn32('Convidar', onTap: () => context.push('/guests/convidar')),
       );
     }
     Widget group(String title, RsvpStatus status) {
@@ -3064,13 +3074,10 @@ class _OrgBookings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (bookings.isEmpty) {
       if (!showEmpty) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: FrameEmpty(
-          title: 'Ainda sem parceiros',
-          text: 'Os pedidos, as propostas e as reservas deste evento aparecem aqui.',
-          actions: [_Btn32('Ver parceiros', onTap: () => context.push('/partners'))],
-        ),
+      return _TabEmpty(
+        title: 'Ainda sem parceiros',
+        text: 'Os pedidos, as propostas e as reservas deste evento aparecem aqui.',
+        action: _Btn32('Ver parceiros', onTap: () => context.push('/partners')),
       );
     }
     String day(CoupleBooking b) => '${b.serviceDate.day} ${monthNamesPt[b.serviceDate.month - 1].substring(0, 3).toLowerCase()}';
