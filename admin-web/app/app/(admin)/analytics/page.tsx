@@ -443,16 +443,18 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
         </div>
       </header>
       {!detail && <TodayOverview period={range} r={r} nowMs={nowMs} />}
+      {detail && (
       <nav className="subnav an-tabs-bottom" id="analise" aria-label="Separadores">
-        {TABS.map((t) => (
-          <Link key={t.key} href={href(t.key, range)} aria-current={detail && t.key === tab ? "page" : undefined}>
-            {t.label}
-          </Link>
-        ))}
-        <span className="subtle" style={{ marginLeft: "auto", fontSize: 12, paddingBottom: 10, whiteSpace: "nowrap" }}>
-          {r.label}, comparado com {r.prevLabel}
-        </span>
-      </nav>
+          {TABS.map((t) => (
+            <Link key={t.key} href={href(t.key, range)} aria-current={t.key === tab ? "page" : undefined}>
+              {t.label}
+            </Link>
+          ))}
+          <span className="subtle" style={{ marginLeft: "auto", fontSize: 12, paddingBottom: 10, whiteSpace: "nowrap" }}>
+            {r.label}, comparado com {r.prevLabel}
+          </span>
+        </nav>
+      )}
       {detail && content}
     </div>
   );
