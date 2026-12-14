@@ -88,3 +88,35 @@ export async function deleteCategory(categoryId: string): Promise<DeleteCategory
   revalidatePath("/categories");
   return { error: null };
 }
+
+// Lojas (presentes e produtos) ligadas ou desligadas na app — migração 256.
+export async function toggleShops(isOn: boolean): Promise<CategoryActionState> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("platform_settings")
+    .update({ shops_enabled: !isOn, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) return { error: "Não foi possível mudar as Lojas (a migração 256 já correu?)." };
+  revalidatePath("/categories");
+  return { error: null };
+}
+
+// Piloto só com restaurantes (pedido 2026-12-14): liga «restaurants», desliga
+// as outras categorias e as Lojas. «Ligar tudo» volta a ligar tudo.
+export async function setPilotRestaurants(on: boolean): Promise<CategoryActionState> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const a = on
+    ? await supabase.from("partner_categories").update({ is_active: false }).neq("slug", "restaurants")
+    : await supabase.from("partner_categories").update({ is_active: true }).neq("slug", "");
+  const b = await supabase.from("partner_categories").update({ is_active: true }).eq("slug", "restaurants");
+  const c = await supabase
+    .from("platform_settings")
+    .update({ shops_enabled: !on, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  revalidatePath("/categories");
+  if (a.error || b.error) return { error: "Não foi possível mudar as categorias." };
+  if (c.error) return { error: "Categorias mudadas, mas as Lojas não (a migração 256 já correu?)." };
+  return { error: null };
+}

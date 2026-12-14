@@ -197,6 +197,8 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
   Widget build(BuildContext context) {
     // Pro sobe na lista (migração 161): reconstrói quando a lista chega.
     ref.watch(proPartnerIdsProvider);
+    // Lojas desligadas no admin: volta sempre às Empresas.
+    if (!(ref.watch(shopsEnabledProvider).value ?? true)) _tab = 0;
     final categoryOptionsAsync = ref.watch(partnerCategoryOptionsProvider);
     final partnersAsync = ref.watch(
       partnersProvider(widget.selectionMode ? widget.categorySlug : _filter),

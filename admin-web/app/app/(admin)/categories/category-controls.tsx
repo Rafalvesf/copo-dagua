@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import { createCategory, toggleCategory, deleteCategory, type CategoryActionState } from "./actions";
+import { createCategory, toggleCategory, deleteCategory, toggleShops, setPilotRestaurants, type CategoryActionState } from "./actions";
 
 const initialState: CategoryActionState = { error: null };
 
@@ -100,6 +100,43 @@ export function DeleteCategoryButton({
         Não
       </button>
       {error && <span className="form-error">{error}</span>}
+    </span>
+  );
+}
+
+export function ShopsSwitch({ isOn }: { isOn: boolean }) {
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <span className="row" style={{ flexWrap: "nowrap", gap: 8 }}>
+      <button
+        type="button"
+        role="switch"
+        className="switch"
+        aria-checked={isOn}
+        aria-label={isOn ? "Desligar as Lojas" : "Ligar as Lojas"}
+        disabled={isPending}
+        onClick={() => startTransition(async () => setError((await toggleShops(isOn)).error))}
+      />
+      <span className="muted" style={{ fontSize: 13 }}>{isOn ? "Sim" : "Não"}</span>
+      {error && <span className="form-error">{error}</span>}
+    </span>
+  );
+}
+
+export function PilotButtons({ pilotOn }: { pilotOn: boolean }) {
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const run = (on: boolean) => startTransition(async () => setError((await setPilotRestaurants(on)).error));
+  return (
+    <span className="row" style={{ gap: 8 }}>
+      <button type="button" className="btn btn-primary btn-sm" disabled={isPending || pilotOn} onClick={() => run(true)}>
+        {isPending ? "A mudar…" : "Piloto: só restaurantes"}
+      </button>
+      <button type="button" className="btn btn-ghost btn-sm" disabled={isPending} onClick={() => run(false)}>
+        Ligar tudo
+      </button>
+      {error && <span className="form-error" style={{ flexBasis: "100%" }}>{error}</span>}
     </span>
   );
 }
