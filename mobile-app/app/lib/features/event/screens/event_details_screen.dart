@@ -2671,7 +2671,9 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
       who = '${going.length} ${going.length == 1 ? 'vai' : 'vão'}';
       whoSub = [pending > 0 ? '$pending por responder' : 'Todos responderam', if (notGoing > 0) '$notGoing não ${notGoing == 1 ? 'vai' : 'vão'}'].join(', ');
       change = pending > 0 ? 'Lembrar' : 'Ver';
-      onChange = pending > 0 ? () => _openRemind(context, ref) : () => context.push('/guests');
+      // «Lembrar» / «Ver» abrem a aba Convidados (pedido 2026-12-14), onde
+      // estão «Por responder» e «Lembrar os N».
+      onChange = () => setState(() => _tab = 1);
     }
 
     // «Para fazer»: só o que existe mesmo — pagamentos com prazo, propostas
