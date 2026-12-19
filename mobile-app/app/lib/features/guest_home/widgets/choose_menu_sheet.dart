@@ -121,7 +121,8 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
   var paidFor = [...t.paidFor];
   // O menu que escolhi na página do restaurante antes de reservar (opção 1,
   // pedido 2026-12-19) vem já escolhido para mim.
-  final prepick = ref.read(menuPrepickProvider)[t.partnerId];
+  final prepick = await readMenuPrepick(t.partnerId);
+  if (!context.mounted) return;
   final picks = <String, _Pick>{
     for (final p in people)
       p.key: _Pick(
@@ -164,6 +165,7 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
         context,
         t.partnerId,
         t.partnerName,
+        confirmExit: anyIPay,
         (_) => _MenusStep(
           people: people,
           packages: packages,
@@ -214,6 +216,9 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
         context,
         t.partnerId,
         t.partnerName,
+        // A seta da foto volta aos menus, como o voltar do passo.
+        backResult: 'back',
+        confirmExit: true,
         (_) => _ExtrasStep(
           extras: inviteExtras,
           groupPicks: groupPicks,
@@ -271,7 +276,7 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
       return;
     }
     ref.invalidate(myEventTablesProvider(eventId));
-    ref.read(menuPrepickProvider.notifier).clear(t.partnerId);
+    await clearMenuPrepick(t.partnerId);
     if (!context.mounted) return;
     final paymentId = res.paymentId;
     if (paymentId == null || res.amount <= 0) {
@@ -929,11 +934,24 @@ Future<List<String>?> _editPaidFor(BuildContext context, String eventId, List<St
 /// Abre um passo da escolha na página do restaurante (pedido 2026-12-19):
 /// a foto e o nome do restaurante em cima e a escolha por baixo, no mesmo
 /// sítio onde se veem os menus. Devolve o que o passo devolver ao fechar.
-Future<T?> _openOnPartnerPage<T>(BuildContext context, String partnerId, String partnerName, WidgetBuilder step) {
+Future<T?> _openOnPartnerPage<T>(
+  BuildContext context,
+  String partnerId,
+  String partnerName,
+  WidgetBuilder step, {
+  Object? backResult,
+  bool confirmExit = false,
+}) {
   return Navigator.of(context).push<T>(PageRouteBuilder<T>(
     transitionDuration: const Duration(milliseconds: 300),
     reverseTransitionDuration: const Duration(milliseconds: 180),
-    pageBuilder: (ctx, _, _) => _PartnerChoosePage(partnerId: partnerId, partnerName: partnerName, step: step),
+    pageBuilder: (ctx, _, _) => _PartnerChoosePage(
+      partnerId: partnerId,
+      partnerName: partnerName,
+      step: step,
+      backResult: backResult,
+      confirmExit: confirmExit,
+    ),
     transitionsBuilder: (ctx, animation, _, child) => PushTransition(animation: animation, child: child),
   ));
 }
@@ -942,7 +960,25 @@ class _PartnerChoosePage extends ConsumerWidget {
   final String partnerId;
   final String partnerName;
   final WidgetBuilder step;
-  const _PartnerChoosePage({required this.partnerId, required this.partnerName, required this.step});
+
+  /// O que a seta (e o voltar do telemóvel) devolve: `null` sai do fluxo,
+  /// 'back' volta ao passo anterior.
+  final Object? backResult;
+
+  /// Sair a meio de um pagamento pergunta antes (§6.1).
+  final bool confirmExit;
+  const _PartnerChoosePage({
+    required this.partnerId,
+    required this.partnerName,
+    required this.step,
+    this.backResult,
+    this.confirmExit = false,
+  });
+
+  Future<void> _back(BuildContext context) async {
+    if (backResult == null && confirmExit && !await askLeaveIsland(context)) return;
+    if (context.mounted) Navigator.of(context).pop(backResult);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -953,7 +989,12 @@ class _PartnerChoosePage extends ConsumerWidget {
       ?partner?.primaryCategoryLabel,
       if ((partner?.location ?? '').isNotEmpty) partner!.location.split(', ').first,
     ].join(', ');
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back(context);
+      },
+      child: Scaffold(
       backgroundColor: AppTheme.background,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(
@@ -966,7 +1007,7 @@ class _PartnerChoosePage extends ConsumerWidget {
             Positioned(
               left: 8,
               top: top + 6,
-              child: V2RoundButton(icon: Hi.arrowLeft, tooltip: 'Voltar', onPhoto: true, onTap: () => Navigator.of(context).maybePop()),
+              child: V2RoundButton(icon: Hi.arrowLeft, tooltip: 'Voltar', onPhoto: true, onTap: () => _back(context)),
             ),
           ]),
         ),
@@ -982,6 +1023,7 @@ class _PartnerChoosePage extends ConsumerWidget {
         ),
         Expanded(child: SafeArea(top: false, child: Builder(builder: step))),
       ]),
+    ),
     );
   }
 }

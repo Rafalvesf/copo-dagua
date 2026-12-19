@@ -623,11 +623,6 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     child: Text('Na À Nossa! desde ${partner.createdAt!.year}',
                         style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
                   ),
-                if (onlyMessage || (alreadyRelated && canReserve && relationshipStatus != null))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
-                    child: statusNote(),
-                  ),
     ];
     final packagesBlock = <Widget>[
                 if (packages.isNotEmpty) ...[
@@ -837,12 +832,24 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                 ),
                 if (!menusOnly) ...[
                   ...aboutTop,
+                  if (onlyMessage || (alreadyRelated && canReserve && relationshipStatus != null))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+                      child: statusNote(),
+                    ),
                   ...packagesBlock,
                   ...quoteBlock,
                   ...portfolioBlock,
                   ...placeBlock,
                   ...reviewsBlock,
                 ] else ...[
+                  // O estado («Reservado», «Orçamento pedido») fica por cima
+                  // das abas, para se ver logo.
+                if (onlyMessage || (alreadyRelated && canReserve && relationshipStatus != null))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+                    child: statusNote(),
+                  ),
                   const SizedBox(height: 18),
                   LineTabs(
                     tabs: const [LineTab('Menus'), LineTab('Sobre'), LineTab('Avaliações')],
@@ -1038,7 +1045,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
       _needAccount();
       return;
     }
-    ref.read(menuPrepickProvider.notifier).set(widget.partner.id, pkg.id);
+    await saveMenuPrepick(widget.partner.id, pkg.id);
+    if (!mounted) return;
     await _openTableSheet();
   }
 
