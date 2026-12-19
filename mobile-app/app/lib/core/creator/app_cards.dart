@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../auth/auth_controller.dart';
 import '../models/models.dart';
 import '../supabase/supabase_config.dart';
+import 'creator_bridge.dart';
 
 /// Cartão do Modo criador (migração 257), feito no admin, página Publicidade:
 /// A, a caixa verde do topo (sugestão da app, sem «Patrocinado»); C, o cartão
@@ -52,7 +53,7 @@ class AppCard {
     this.demo = false,
   });
 
-  factory AppCard.fromRow(Map<String, dynamic> r) => AppCard(
+  factory AppCard.fromRow(Map<String, dynamic> r, {bool demo = false}) => AppCard(
         id: r['id'] as String,
         anchor: r['anchor'] as String,
         design: r['design'] as String,
@@ -69,6 +70,7 @@ class AppCard {
         zones: [for (final z in (r['zones'] as List?) ?? const []) '$z'],
         audience: [for (final a in (r['audience'] as List?) ?? const []) '$a'],
         priority: (r['priority'] as num?)?.toInt() ?? 0,
+        demo: demo,
       );
 
   /// Para onde vai o toque: o link do cartão, ou a página do parceiro / do
@@ -147,6 +149,11 @@ final pageAdsProvider = FutureProvider.autoDispose.family<List<AppCard>, String>
     _ => 'couple',
   };
   if (adsDemo) return _demoCards(page);
+  // Dentro do Modo criador do admin: os cartões que o admin mandou.
+  if (creatorMode) {
+    final sent = ref.watch(creatorCardsProvider) ?? const <AppCard>[];
+    return [for (final c in sent) if (c.anchor.startsWith('$page.')) c];
+  }
   try {
     final rows = await supabase
         .from('app_cards')
@@ -197,6 +204,7 @@ final _seenThisSession = <String>{};
 /// Regista uma vista (uma vez por cartão e por sessão) e conta-a no limite
 /// do dia. Devolve se ainda se pode mostrar.
 Future<bool> registerAdView(AppCard c, {bool capped = false}) async {
+  if (c.demo) return true;
   if (_seenThisSession.contains(c.id)) return true;
   if (capped) {
     try {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition, type CSSProperties, type DragEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { deleteCard, saveCard, setCardStatus, type CardInput, type Kind } from "./actions";
@@ -26,14 +26,15 @@ export type StudioCard = {
   ends_at: string | null;
   status: string;
 };
-export type PreviewItem = { id: string; title: string; day: string; place: string | null; image: string | null };
 type Partner = { id: string; name: string; image: string | null; city: string | null };
 type Page = "explorar" | "parceiros";
 type Draft = CardInput & { status: string };
 
 const GREEN = "#4C7758";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://rafalvesf.github.io/copo-dagua/";
+const PHONE_W = 390;
+const PHONE_H = 844;
 const INK = "#171713";
-const MUTED = "#57534E";
 const LINE = "#E3E3E3";
 
 const SLOTS: Record<Page, Record<Kind, string>> = {
@@ -53,11 +54,6 @@ const PIECES: { kind: Kind; name: string; hint: string }[] = [
   { kind: "B", name: "B, foto grande", hint: "Publicidade, entre secções" },
   { kind: "C", name: "C, cartão", hint: "Publicidade, 3.º do carrossel" },
 ];
-const SLOT_LABEL: Record<Kind, string> = {
-  A: "Topo: só a caixa verde (A)",
-  B: "Entre secções: só a foto grande (B)",
-  C: "3.º lugar: só o cartão (C)",
-};
 const ROUTES = [
   { v: "/novo-evento", l: "Criar um evento" },
   { v: "/parceiros", l: "Parceiros" },
@@ -77,8 +73,6 @@ const MASCOTS = [
 ];
 
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "");
-const shortDay = (d: string) =>
-  new Date(`${d}T12:00:00`).toLocaleDateString("pt-PT", { weekday: "short", day: "numeric", month: "short" }).replace(".", "").replace(",", "");
 
 function fitsZone(zones: string[], zone: string) {
   if (zones.length === 0) return true;
@@ -159,95 +153,17 @@ async function cropTo(file: File, w: number, h: number): Promise<Blob> {
   return blob;
 }
 
-/* ---------- Peças desenhadas como na app ---------- */
-
-function Img({ src, style }: { src: string | null | undefined; style: CSSProperties }) {
-  return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" style={{ objectFit: "cover", display: "block", ...style }} />
-  ) : (
-    <div style={{ background: "#E4E4E4", ...style }} />
-  );
-}
-function Sponsored({ style }: { style?: CSSProperties }) {
-  return <span style={{ position: "absolute", background: "#fff", color: INK, fontSize: 12, fontWeight: 700, padding: "4px 8px", ...style }}>Patrocinado</span>;
-}
-function CardA({ c }: { c: StudioCard }) {
-  return (
-    <div style={{ background: GREEN, borderRadius: 6, display: "flex", overflow: "hidden", minHeight: 140 }}>
-      <div style={{ flex: 1, padding: 16, minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#E2EDE5", textTransform: "uppercase" }}>{c.kicker || "Rótulo"}</div>
-        <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", margin: "6px 0 12px", lineHeight: 1.2 }}>{c.title || "Escreve o título"}</div>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#fff", color: INK, fontSize: 14, fontWeight: 700, height: 40, padding: "0 14px", borderRadius: 14 }}>
-          {c.cta_label || "Ver"} →
-        </span>
-      </div>
-      <div style={{ width: 104, display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
-        <div style={{ width: 96, height: 124, background: "#fff", borderRadius: "62px 0 0 62px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon-192.png" alt="" width={86} height={86} title={c.mascot ?? "feliz"} />
-        </div>
-      </div>
-    </div>
-  );
-}
-function CardB({ c, partner }: { c: StudioCard; partner?: Partner }) {
-  return (
-    <div style={{ position: "relative", height: 180, overflow: "hidden" }}>
-      <Img src={c.image_url || partner?.image} style={{ width: "100%", height: "100%" }} />
-      <div style={{ position: "absolute", inset: "auto 0 0 0", height: 90, background: "linear-gradient(transparent, rgba(0,0,0,.7))" }} />
-      <Sponsored style={{ top: 8, left: 8 }} />
-      <div style={{ position: "absolute", left: 10, right: 10, bottom: 10, display: "flex", alignItems: "flex-end", gap: 8 }}>
-        <div style={{ flex: 1, minWidth: 0, color: "#fff" }}>
-          <div style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{c.title || "Escreve o título"}</div>
-          {c.body && <div style={{ fontSize: 13, marginTop: 2 }}>{c.body}</div>}
-        </div>
-        <span style={{ background: "#fff", color: INK, fontSize: 13, fontWeight: 700, height: 36, display: "inline-flex", alignItems: "center", padding: "0 12px", borderRadius: 14, whiteSpace: "nowrap" }}>{c.cta_label || "Ver"}</span>
-      </div>
-    </div>
-  );
-}
-function SquareCard({ title, meta, image, sponsored }: { title: string; meta?: string | null; image: string | null | undefined; sponsored?: boolean }) {
-  return (
-    <div style={{ width: 150, flex: "0 0 150px" }}>
-      <div style={{ position: "relative" }}>
-        <Img src={image} style={{ width: 150, height: 150 }} />
-        {sponsored && <Sponsored style={{ top: 6, left: 6 }} />}
-      </div>
-      <div style={{ fontSize: 16, fontWeight: 700, color: INK, marginTop: 8, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title || "Escreve o título"}</div>
-      {meta && <div style={{ fontSize: 13, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta}</div>}
-    </div>
-  );
-}
-function WideCard({ title, meta, image, sponsored }: { title: string; meta?: string | null; image: string | null | undefined; sponsored?: boolean }) {
-  return (
-    <div style={{ width: 308, flex: "0 0 308px" }}>
-      <div style={{ position: "relative" }}>
-        <Img src={image} style={{ width: 308, height: 150 }} />
-        {sponsored && <Sponsored style={{ top: 6, left: 6 }} />}
-      </div>
-      <div style={{ fontSize: 19, fontWeight: 700, color: INK, marginTop: 10 }}>{title || "Escreve o título"}</div>
-      {meta && <div style={{ fontSize: 13, color: MUTED }}>{meta}</div>}
-    </div>
-  );
-}
-function BigTitle({ children, size = 22 }: { children: ReactNode; size?: number }) {
-  return <div style={{ fontSize: size, fontWeight: 800, color: INK, letterSpacing: -0.3, margin: "18px 0 10px", textTransform: "uppercase" }}>{children}</div>;
-}
-
 /* ---------- O estúdio ---------- */
 
 export function Studio({
   cards,
   partners,
-  events,
   stats,
   today,
   ready,
 }: {
   cards: StudioCard[];
   partners: Partner[];
-  events: PreviewItem[];
   stats: Record<string, { views: number; taps: number }>;
   today: string;
   ready: boolean;
@@ -383,177 +299,143 @@ export function Studio({
     }
   }
 
-  /* Um lugar no telemóvel */
-  function slot(kind: Kind, render: (c: StudioCard) => ReactNode) {
-    const anchor = SLOTS[page][kind];
-    const { list, live, shown } = inSlot(anchor);
-    const state = dragging ? (dragging === kind ? "ok" : "no") : "";
-    const selected = shown && draft && SLOTS[draft.page][draft.kind] === anchor;
-    const box: CSSProperties = {
-      border: state === "ok" ? `2px dashed ${GREEN}` : state === "no" ? "2px dashed #C8553D" : shown ? `2px solid ${selected ? GREEN : "transparent"}` : "1.5px dashed #CFCFCF",
-      background: state === "ok" ? "#F1F6F2" : state === "no" ? "#F8E4DF" : "transparent",
-      borderRadius: 6,
-      transition: "background .15s, border-color .15s",
-      position: "relative",
-      cursor: shown ? "pointer" : "default",
-    };
-    return (
-      <div>
-        <div
-          style={box}
-          onDragOver={(e) => {
-            if (dragging === kind) {
-              e.preventDefault();
-              if (msg) setMsg(null);
-            } else if (dragging && msg !== "Essa peça não pode ir aqui.") setMsg("Essa peça não pode ir aqui.");
-          }}
-          onDrop={(e) => onDrop(kind, e)}
-          onClick={() => shown && shown.id !== "new" && open(cards.find((c) => c.id === shown.id) ?? shown)}
-        >
-          {shown ? (
-            <div style={{ opacity: shown.status === "published" ? 1 : 0.6 }}>{render(shown)}</div>
-          ) : (
-            <div style={{ minHeight: kind === "C" ? 120 : 44, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: state === "no" ? "#9A3B27" : state === "ok" ? "#263B2D" : "#8A8A8A", padding: 6, textAlign: "center" }}>
-              {SLOT_LABEL[kind]}
-            </div>
-          )}
-          {shown && shown.status !== "published" && (
-            <span style={{ position: "absolute", top: 4, right: 4, background: "#FDF1DC", color: "#8A5A00", fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 4 }}>Rascunho</span>
-          )}
-        </div>
-        {list.length > 1 && (
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
-            {list.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => (c.id === "new" ? undefined : open(cards.find((x) => x.id === c.id) ?? c))}
-                style={{ fontSize: 10, padding: "2px 6px", borderRadius: 4, border: `1px solid ${LINE}`, background: c.id === (draft?.id ?? "new") ? "#E2EDE5" : "#fff", color: INK, cursor: "pointer" }}
-              >
-                {c.title || "Sem título"}
-                {c.status !== "published" ? " (rascunho)" : live.some((l) => l.id === c.id) ? "" : " (noutra zona ou dia)"}
-              </button>
-            ))}
-            {kind === "C" && live.length > 1 && <span style={{ fontSize: 10, color: MUTED, alignSelf: "center" }}>{live.length} a rodar</span>}
-          </div>
-        )}
-      </div>
-    );
-  }
+  /* A app verdadeira no telemóvel (iframe com ?criador=1). */
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [slots, setSlots] = useState<{ anchor: string; x: number; y: number; w: number; h: number }[]>([]);
+  const [appReady, setAppReady] = useState(false);
+  const appOrigin = useMemo(() => new URL(APP_URL).origin, []);
+  const [src] = useState(() => `${APP_URL}?criador=1#${page === "explorar" ? "/eventos" : "/partners"}`);
 
-  const adC = (c: StudioCard) => {
-    const p = c.partner_id ? partnerById.get(c.partner_id) : undefined;
-    return page === "explorar" ? (
-      <SquareCard title={c.title || p?.name || ""} meta={c.body} image={c.image_url || p?.image} sponsored />
-    ) : (
-      <WideCard title={c.title || p?.name || ""} meta={c.body || p?.city} image={c.image_url || p?.image} sponsored />
-    );
-  };
+  // O que a app deve mostrar em cada lugar, com a zona e o dia escolhidos.
+  const toSend = useMemo(() => {
+    const rows: Record<string, unknown>[] = [];
+    for (const p of ["explorar", "parceiros"] as Page[]) {
+      for (const kind of ["A", "B", "C"] as Kind[]) {
+        const { shown } = inSlot(SLOTS[p][kind]);
+        if (!shown) continue;
+        if (shown.status !== "published" && !(draft && SLOTS[draft.page][draft.kind] === shown.anchor)) continue;
+        const partner = shown.partner_id ? partnerById.get(shown.partner_id) : undefined;
+        rows.push({
+          id: shown.id === "new" ? "draft" : shown.id,
+          anchor: shown.anchor,
+          design: kind === "A" ? "hero_green" : kind === "B" ? "photo_banner" : shown.partner_id ? "partner" : "event",
+          kicker: shown.kicker,
+          title: shown.title || (kind === "A" ? "Escreve o título" : partner?.name ?? "Escreve o título"),
+          body: shown.body,
+          cta_label: shown.cta_label,
+          cta_route: shown.cta_route,
+          mascot: shown.mascot,
+          image_url: shown.image_url || partner?.image || null,
+          partner_id: shown.partner_id,
+          sponsored: kind !== "A",
+          zones: [],
+          audience: [],
+          priority: 0,
+        });
+      }
+    }
+    return rows;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cards, draft, zone, onDay, partnerById]);
 
-  const greeting = (() => {
-    const h = new Date().getHours();
-    return h < 12 ? "Bom dia" : h < 20 ? "Boa tarde" : "Boa noite";
-  })();
-  const forYou = events.filter((e) => e.day > onDay);
-  const todays = events.filter((e) => e.day <= onDay);
-  const shownPartners = partners.filter((p) => !zone || fitsZone([p.city ?? ""], zone) || !p.city);
+  const toSendRef = useRef(toSend);
+  const cardsRef = useRef(cards);
+  const openRef = useRef(open);
+  useEffect(() => {
+    toSendRef.current = toSend;
+    cardsRef.current = cards;
+    openRef.current = open;
+  });
+  useEffect(() => {
+    function onMessage(e: MessageEvent) {
+      if (e.origin !== appOrigin || !e.data || typeof e.data !== "object") return;
+      const m = e.data as { type?: string; slots?: typeof slots; id?: string | null; anchor?: string };
+      if (m.type === "ready") setAppReady(true);
+      if (m.type === "ready") frame.current?.contentWindow?.postMessage({ type: "cards", cards: toSendRef.current }, appOrigin);
+      if (m.type === "slots" && Array.isArray(m.slots)) setSlots(m.slots);
+      if (m.type === "select" && m.id && m.id !== "draft") {
+        const c = cardsRef.current.find((x) => x.id === m.id);
+        if (c) openRef.current(c);
+      }
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [appOrigin]);
+
+  useEffect(() => {
+    frame.current?.contentWindow?.postMessage({ type: "cards", cards: toSend }, appOrigin);
+  }, [toSend, appOrigin, appReady]);
+  useEffect(() => {
+    frame.current?.contentWindow?.postMessage({ type: "go", path: page === "explorar" ? "/eventos" : "/partners" }, appOrigin);
+  }, [page, appOrigin, appReady]);
+
+  const kindAt = (anchor: string) => KIND_OF[anchor];
+  const pageSlots = slots.filter((r) => r.anchor.startsWith(page === "explorar" ? "explorar." : "parceiros."));
 
   const phone = (
-    <div className="phone-font" style={{ width: 406, background: "#fff", borderRadius: 40, border: `8px solid ${INK}`, padding: "18px 0 24px", overflow: "hidden", color: INK }}>
-      <style>{`@font-face{font-family:"Louis George Cafe";src:url(/fonts/LouisGeorgeCafe-Regular.ttf) format("truetype");font-weight:400 600}@font-face{font-family:"Louis George Cafe";src:url(/fonts/LouisGeorgeCafe-Bold.ttf) format("truetype");font-weight:700 900}.phone-font,.phone-font *{font-family:"Louis George Cafe",system-ui,sans-serif}`}</style>
-      <div style={{ padding: "0 20px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14, fontWeight: 700 }}>
-          <span>⌖ {zone || "Todas as zonas"}</span>
-          {page === "parceiros" && <span>♡</span>}
-        </div>
-        {page === "explorar" ? (
-          <>
-            <div style={{ fontSize: 20, fontWeight: 700, margin: "8px 0 12px" }}>{greeting}, Ana</div>
-            <div style={{ background: "#F2F2F2", borderRadius: 6, height: 40, display: "flex", alignItems: "center", padding: "0 12px", fontSize: 13, color: MUTED }}>Procurar eventos</div>
-            <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
-              {["Por tipo ▾", "Por data ▾", "Grátis"].map((f) => (
-                <span key={f} style={{ border: `1.5px solid ${INK}`, borderRadius: 6, fontSize: 11, fontWeight: 700, padding: "6px 10px" }}>{f}</span>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            <div style={{ display: "flex", gap: 18, borderBottom: `1px solid ${LINE}`, margin: "12px 0", fontSize: 13, fontWeight: 700 }}>
-              <span style={{ color: GREEN, borderBottom: `2.5px solid ${GREEN}`, paddingBottom: 6 }}>Empresas</span>
-              <span style={{ color: MUTED }}>Lojas</span>
-            </div>
-            <div style={{ background: "#F2F2F2", borderRadius: 6, height: 40, display: "flex", alignItems: "center", padding: "0 12px", fontSize: 13, color: MUTED }}>Procurar parceiros</div>
-            <div style={{ display: "flex", gap: 18, borderBottom: `1px solid ${LINE}`, marginTop: 12, fontSize: 13, fontWeight: 700 }}>
-              <span style={{ color: GREEN, borderBottom: `2.5px solid ${GREEN}`, paddingBottom: 6 }}>Todos</span>
-              <span style={{ color: MUTED }}>Restaurantes</span>
-              <span style={{ color: MUTED }}>Espaços</span>
-            </div>
-          </>
-        )}
-        <div style={{ marginTop: 14 }}>
-          {slot("A", (c) => <CardA c={c} />)}
-        </div>
-      </div>
-
-      {page === "explorar" ? (
-        <>
-          <div style={{ padding: "0 20px" }}>
-            <BigTitle size={30}>Para ti</BigTitle>
-          </div>
-          <div style={{ display: "flex", gap: 10, padding: "0 20px", overflow: "hidden", alignItems: "flex-start" }}>
-            {forYou.slice(0, 2).map((e) => (
-              <SquareCard key={e.id} title={e.title} meta={`${shortDay(e.day)}${e.place ? `, ${e.place}` : ""}`} image={e.image} />
-            ))}
-            <div style={{ width: 154, flex: "0 0 154px" }}>
-              {slot("C", adC)}
-            </div>
-            {forYou.slice(2, 4).map((e) => (
-              <SquareCard key={e.id} title={e.title} image={e.image} />
-            ))}
-          </div>
-          <div style={{ padding: "16px 20px 0" }}>
-            {slot("B", (c) => <CardB c={c} partner={c.partner_id ? partnerById.get(c.partner_id) : undefined} />)}
-          </div>
-          <div style={{ padding: "0 20px" }}>
-            <BigTitle size={30}>Hoje</BigTitle>
-            {(todays.length ? todays : events).slice(0, 3).map((e) => (
-              <div key={e.id} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: `1px solid ${LINE}` }}>
-                <Img src={e.image} style={{ width: 52, height: 52, flex: "0 0 52px" }} />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700 }}>{e.title}</div>
-                  <div style={{ fontSize: 11, color: MUTED }}>{shortDay(e.day)}{e.place ? `, ${e.place}` : ""}</div>
+    <div style={{ position: "relative", width: PHONE_W + 20, height: PHONE_H + 20, background: INK, borderRadius: 52, padding: 10 }}>
+      <div style={{ position: "relative", width: PHONE_W, height: PHONE_H, borderRadius: 42, overflow: "hidden", background: "#fff" }}>
+        <iframe
+          ref={frame}
+          src={src}
+          title="A app, ao vivo"
+          style={{ width: PHONE_W, height: PHONE_H, border: 0, display: "block" }}
+          onLoad={() => frame.current?.contentWindow?.postMessage({ type: "cards", cards: toSendRef.current }, appOrigin)}
+        />
+        {dragging && (
+          <div
+            style={{ position: "absolute", inset: 0, background: "rgba(23,23,19,.12)" }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "none";
+              if (msg !== "Larga num lugar verde.") setMsg("Larga num lugar verde.");
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(null);
+            }}
+          >
+            {pageSlots.map((r) => {
+              const ok = kindAt(r.anchor) === dragging;
+              return (
+                <div
+                  key={r.anchor}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.dataTransfer.dropEffect = ok ? "copy" : "none";
+                    const t = ok ? null : "Essa peça não pode ir aqui.";
+                    if (msg !== t) setMsg(t);
+                  }}
+                  onDrop={(e) => {
+                    e.stopPropagation();
+                    onDrop(kindAt(r.anchor), e);
+                  }}
+                  style={{
+                    position: "absolute",
+                    left: r.x,
+                    top: r.y,
+                    width: r.w,
+                    height: r.h,
+                    border: `3px dashed ${ok ? GREEN : "#C8553D"}`,
+                    background: ok ? "rgba(76,119,88,.25)" : "rgba(200,85,61,.2)",
+                    borderRadius: 6,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#fff",
+                    fontWeight: 700,
+                    fontSize: 13,
+                    textShadow: "0 1px 2px rgba(0,0,0,.6)",
+                  }}
+                >
+                  {ok ? "Larga aqui" : "Aqui não"}
                 </div>
-              </div>
-            ))}
-            {events.length === 0 && <div style={{ fontSize: 12, color: MUTED }}>Sem eventos para mostrar.</div>}
+              );
+            })}
           </div>
-        </>
-      ) : (
-        <>
-          <div style={{ padding: "0 20px" }}>
-            <BigTitle>Em destaque</BigTitle>
-          </div>
-          <div style={{ display: "flex", gap: 10, padding: "0 20px", overflow: "hidden", alignItems: "flex-start" }}>
-            {shownPartners.slice(0, 2).map((p) => (
-              <WideCard key={p.id} title={p.name} meta={p.city} image={p.image} />
-            ))}
-            <div style={{ width: 312, flex: "0 0 312px" }}>
-              {slot("C", adC)}
-            </div>
-          </div>
-          <div style={{ padding: "16px 20px 0" }}>
-            {slot("B", (c) => <CardB c={c} partner={c.partner_id ? partnerById.get(c.partner_id) : undefined} />)}
-          </div>
-          <div style={{ padding: "0 20px" }}>
-            <BigTitle>Mais bem avaliados</BigTitle>
-          </div>
-          <div style={{ display: "flex", gap: 10, padding: "0 20px", overflow: "hidden" }}>
-            {shownPartners.slice(2, 4).map((p) => (
-              <WideCard key={p.id} title={p.name} meta={p.city} image={p.image} />
-            ))}
-          </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 
@@ -607,7 +489,6 @@ export function Studio({
                 <option key={m.v} value={m.v}>{m.l}</option>
               ))}
             </select>,
-            "Aqui o telemóvel mostra sempre a cara feliz; na app aparece a escolhida.",
           )}
         </>
       )}
@@ -725,7 +606,7 @@ export function Studio({
         </label>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(180px, 220px) auto minmax(260px, 1fr)", gap: 20, alignItems: "start" }} className="creator-grid">
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(200px, 1fr) auto minmax(280px, 1fr)", gap: 24, alignItems: "start" }} className="creator-grid">
         <div className="card">
           <div className="card-body stack-sm">
             <span className="field-label">Peças (arrasta)</span>

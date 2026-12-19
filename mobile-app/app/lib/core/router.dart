@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'lazy_page.dart';
+import 'creator/creator_bridge.dart' show creatorMode;
 import 'lazy_reload_stub.dart' if (dart.library.js_interop) 'lazy_reload_web.dart' show newerVersionAvailable;
 import 'page_transitions.dart';
 import 'chat/group_chat.dart' show ChatGroup;
@@ -152,6 +153,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final location = state.matchedLocation;
+
+      // Modo criador do admin (pedido 2026-12-19): dentro do iframe do
+      // admin, o Explorar e os Parceiros abrem mesmo sem sessão.
+      if (creatorMode && (location == '/eventos' || location == '/partners')) return null;
 
       // Página pública de convite — acessível sem sessão, para
       // convidados que abrem o link partilhado.

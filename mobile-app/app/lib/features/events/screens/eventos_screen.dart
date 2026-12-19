@@ -49,6 +49,7 @@ import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/sponsored_ads.dart';
 import '../../../shared/widgets/see_more.dart';
 import '../../../core/creator/app_cards.dart';
+import '../../../core/creator/creator_bridge.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../core/events/tickets.dart' show BoughtTicket, myBoughtTicketsProvider;
 import '../../../core/events/interests.dart';
@@ -393,7 +394,20 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     // A feita no admin (Modo criador): fica no lugar da caixa verde automática.
     final topCard = pickTopCard(ads, 'explorar.topo', _zone);
     final forYouCards = <Widget>[for (final it in forYou) _SquareEventCard(item: it)];
-    if (adC != null) forYouCards.insert(forYouCards.length < 2 ? forYouCards.length : 2, SponsoredSquareCard(card: adC));
+    // No Modo criador do admin o lugar vê-se mesmo vazio (tracejado).
+    if (adC != null || (creatorMode && forYouCards.isNotEmpty)) {
+      forYouCards.insert(
+        forYouCards.length < 2 ? forYouCards.length : 2,
+        CreatorSlot(
+          anchor: 'explorar.para_ti',
+          label: 'Cartão (C)',
+          cardId: adC?.id,
+          emptyHeight: 150,
+          emptyWidth: 150,
+          child: adC == null ? null : SponsoredSquareCard(card: adC),
+        ),
+      );
+    }
     // No máximo 5 no carrossel (pedido 2026-12-19); com mais, o último é
     // «Ver mais», que abre «Para ti» todo.
     if (forYouCards.length > kCarouselMax) {
@@ -410,12 +424,22 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
           ),
         ));
     }
-    Widget? banner(double top) => adB == null
+    Widget? banner(double top) => adB == null && !creatorMode
         ? null
-        : SponsoredBanner(
-            card: adB,
-            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, top, AppTheme.screenMargin, 0),
-          );
+        : adB == null
+            ? Padding(
+                padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, top, AppTheme.screenMargin, 0),
+                child: const CreatorSlot(anchor: 'explorar.meio', label: 'Foto grande (B)', emptyHeight: 120),
+              )
+            : CreatorSlot(
+                anchor: 'explorar.meio',
+                label: 'Foto grande (B)',
+                cardId: adB.id,
+                child: SponsoredBanner(
+                  card: adB,
+                  padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, top, AppTheme.screenMargin, 0),
+                ),
+              );
     final content = mine ? mineContent : <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 0),
@@ -454,10 +478,15 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       ),
       // Caixa de destaque do Explorar (pedido 2026-12-14): quem ainda não
       // organiza nada que venha aí é convidado a criar um evento.
-      if (topCard != null && !filtering)
+      if ((topCard != null || creatorMode) && !filtering)
         Padding(
           padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
-          child: CreatorHeroCard(card: topCard),
+          child: CreatorSlot(
+            anchor: 'explorar.topo',
+            label: 'Caixa verde (A)',
+            cardId: topCard?.id,
+            child: topCard == null ? null : CreatorHeroCard(card: topCard),
+          ),
         )
       else if (organizer && ownNext.isEmpty && !filtering)
         Padding(
