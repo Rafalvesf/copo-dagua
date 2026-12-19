@@ -2,6 +2,7 @@ import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
 import '../../../shared/widgets/see_more.dart';
 import '../../../shared/widgets/sponsored_ads.dart';
 import '../../../core/creator/app_cards.dart';
+import '../../../core/creator/creator_bridge.dart';
 import '../../../shared/widgets/search_pill.dart';
 import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
@@ -387,7 +388,12 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                       case final top?)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
-                      child: CreatorHeroCard(card: top),
+                      child: CreatorSlot(anchor: 'parceiros.topo', label: 'Caixa verde (A)', cardId: top.id, child: CreatorHeroCard(card: top)),
+                    )
+                  else if (creatorMode)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+                      child: CreatorSlot(anchor: 'parceiros.topo', label: 'Caixa verde (A)'),
                     )
                   else
                     _MissingHero(onPick: (slug) => setState(() => _filter = slug)),
@@ -522,12 +528,15 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                                 ),
                             ]),
                           ),
-                          PartnerCarousel(
+                          CreatorArea(
+                            anchor: i == 0 ? 'parceiros.destaque' : 'parceiros.secao$i',
+                            child: PartnerCarousel(
                             partners: sec.$2,
                             highlighted: sec.$3,
                             // Os pagos levam «Patrocinado» (só em «Em destaque»).
                             sponsored: i == 0 ? paidIds : const {},
                             ads: i == 0 && adCPartner != null && adCRaw != null ? {adCPartner.id: adCRaw} : const {},
+                            creatorAnchor: i == 0 ? 'parceiros.destaque' : null,
                             // No máximo 5; o «Ver mais» abre a secção toda.
                             onSeeAll: () => openSeeAll(
                               context,
@@ -546,11 +555,22 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                               _openDetails(context, p);
                             },
                           ),
+                          ),
                           // B entre a 1.ª e a 2.ª secção (ou depois da única).
                           if (i == 0 && adB != null)
-                            SponsoredBanner(
-                              card: adB,
-                              padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 24, AppTheme.screenMargin, 0),
+                            CreatorSlot(
+                              anchor: 'parceiros.meio',
+                              label: 'Foto grande (B)',
+                              cardId: adB.id,
+                              child: SponsoredBanner(
+                                card: adB,
+                                padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 24, AppTheme.screenMargin, 0),
+                              ),
+                            )
+                          else if (i == 0 && creatorMode)
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 24, AppTheme.screenMargin, 0),
+                              child: CreatorSlot(anchor: 'parceiros.meio', label: 'Foto grande (B)', emptyHeight: 120),
                             ),
                         ],
                         if (!widget.selectionMode)

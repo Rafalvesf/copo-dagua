@@ -205,7 +205,8 @@
         // Endereço novo (?r=): obriga o browser a ir buscar o index.html
         // atual em vez do da cache (até 10 min) — senão abria outra vez a
         // versão antiga e voltava a recarregar (2026-11-26).
-        location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+        // O Modo criador do admin (?criador=1) continua depois de recarregar.
+        location.replace(location.pathname + '?' + (/[?&]criador=1/.test(location.search) ? 'criador=1&' : '') + 'r=' + Date.now() + location.hash);
         return true;
       };
       // Ao voltar à app (2026-11-24, «aconteceu novamente», app no ícone
@@ -238,6 +239,14 @@
         // cache do telemóvel (até 10 min) com uma versão anterior.
         setTimeout(check, 8000);
       })();
+      // Modo criador do admin (pedido 2026-12-19): a app dentro do admin
+      // (iframe, ?criador=1) abre logo, sem a abertura.
+      try {
+        if (/[?&]criador=1/.test(location.search) && window.top !== window.self) {
+          window.tchinSkipOpening = true;
+          document.documentElement.classList.remove('tt-opening');
+        }
+      } catch (e) {}
       try {
         if (sessionStorage.getItem('tt-skip-opening')) {
           sessionStorage.removeItem('tt-skip-opening');
@@ -895,6 +904,29 @@
       read();
       window.addEventListener('resize', read);
       window.addEventListener('orientationchange', function () { setTimeout(read, 300); });
+    })();
+  </script>
+  <script>
+    /* Modo criador do admin (pedido 2026-12-19): com ?criador=1 e a app
+       dentro de um iframe, o admin manda os cartões (rascunhos incluídos)
+       e a app diz onde ficam os lugares. */
+    (function () {
+      var framed = false;
+      try { framed = window.top !== window.self; } catch (e) { framed = true; }
+      window.tchinCreatorFramed = framed && /[?&]criador=1/.test(location.search);
+      if (!window.tchinCreatorFramed) return;
+      window.tchinCreatorPost = function (s) {
+        try { window.parent.postMessage(JSON.parse(s), '*'); } catch (e) {}
+      };
+      window.addEventListener('message', function (e) {
+        // Só a janela que contém a app (o admin). Dentro do iframe a app
+        // não tem sessão: quem a pusesse noutro site só mudava o que se vê
+        // nesse site.
+        if (e.source !== window.parent) return;
+        if (window.tchinCreatorOnMsg) {
+          try { window.tchinCreatorOnMsg(JSON.stringify(e.data)); } catch (err) {}
+        }
+      });
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>

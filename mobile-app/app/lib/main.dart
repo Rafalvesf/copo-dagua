@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
+import 'core/creator/creator_bridge.dart' show creatorMode, startCreatorBridge;
 import 'core/web_keyboard_stub.dart' if (dart.library.js_interop) 'core/web_keyboard_web.dart';
 import 'core/auth/auth_controller.dart';
 import 'core/monitoring/error_reporting.dart';
@@ -53,7 +54,8 @@ Future<void> main() async {
   await PendingInvite.load();
   // Link partilhado com o código de quem partilhou (2026-11-25).
   captureShareRef();
-  Funnel.track('app_open');
+  // Dentro do Modo criador do admin não conta para os números.
+  if (!creatorMode) Funnel.track('app_open');
   await PushNotifications.init();
   installBrowserBackDetection();
   setupWebKeyboard();
@@ -66,6 +68,8 @@ class CopoDaguaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    // Modo criador do admin: liga a app ao admin (só dentro do iframe).
+    startCreatorBridge(ref, router);
     // Toque numa notificação no telemóvel: abre o ecrã dela.
     PushNotifications.onOpen((link) => router.go(link));
     // Notificações com a app fechada: ao entrar numa conta, este

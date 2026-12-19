@@ -2,6 +2,7 @@ import '../../../shared/widgets/snap_carousel.dart';
 import '../../../shared/widgets/see_more.dart';
 import '../../../shared/widgets/sponsored_ads.dart';
 import '../../../core/creator/app_cards.dart';
+import '../../../core/creator/creator_bridge.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -472,6 +473,10 @@ class PartnerCarousel extends StatelessWidget {
   /// No máximo [kCarouselMax] cartões (pedido 2026-12-19); com mais, o
   /// último é «Ver mais», que chama isto.
   final VoidCallback? onSeeAll;
+
+  /// Modo criador do admin: o lugar do cartão C neste carrossel (o anúncio
+  /// fica marcado e, sem anúncio, vê-se o lugar vazio no 3.º cartão).
+  final String? creatorAnchor;
   const PartnerCarousel({
     super.key,
     required this.partners,
@@ -480,6 +485,7 @@ class PartnerCarousel extends StatelessWidget {
     this.sponsored = const {},
     this.ads = const {},
     this.onSeeAll,
+    this.creatorAnchor,
   });
 
   // O mesmo carrossel dos eventos do Explorar (pedido 2026-11-30): a
@@ -489,10 +495,17 @@ class PartnerCarousel extends StatelessWidget {
   Widget build(BuildContext context) {
     final more = onSeeAll != null && partners.length > kCarouselMax;
     final shown = more ? kCarouselMax : partners.length;
+    final emptySlot = creatorMode && creatorAnchor != null && ads.isEmpty;
+    final slotAt = partners.length < 2 ? partners.length : 2;
     return SnapCarousel(
         peek: true,
-        itemCount: shown + (more ? 1 : 0),
-        itemBuilder: (context, i) {
+        itemCount: shown + (more ? 1 : 0) + (emptySlot ? 1 : 0),
+        itemBuilder: (context, index) {
+          var i = index;
+          if (emptySlot) {
+            if (index == slotAt) return CreatorSlot(anchor: creatorAnchor!, label: 'Cartão (C)', emptyHeight: 300);
+            if (index > slotAt) i = index - 1;
+          }
           if (i == shown) return SeeMoreTile(width: double.infinity, height: 300, onTap: onSeeAll!);
           final p = partners[i];
           final card = PartnerBigCard(
@@ -507,7 +520,9 @@ class PartnerCarousel extends StatelessWidget {
             },
           );
           final ad = ads[p.id];
-          return ad == null ? card : AdViewGate(card: ad, child: card);
+          if (ad == null) return card;
+          final gated = AdViewGate(card: ad, child: card);
+          return creatorAnchor == null ? gated : CreatorSlot(anchor: creatorAnchor!, label: 'Cartão (C)', cardId: ad.id, child: gated);
         },
       );
   }
