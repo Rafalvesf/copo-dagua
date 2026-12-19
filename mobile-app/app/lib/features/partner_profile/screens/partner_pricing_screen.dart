@@ -1,6 +1,8 @@
 import '../../../shared/widgets/section_frame.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../shared/widgets/sized_network_image.dart';
 import '../../../shared/widgets/page_kit.dart';
 import '../../../shared/widgets/vat_confirm.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,6 +78,7 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
           priceUnit: result.priceUnit,
           minPeople: result.minPeople,
           maxPeople: result.maxPeople,
+          imageUrl: result.imageUrl,
         ));
   }
 
@@ -91,6 +94,7 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
       priceUnit: pkg.priceUnit,
       minPeople: pkg.minPeople,
       maxPeople: pkg.maxPeople,
+      imageUrl: pkg.imageUrl,
     );
     if (result == null) return;
     await _withBusy(() => editServicePackage(
@@ -104,6 +108,7 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
           priceUnit: result.priceUnit,
           minPeople: result.minPeople,
           maxPeople: result.maxPeople,
+          imageUrl: result.imageUrl,
         ));
   }
 
@@ -126,6 +131,7 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
           packageIds: result.packageIds,
           position: extra?.position ?? extras.length,
           section: result.section,
+          imageUrl: result.imageUrl,
         ));
     ref.invalidate(partnerOwnExtrasProvider);
   }
@@ -507,6 +513,7 @@ class EditPackageResult {
   final String priceUnit;
   final int? minPeople;
   final int? maxPeople;
+  final String? imageUrl;
 
   const EditPackageResult({
     required this.name,
@@ -518,6 +525,7 @@ class EditPackageResult {
     this.priceUnit = 'total',
     this.minPeople,
     this.maxPeople,
+    this.imageUrl,
   });
 }
 
@@ -532,6 +540,7 @@ Future<EditPackageResult?> showEditPackageSheet(
   String priceUnit = 'total',
   int? minPeople,
   int? maxPeople,
+  String? imageUrl,
 }) {
   return showIslandSheet<EditPackageResult>(
     context: context,
@@ -547,6 +556,7 @@ Future<EditPackageResult?> showEditPackageSheet(
       priceUnit: priceUnit,
       minPeople: minPeople,
       maxPeople: maxPeople,
+      imageUrl: imageUrl,
     ),
   );
 }
@@ -575,6 +585,7 @@ class _EditPackageSheet extends StatefulWidget {
   final String priceUnit;
   final int? minPeople;
   final int? maxPeople;
+  final String? imageUrl;
 
   const _EditPackageSheet({
     required this.name,
@@ -586,6 +597,7 @@ class _EditPackageSheet extends StatefulWidget {
     required this.priceUnit,
     required this.minPeople,
     required this.maxPeople,
+    required this.imageUrl,
   });
 
   @override
@@ -605,6 +617,7 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
   ];
   // 'total' | 'person' | 'from' (desde)
   late String _unit = widget.isStartingPrice ? 'from' : widget.priceUnit;
+  late String? _image = widget.imageUrl;
   bool _tried = false;
 
   @override
@@ -648,6 +661,7 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
         priceUnit: _unit == 'person' ? 'person' : 'total',
         minPeople: int.tryParse(_min.text.trim()),
         maxPeople: int.tryParse(_max.text.trim()),
+        imageUrl: _image,
       ),
     );
   }
@@ -676,6 +690,9 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
               const Text('Diz exatamente o que o cliente recebe. É isto que ele vê antes de pedir e o que fica combinado.',
                   style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               const SizedBox(height: 16),
+              // Foto do menu / pacote (259), opcional.
+              ItemPhotoPicker(url: _image, onChanged: (u) => setState(() => _image = u)),
+              const SizedBox(height: 14),
               OnbField(controller: _name, label: 'Nome', maxLength: 40, error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao pacote.' : null),
               const SizedBox(height: 14),
               OnbField(controller: _price, label: 'Preço (€)', keyboardType: TextInputType.number),
@@ -748,7 +765,8 @@ class _ExtraResult {
   final String priceUnit;
   final List<String> packageIds;
   final String section;
-  const _ExtraResult(this.name, this.details, this.price, this.priceUnit, this.packageIds, this.section);
+  final String? imageUrl;
+  const _ExtraResult(this.name, this.details, this.price, this.priceUnit, this.packageIds, this.section, this.imageUrl);
 }
 
 /// Folha do extra (mockup «Perfis dos parceiros» → Novo extra): o que é,
@@ -772,6 +790,7 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
   late String _unit = widget.extra?.priceUnit ?? 'total';
   late final Set<String> _pkgs = {...?widget.extra?.packageIds};
   late String _section = widget.extra?.section ?? 'other';
+  late String? _image = widget.extra?.imageUrl;
   bool _tried = false;
 
   @override
@@ -789,7 +808,7 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
     if (_name.text.trim().isEmpty || price == null || details.isEmpty) return;
     // Todos marcados = vazio (aparece em qualquer pacote).
     final ids = _pkgs.length == widget.packages.length ? <String>[] : _pkgs.toList();
-    Navigator.of(context).pop(_ExtraResult(_name.text.trim(), details, price, _unit, ids, _section));
+    Navigator.of(context).pop(_ExtraResult(_name.text.trim(), details, price, _unit, ids, _section, _image));
   }
 
   @override
@@ -812,6 +831,8 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
             const Text('Aparece ao cliente só depois de ele escolher um dos pacotes que marcares.',
                 style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
             const SizedBox(height: 16),
+            ItemPhotoPicker(url: _image, onChanged: (u) => setState(() => _image = u)),
+            const SizedBox(height: 14),
             OnbField(controller: _name, label: 'Nome', maxLength: 40, error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao extra.' : null),
             const SizedBox(height: 14),
             // Secção (258): depois do menu, os extras aparecem arrumados
@@ -964,5 +985,76 @@ class _FinalPaymentDaysCardState extends ConsumerState<_FinalPaymentDaysCard> {
         ),
       ]),
     );
+  }
+}
+
+/// Foto de um menu, pacote ou extra (259): quadrado reto 88 com a foto ou
+/// «Juntar foto»; tocar escolhe da galeria (sem reduzir: a versão leve faz-se
+/// ao subir) e sobe logo. «Tirar» limpa.
+class ItemPhotoPicker extends StatefulWidget {
+  final String? url;
+  final ValueChanged<String?> onChanged;
+  const ItemPhotoPicker({super.key, required this.url, required this.onChanged});
+
+  @override
+  State<ItemPhotoPicker> createState() => _ItemPhotoPickerState();
+}
+
+class _ItemPhotoPickerState extends State<ItemPhotoPicker> {
+  bool _busy = false;
+
+  Future<void> _pick() async {
+    if (_busy) return;
+    final f = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (f == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final url = await uploadMenuImage(f);
+      if (mounted) widget.onChanged(url);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não deu para subir a foto. Tenta outra vez.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = widget.url;
+    return Row(children: [
+      SnappyTap(
+        onTap: _pick,
+        child: Container(
+          width: 88,
+          height: 88,
+          color: AppTheme.inset,
+          child: _busy
+              ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))
+              : url == null
+                  ? const Icon(Hi.photo, size: 26, color: AppTheme.inkMuted)
+                  : SizedNetworkImage(url, fit: BoxFit.cover),
+        ),
+      ),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(url == null ? 'Juntar foto' : 'Foto', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          const SizedBox(height: 2),
+          const Text('Opcional. Aparece ao lado do nome na tua página.',
+              style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          if (url != null) ...[
+            const SizedBox(height: 6),
+            SnappyTap(
+              onTap: () => widget.onChanged(null),
+              child: const Text('Tirar', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            ),
+          ],
+        ]),
+      ),
+    ]);
   }
 }

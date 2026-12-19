@@ -33,7 +33,6 @@ import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/event/event_controller.dart';
 import '../../../core/event/organizers.dart';
-import '../../../shared/widgets/alert_outline.dart';
 import '../partner_style.dart';
 import '../widgets/partner_cards.dart';
 import '../../../core/profile/username.dart' show usernameOfProvider;
@@ -447,14 +446,6 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
     // que leve a duplo pedido.
     final bookable = ref.watch(_partnerBookableEventsProvider(partner.id)).maybeWhen(data: (l) => l, orElse: () => null);
     final canReserve = !pub && !widget.selectionMode && bookable != null && bookable.isNotEmpty;
-    // Só Mensagem: já pedi/reservei a este parceiro e não sobra nenhum evento
-    // livre (ex.: tenho um só evento e já o escolhi). Aí explico porquê.
-    final onlyMessage = !pub &&
-        !widget.selectionMode &&
-        relationshipStatus != null &&
-        relationshipStatus != PartnerRelationshipStatus.none &&
-        bookable != null &&
-        bookable.isEmpty;
     final summary = ref.watch(publicReviewSummaryForPartnerProvider(partner.id));
     final packages = ref
         .watch(partnerPackagesForProvider(partner.id))
@@ -581,43 +572,31 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
       barAction = _scrollToPackages;
     }
 
-    // Aviso do §7 / molde do §6.3 (linha 1,5, ponto, título 16 + frase 13),
-    // com interior a sério — antes ficava colado à linha (2026-11-22).
-    Widget statusNote() {
-      final booked = relationshipStatus == PartnerRelationshipStatus.booked;
-      final tone = booked ? AlertTone.invite : AlertTone.pending;
-      // Diz qual é o evento (pedido 2026-11-22): o estado é do evento ativo.
+    // O estado vai na barra de baixo, em todos os parceiros (pedido
+    // 2026-12-19; antes era o aviso por baixo da cabeça): «RESERVADO» (também
+    // nas mesas de restaurante, mesmo à espera) ou «ORÇAMENTO PEDIDO», com o
+    // evento por baixo. Sem outro evento livre, o botão leva à reserva ou à
+    // conversa; com outro evento livre, o botão continua a ser o de reservar.
+    if (alreadyRelated && relationshipStatus != null) {
       final ev = ref.watch(eventControllerProvider.select((s) => s.event));
-      final evName = ev == null ? 'este evento' : capFirst(ev.displayNames);
-      return AlertOutline(
-        tone: tone,
-        radius: 22,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(top: 6), child: AlertDot(tone)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(booked ? 'Reservado' : 'Orçamento pedido',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ink)),
-              const SizedBox(height: 2),
-              Text(
-                booked
-                    ? 'Já reservaste ${partner.name} para $evName.'
-                    : 'Já pediste orçamento a ${partner.name} para $evName.',
-                style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted, height: 1.35),
-              ),
-            ]),
-          ),
-        ]),
-      );
+      final evName = ev == null ? 'Este evento' : capFirst(ev.displayNames);
+      final mesa = reserveKindFor(partner.primaryCategorySlug) == ReserveKind.mesa;
+      final booked = relationshipStatus == PartnerRelationshipStatus.booked || mesa;
+      barBox = (booked ? 'RESERVADO' : 'ORÇAMENTO PEDIDO', evName);
+      if (!canReserve && bookable != null) {
+        if (booked) {
+          barLabel = 'Ver reserva';
+          barAction = () => context.push('/bookings');
+        } else {
+          barLabel = 'Ver conversa';
+          barAction = _openingChat ? null : _openChat;
+        }
+      }
     }
 
     // Blocos da página (pedido 2026-12-19): nos restaurantes com menus por
     // pessoa vão em abas — Menus / Sobre / Avaliações; nos outros, como antes.
     final aboutTop = <Widget>[
-                // Horário resumido perto da bio (pedido 2026-11-25).
-                OpeningHoursInline(partnerId: partner.id),
                 // Eventos onde vai estar e onde já esteve (migração 247).
                 PartnerPublicEvents(partnerId: partner.id),
                 if (partner.createdAt != null)
@@ -690,40 +669,6 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                 if (quoteOnly && reference != null) ...[
                   sectionTitle('Quanto pode custar'),
                   _ReferenceCard(price: reference, note: partner.referenceNote),
-                ],
-    ];
-    final portfolioBlock = <Widget>[
-                if (portfolioPhotos.isNotEmpty) ...[
-                  KeyedSubtree(key: _portfolioKey, child: sectionTitle(
-                    'Portfólio',
-                    action: 'Ver todos (${portfolioPhotos.length})',
-                    onAction: () => _openPhotos(portfolioPhotos, 0),
-                  )),
-                  SizedBox(
-                    height: 128,
-                    child: ListView.separated(
-                      physics: const BouncingScrollPhysics(),
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-                      itemCount: portfolioPhotos.length,
-                      separatorBuilder: (context, i) => const SizedBox(width: 10),
-                      itemBuilder: (context, i) => SnappyTap(
-                        onTap: () => _openPhotos(portfolioPhotos, i),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(22),
-                          child: SizedBox(
-                            width: 128,
-                            height: 128,
-                            child: SizedNetworkImage(
-                              portfolioPhotos[i],
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Container(color: colorForCategorySlug(partner.primaryCategorySlug)),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
     ];
     final placeBlock = <Widget>[
@@ -813,6 +758,20 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     reviewCount: summary.count,
                     responds: responds,
                     figureText: figureText,
+                    // Horário logo por baixo da nota e as fotos antes dos
+                    // botões (pedido 2026-12-19: «falta as imagens»).
+                    afterRating: [
+                      OpeningHoursInline(partnerId: partner.id, padding: const EdgeInsets.only(top: 8)),
+                    ],
+                    beforeButtons: [
+                      if (portfolioPhotos.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        KeyedSubtree(
+                          key: _portfolioKey,
+                          child: _PhotoStrip(photos: portfolioPhotos, onTap: (i) => _openPhotos(portfolioPhotos, i)),
+                        ),
+                      ],
+                    ],
                     stats: [
                       (avgText, 'Nota'),
                       ('${stats?.followers ?? 0}', 'Seguidores'),
@@ -835,24 +794,11 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                 ),
                 if (!menusOnly) ...[
                   ...aboutTop,
-                  if (onlyMessage || (alreadyRelated && canReserve && relationshipStatus != null))
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
-                      child: statusNote(),
-                    ),
                   ...packagesBlock,
                   ...quoteBlock,
-                  ...portfolioBlock,
                   ...placeBlock,
                   ...reviewsBlock,
                 ] else ...[
-                  // O estado («Reservado», «Orçamento pedido») fica por cima
-                  // das abas, para se ver logo.
-                if (onlyMessage || (alreadyRelated && canReserve && relationshipStatus != null))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
-                    child: statusNote(),
-                  ),
                   const SizedBox(height: 18),
                   LineTabs(
                     tabs: const [LineTab('Menus'), LineTab('Sobre'), LineTab('Avaliações')],
@@ -860,7 +806,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     onSelect: (i) => setState(() => _infoTab = i),
                   ),
                   if (_infoTab == 0) ...menusTab,
-                  if (_infoTab == 1) ...[...aboutTop, ...portfolioBlock, ...placeBlock],
+                  if (_infoTab == 1) ...[...aboutTop, ...placeBlock],
                   if (_infoTab == 2) ...reviewsBlock,
                 ],
                 if (pub)
@@ -1678,6 +1624,13 @@ class _PartnerHeadCard extends ConsumerStatefulWidget {
   final List<(String, String)> stats;
   final Widget? buttons;
 
+  /// Por baixo da nota, antes dos botões: o horário e a fila de fotos
+  /// (pedido 2026-12-19).
+  final List<Widget> beforeButtons;
+
+  /// Logo por baixo da linha da nota: «Aberto agora, fecha às …».
+  final List<Widget> afterRating;
+
   const _PartnerHeadCard({
     required this.partner,
     required this.priceBox,
@@ -1687,6 +1640,8 @@ class _PartnerHeadCard extends ConsumerStatefulWidget {
     required this.figureText,
     required this.stats,
     required this.buttons,
+    this.beforeButtons = const [],
+    this.afterRating = const [],
   });
 
   @override
@@ -1780,6 +1735,7 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
           ]),
           style: const TextStyle(fontSize: 14, color: AppTheme.inkMuted),
         ),
+        ...widget.afterRating,
         ...[
           const SizedBox(height: 6),
           Row(children: [
@@ -1831,6 +1787,7 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
               ),
           ]),
         ],
+        ...widget.beforeButtons,
         if (widget.buttons != null) ...[const SizedBox(height: 14), widget.buttons!],
       ]);
   }
@@ -1913,6 +1870,11 @@ class _PackageRow extends StatelessWidget {
               child: selected ? const Icon(Hi.check, size: 13, color: Colors.white) : null,
             ),
             const SizedBox(width: 12),
+            ],
+            // Foto do menu (259): quadrado reto 52 ao lado do nome.
+            if (p.imageUrl != null) ...[
+              SizedBox(width: 52, height: 52, child: SizedNetworkImage(p.imageUrl!, fit: BoxFit.cover)),
+              const SizedBox(width: 12),
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -2035,6 +1997,10 @@ class _ExtraInfoRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppTheme.line))),
         child: Row(children: [
+          if (extra.imageUrl != null) ...[
+            SizedBox(width: 40, height: 40, child: SizedNetworkImage(extra.imageUrl!, fit: BoxFit.cover)),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(extra.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
@@ -2104,4 +2070,46 @@ class _MenuSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Fila de fotos do parceiro por baixo da cabeça (pedido 2026-12-19):
+/// quadrados retos 112, 4 entre eles, a deslizar até à borda direita do
+/// ecrã; tocar abre as fotos a toda a largura.
+class _PhotoStrip extends StatelessWidget {
+  final List<String> photos;
+  final ValueChanged<int> onTap;
+  const _PhotoStrip({required this.photos, required this.onTap});
+
+  static const double _side = 112;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, c) => SizedBox(
+          height: _side,
+          child: OverflowBox(
+            alignment: Alignment.centerLeft,
+            minWidth: c.maxWidth + AppTheme.screenMargin,
+            maxWidth: c.maxWidth + AppTheme.screenMargin,
+            child: ListView.separated(
+              physics: const BouncingScrollPhysics(),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(right: AppTheme.screenMargin),
+              itemCount: photos.length,
+              separatorBuilder: (context, i) => const SizedBox(width: 4),
+              itemBuilder: (context, i) => SnappyTap(
+                onTap: () => onTap(i),
+                child: SizedBox(
+                  width: _side,
+                  height: _side,
+                  child: SizedNetworkImage(
+                    photos[i],
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(color: AppTheme.inset),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }

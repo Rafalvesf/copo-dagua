@@ -469,9 +469,8 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   branca**, direto no fundo `#F2F2F2` (pedido 2026-11-22, mockup «Perfil do
   parceiro · a página toda», B). No **parceiro**
   (página que os organizadores abrem) é o cartão do §6.2 — o mesmo
-  desenho, com as conquistas por cima e sem preço ao lado do nome. O estado ("Reservado", "Pedido enviado")
-  não é uma etiqueta solta: é dito uma só vez no aviso (§7), por baixo da
-  cabeça.
+  desenho, com as conquistas por cima e sem preço ao lado do nome. O estado («Reservado», «Orçamento pedido») diz-se uma só vez, **na barra fixa de baixo** (§6.2,
+  pedido 2026-12-19; já não há aviso por baixo da cabeça).
 - **Navbar:** branca, flutuante, cantos 35; **ilha mais larga** (pedido
   2026-12-07, proposta B: «parece muito apertada»): margens **12 laterais** /
   **16 em baixo**, interior 12 em cima e em baixo; ícone 24 + texto 11
@@ -945,12 +944,17 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   as etiquetas pretas; os **links** — o site e o **Instagram** em pílulas
   36 com contorno e a seta ↗, que **abrem sempre fora da app** (nunca uma
   página web dentro da app, só a sessão da Google); **«Seguir» preto +
-  «Mensagem» com contorno** 52. Mais abaixo, **«EVENTOS QUE VÊM AÍ (N)»** e
+  «Mensagem» com contorno** 52. **Por baixo da nota** (pedido 2026-12-19, mockup «perfil com fotos»):
+  o horário «Aberto agora, fecha às 23:00» (o ponto, 13, e a seta; abre o
+  popup «Horário») e, antes dos botões, a **fila de fotos** do portefólio —
+  quadrados retos 112, 4 entre eles, a deslizar até à borda do ecrã; tocar
+  abre as fotos a toda a largura (já não há a secção «Portfólio» mais
+  abaixo). Mais abaixo, **«EVENTOS QUE VÊM AÍ (N)»** e
   **«JÁ ESTEVE EM (N)»** (eventos públicos com reserva confirmada ou
   concluída: capa 64 com cantos 16, nome 16, data 13 e a seta;
   `PartnerPublicEvents`, migração 247; sem eventos, não aparecem) e «Na À
   Nossa! desde 2026» 13.
-- **Restaurantes com menus por pessoa — abas** (pedido 2026-12-19, mockup «perfil restaurante», A e opção 1): por baixo da cabeça, `LineTabs` **«Menus» / «Sobre» / «Avaliações»**. **Menus:** um menu por linha (nome 16, o que inclui 13, preço por pessoa à direita), sem escolher aqui; tocar abre o **popup do menu** (nome 22, preço, «INCLUI» com o visto verde, «Não inclui» e **«Reservar com este menu»** verde 52, que reserva a mesa e deixa esse menu já escolhido para mim); por baixo, as **Entradas, Bebidas e Sobremesas** do restaurante (os extras por secção, migração 258) e a nota «Cada pessoa escolhe o seu menu depois de reservar.». **Sobre:** horário, eventos, portefólio e «Onde fica». **Avaliações:** as avaliações. Os outros parceiros ficam com a página de sempre. **O link público partilhado mostra sempre o mesmo** (pedido 2026-12-19: «aplica ao link público sempre as mudanças»): as abas e o popup do menu; «Reservar mesa» e «Reservar com este menu» pedem para entrar ou criar conta (o menu fica guardado e vem escolhido depois).
+- **Restaurantes com menus por pessoa — abas** (pedido 2026-12-19, mockup «perfil restaurante», A e opção 1): por baixo da cabeça, `LineTabs` **«Menus» / «Sobre» / «Avaliações»**. **Menus:** um menu por linha (a **foto quadrada reta 52** se o parceiro a pôs — migração 259, «Juntar foto» em «Preços e pacotes» —, nome 16, o que inclui 13, preço por pessoa à direita), sem escolher aqui; tocar abre o **popup do menu** (nome 22, preço, «INCLUI» com o visto verde, «Não inclui» e **«Reservar com este menu»** verde 52, que reserva a mesa e deixa esse menu já escolhido para mim); por baixo, as **Entradas, Bebidas e Sobremesas** do restaurante (os extras por secção, migração 258, cada um com a foto quadrada 40 se a tiver) e a nota «Cada pessoa escolhe o seu menu depois de reservar.». **Sobre:** eventos, horário e «Onde fica» (as fotos já estão por baixo da cabeça). **Avaliações:** as avaliações. Os outros parceiros ficam com a página de sempre. **O link público partilhado mostra sempre o mesmo** (pedido 2026-12-19: «aplica ao link público sempre as mudanças»): as abas e o popup do menu; «Reservar mesa» e «Reservar com este menu» pedem para entrar ou criar conta (o menu fica guardado e vem escolhido depois).
 - **A página do parceiro toda sem caixas brancas** (B): pacotes, «Quanto
   pode custar», «Onde fica» e avaliações direto no fundo, com linhas finas
   `#E3E3E3` entre as linhas dos pacotes. Só a barra fixa de reserva fica
@@ -965,7 +969,12 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   52. Sem pacote escolhido: «DESDE €X» + «Escolher pacote» (vai aos
   pacotes); com pacote: o nome e o valor + «Reservar» (abre o popup); só
   orçamento: «REFERÊNCIA ≈ €X» (ou «POR Orçamento») + «Pedir orçamento»;
-  sem evento livre: «Mensagem».
+  sem evento livre: «Mensagem». **Com pedido ou reserva para o evento
+  aberto** (pedido 2026-12-19, todos os parceiros): à esquerda o estado em
+  maiúsculas e o evento por baixo — **«RESERVADO»** (também nas mesas de
+  restaurante, mesmo à espera) com «Ver reserva» (abre as Reservas) ou
+  **«ORÇAMENTO PEDIDO»** com «Ver conversa». Se ainda houver outro evento
+  livre, o estado fica à esquerda e o botão continua a ser o de reservar.
 - **Só orçamento:** secção «Quanto pode custar» — rótulo 12 em maiúsculas,
   valor 40, para que é (13) e a explicação. O valor é o que o parceiro
   indica em «Preços e pacotes» (`average_quote_price`) e a nota é

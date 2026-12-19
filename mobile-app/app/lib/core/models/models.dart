@@ -1157,6 +1157,9 @@ class ServicePackage {
   final int? minPeople;
   final int? maxPeople;
 
+  /// 259: foto do menu / pacote (opcional).
+  final String? imageUrl;
+
   const ServicePackage({
     required this.id,
     required this.partnerId,
@@ -1170,6 +1173,7 @@ class ServicePackage {
     this.priceUnit = 'total',
     this.minPeople,
     this.maxPeople,
+    this.imageUrl,
   });
 
   bool get perPerson => priceUnit == 'person';
@@ -1187,6 +1191,7 @@ class ServicePackage {
         priceUnit: row['price_unit'] as String? ?? 'total',
         minPeople: row['min_people'] as int?,
         maxPeople: row['max_people'] as int?,
+        imageUrl: (row['image_url'] as String?)?.trim().isEmpty == true ? null : row['image_url'] as String?,
       );
 }
 
@@ -1206,6 +1211,9 @@ class ServiceExtra {
   /// 'drinks' (Bebidas), 'desserts' (Sobremesas) ou 'other'.
   final String section;
 
+  /// 259: foto do extra (opcional).
+  final String? imageUrl;
+
   const ServiceExtra({
     required this.id,
     required this.partnerId,
@@ -1216,6 +1224,7 @@ class ServiceExtra {
     this.packageIds = const [],
     this.position = 0,
     this.section = 'other',
+    this.imageUrl,
   });
 
   bool appliesTo(String packageId) => packageIds.isEmpty || packageIds.contains(packageId);
@@ -1230,6 +1239,7 @@ class ServiceExtra {
         packageIds: [for (final x in (row['package_ids'] as List?) ?? const []) '$x'],
         position: row['position'] as int? ?? 0,
         section: row['section'] as String? ?? 'other',
+        imageUrl: (row['image_url'] as String?)?.trim().isEmpty == true ? null : row['image_url'] as String?,
       );
 }
 
