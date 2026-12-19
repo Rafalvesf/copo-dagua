@@ -205,7 +205,8 @@
         // Endereço novo (?r=): obriga o browser a ir buscar o index.html
         // atual em vez do da cache (até 10 min) — senão abria outra vez a
         // versão antiga e voltava a recarregar (2026-11-26).
-        location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+        // O Modo criador do admin (?criador=1) continua depois de recarregar.
+        location.replace(location.pathname + '?' + (/[?&]criador=1/.test(location.search) ? 'criador=1&' : '') + 'r=' + Date.now() + location.hash);
         return true;
       };
       // Ao voltar à app (2026-11-24, «aconteceu novamente», app no ícone
@@ -908,7 +909,7 @@
   <script>
     /* Modo criador do admin (pedido 2026-12-19): com ?criador=1 e a app
        dentro de um iframe, o admin manda os cartões (rascunhos incluídos)
-       e a app diz onde ficam os lugares. Só se aceitam mensagens do admin. */
+       e a app diz onde ficam os lugares. */
     (function () {
       var framed = false;
       try { framed = window.top !== window.self; } catch (e) { framed = true; }
@@ -918,8 +919,10 @@
         try { window.parent.postMessage(JSON.parse(s), '*'); } catch (e) {}
       };
       window.addEventListener('message', function (e) {
-        var o = e.origin || '';
-        if (!(/^https:\/\/copo-dagua[a-z0-9-]*\.vercel\.app$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o))) return;
+        // Só a janela que contém a app (o admin). Dentro do iframe a app
+        // não tem sessão: quem a pusesse noutro site só mudava o que se vê
+        // nesse site.
+        if (e.source !== window.parent) return;
         if (window.tchinCreatorOnMsg) {
           try { window.tchinCreatorOnMsg(JSON.stringify(e.data)); } catch (err) {}
         }

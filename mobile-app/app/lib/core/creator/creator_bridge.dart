@@ -56,14 +56,30 @@ void creatorPost(Map<String, Object?> m) {
 final _slots = <String, GlobalKey>{};
 String _lastReport = '';
 
+final _areas = <String, GlobalKey>{};
+
+Map<String, Object?>? _rect(String anchor, GlobalKey key, {bool onScreen = false}) {
+  final box = key.currentContext?.findRenderObject();
+  if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+  final o = box.localToGlobal(Offset.zero);
+  if (onScreen) {
+    final w = WidgetsBinding.instance.platformDispatcher.views.first;
+    final width = w.physicalSize.width / w.devicePixelRatio;
+    if (o.dx < -1 || o.dx + box.size.width > width + 1) return null;
+  }
+  return {'anchor': anchor, 'x': o.dx.round(), 'y': o.dy.round(), 'w': box.size.width.round(), 'h': box.size.height.round()};
+}
+
 void _reportSlots() {
   final out = <Map<String, Object?>>[];
-  _slots.forEach((anchor, key) {
-    final box = key.currentContext?.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return;
-    final o = box.localToGlobal(Offset.zero);
-    out.add({'anchor': anchor, 'x': o.dx.round(), 'y': o.dy.round(), 'w': box.size.width.round(), 'h': box.size.height.round()});
-  });
+  for (final anchor in {..._slots.keys, ..._areas.keys}) {
+    // O lugar em si, se está construído e à vista; senão a zona à volta
+    // (p.ex. o 3.º cartão de um carrossel que ainda não se deslizou).
+    final slot = _slots[anchor];
+    final area = _areas[anchor];
+    final r = (slot == null ? null : _rect(anchor, slot, onScreen: area != null)) ?? (area == null ? null : _rect(anchor, area));
+    if (r != null) out.add(r);
+  }
   final s = jsonEncode(out);
   if (s == _lastReport) return;
   _lastReport = s;
@@ -137,4 +153,34 @@ class _CreatorSlotState extends State<CreatorSlot> {
             ),
     );
   }
+}
+
+/// A zona à volta de um lugar que pode não estar construído (o 3.º cartão
+/// de um carrossel): é onde se larga a peça no admin.
+class CreatorArea extends StatefulWidget {
+  final String anchor;
+  final Widget child;
+  const CreatorArea({super.key, required this.anchor, required this.child});
+
+  @override
+  State<CreatorArea> createState() => _CreatorAreaState();
+}
+
+class _CreatorAreaState extends State<CreatorArea> {
+  final _key = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (creatorMode) _areas[widget.anchor] = _key;
+  }
+
+  @override
+  void dispose() {
+    if (_areas[widget.anchor] == _key) _areas.remove(widget.anchor);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => creatorMode ? KeyedSubtree(key: _key, child: widget.child) : widget.child;
 }

@@ -528,7 +528,9 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                                 ),
                             ]),
                           ),
-                          PartnerCarousel(
+                          CreatorArea(
+                            anchor: i == 0 ? 'parceiros.destaque' : 'parceiros.secao$i',
+                            child: PartnerCarousel(
                             partners: sec.$2,
                             highlighted: sec.$3,
                             // Os pagos levam «Patrocinado» (só em «Em destaque»).
@@ -552,6 +554,7 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                               if (sec.$3.contains(p.id) && paidIds.contains(p.id)) trackPromotionClick(p.id);
                               _openDetails(context, p);
                             },
+                          ),
                           ),
                           // B entre a 1.ª e a 2.ª secção (ou depois da única).
                           if (i == 0 && adB != null)

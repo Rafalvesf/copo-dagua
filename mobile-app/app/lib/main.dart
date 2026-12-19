@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
-import 'core/creator/creator_bridge.dart' show startCreatorBridge;
+import 'core/creator/creator_bridge.dart' show creatorMode, startCreatorBridge;
 import 'core/web_keyboard_stub.dart' if (dart.library.js_interop) 'core/web_keyboard_web.dart';
 import 'core/auth/auth_controller.dart';
 import 'core/monitoring/error_reporting.dart';
@@ -54,7 +54,8 @@ Future<void> main() async {
   await PendingInvite.load();
   // Link partilhado com o código de quem partilhou (2026-11-25).
   captureShareRef();
-  Funnel.track('app_open');
+  // Dentro do Modo criador do admin não conta para os números.
+  if (!creatorMode) Funnel.track('app_open');
   await PushNotifications.init();
   installBrowserBackDetection();
   setupWebKeyboard();

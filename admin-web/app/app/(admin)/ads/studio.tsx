@@ -370,10 +370,21 @@ export function Studio({
   }, [page, appOrigin, appReady]);
 
   const kindAt = (anchor: string) => KIND_OF[anchor];
-  const pageSlots = slots.filter((r) => r.anchor.startsWith(page === "explorar" ? "explorar." : "parceiros."));
+  const pageSlots = slots.filter((r) => KIND_OF[r.anchor] && r.anchor.startsWith(page === "explorar" ? "explorar." : "parceiros."));
+
+  // O telemóvel cabe no ecrã sem descer a página (encolhe o iframe e as
+  // zonas de largar juntos).
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const fit = () => setScale(Math.max(0.6, Math.min(1, (window.innerHeight - 170) / (PHONE_H + 20))));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   const phone = (
-    <div style={{ position: "relative", width: PHONE_W + 20, height: PHONE_H + 20, background: INK, borderRadius: 52, padding: 10 }}>
+    <div style={{ width: (PHONE_W + 20) * scale, height: (PHONE_H + 20) * scale }}>
+    <div style={{ position: "relative", width: PHONE_W + 20, height: PHONE_H + 20, background: INK, borderRadius: 52, padding: 10, transform: `scale(${scale})`, transformOrigin: "top left" }}>
       <div style={{ position: "relative", width: PHONE_W, height: PHONE_H, borderRadius: 42, overflow: "hidden", background: "#fff" }}>
         <iframe
           ref={frame}
@@ -436,6 +447,7 @@ export function Studio({
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 
@@ -606,7 +618,7 @@ export function Studio({
         </label>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(200px, 1fr) auto minmax(280px, 1fr)", gap: 24, alignItems: "start" }} className="creator-grid">
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(280px, 1fr) auto minmax(280px, 1fr)", gap: 24, alignItems: "start" }} className="creator-grid">
         <div className="card">
           <div className="card-body stack-sm">
             <span className="field-label">Peças (arrasta)</span>
