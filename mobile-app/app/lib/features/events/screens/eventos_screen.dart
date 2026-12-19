@@ -46,6 +46,8 @@ import '../../../shared/widgets/page_kit.dart' show KitTag;
 import '../../../shared/widgets/line_tabs.dart' show BigTitle, LineTab, LineTabs;
 import '../../../shared/widgets/section_frame.dart' show FrameEmpty;
 import '../../../shared/widgets/page_hero_card.dart';
+import '../../../shared/widgets/sponsored_ads.dart';
+import '../../../core/creator/app_cards.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../core/events/tickets.dart' show BoughtTicket, myBoughtTicketsProvider;
 import '../../../core/events/interests.dart';
@@ -367,6 +369,21 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final todays = [for (final i in items) if (!i.day.isAfter(day0Explore)) i];
     final forYou = [for (final i in items) if (i.day.isAfter(day0Explore)) i];
     final loading = publicAsync.isLoading && publicAsync.value == null;
+    // Publicidade (pedido 2026-12-19, 260): C no 3.º cartão de «Para ti» e
+    // B entre «Para ti» e «Hoje» (sem «Para ti», depois de «Hoje»). Não
+    // aparece a filtrar nem a procurar.
+    final searching = _search.text.trim().isNotEmpty || _when != _When.any || _price != null || _kind != null;
+    final ads = mine || searching ? const <AppCard>[] : (ref.watch(pageAdsProvider('explorar')).value ?? const <AppCard>[]);
+    final adC = forYou.isEmpty ? null : pickCarouselAd(ads, 'explorar.para_ti', _zone);
+    final adB = pickBannerAd(ads, 'explorar.meio', _zone);
+    final forYouCards = <Widget>[for (final it in forYou) _SquareEventCard(item: it)];
+    if (adC != null) forYouCards.insert(forYouCards.length < 2 ? forYouCards.length : 2, SponsoredSquareCard(card: adC));
+    Widget? banner(double top) => adB == null
+        ? null
+        : SponsoredBanner(
+            card: adB,
+            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, top, AppTheme.screenMargin, 0),
+          );
     final content = mine ? mineContent : <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 0),
@@ -437,11 +454,12 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
-              itemCount: forYou.length,
+              itemCount: forYouCards.length,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => _SquareEventCard(item: forYou[i]),
+              itemBuilder: (context, i) => forYouCards[i],
             ),
           ),
+          ?banner(20),
         ],
         Padding(
           padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
@@ -472,6 +490,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
               padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, i == 0 ? 0 : 22, AppTheme.screenMargin, 0),
               child: _WideEventCard(item: it),
             ),
+        if (forYou.isEmpty) ?banner(24),
         const SizedBox(height: 24),
       ],
     ];

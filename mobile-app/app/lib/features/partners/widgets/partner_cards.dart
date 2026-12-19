@@ -1,4 +1,6 @@
 import '../../../shared/widgets/snap_carousel.dart';
+import '../../../shared/widgets/sponsored_ads.dart';
+import '../../../core/creator/app_cards.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -204,7 +206,11 @@ class PartnerBigCard extends ConsumerWidget {
   /// Ao lado do nome (Pro, fundador).
   final Widget? badges;
 
-  const PartnerBigCard({super.key, required this.partner, required this.onTap, this.highlighted = false, this.width = carouselWidth, this.badges});
+  /// Publicidade (pedido 2026-12-19): «Patrocinado» no canto da foto, no
+  /// lugar das conquistas e do «Novo».
+  final bool sponsored;
+
+  const PartnerBigCard({super.key, required this.partner, required this.onTap, this.highlighted = false, this.width = carouselWidth, this.badges, this.sponsored = false});
 
   static const double carouselWidth = 330;
   // + 10 da moldura (8 em baixo + a linha, 2026-11-22).
@@ -229,7 +235,9 @@ class PartnerBigCard extends ConsumerWidget {
     // Canto da foto: as conquistas (Fundador, Modo Pro, Mais ativo — forma
     // C do mockup, 2026-11-22); sem nenhuma, «Novo» se acabou de entrar.
     final hasAchievements = ref.watch(partnerAchievementsProvider(partner.id)).isNotEmpty;
-    final badge = hasAchievements
+    final badge = sponsored
+        ? const SponsoredTag()
+        : hasAchievements
         ? AchievementsCorner(partnerId: partner.id, partnerName: capFirst(partner.name))
         : isNew(partner)
             ? const InfoTag('Novo', onPhoto: true)
@@ -454,7 +462,19 @@ class PartnerCarousel extends StatelessWidget {
   final List<Partner> partners;
   final void Function(Partner) onTap;
   final Set<String> highlighted;
-  const PartnerCarousel({super.key, required this.partners, required this.onTap, this.highlighted = const {}});
+
+  /// Parceiros pagos neste carrossel: levam «Patrocinado» (pedido
+  /// 2026-12-19). Os do Modo criador (260) também contam a vista.
+  final Set<String> sponsored;
+  final Map<String, AppCard> ads;
+  const PartnerCarousel({
+    super.key,
+    required this.partners,
+    required this.onTap,
+    this.highlighted = const {},
+    this.sponsored = const {},
+    this.ads = const {},
+  });
 
   // O mesmo carrossel dos eventos do Explorar (pedido 2026-11-30): a
   // largura, as margens, a ponta do cartão seguinte e o espaço entre
@@ -463,12 +483,22 @@ class PartnerCarousel extends StatelessWidget {
   Widget build(BuildContext context) => SnapCarousel(
         peek: true,
         itemCount: partners.length,
-        itemBuilder: (context, i) => PartnerBigCard(
-          partner: partners[i],
-          width: null,
-          highlighted: highlighted.contains(partners[i].id),
-          onTap: () => onTap(partners[i]),
-        ),
+        itemBuilder: (context, i) {
+          final p = partners[i];
+          final card = PartnerBigCard(
+            partner: p,
+            width: null,
+            highlighted: highlighted.contains(p.id),
+            sponsored: sponsored.contains(p.id) || ads.containsKey(p.id),
+            onTap: () {
+              final ad = ads[p.id];
+              if (ad != null) registerAdTap(ad);
+              onTap(p);
+            },
+          );
+          final ad = ads[p.id];
+          return ad == null ? card : AdViewGate(card: ad, child: card);
+        },
       );
 }
 

@@ -798,6 +798,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Cada menu (ou pacote) e cada entrada, bebida ou sobremesa pode ter uma foto, que o parceiro põe em «Preços e pacotes». Na página do restaurante, a foto aparece ao lado do nome. Sem foto, fica como antes.",
     check: { kind: "column", table: "partner_service_packages", column: "image_url" },
   },
+  {
+    file: "260_publicidade_b_c.sql",
+    date: "2026-12-19",
+    title: "Publicidade: cartão no carrossel e foto grande",
+    what: "Dois formatos de publicidade. O cartão «Patrocinado» no 3.º lugar de «Para ti» (Explorar) e de «Em destaque» (Parceiros), com vários anunciantes a rodar. E a foto a toda a largura entre a 1.ª e a 2.ª secção, uma só por página, zona e datas. Precisa da 257 (Modo criador), que já correu.",
+    check: { kind: "marker", id: "260" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

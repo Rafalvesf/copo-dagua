@@ -1,4 +1,6 @@
 import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
+import '../../../shared/widgets/sponsored_ads.dart';
+import '../../../core/creator/app_cards.dart';
 import '../../../shared/widgets/search_pill.dart';
 import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
@@ -441,6 +443,18 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                           : [for (final k in picks) if (byId[k.partnerId] != null) byId[k.partnerId]!];
                       final featuredList = picked.isNotEmpty ? picked : featured(partners);
                       final paidIds = {for (final k in picks ?? const <FeaturedPick>[]) if (k.paid) k.partnerId};
+                      // Publicidade (pedido 2026-12-19, 260): C no 3.º cartão
+                      // de «Em destaque» e B entre a 1.ª e a 2.ª secção.
+                      final ads = widget.selectionMode
+                          ? const <AppCard>[]
+                          : (ref.watch(pageAdsProvider('parceiros')).value ?? const <AppCard>[]);
+                      final adCRaw = pickCarouselAd(ads, 'parceiros.destaque', effectiveLocation);
+                      final adCPartner = adCRaw == null
+                          ? null
+                          : adCRaw.partnerId != null
+                              ? byId[adCRaw.partnerId]
+                              : (adCRaw.demo ? partners.where((p) => !featuredList.any((f) => f.id == p.id)).firstOrNull : null);
+                      final adB = pickBannerAd(ads, 'parceiros.meio', effectiveLocation);
                       if (partners.isEmpty) {
                         return Center(
                           child: Text(
@@ -459,9 +473,14 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                       final sections = <(String, List<Partner>, Set<String>, String?)>[];
                       if (browsing) {
                         if (featuredList.isNotEmpty) {
+                          final withAd = [...featuredList];
+                          if (adCPartner != null) {
+                            withAd.removeWhere((p) => p.id == adCPartner.id);
+                            withAd.insert(withAd.length < 2 ? withAd.length : 2, adCPartner);
+                          }
                           sections.add((
                             effectiveLocation.isEmpty || noneNear ? 'Em destaque' : 'Em destaque perto de ti',
-                            featuredList,
+                            withAd,
                             {for (final p in featuredList) p.id},
                             null,
                           ));
@@ -493,12 +512,21 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                           PartnerCarousel(
                             partners: sec.$2,
                             highlighted: sec.$3,
+                            // Os pagos levam «Patrocinado» (só em «Em destaque»).
+                            sponsored: i == 0 ? paidIds : const {},
+                            ads: i == 0 && adCPartner != null && adCRaw != null ? {adCPartner.id: adCRaw} : const {},
                             onTap: (p) {
                               // Destaque pago: a reserva que vier daqui paga +6%.
                               if (sec.$3.contains(p.id) && paidIds.contains(p.id)) trackPromotionClick(p.id);
                               _openDetails(context, p);
                             },
                           ),
+                          // B entre a 1.ª e a 2.ª secção (ou depois da única).
+                          if (i == 0 && adB != null)
+                            SponsoredBanner(
+                              card: adB,
+                              padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 24, AppTheme.screenMargin, 0),
+                            ),
                         ],
                         if (!widget.selectionMode)
                           Padding(
