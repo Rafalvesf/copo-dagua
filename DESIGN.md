@@ -885,9 +885,7 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   desenho do Explorar**, pedido 2026-12-14: sem caixa, o pino 18 e a zona 16
   negrito, «Todas as zonas» sem zona, **à mesma altura do Explorar**) e os
   favoritos (preto 44) à direita, alinhados ao centro, **o coração encostado
-  à margem** (a área de toque passa para fora, pedido 2026-12-19); com uma
-  categoria escolhida, os cartões dizem essa categoria (se o parceiro a
-  tiver); **Empresas / Lojas em duas pílulas 38** a dividir a
+  à margem** (a área de toque passa para fora, pedido 2026-12-19);; **Empresas / Lojas em duas pílulas 38** a dividir a
   largura, **com o ícone** (pasta / presente) para se distinguirem, a
   escolhida preta; a pesquisa (**a mesma do Explorar**, `SearchPill`: cinzenta, sem linha, cantos 6, 48, com o botão dos filtros 48 no mesmo cinzento ao lado; pedido 2026-12-19); as categorias em pílulas; sem parceiros na
   zona, a **pílula suave amarela** «Sem parceiros, a ver todo o país» (`SoftPill`) **ao lado da zona** (passa para baixo dela num ecrã estreito; tocar abre as zonas) — pedido 2026-12-19, proposta B; substitui a caixa amarela por baixo. Os cartões e as secções:
@@ -901,7 +899,7 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
     avaliados» e «Novos na À Nossa!». **Sem carrosséis por categoria em
     «Todos»** (pedido 2026-11-22): as categorias estão nas pílulas de cima. **Os cartões e o carrossel são
     iguais aos do Explorar** (pedido 2026-11-30; `PartnerCarousel` usa o
-    `SnapCarousel(peek: true)`): 86 % da largura com a ponta do seguinte, a
+    `SnapCarousel(peek: true)`): 86 % da largura com a ponta do seguinte (**também com um só cartão**: fica com os mesmos 86 %, nunca o ecrã todo, pedido 2026-12-19), a
     margem 20, a altura do conteúdo e os mesmos espaços entre linhas; 12
     entre o título e os cartões, 24 entre secções.
   - Por baixo, «N parceiros» + «Filtrar» com o **mesmo cartão a toda a

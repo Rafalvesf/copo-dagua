@@ -40,8 +40,9 @@ class _SnapCarouselState extends State<SnapCarousel> {
     // (2026-11-11: "não mostres os cartões da esquerda e da direita").
     // Com a ponta do seguinte, a área do carrossel acaba 20 antes da borda
     // (o último cartão fica com a margem da direita, 2026-11-23) e os
-    // cartões continuam com 86 % do ecrã.
-    final peeking = widget.peek && widget.itemCount > 1;
+    // cartões continuam com 86 % do ecrã. Também com um só cartão (pedido
+    // 2026-12-19): o cartão fica com a mesma largura, não o ecrã todo.
+    final peeking = widget.peek;
     final inner = width - AppTheme.screenMargin;
     final fraction = peeking && inner > 0 ? (0.86 * width / inner).clamp(0.1, 1.0).toDouble() : 1.0;
     if (_controller == null || (fraction - _fraction).abs() > 0.001) {
@@ -67,20 +68,20 @@ class _SnapCarouselState extends State<SnapCarousel> {
             height: widget.height != null
                 ? widget.height! + _shadowPad
                 : (_heights[page] ?? (_heights.isEmpty ? 300 + _shadowPad : _heights.values.first)),
-            padding: EdgeInsets.only(right: widget.peek && widget.itemCount > 1 ? AppTheme.screenMargin : 0),
+            padding: EdgeInsets.only(right: widget.peek ? AppTheme.screenMargin : 0),
             child: PageView.builder(
               controller: _controllerFor(c.maxWidth),
               // Resistência nas pontas e volta com mola (skill `animacoes`).
               physics: const BouncingScrollPhysics(),
               // A ponta do cartão seguinte desenha-se para lá da área.
-              clipBehavior: widget.peek && widget.itemCount > 1 ? Clip.none : Clip.hardEdge,
-              padEnds: !(widget.peek && widget.itemCount > 1),
+              clipBehavior: widget.peek ? Clip.none : Clip.hardEdge,
+              padEnds: !(widget.peek),
               itemCount: widget.itemCount,
               onPageChanged: (i) => setState(() => _page = i),
               itemBuilder: (context, i) {
                 // Com a ponta do seguinte: margem só à esquerda (o espaço
                 // entre cartões é a margem do cartão seguinte).
-                final peeking = widget.peek && widget.itemCount > 1;
+                final peeking = widget.peek;
                 final card = Padding(
                   padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, peeking ? 0 : AppTheme.screenMargin, _shadowPad),
                   child: widget.itemBuilder(context, i),
