@@ -1,3 +1,4 @@
+import '../../../shared/widgets/search_pill.dart';
 import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../shared/text_case.dart' show capFirst;
@@ -240,7 +241,9 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                   const PageHeader(topPadding: 8, showBack: true)
                 else
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
+                    // A zona à mesma altura do Explorar (12 + 14, pedido
+                    // 2026-12-19).
+                    padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 26, AppTheme.screenMargin, 0),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Flexible(child: SnappyTap(
                     onTap: () => _showLocationPicker(locationOptions),
@@ -287,40 +290,16 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppTheme.screenMargin,
-                    16,
+                    14,
                     AppTheme.screenMargin,
                     0,
                   ),
                   child: Row(
                     children: [
+                      // A mesma pesquisa do Explorar (pedido 2026-12-19):
+                      // cinzenta, sem linha, cantos 6, 48.
                       Expanded(
-                        child: Container(
-                          decoration: softCard(radius: AppRadius.pill),
-                          child: TextField(
-                            controller: _search,
-                            decoration: InputDecoration(
-                              hintText: 'Espaços, fotografia, flores…',
-                              prefixIcon: const Icon(Hi.magnifyingGlass, size: 20),
-                              filled: true,
-                              fillColor: Colors.white,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.pill),
-                                borderSide: const BorderSide(color: AppTheme.ink, width: 1.5),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.pill),
-                                borderSide: const BorderSide(color: AppTheme.ink, width: 1.5),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.pill),
-                                borderSide: BorderSide(color: AppTheme.accentOliveDark),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                              ),
-                            ),
-                          ),
-                        ),
+                        child: SearchPill(controller: _search, hint: 'Espaços, fotografia, flores…'),
                       ),
                       const SizedBox(width: 10),
                       SnappyTap(
@@ -329,7 +308,8 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                           width: 48,
                           height: 48,
                           alignment: Alignment.center,
-                          decoration: softCard(radius: 999),
+                          // Ao lado da pesquisa, no mesmo cinzento.
+                          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
                           child: const Icon(
                             Hi.adjustmentsHorizontal,
                             size: 20,
