@@ -469,8 +469,7 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
   branca**, direto no fundo `#F2F2F2` (pedido 2026-11-22, mockup «Perfil do
   parceiro · a página toda», B). No **parceiro**
   (página que os organizadores abrem) é o cartão do §6.2 — o mesmo
-  desenho, com as conquistas por cima e sem preço ao lado do nome. O estado («Reservado», «Orçamento pedido»,
-  «Pedido enviado») diz-se uma só vez, **na barra fixa de baixo** (§6.2,
+  desenho, com as conquistas por cima e sem preço ao lado do nome. O estado («Reservado», «Orçamento pedido») diz-se uma só vez, **na barra fixa de baixo** (§6.2,
   pedido 2026-12-19; já não há aviso por baixo da cabeça).
 - **Navbar:** branca, flutuante, cantos 35; **ilha mais larga** (pedido
   2026-12-07, proposta B: «parece muito apertada»): margens **12 laterais** /
@@ -973,9 +972,9 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   sem evento livre: «Mensagem». **Com pedido ou reserva para o evento
   aberto** (pedido 2026-12-19, todos os parceiros): à esquerda o estado em
   maiúsculas e o evento por baixo — **«RESERVADO»** (também nas mesas de
-  restaurante, mesmo à espera) com «Ver reserva» (abre as Reservas),
-  **«ORÇAMENTO PEDIDO»** com «Ver conversa», ou **«PEDIDO ENVIADO»** com
-  «Ver reserva».
+  restaurante, mesmo à espera) com «Ver reserva» (abre as Reservas) ou
+  **«ORÇAMENTO PEDIDO»** com «Ver conversa». Se ainda houver outro evento
+  livre, o estado fica à esquerda e o botão continua a ser o de reservar.
 - **Só orçamento:** secção «Quanto pode custar» — rótulo 12 em maiúsculas,
   valor 40, para que é (13) e a explicação. O valor é o que o parceiro
   indica em «Preços e pacotes» (`average_quote_price`) e a nota é

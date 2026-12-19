@@ -574,25 +574,23 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
 
     // O estado vai na barra de baixo, em todos os parceiros (pedido
     // 2026-12-19; antes era o aviso por baixo da cabeça): «RESERVADO» (também
-    // nas mesas de restaurante, mesmo à espera), «ORÇAMENTO PEDIDO» ou
-    // «PEDIDO ENVIADO», com o evento por baixo e o botão para o ver.
+    // nas mesas de restaurante, mesmo à espera) ou «ORÇAMENTO PEDIDO», com o
+    // evento por baixo. Sem outro evento livre, o botão leva à reserva ou à
+    // conversa; com outro evento livre, o botão continua a ser o de reservar.
     if (alreadyRelated && relationshipStatus != null) {
       final ev = ref.watch(eventControllerProvider.select((s) => s.event));
       final evName = ev == null ? 'Este evento' : capFirst(ev.displayNames);
       final mesa = reserveKindFor(partner.primaryCategorySlug) == ReserveKind.mesa;
       final booked = relationshipStatus == PartnerRelationshipStatus.booked || mesa;
-      if (booked) {
-        barBox = ('RESERVADO', evName);
-        barLabel = 'Ver reserva';
-        barAction = () => context.push('/bookings');
-      } else if (quoteOnly) {
-        barBox = ('ORÇAMENTO PEDIDO', evName);
-        barLabel = 'Ver conversa';
-        barAction = _openingChat ? null : _openChat;
-      } else {
-        barBox = ('PEDIDO ENVIADO', evName);
-        barLabel = 'Ver reserva';
-        barAction = () => context.push('/bookings');
+      barBox = (booked ? 'RESERVADO' : 'ORÇAMENTO PEDIDO', evName);
+      if (!canReserve && bookable != null) {
+        if (booked) {
+          barLabel = 'Ver reserva';
+          barAction = () => context.push('/bookings');
+        } else {
+          barLabel = 'Ver conversa';
+          barAction = _openingChat ? null : _openChat;
+        }
       }
     }
 
