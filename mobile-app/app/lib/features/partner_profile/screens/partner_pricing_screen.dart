@@ -124,7 +124,8 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
           price: result.price,
           priceUnit: result.priceUnit,
           packageIds: result.packageIds,
-          position: extras.length,
+          position: extra?.position ?? extras.length,
+          section: result.section,
         ));
     ref.invalidate(partnerOwnExtrasProvider);
   }
@@ -267,7 +268,10 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
                                   for (final e in extras)
                                     KitRow(
                                       title: e.name,
-                                      sub: where(e),
+                                      sub: [
+                                        if (e.section != 'other') kExtraSections.firstWhere((x) => x.$1 == e.section, orElse: () => kExtraSections.last).$2,
+                                        where(e),
+                                      ].join(', '),
                                       onTap: _busy ? null : () => _editExtra(packages, extras, e),
                                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                                         Text('${euros(e.price)}${priceUnitSuffix(e.priceUnit)}',
@@ -743,7 +747,8 @@ class _ExtraResult {
   final double price;
   final String priceUnit;
   final List<String> packageIds;
-  const _ExtraResult(this.name, this.details, this.price, this.priceUnit, this.packageIds);
+  final String section;
+  const _ExtraResult(this.name, this.details, this.price, this.priceUnit, this.packageIds, this.section);
 }
 
 /// Folha do extra (mockup «Perfis dos parceiros» → Novo extra): o que é,
@@ -766,6 +771,7 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
   ];
   late String _unit = widget.extra?.priceUnit ?? 'total';
   late final Set<String> _pkgs = {...?widget.extra?.packageIds};
+  late String _section = widget.extra?.section ?? 'other';
   bool _tried = false;
 
   @override
@@ -783,7 +789,7 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
     if (_name.text.trim().isEmpty || price == null || details.isEmpty) return;
     // Todos marcados = vazio (aparece em qualquer pacote).
     final ids = _pkgs.length == widget.packages.length ? <String>[] : _pkgs.toList();
-    Navigator.of(context).pop(_ExtraResult(_name.text.trim(), details, price, _unit, ids));
+    Navigator.of(context).pop(_ExtraResult(_name.text.trim(), details, price, _unit, ids, _section));
   }
 
   @override
@@ -807,6 +813,15 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
                 style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
             const SizedBox(height: 16),
             OnbField(controller: _name, label: 'Nome', maxLength: 40, error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao extra.' : null),
+            const SizedBox(height: 14),
+            // Secção (258): depois do menu, os extras aparecem arrumados
+            // em Entradas, Bebidas e Sobremesas.
+            const OnbGroupLabel('Onde aparece'),
+            const SizedBox(height: 8),
+            KitPills(top: 0, [
+              for (final (k, label) in kExtraSections)
+                KitPill(label: label, selected: _section == k, onTap: () => setState(() => _section = k)),
+            ]),
             const SizedBox(height: 14),
             const OnbGroupLabel('O que é, exatamente'),
             const SizedBox(height: 8),

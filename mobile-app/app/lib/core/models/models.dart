@@ -1202,6 +1202,10 @@ class ServiceExtra {
   final List<String> packageIds;
   final int position;
 
+  /// 258: a secção onde aparece depois do menu — 'starters' (Entradas),
+  /// 'drinks' (Bebidas), 'desserts' (Sobremesas) ou 'other'.
+  final String section;
+
   const ServiceExtra({
     required this.id,
     required this.partnerId,
@@ -1211,6 +1215,7 @@ class ServiceExtra {
     this.priceUnit = 'total',
     this.packageIds = const [],
     this.position = 0,
+    this.section = 'other',
   });
 
   bool appliesTo(String packageId) => packageIds.isEmpty || packageIds.contains(packageId);
@@ -1224,8 +1229,17 @@ class ServiceExtra {
         priceUnit: row['price_unit'] as String? ?? 'total',
         packageIds: [for (final x in (row['package_ids'] as List?) ?? const []) '$x'],
         position: row['position'] as int? ?? 0,
+        section: row['section'] as String? ?? 'other',
       );
 }
+
+/// Nome das secções dos extras (258), pela ordem em que aparecem.
+const kExtraSections = <(String, String)>[
+  ('starters', 'Entradas'),
+  ('drinks', 'Bebidas'),
+  ('desserts', 'Sobremesas'),
+  ('other', 'Outros'),
+];
 
 /// Sufixo do preço conforme a unidade (188).
 String priceUnitSuffix(String unit) => switch (unit) {

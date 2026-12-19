@@ -827,8 +827,9 @@ Future<void> saveServiceExtra({
   required String priceUnit,
   required List<String> packageIds,
   int position = 0,
+  String section = 'other',
 }) async {
-  final data = {
+  final data = <String, dynamic>{
     'name': name,
     'details': details,
     'price': price,
@@ -836,15 +837,20 @@ Future<void> saveServiceExtra({
     'package_ids': packageIds,
     'updated_at': DateTime.now().toIso8601String(),
   };
-  if (id == null) {
-    await supabase.from('partner_service_extras').insert({
-      ...data,
-      'partner_id': supabase.auth.currentUser!.id,
-      'position': position,
-    });
-  } else {
-    await supabase.from('partner_service_extras').update(data).eq('id', id);
+  Future<void> write(Map<String, dynamic> d) async {
+    if (id == null) {
+      await supabase.from('partner_service_extras').insert({
+        ...d,
+        'partner_id': supabase.auth.currentUser!.id,
+        'position': position,
+      });
+    } else {
+      await supabase.from('partner_service_extras').update(d).eq('id', id);
+    }
   }
+
+  // A secção (258); sem a migração, guarda o resto como antes.
+  await _writeWithFallback(write, data, {'section': section});
 }
 
 Future<void> removeServiceExtra(String id) async {
