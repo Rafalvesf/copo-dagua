@@ -170,22 +170,22 @@ function Img({ src, style }: { src: string | null | undefined; style: CSSPropert
   );
 }
 function Sponsored({ style }: { style?: CSSProperties }) {
-  return <span style={{ position: "absolute", background: "#fff", color: INK, fontSize: 10, fontWeight: 700, padding: "2px 6px", ...style }}>Patrocinado</span>;
+  return <span style={{ position: "absolute", background: "#fff", color: INK, fontSize: 12, fontWeight: 700, padding: "4px 8px", ...style }}>Patrocinado</span>;
 }
 function CardA({ c }: { c: StudioCard }) {
   return (
-    <div style={{ background: GREEN, borderRadius: 6, display: "flex", overflow: "hidden", minHeight: 108 }}>
-      <div style={{ flex: 1, padding: 12, minWidth: 0 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1, color: "#E2EDE5", textTransform: "uppercase" }}>{c.kicker || "Rótulo"}</div>
-        <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", margin: "4px 0 10px", lineHeight: 1.2 }}>{c.title || "Escreve o título"}</div>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#fff", color: INK, fontSize: 12, fontWeight: 700, padding: "6px 10px", borderRadius: 10 }}>
+    <div style={{ background: GREEN, borderRadius: 6, display: "flex", overflow: "hidden", minHeight: 140 }}>
+      <div style={{ flex: 1, padding: 16, minWidth: 0 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#E2EDE5", textTransform: "uppercase" }}>{c.kicker || "Rótulo"}</div>
+        <div style={{ fontSize: 20, fontWeight: 700, color: "#fff", margin: "6px 0 12px", lineHeight: 1.2 }}>{c.title || "Escreve o título"}</div>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#fff", color: INK, fontSize: 14, fontWeight: 700, height: 40, padding: "0 14px", borderRadius: 14 }}>
           {c.cta_label || "Ver"} →
         </span>
       </div>
-      <div style={{ width: 78, display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
-        <div style={{ width: 66, height: 96, background: "#fff", borderRadius: "48px 0 0 48px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 104, display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
+        <div style={{ width: 96, height: 124, background: "#fff", borderRadius: "62px 0 0 62px", display: "flex", alignItems: "center", justifyContent: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon-192.png" alt="" width={44} height={44} title={c.mascot ?? "feliz"} />
+          <img src="/icon-192.png" alt="" width={86} height={86} title={c.mascot ?? "feliz"} />
         </div>
       </div>
     </div>
@@ -193,41 +193,41 @@ function CardA({ c }: { c: StudioCard }) {
 }
 function CardB({ c, partner }: { c: StudioCard; partner?: Partner }) {
   return (
-    <div style={{ position: "relative", height: 150, overflow: "hidden" }}>
+    <div style={{ position: "relative", height: 180, overflow: "hidden" }}>
       <Img src={c.image_url || partner?.image} style={{ width: "100%", height: "100%" }} />
       <div style={{ position: "absolute", inset: "auto 0 0 0", height: 90, background: "linear-gradient(transparent, rgba(0,0,0,.7))" }} />
       <Sponsored style={{ top: 8, left: 8 }} />
       <div style={{ position: "absolute", left: 10, right: 10, bottom: 10, display: "flex", alignItems: "flex-end", gap: 8 }}>
         <div style={{ flex: 1, minWidth: 0, color: "#fff" }}>
-          <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}>{c.title || "Escreve o título"}</div>
-          {c.body && <div style={{ fontSize: 11, marginTop: 2 }}>{c.body}</div>}
+          <div style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{c.title || "Escreve o título"}</div>
+          {c.body && <div style={{ fontSize: 13, marginTop: 2 }}>{c.body}</div>}
         </div>
-        <span style={{ background: "#fff", color: INK, fontSize: 11, fontWeight: 700, padding: "6px 10px", borderRadius: 6, whiteSpace: "nowrap" }}>{c.cta_label || "Ver"}</span>
+        <span style={{ background: "#fff", color: INK, fontSize: 13, fontWeight: 700, height: 36, display: "inline-flex", alignItems: "center", padding: "0 12px", borderRadius: 14, whiteSpace: "nowrap" }}>{c.cta_label || "Ver"}</span>
       </div>
     </div>
   );
 }
 function SquareCard({ title, meta, image, sponsored }: { title: string; meta?: string | null; image: string | null | undefined; sponsored?: boolean }) {
   return (
-    <div style={{ width: 120, flex: "0 0 120px" }}>
+    <div style={{ width: 150, flex: "0 0 150px" }}>
       <div style={{ position: "relative" }}>
-        <Img src={image} style={{ width: 120, height: 120 }} />
+        <Img src={image} style={{ width: 150, height: 150 }} />
         {sponsored && <Sponsored style={{ top: 6, left: 6 }} />}
       </div>
-      <div style={{ fontSize: 13, fontWeight: 700, color: INK, marginTop: 6, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title || "Escreve o título"}</div>
-      {meta && <div style={{ fontSize: 11, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta}</div>}
+      <div style={{ fontSize: 16, fontWeight: 700, color: INK, marginTop: 8, lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title || "Escreve o título"}</div>
+      {meta && <div style={{ fontSize: 13, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta}</div>}
     </div>
   );
 }
 function WideCard({ title, meta, image, sponsored }: { title: string; meta?: string | null; image: string | null | undefined; sponsored?: boolean }) {
   return (
-    <div style={{ width: 236, flex: "0 0 236px" }}>
+    <div style={{ width: 308, flex: "0 0 308px" }}>
       <div style={{ position: "relative" }}>
-        <Img src={image} style={{ width: 236, height: 130 }} />
+        <Img src={image} style={{ width: 308, height: 150 }} />
         {sponsored && <Sponsored style={{ top: 6, left: 6 }} />}
       </div>
-      <div style={{ fontSize: 14, fontWeight: 700, color: INK, marginTop: 6 }}>{title || "Escreve o título"}</div>
-      {meta && <div style={{ fontSize: 11, color: MUTED }}>{meta}</div>}
+      <div style={{ fontSize: 19, fontWeight: 700, color: INK, marginTop: 10 }}>{title || "Escreve o título"}</div>
+      {meta && <div style={{ fontSize: 13, color: MUTED }}>{meta}</div>}
     </div>
   );
 }
@@ -402,7 +402,10 @@ export function Studio({
         <div
           style={box}
           onDragOver={(e) => {
-            if (dragging === kind) e.preventDefault();
+            if (dragging === kind) {
+              e.preventDefault();
+              if (msg) setMsg(null);
+            } else if (dragging && msg !== "Essa peça não pode ir aqui.") setMsg("Essa peça não pode ir aqui.");
           }}
           onDrop={(e) => onDrop(kind, e)}
           onClick={() => shown && shown.id !== "new" && open(cards.find((c) => c.id === shown.id) ?? shown)}
@@ -456,8 +459,9 @@ export function Studio({
   const shownPartners = partners.filter((p) => !zone || fitsZone([p.city ?? ""], zone) || !p.city);
 
   const phone = (
-    <div style={{ width: 360, background: "#fff", borderRadius: 36, border: `8px solid ${INK}`, padding: "18px 0 24px", overflow: "hidden", color: INK }}>
-      <div style={{ padding: "0 16px" }}>
+    <div className="phone-font" style={{ width: 406, background: "#fff", borderRadius: 40, border: `8px solid ${INK}`, padding: "18px 0 24px", overflow: "hidden", color: INK }}>
+      <style>{`@font-face{font-family:"Louis George Cafe";src:url(/fonts/LouisGeorgeCafe-Regular.ttf) format("truetype");font-weight:400 600}@font-face{font-family:"Louis George Cafe";src:url(/fonts/LouisGeorgeCafe-Bold.ttf) format("truetype");font-weight:700 900}.phone-font,.phone-font *{font-family:"Louis George Cafe",system-ui,sans-serif}`}</style>
+      <div style={{ padding: "0 20px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14, fontWeight: 700 }}>
           <span>⌖ {zone || "Todas as zonas"}</span>
           {page === "parceiros" && <span>♡</span>}
@@ -493,25 +497,25 @@ export function Studio({
 
       {page === "explorar" ? (
         <>
-          <div style={{ padding: "0 16px" }}>
-            <BigTitle size={26}>Para ti</BigTitle>
+          <div style={{ padding: "0 20px" }}>
+            <BigTitle size={30}>Para ti</BigTitle>
           </div>
-          <div style={{ display: "flex", gap: 10, padding: "0 16px", overflow: "hidden", alignItems: "flex-start" }}>
+          <div style={{ display: "flex", gap: 10, padding: "0 20px", overflow: "hidden", alignItems: "flex-start" }}>
             {forYou.slice(0, 2).map((e) => (
               <SquareCard key={e.id} title={e.title} meta={`${shortDay(e.day)}${e.place ? `, ${e.place}` : ""}`} image={e.image} />
             ))}
-            <div style={{ width: 124, flex: "0 0 124px" }}>
+            <div style={{ width: 154, flex: "0 0 154px" }}>
               {slot("C", adC)}
             </div>
             {forYou.slice(2, 4).map((e) => (
               <SquareCard key={e.id} title={e.title} image={e.image} />
             ))}
           </div>
-          <div style={{ padding: "16px 16px 0" }}>
+          <div style={{ padding: "16px 20px 0" }}>
             {slot("B", (c) => <CardB c={c} partner={c.partner_id ? partnerById.get(c.partner_id) : undefined} />)}
           </div>
-          <div style={{ padding: "0 16px" }}>
-            <BigTitle size={26}>Hoje</BigTitle>
+          <div style={{ padding: "0 20px" }}>
+            <BigTitle size={30}>Hoje</BigTitle>
             {(todays.length ? todays : events).slice(0, 3).map((e) => (
               <div key={e.id} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: `1px solid ${LINE}` }}>
                 <Img src={e.image} style={{ width: 52, height: 52, flex: "0 0 52px" }} />
@@ -526,24 +530,24 @@ export function Studio({
         </>
       ) : (
         <>
-          <div style={{ padding: "0 16px" }}>
+          <div style={{ padding: "0 20px" }}>
             <BigTitle>Em destaque</BigTitle>
           </div>
-          <div style={{ display: "flex", gap: 10, padding: "0 16px", overflow: "hidden", alignItems: "flex-start" }}>
+          <div style={{ display: "flex", gap: 10, padding: "0 20px", overflow: "hidden", alignItems: "flex-start" }}>
             {shownPartners.slice(0, 2).map((p) => (
               <WideCard key={p.id} title={p.name} meta={p.city} image={p.image} />
             ))}
-            <div style={{ width: 240, flex: "0 0 240px" }}>
+            <div style={{ width: 312, flex: "0 0 312px" }}>
               {slot("C", adC)}
             </div>
           </div>
-          <div style={{ padding: "16px 16px 0" }}>
+          <div style={{ padding: "16px 20px 0" }}>
             {slot("B", (c) => <CardB c={c} partner={c.partner_id ? partnerById.get(c.partner_id) : undefined} />)}
           </div>
-          <div style={{ padding: "0 16px" }}>
+          <div style={{ padding: "0 20px" }}>
             <BigTitle>Mais bem avaliados</BigTitle>
           </div>
-          <div style={{ display: "flex", gap: 10, padding: "0 16px", overflow: "hidden" }}>
+          <div style={{ display: "flex", gap: 10, padding: "0 20px", overflow: "hidden" }}>
             {shownPartners.slice(2, 4).map((p) => (
               <WideCard key={p.id} title={p.name} meta={p.city} image={p.image} />
             ))}
@@ -603,6 +607,7 @@ export function Studio({
                 <option key={m.v} value={m.v}>{m.l}</option>
               ))}
             </select>,
+            "Aqui o telemóvel mostra sempre a cara feliz; na app aparece a escolhida.",
           )}
         </>
       )}
