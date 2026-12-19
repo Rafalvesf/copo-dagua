@@ -245,7 +245,9 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                     // 2026-12-19).
                     padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 26, AppTheme.screenMargin, 0),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                      Flexible(child: SnappyTap(
+                      // `Expanded` + à esquerda (pedido 2026-12-19): com o
+                      // `Flexible` e o `Spacer` o coração ficava a meio.
+                      Expanded(child: Align(alignment: Alignment.centerLeft, child: SnappyTap(
                     onTap: () => _showLocationPicker(locationOptions),
                     semanticLabel: 'Escolher a zona',
                     // O mesmo desenho do Explorar (pedido 2026-12-14): o
@@ -265,8 +267,7 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                         ),
                       ]),
                     ),
-                  )),
-                      const Spacer(),
+                  ))),
                       V2RoundButton(icon: Hi.heart, tooltip: 'Favoritos', onTap: _showFavoritesSheet),
                     ]),
                   ),
@@ -453,12 +454,14 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                       final head = <Widget>[
                         if (noneNear && !widget.selectionMode)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 14),
+                            // 16 da caixa verde de cima (pedido 2026-12-19:
+                            // estavam coladas) e cantos 6 (§0).
+                            padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 14),
                             // Aviso amarelo com a linha (mockup «Parceiros»,
                             // 2026-11-30).
                             child: AlertOutline(
                               tone: AlertTone.pending,
-                              radius: 22,
+                              radius: 6,
                               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 // Ícone «!» em vez do ponto (pedido 2026-11-30).
@@ -980,7 +983,8 @@ class _MissingHero extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
       child: HeroGreenCard(
         kicker: 'Para ${capFirst(ev.displayNames)}',
-        title: missing.length > 2 ? 'Ainda falta ${names.join(', ')} e mais ${missing.length - 2}' : 'Ainda falta ${names.join(' e ')}',
+        // Cabe em duas linhas sem «…» (pedido 2026-12-19).
+        title: missing.length > 2 ? 'Ainda falta ${names.first} e mais ${missing.length - 1}' : 'Ainda falta ${names.join(' e ')}',
         cta: 'Ver ${names.first}',
         reaction: Estrela.ideia,
         onTap: () => onPick(missing.first.$1),
