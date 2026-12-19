@@ -316,7 +316,12 @@ class OpeningHoursSection extends ConsumerWidget {
 /// o ponto e «Aberto agora · fecha às 19:00» 13; tocar abre a semana.
 class OpeningHoursInline extends ConsumerWidget {
   final String partnerId;
-  const OpeningHoursInline({super.key, required this.partnerId});
+  final EdgeInsets padding;
+  const OpeningHoursInline({
+    super.key,
+    required this.partnerId,
+    this.padding = const EdgeInsets.fromLTRB(AppTheme.screenMargin, 10, AppTheme.screenMargin, 0),
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -324,7 +329,7 @@ class OpeningHoursInline extends ConsumerWidget {
     if (h == null) return const SizedBox.shrink();
     final open = h.isOpenNow();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 10, AppTheme.screenMargin, 0),
+      padding: padding,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => showOpeningHoursSheet(context, h),

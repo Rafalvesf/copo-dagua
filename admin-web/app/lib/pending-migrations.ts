@@ -791,6 +791,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Os extras do parceiro passam a ter secção (Entradas, Bebidas, Sobremesas, Outros). Nos restaurantes, depois de escolher o menu, aparecem por secção e com o que os outros do grupo já pediram («Ana e mais 2»). Só a contagem e os primeiros nomes, nunca alergias nem valores.",
     check: { kind: "column", table: "partner_service_extras", column: "section" },
   },
+  {
+    file: "259_fotos_menus_extras.sql",
+    date: "2026-12-19",
+    title: "Fotos dos menus e dos extras",
+    what: "Cada menu (ou pacote) e cada entrada, bebida ou sobremesa pode ter uma foto, que o parceiro põe em «Preços e pacotes». Na página do restaurante, a foto aparece ao lado do nome. Sem foto, fica como antes.",
+    check: { kind: "column", table: "partner_service_packages", column: "image_url" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

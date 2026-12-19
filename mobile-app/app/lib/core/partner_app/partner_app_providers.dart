@@ -706,6 +706,37 @@ Future<void> _writeWithFallback(
   }
 }
 
+/// Como o [_writeWithFallback], mas por camadas: tenta com todas e, se
+/// faltar uma coluna (migração por correr), tira a última camada e tenta
+/// outra vez — assim a foto (259) nunca leva o resto atrás.
+Future<void> _writeLayers(
+  Future<void> Function(Map<String, dynamic> data) write,
+  Map<String, dynamic> base,
+  List<Map<String, dynamic>> layers,
+) async {
+  for (var n = layers.length; n >= 0; n--) {
+    try {
+      await write({...base, for (final l in layers.take(n)) ...l});
+      return;
+    } on PostgrestException catch (e) {
+      final missing = e.code == '42703' || e.code == 'PGRST204';
+      if (n == 0 || !missing) rethrow;
+    }
+  }
+}
+
+/// Foto de um menu, pacote ou extra (259): sobe para o `portfolio` (pasta
+/// do parceiro) e devolve o link público.
+Future<String> uploadMenuImage(XFile file) async {
+  final partnerId = supabase.auth.currentUser!.id;
+  final bytes = await file.readAsBytes();
+  final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : 'jpg';
+  final path = '$partnerId/menus/${DateTime.now().microsecondsSinceEpoch}.$ext';
+  await uploadImageBinary('portfolio', path, bytes,
+      fileOptions: FileOptions(contentType: 'image/${ext == 'jpg' ? 'jpeg' : ext}'));
+  return supabase.storage.from('portfolio').getPublicUrl(path);
+}
+
 Map<String, dynamic> _packageDetail({
   List<String> includes = const [],
   String? excludes,
@@ -763,9 +794,10 @@ Future<void> addServicePackage({
   String priceUnit = 'total',
   int? minPeople,
   int? maxPeople,
+  String? imageUrl,
 }) async {
   final partnerId = supabase.auth.currentUser!.id;
-  await _writeWithFallback(
+  await _writeLayers(
     (data) async => await supabase.from('partner_service_packages').insert(data),
     {
       'partner_id': partnerId,
@@ -775,7 +807,10 @@ Future<void> addServicePackage({
       'is_starting_price': isStartingPrice,
       'position': position,
     },
-    _packageDetail(includes: includes, excludes: excludes, priceUnit: priceUnit, minPeople: minPeople, maxPeople: maxPeople),
+    [
+      _packageDetail(includes: includes, excludes: excludes, priceUnit: priceUnit, minPeople: minPeople, maxPeople: maxPeople),
+      {'image_url': imageUrl},
+    ],
   );
 }
 
@@ -790,8 +825,9 @@ Future<void> editServicePackage(
   String priceUnit = 'total',
   int? minPeople,
   int? maxPeople,
+  String? imageUrl,
 }) async {
-  await _writeWithFallback(
+  await _writeLayers(
     (data) async => await supabase.from('partner_service_packages').update(data).eq('id', id),
     {
       'name': name,
@@ -800,7 +836,10 @@ Future<void> editServicePackage(
       'is_starting_price': isStartingPrice,
       'updated_at': DateTime.now().toIso8601String(),
     },
-    _packageDetail(includes: includes, excludes: excludes, priceUnit: priceUnit, minPeople: minPeople, maxPeople: maxPeople),
+    [
+      _packageDetail(includes: includes, excludes: excludes, priceUnit: priceUnit, minPeople: minPeople, maxPeople: maxPeople),
+      {'image_url': imageUrl},
+    ],
   );
 }
 
@@ -828,6 +867,7 @@ Future<void> saveServiceExtra({
   required List<String> packageIds,
   int position = 0,
   String section = 'other',
+  String? imageUrl,
 }) async {
   final data = <String, dynamic>{
     'name': name,
@@ -849,8 +889,11 @@ Future<void> saveServiceExtra({
     }
   }
 
-  // A secção (258); sem a migração, guarda o resto como antes.
-  await _writeWithFallback(write, data, {'section': section});
+  // A secção (258) e a foto (259); sem as migrações, guarda o resto.
+  await _writeLayers(write, data, [
+    {'section': section},
+    {'image_url': imageUrl},
+  ]);
 }
 
 Future<void> removeServiceExtra(String id) async {
