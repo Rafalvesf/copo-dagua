@@ -464,7 +464,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
         .maybeWhen(data: (e) => e, orElse: () => const <ServiceExtra>[]);
     // Menus por pessoa (restaurantes, catering): pessoas e «Como escolhem»
     // no topo da carta (190).
-    final perPersonMenus = !widget.selectionMode && !widget.publicView && packages.any((p) => p.perPerson);
+    // O link público mostra o mesmo (pedido 2026-12-19: «aplica ao link
+    // público sempre as mudanças»).
+    final perPersonMenus = !widget.selectionMode && packages.any((p) => p.perPerson);
     // O organizador nunca escolhe o menu de ninguém (pedido do Rafael,
     // 2026-11-20): com menus por pessoa reserva-se a mesa e cada convidado
     // escolhe o seu depois. No perfil os menus só se veem.
@@ -548,7 +550,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
       barLabel = 'Escolher parceiro';
       barAction = () => Navigator.of(context).pop(partner);
     } else if (pub) {
-      barLabel = quoteOnly ? 'Pedir orçamento' : 'Escolher pacote';
+      if (_eachChooses) barBox = ('MESA', 'Grátis');
+      barLabel = _eachChooses ? 'Reservar mesa' : (quoteOnly ? 'Pedir orçamento' : 'Escolher pacote');
       barAction = _needAccount;
     } else if (bookable == null) {
       // Ainda a verificar se dá para reservar: nunca deixa um duplo pedido.
@@ -1041,12 +1044,14 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
       builder: (ctx) => _MenuSheet(package: pkg, canReserve: canReserve || pub),
     );
     if (go != true || !mounted) return;
+    // Guarda-se antes de pedir a conta: no link público, depois de entrar,
+    // o menu já vem escolhido.
+    await saveMenuPrepick(widget.partner.id, pkg.id);
+    if (!mounted) return;
     if (pub) {
       _needAccount();
       return;
     }
-    await saveMenuPrepick(widget.partner.id, pkg.id);
-    if (!mounted) return;
     await _openTableSheet();
   }
 
