@@ -784,6 +784,13 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Cria os lugares da app onde podem ir cartões (Explorar, Parceiros, Meus eventos, Mensagens, Perfil), os cartões e as vistas e toques. As regras ficam na base de dados: um cartão por lugar, cada desenho no seu sítio, publicidade só onde é permitida e no máximo 2 cartões e 1 patrocinado por página. Precisa disto para o Modo criador do admin.",
     check: { kind: "table", table: "app_cards" },
   },
+  {
+    file: "258_pedidos_para_a_mesa.sql",
+    date: "2026-12-19",
+    title: "O que o grupo já pediu para a mesa",
+    what: "Ao escolher o menu num restaurante, o passo das entradas e extras para partilhar mostra o que os outros do grupo já pediram («Ana e mais 2 pediram»). Só a contagem e os primeiros nomes, nunca alergias nem valores.",
+    check: { kind: "marker", id: "258" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
