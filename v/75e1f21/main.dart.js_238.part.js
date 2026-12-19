@@ -1,0 +1,144 @@
+((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,C,E,B={
+Qw(d,e,f,g,h){var x=0,w=A.n(y.v),v,u,t,s,r
+var $async$Qw=A.j(function(i,j){if(i===1)return A.k(j,w)
+for(;;)switch(x){case 0:s=d.O(y.q).f
+x=3
+return A.d(A.bO(null,new B.cTp(f,h,g),!1,d,!0,!1,null,y.w),$async$Qw)
+case 3:r=j
+if(r==null){x=1
+break}u=e.a_(0,$.bc(),y.e).b
+t=u==null?null:u.a
+x=t!=null?4:5
+break
+case 4:x=6
+return A.d(e.a_(0,$.cp().gb0(),y.l).bU(0,t),$async$Qw)
+case 6:case 5:e.ak($.cVz())
+s.a3(A.c6(null,null,null,null,null,C.x,null,A.i(r==="archived"?"Evento arquivado. Est\xe1 em Defini\xe7\xf5es \u2192 Eventos arquivados e apagados.":"Evento apagado. Podes restaur\xe1-lo em Defini\xe7\xf5es \u2192 Eventos arquivados e apagados.",null,null,null,null,null,null,null),null,C.T,null,null,null,null,null,null,null,null,null,null))
+case 1:return A.l(v,w)}})
+return A.m($async$Qw,w)},
+cTp:function cTp(d,e,f){this.a=d
+this.b=e
+this.c=f},
+OF:function OF(d,e,f,g){var _=this
+_.c=d
+_.d=e
+_.e=f
+_.a=g},
+aGQ:function aGQ(){var _=this
+_.e=_.d=!1
+_.c=_.a=_.f=null},
+bVO:function bVO(d){this.a=d},
+bVP:function bVP(d,e){this.a=d
+this.b=e},
+bVU:function bVU(d){this.a=d},
+bVT:function bVT(d){this.a=d},
+bVV:function bVV(d){this.a=d},
+bVS:function bVS(d){this.a=d},
+bVW:function bVW(d){this.a=d},
+bVR:function bVR(d){this.a=d},
+bVX:function bVX(d){this.a=d},
+bVQ:function bVQ(d){this.a=d}},D,F,G
+A=c[0]
+C=c[2]
+E=c[416]
+B=a.updateHolder(c[86],B)
+D=c[267]
+F=c[124]
+G=c[342]
+B.OF.prototype={
+P(){return new B.aGQ()},
+gan(d){return this.d}}
+B.aGQ.prototype={
+Is(d,e){return this.bgv(d,e)},
+bgv(d,e){var x=0,w=A.n(y.v),v=1,u=[],t=this,s,r,q,p
+var $async$Is=A.j(function(f,g){if(f===1){u.push(g)
+x=v}for(;;)switch(x){case 0:t.p(new B.bVO(t))
+v=3
+x=6
+return A.d(d.$0(),$async$Is)
+case 6:r=t.c
+if(r!=null)A.ao(r,!1).ap(e)
+v=1
+x=5
+break
+case 3:v=2
+p=u.pop()
+s=A.a9(p)
+if(t.c!=null)t.p(new B.bVP(t,s))
+x=5
+break
+case 2:x=1
+break
+case 5:return A.l(null,w)
+case 1:return A.k(u.at(-1),w)}})
+return A.m($async$Is,w)},
+akv(d,e,f,g){var x=null,w=A.a5(16),v=A.a([A.i(d,x,x,x,x,A.aM(x,x,e,x,x,x,x,x,x,x,x,16,x,x,C.F,x,x,!0,x,x,x,x,x,x,x,x),x,x)],y.u)
+v.push(A.i(g,x,x,x,x,C.L,x,x))
+return A.aI(A.y(x,A.w(v,C.G,C.bM,C.k),C.r,x,C.cG,new A.S(C.al,x,x,w,x,x,C.z),x,x,x,C.uT,x,x,x),f,x)},
+aZ0(d,e,f){return this.akv(d,C.y,e,f)},
+t(d){var x,w,v,u,t=this,s=null,r=y.u,q=A.a([A.i(t.a.d,1,C.S,s,s,C.ca,s,s),C.aC],r)
+if(!t.d){x=A.a([t.aZ0("Arquivar evento",t.e?s:new B.bVU(t),"Sai das tuas listas. Os convidados continuam a v\xea-lo.")],r)
+if(t.a.e)C.e.n(x,A.a([C.M,t.akv("Apagar evento",C.bT,t.e?s:new B.bVV(t),"Deixa de aparecer a todos. Podes restaur\xe1-lo.")],r))
+C.e.n(q,x)}else{x=A.i("Apagar \xab"+t.a.d+"\xbb? Deixa de aparecer a ti, aos convidados e no Descobrir. Fica nas Defini\xe7\xf5es, de onde o podes restaurar.",s,s,s,s,E.Ik,s,s)
+w=t.e?s:new B.bVW(t)
+w=A.a0(new A.an(A.hw(C.cY,w,A.hl(s,s,s,s,s,s,s,s,s,C.y,s,C.eq,s,s,C.ae,C.b9,s,s,s,s)),s),1)
+v=t.e?s:new B.bVX(t)
+u=A.cc(C.a2,s,s,C.t,C.eq,s,C.ae,s,s,s)
+C.e.n(q,A.a([x,C.a_,A.K(A.a([w,C.ad,A.a0(new A.an(A.bC(t.e?C.l3:D.cdt,v,u),s),1)],r),C.u,C.h,C.k,0,s)],r))}x=t.f
+if(x!=null)C.e.n(q,A.a([C.V,A.i(x,s,s,s,s,C.mI,s,s)],r))
+return new A.Q(G.qb,A.w(q,C.E,C.h,C.I),s)}}
+var z=a.updateTypes(["OF(M)"])
+B.cTp.prototype={
+$1(d){return new B.OF(this.a,this.b,this.c,null)},
+$S:z+0}
+B.bVO.prototype={
+$0(){var x=this.a
+x.e=!0
+x.f=null},
+$S:0}
+B.bVP.prototype={
+$0(){var x=this.a
+x.e=!1
+x.f=F.dg7(this.b)},
+$S:0}
+B.bVU.prototype={
+$0(){var x=this.a
+return x.Is(new B.bVT(x),"archived")},
+$S:0}
+B.bVT.prototype={
+$0(){var x=this.a.a.c,w=$.P().b
+w===$&&A.b()
+return w.aE("set_event_archived",A.R(["p_wedding",x,"p_archived",!0],y.w,y.b),y.v)},
+$S:1}
+B.bVV.prototype={
+$0(){var x=this.a
+return x.p(new B.bVS(x))},
+$S:0}
+B.bVS.prototype={
+$0(){return this.a.d=!0},
+$S:0}
+B.bVW.prototype={
+$0(){var x=this.a
+return x.p(new B.bVR(x))},
+$S:0}
+B.bVR.prototype={
+$0(){return this.a.d=!1},
+$S:0}
+B.bVX.prototype={
+$0(){var x=this.a
+return x.Is(new B.bVQ(x),"deleted")},
+$S:0}
+B.bVQ.prototype={
+$0(){var x=this.a.a.c,w=$.P().b
+w===$&&A.b()
+return w.aE("delete_event",A.R(["p_wedding",x],y.w,y.b),y.v)},
+$S:1};(function inheritance(){var x=a.inherit,w=a.inheritMany
+x(B.cTp,A.bx)
+x(B.OF,A.I)
+x(B.aGQ,A.a2)
+w(A.bS,[B.bVO,B.bVP,B.bVU,B.bVT,B.bVV,B.bVS,B.bVW,B.bVR,B.bVX,B.bVQ])})()
+A.bG(b.typeUniverse,JSON.parse('{"OF":{"I":[],"e":[],"f":[]},"aGQ":{"a2":["OF"]}}'))
+var y={e:A.C("cH"),l:A.C("mQ"),u:A.C("r<e>"),w:A.C("c"),q:A.C("dh"),b:A.C("@"),v:A.C("~")};(function constants(){D.aag=new A.O(!0,C.y,null,null,null,null,22,C.F,null,null,null,null,1.2,null,null,null,null,null,null,null,null,null,null,null,null,null)
+D.cdt=new A.F("Apagar",null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["dlFzNPvJEkhh03BYAmnehThVG4I="]=a.current})($__dart_deferred_initializers__);
