@@ -224,7 +224,11 @@ class _NavIcon extends StatelessWidget {
             // isto o rótulo deste separador ficava mais alto do que o
             // de "Os noivos" (ícone Material vs avatar), desalinhando
             // o texto entre os separadores.
+            // Largura 48 (a da pílula): sem ela o `Center` esticava cada
+            // separador até à sua fatia e o espaço entre palavras ficava
+            // desigual (pedido 2026-12-19, «olha a navbar»).
             SizedBox(
+              width: 48,
               height: 30,
               child: Stack(
                 clipBehavior: Clip.none,

@@ -156,7 +156,10 @@ class _NavIcon extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Largura fixa: sem ela o `Center` esticava o separador e o
+            // espaço entre palavras ficava desigual (pedido 2026-12-19).
             SizedBox(
+              width: 48,
               height: 26,
               child: Stack(
                 clipBehavior: Clip.none,
