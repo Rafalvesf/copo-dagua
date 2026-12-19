@@ -381,7 +381,16 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                     },
                     orElse: () => const SkeletonPills(),
                   ),
-                if (!widget.selectionMode && _tab == 0 && _filter == null) _MissingHero(onPick: (slug) => setState(() => _filter = slug)),
+                // A feita no admin (Modo criador) fica no lugar da caixa automática.
+                if (!widget.selectionMode && _tab == 0 && _filter == null)
+                  if (pickTopCard(ref.watch(pageAdsProvider('parceiros')).value ?? const <AppCard>[], 'parceiros.topo', effectiveLocation)
+                      case final top?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+                      child: CreatorHeroCard(card: top),
+                    )
+                  else
+                    _MissingHero(onPick: (slug) => setState(() => _filter = slug)),
                 if (widget.selectionMode)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(

@@ -185,7 +185,7 @@ function buildGroups(pendingPartners: number, openDisputes: number, openTickets:
       items: [
         { href: "/messages", label: "Mensagens", icon: icons.bell },
         { href: "/newsletter", label: "Pré-registos", icon: icons.users },
-        { href: "/ads", label: "Publicidade", icon: icons.chart },
+        { href: "/ads", label: "Modo criador", icon: icons.chart },
       ],
     },
     {
