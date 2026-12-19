@@ -70,7 +70,9 @@ antigos ainda falam de pílulas e círculos pretos).
   escolhida verde 700 e as outras verde 100 com o número verde 900.
   **Navbar:** o separador ativo verde 700 dentro de uma pílula verde 100
   (48×30, cantos 6); os outros cinzentos. Os ícones do topo continuam
-  pretos.
+  pretos. **O mesmo espaço entre cada palavra** (pedido 2026-12-19): cada
+  separador fica com a sua largura e o espaço que sobra reparte-se por igual
+  (organizador e parceiro).
 - **Aviso de pagamento** (pedido 2026-12-13, proposta C «valor e seta»;
   `PayAlertCard`, `shared/widgets/pay_alert_card.dart`): cartão branco com
   a linha fina, cantos 6, a **faixa 4 da cor do prazo** à esquerda (amarela;
