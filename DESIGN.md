@@ -37,9 +37,11 @@ antigos ainda falam de pílulas e círculos pretos).
 - **Abas com traço** (`LineTabs`): escolher entre vistas de uma página
   (Reservas, Mensagens, Notificações) — nome 14 negrito, a escolhida preta
   com o traço 2,5 por baixo, as outras cinzentas, linha fina por baixo de
-  todas. **Ao centro, no máximo 3 à vista** (pedido 2026-12-13): as abas
-  dividem a largura por igual, cada uma ao centro do seu lugar; com mais de
-  3, a fila desliza na horizontal e a escolhida entra sempre à vista. O
+  todas. **Ao centro, no máximo 3 à vista** (pedido 2026-12-13): com mais de
+  3, a fila desliza na horizontal e a escolhida entra sempre à vista. **O
+  mesmo espaço entre cada nome** (pedido 2026-12-19): cada aba tem a largura
+  do nome e o espaço que sobra das 3 primeiras reparte-se por igual (metade
+  de cada lado), também na fila que desliza. O
   mesmo nas **categorias dos Parceiros**: «Todos» fixo à esquerda e mais
   duas à vista, as três da mesma largura com o texto ao centro; as outras
   chegam-se a deslizar.
