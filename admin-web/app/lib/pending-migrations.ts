@@ -805,6 +805,14 @@ export const MIGRATIONS: PendingMigration[] = [
     what: "Dois formatos de publicidade. O cartão «Patrocinado» no 3.º lugar de «Para ti» (Explorar) e de «Em destaque» (Parceiros), com vários anunciantes a rodar. E a foto a toda a largura entre a 1.ª e a 2.ª secção, uma só por página, zona e datas. Precisa da 257 (Modo criador), que já correu.",
     check: { kind: "marker", id: "260" },
   },
+  {
+    file: "261_criador_estilos_destaque_numeros.sql",
+    date: "2026-12-19",
+    title: "Modo criador: estilos, ordem do «Em destaque» e números da publicidade",
+    what: "Cada lugar só aceita os estilos que a app já tem (a foto grande deixa de poder ir no topo). Guarda quanto o anunciante pagou e quem é, a ordem do «Em destaque» escolhida no editor, e calcula os números de cada anúncio: vistas, pessoas, toques, reservas feitas depois de tocar (até 30 dias) e o valor delas. Precisa da 260.",
+    after: "260",
+    check: { kind: "marker", id: "261" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

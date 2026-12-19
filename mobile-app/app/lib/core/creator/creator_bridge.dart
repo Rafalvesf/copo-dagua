@@ -24,6 +24,15 @@ class CreatorCards extends Notifier<List<AppCard>?> {
 
 final creatorCardsProvider = NotifierProvider<CreatorCards, List<AppCard>?>(CreatorCards.new);
 
+/// A ordem do «Em destaque» que o admin está a escolher (ids dos parceiros).
+class CreatorFeatured extends Notifier<List<String>?> {
+  @override
+  List<String>? build() => null;
+  void set(List<String> ids) => state = ids;
+}
+
+final creatorFeaturedProvider = NotifierProvider<CreatorFeatured, List<String>?>(CreatorFeatured.new);
+
 bool _started = false;
 
 void startCreatorBridge(WidgetRef ref, GoRouter router) {
@@ -38,6 +47,8 @@ void startCreatorBridge(WidgetRef ref, GoRouter router) {
             for (final r in (m['cards'] as List? ?? const []))
               AppCard.fromRow((r as Map).cast<String, dynamic>(), demo: true),
           ]);
+        case 'featured':
+          ref.read(creatorFeaturedProvider.notifier).set([for (final id in (m['ids'] as List? ?? const [])) '$id']);
         case 'go':
           final path = m['path'] as String?;
           if (path != null && path.startsWith('/')) router.go(path);
@@ -87,8 +98,8 @@ void _reportSlots() {
 }
 
 /// Um lugar do Modo criador. Fora do admin mostra só o [child] (ou nada).
-/// No admin, sem cartão mostra o lugar vazio a tracejado; com cartão, tocar
-/// escolhe-o para editar em vez de o abrir.
+/// No admin, sem cartão mostra o lugar vazio (tocar abre a escolha dos
+/// estilos); com cartão, tocar escolhe-o para editar em vez de o abrir.
 class CreatorSlot extends StatefulWidget {
   final String anchor;
   final String? cardId;
@@ -132,7 +143,11 @@ class _CreatorSlotState extends State<CreatorSlot> {
     return KeyedSubtree(
       key: _key,
       child: child == null
-          ? Container(
+          ? GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // Tocar no lugar vazio: o admin abre a escolha dos estilos.
+              onTap: () => creatorPost({'type': 'pick', 'anchor': widget.anchor}),
+              child: Container(
               height: widget.emptyHeight,
               width: widget.emptyWidth,
               alignment: Alignment.center,
@@ -145,6 +160,7 @@ class _CreatorSlotState extends State<CreatorSlot> {
               child: Text(widget.label,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF263B2D))),
+              ),
             )
           : GestureDetector(
               behavior: HitTestBehavior.opaque,

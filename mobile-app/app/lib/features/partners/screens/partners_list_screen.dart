@@ -460,7 +460,18 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                       final picked = picks == null
                           ? const <Partner>[]
                           : [for (final k in picks) if (byId[k.partnerId] != null) byId[k.partnerId]!];
-                      final featuredList = picked.isNotEmpty ? picked : featured(partners);
+                      final auto = picked.isNotEmpty ? picked : featured(partners);
+                      // A ordem escolhida no admin (Modo criador, 261) vem
+                      // primeiro; os outros a seguir, pela regra de sempre.
+                      final pinned = [
+                        for (final id in ref.watch(featuredOrderProvider).value ?? const <String>[])
+                          if (byId[id] != null) byId[id]!,
+                      ];
+                      final featuredList = [
+                        ...pinned,
+                        for (final p in auto)
+                          if (!pinned.any((x) => x.id == p.id)) p,
+                      ];
                       final paidIds = {for (final k in picks ?? const <FeaturedPick>[]) if (k.paid) k.partnerId};
                       // Publicidade (pedido 2026-12-19, 260): C no 3.º cartão
                       // de «Em destaque» e B entre a 1.ª e a 2.ª secção.
