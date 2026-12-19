@@ -25,7 +25,6 @@ import '../../../shared/widgets/sized_network_image.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/undo_toast.dart';
 import '../../../shared/widgets/v2_kit.dart' show V2Avatar;
-import '../partner_style.dart';
 
 /// Peças da página Parceiros e do perfil do parceiro (mockups «Parceiros e
 /// perfis», 2026-11-20).
@@ -118,35 +117,38 @@ class _DashPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Foto do parceiro, ou a cor da categoria com o ícone enquanto não há foto.
+/// Foto do parceiro, ou preto com as iniciais quando não há (ou falha).
 class PartnerPhoto extends StatelessWidget {
   final Partner partner;
   final double iconSize;
   const PartnerPhoto(this.partner, {super.key, this.iconSize = 40});
 
   @override
-  Widget build(BuildContext context) => Stack(
-        fit: StackFit.expand,
-        children: [
-          // Sem foto: preto com as iniciais a branco (mockup «Perfis com
-          // contraste», 2026-11-23) — antes, ícone cinzento em cor pastel.
-          Container(color: partner.imageUrl == null ? AppTheme.ink : colorForCategorySlug(partner.primaryCategorySlug)),
-          if (partner.imageUrl == null)
-            Center(
-              child: Text(V2Avatar.initials(partner.name),
-                  style: TextStyle(color: Colors.white, fontSize: iconSize, fontWeight: FontWeight.w700, letterSpacing: 2)),
-            )
-          else
-            SizedNetworkImage(
-              partner.imageUrl!,
-              fit: BoxFit.cover,
-              // Sem loadingBuilder (2026-11-24): assim o SizedNetworkImage
-              // mostra o esqueleto a pulsar enquanto a foto carrega. Se
-              // falhar, fica a cor da categoria por baixo.
-              errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
-            ),
-        ],
-      );
+  Widget build(BuildContext context) {
+    // Sem foto, ou foto que não carrega: preto com as iniciais a branco
+    // (mockup «Perfis com contraste», 2026-11-23; pedido 2026-12-19: o
+    // cartão ficava cinzento vazio quando a foto falhava).
+    final initials = Center(
+      child: Text(V2Avatar.initials(partner.name),
+          style: TextStyle(color: Colors.white, fontSize: iconSize, fontWeight: FontWeight.w700, letterSpacing: 2)),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Container(color: AppTheme.ink),
+        if (partner.imageUrl == null || partner.imageUrl!.isEmpty)
+          initials
+        else
+          SizedNetworkImage(
+            partner.imageUrl!,
+            fit: BoxFit.cover,
+            // Sem loadingBuilder (2026-11-24): o SizedNetworkImage mostra o
+            // esqueleto a pulsar enquanto a foto carrega.
+            errorBuilder: (context, error, stackTrace) => ColoredBox(color: AppTheme.ink, child: initials),
+          ),
+      ],
+    );
+  }
 }
 
 /// Coração de favorito (sem fundo), para os cartões.
@@ -188,6 +190,28 @@ class FavoriteHeart extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A categoria escolhida na página Parceiros: os cartões por baixo dizem
+/// essa (se o parceiro a tiver) em vez da primeira (pedido 2026-12-19).
+class PartnerCategoryFocus extends InheritedWidget {
+  final String? slug;
+  const PartnerCategoryFocus({super.key, required this.slug, required super.child});
+
+  static String? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PartnerCategoryFocus>()?.slug;
+
+  @override
+  bool updateShouldNotify(PartnerCategoryFocus old) => old.slug != slug;
+}
+
+/// A categoria a mostrar no cartão: a escolhida, se o parceiro a tiver.
+String partnerCategoryLabelFor(BuildContext context, Partner p) {
+  final slug = PartnerCategoryFocus.of(context);
+  if (slug != null) {
+    final i = p.categorySlugs.indexOf(slug);
+    if (i >= 0 && i < p.categoryLabels.length) return p.categoryLabels[i];
+  }
+  return p.primaryCategoryLabel;
 }
 
 /// Cartão de parceiro (mockup «Parceiros · cartões novos», 2026-11-20; sem
@@ -258,7 +282,7 @@ class PartnerBigCard extends ConsumerWidget {
       title: capFirst(partner.name),
       titleBadges: badges ?? PartnerBadges(partner),
       titleAction: FavoriteHeart(partner),
-      meta: [partner.primaryCategoryLabel, meta],
+      meta: [partnerCategoryLabelFor(context, partner), meta],
       footerLeft: PartnerHighlight(partner),
       footerRight: PriceBox(price.$1, price.$2, outlined: true),
     );
