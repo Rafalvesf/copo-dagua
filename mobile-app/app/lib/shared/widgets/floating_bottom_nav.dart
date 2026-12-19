@@ -70,89 +70,82 @@ class FloatingBottomNav extends ConsumerWidget {
           navRow: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
           child: Row(
-            // Cada separador ocupa uma fatia igual da largura (em vez
-            // de `spaceEvenly`, que distribuía o espaço entre as
-            // larguras intrínsecas de cada rótulo — "Parceiros" e
-            // "Perfil" têm textos de comprimentos diferentes, o que
-            // deixava os ícones com margens desiguais e "Os noivos"
-            // fora do centro visual). Pedido explícito do utilizador:
-            // "centra o icon os noivos e coloca as margens iguais em
-            // todos os icons".
+            // O mesmo espaço entre cada palavra (pedido 2026-12-19): cada
+            // separador fica com a sua largura e o espaço que sobra
+            // reparte-se por igual (`spaceEvenly`). O `Flexible` com o
+            // tamanho do rótulo só serve para, num ecrã estreito, a letra
+            // encolher em vez de sair da navbar.
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               // Eventos (2026-11): os meus eventos + eventos públicos.
               // Trocado com Parceiros (2026-11-16): Eventos passou para a
               // esquerda e Parceiros para o seu lugar.
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
-                    icon: Hi.globeEuropeAfrica,
-                    activeIcon: Hi.globeEuropeAfricaOutline,
-                    // O painel de cada evento abre a partir de Eventos
-                    // (separador "O meu evento" retirado, 2026-11-10).
-                    active: current == AppTab.events,
-                    accent: menuColor.color,
-                    onAccent: menuColor.on,
-                    onTap: () => context.go('/eventos'),
-                    // «Explorar» (pedido 2026-11-27): só os eventos para descobrir.
-                    label: 'Explorar',
-                  ),
-                ),
+              Flexible(
+                flex: 8,
+                child: _NavIcon(
+                icon: Hi.globeEuropeAfrica,
+                activeIcon: Hi.globeEuropeAfricaOutline,
+                // O painel de cada evento abre a partir de Eventos
+                // (separador "O meu evento" retirado, 2026-11-10).
+                active: current == AppTab.events,
+                accent: menuColor.color,
+                onAccent: menuColor.on,
+                onTap: () => context.go('/eventos'),
+                // «Explorar» (pedido 2026-11-27): só os eventos para descobrir.
+                label: 'Explorar',
               ),
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
-                    icon: Hi.sparkles,
-                    activeIcon: Hi.sparklesOutline,
-                    active: current == AppTab.partners,
-                    accent: menuColor.color,
-                    onAccent: menuColor.on,
-                    onTap: () => context.go('/partners'),
-                    label: 'Parceiros',
-                  ),
-                ),
+              ),
+              Flexible(
+                flex: 9,
+                child: _NavIcon(
+                icon: Hi.sparkles,
+                activeIcon: Hi.sparklesOutline,
+                active: current == AppTab.partners,
+                accent: menuColor.color,
+                onAccent: menuColor.on,
+                onTap: () => context.go('/partners'),
+                label: 'Parceiros',
+              ),
               ),
               // «Meus eventos» (pedido 2026-11-27, prancheta «Navbar · A»):
               // o QR em cima e os eventos que organizo ou a que vou; o
               // painel de cada evento abre daqui.
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
-                    icon: Hi.ticket,
-                    activeIcon: Hi.ticketOutline,
-                    active: current == AppTab.mine || current == AppTab.event,
-                    accent: menuColor.color,
-                    onAccent: menuColor.on,
-                    onTap: () => context.go('/meus-eventos'),
-                    label: 'Meus eventos',
-                  ),
-                ),
+              Flexible(
+                flex: 12,
+                child: _NavIcon(
+                icon: Hi.ticket,
+                activeIcon: Hi.ticketOutline,
+                active: current == AppTab.mine || current == AppTab.event,
+                accent: menuColor.color,
+                onAccent: menuColor.on,
+                onTap: () => context.go('/meus-eventos'),
+                label: 'Meus eventos',
               ),
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
-                    icon: Hi.chatBubbleOvalLeft,
-                    activeIcon: Hi.chatBubbleOvalLeftOutline,
-                    active: current == AppTab.chat,
-                    accent: menuColor.color,
-                    onAccent: menuColor.on,
-                    badgeCount: unreadCount,
-                    onTap: () => context.go('/chat'),
-                    label: 'Mensagens',
-                  ),
-                ),
               ),
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
-                    icon: Hi.user,
-                    activeIcon: Hi.userOutline,
-                    active: current == AppTab.home,
-                    accent: menuColor.color,
-                    onAccent: menuColor.on,
-                    onTap: () => context.go(profilePath),
-                    label: 'Perfil',
-                  ),
-                ),
+              Flexible(
+                flex: 9,
+                child: _NavIcon(
+                icon: Hi.chatBubbleOvalLeft,
+                activeIcon: Hi.chatBubbleOvalLeftOutline,
+                active: current == AppTab.chat,
+                accent: menuColor.color,
+                onAccent: menuColor.on,
+                badgeCount: unreadCount,
+                onTap: () => context.go('/chat'),
+                label: 'Mensagens',
+              ),
+              ),
+              Flexible(
+                flex: 6,
+                child: _NavIcon(
+                icon: Hi.user,
+                activeIcon: Hi.userOutline,
+                active: current == AppTab.home,
+                accent: menuColor.color,
+                onAccent: menuColor.on,
+                onTap: () => context.go(profilePath),
+                label: 'Perfil',
+              ),
               ),
             ],
           ),

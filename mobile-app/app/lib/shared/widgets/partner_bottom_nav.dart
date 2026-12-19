@@ -53,32 +53,32 @@ class PartnerBottomNav extends ConsumerWidget {
             navRow: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               child: Row(
+                // O mesmo espaço entre cada palavra (pedido 2026-12-19).
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
+              Flexible(
+                flex: 6,
+                child: _NavIcon(
                     icon: Hi.home,
                     activeIcon: Hi.homeOutline,
                     active: current == PartnerTab.home,
                     onTap: () => context.go('/partner-home'),
                     label: 'Início',
                   ),
-                ),
               ),
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
+              Flexible(
+                flex: 7,
+                child: _NavIcon(
                     icon: Hi.inbox,
                     activeIcon: Hi.inboxOutline,
                     active: current == PartnerTab.requests,
                     onTap: () => context.go('/partner-requests'),
                     label: 'Pedidos',
                   ),
-                ),
               ),
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
+              Flexible(
+                flex: 9,
+                child: _NavIcon(
                     icon: Hi.chatBubbleOvalLeft,
                     activeIcon: Hi.chatBubbleOvalLeftOutline,
                     active: current == PartnerTab.chat,
@@ -86,18 +86,16 @@ class PartnerBottomNav extends ConsumerWidget {
                     onTap: () => context.go('/partner-messages'),
                     label: 'Mensagens',
                   ),
-                ),
               ),
-              Expanded(
-                child: Center(
-                  child: _NavIcon(
+              Flexible(
+                flex: 6,
+                child: _NavIcon(
                     icon: Hi.user,
                     activeIcon: Hi.userOutline,
                     active: current == PartnerTab.profile,
                     onTap: () => context.go('/partner-profile'),
                     label: 'Perfil',
                   ),
-                ),
               ),
                 ],
               ),
