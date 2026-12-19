@@ -278,17 +278,14 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     int asc(DateTime? a, DateTime? b) => a == null ? (b == null ? 0 : 1) : (b == null ? -1 : a.compareTo(b));
     final ownNext = [for (final e in own) if (!past(e.eventDate)) e];
     final guestNext = [for (final e in guest) if (!past(e.eventDate)) e];
-    // «A seguir» (pedido 2026-12-19): os cartões completos dos próximos 7
-    // dias, os meus e os de convidado juntos, o mais perto primeiro. Sem
-    // nenhum nesses dias, o cartão do próximo. Sem a caixa verde.
-    final week = day0.add(const Duration(days: 7));
-    bool soon(DateTime? d) => d != null && !past(d) && !DateTime(d.year, d.month, d.day).isAfter(week);
+    // «A seguir» (pedido 2026-12-19): sempre os 2 mais próximos, os que
+    // organizo e os de convidado juntos, em cartões completos. Sem a caixa
+    // verde.
     final upcomingCards = <(DateTime?, Widget)>[
       for (final e in ownNext) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
       for (final e in guestNext) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
     ]..sort((a, b) => asc(a.$1, b.$1));
-    final weekCards = [for (final c in upcomingCards) if (soon(c.$1)) c.$2];
-    final nextCard = upcomingCards.where((c) => c.$1 != null).firstOrNull;
+    final nextCards = [for (final c in upcomingCards.take(2)) c.$2];
     // Passados (pedido 2026-12-19): em linhas, como no Convidado.
     final pastLines = <(DateTime?, Widget)>[
       for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventLine(event: e, role: 'Organizaste')),
@@ -320,7 +317,7 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       // Abas (pedido 2026-12-07, proposta B «Abas e cartões largos»).
       LineTabs(
         tabs: [
-          LineTab('A seguir', count: weekCards.length),
+          LineTab('A seguir', count: nextCards.length),
           LineTab('Organizo', count: ownNext.length),
           LineTab('Convidado', count: guestNext.length),
           const LineTab('Passados'),
@@ -330,14 +327,9 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       ),
       const SizedBox(height: 16),
       ...switch (_mineTab) {
-        0 => weekCards.isNotEmpty
-            ? stack(weekCards)
-            : nextCard != null
-                ? [
-                    _RowLabel('O próximo'),
-                    ...stack([nextCard.$2]),
-                  ]
-                : [
+        0 => nextCards.isNotEmpty
+            ? stack(nextCards)
+            : [
                     _RowLabel('Criar um evento'),
                     const _Pad(_CelebrateCard()),
                     const SizedBox(height: 12),
