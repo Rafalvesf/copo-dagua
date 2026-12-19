@@ -183,8 +183,9 @@ class SponsoredSquareCard extends StatelessWidget {
 }
 
 
-/// A, a caixa verde do topo feita no admin (Modo criador): o mesmo
-/// `HeroGreenCard` das sugestões da app, com o texto e a mascote escolhidos.
+/// A caixa do topo feita no admin (Modo criador), com os desenhos que a app
+/// já tem: a verde (`HeroGreenCard`), a branca com a seta (`HeroLineCard`) e
+/// a verde clara com o número (`HeroInfoCard`).
 class CreatorHeroCard extends StatelessWidget {
   final AppCard card;
   const CreatorHeroCard({super.key, required this.card});
@@ -192,15 +193,22 @@ class CreatorHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reaction = Estrela.values.where((e) => e.name == card.mascot).firstOrNull ?? Estrela.feliz;
-    return AdViewGate(
-      card: card,
-      child: HeroGreenCard(
-        kicker: card.kicker ?? '',
-        title: card.title,
-        cta: card.ctaLabel ?? 'Ver',
-        reaction: reaction,
-        onTap: () => _openAd(context, card),
-      ),
-    );
+    void tap() => _openAd(context, card);
+    final Widget box = switch (card.design) {
+      'hero_line' => HeroLineCard(title: card.title, text: card.body ?? '', reaction: reaction, onTap: tap),
+      'hero_info' => () {
+          final parts = (card.bigText ?? '').trim().split(RegExp(r'\s+'));
+          return HeroInfoCard(
+            big: parts.isEmpty ? '' : parts.first,
+            small: parts.length > 1 ? parts.sublist(1).join(' ') : '',
+            title: card.title,
+            cta: card.ctaLabel ?? 'Ver',
+            reaction: reaction,
+            onTap: tap,
+          );
+        }(),
+      _ => HeroGreenCard(kicker: card.kicker ?? '', title: card.title, cta: card.ctaLabel ?? 'Ver', reaction: reaction, onTap: tap),
+    };
+    return AdViewGate(card: card, child: box);
   }
 }

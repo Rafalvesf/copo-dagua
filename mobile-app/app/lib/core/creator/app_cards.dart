@@ -25,6 +25,7 @@ class AppCard {
   final String? partnerId;
   final String? eventId;
   final String? mascot;
+  final String? bigText;
   final bool sponsored;
   final List<String> zones;
   final List<String> audience;
@@ -46,6 +47,7 @@ class AppCard {
     this.partnerId,
     this.eventId,
     this.mascot,
+    this.bigText,
     this.sponsored = true,
     this.zones = const [],
     this.audience = const ['couple', 'guest', 'partner'],
@@ -66,6 +68,7 @@ class AppCard {
         partnerId: r['partner_id'] as String?,
         eventId: r['event_id'] as String?,
         mascot: r['mascot'] as String?,
+        bigText: r['big_text'] as String?,
         sponsored: r['sponsored'] as bool? ?? false,
         zones: [for (final z in (r['zones'] as List?) ?? const []) '$z'],
         audience: [for (final a in (r['audience'] as List?) ?? const []) '$a'],
@@ -186,14 +189,29 @@ AppCard? pickBannerAd(List<AppCard> ads, String anchor, String? zone) {
   return null;
 }
 
-/// A: a caixa verde do topo feita no admin (a de maior prioridade para a
-/// zona). Quando existe, fica no lugar da caixa automática da app.
+const _topDesigns = {'hero_green', 'hero_line', 'hero_info'};
+
+/// A caixa do topo feita no admin (a de maior prioridade para a zona): a
+/// verde, a branca com a seta ou a verde clara com o número. Quando existe,
+/// fica no lugar da caixa automática da app.
 AppCard? pickTopCard(List<AppCard> cards, String anchor, String? zone) {
   for (final c in cards) {
-    if (c.anchor == anchor && c.design == 'hero_green' && c.fitsZone(zone)) return c;
+    if (c.anchor == anchor && _topDesigns.contains(c.design) && c.fitsZone(zone)) return c;
   }
   return null;
 }
+
+/// A ordem do «Em destaque» escolhida no admin (migração 261); no Modo
+/// criador, a que o admin está a escolher.
+final featuredOrderProvider = FutureProvider.autoDispose<List<String>>((ref) async {
+  if (creatorMode) return ref.watch(creatorFeaturedProvider) ?? const <String>[];
+  try {
+    final rows = await supabase.from('app_featured_order').select('partner_id').order('position') as List;
+    return [for (final r in rows) '${(r as Map)['partner_id']}'];
+  } catch (_) {
+    return const <String>[];
+  }
+});
 
 /// Quantas vezes por dia, no máximo, a mesma pessoa vê a publicidade grande
 /// (B) neste aparelho. Depois disso, o lugar desaparece.
