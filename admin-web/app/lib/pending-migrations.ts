@@ -785,10 +785,10 @@ export const MIGRATIONS: PendingMigration[] = [
     check: { kind: "table", table: "app_cards" },
   },
   {
-    file: "258_pedidos_para_a_mesa.sql",
+    file: "258_menus_escolhas_e_mesa.sql",
     date: "2026-12-19",
-    title: "O que o grupo já pediu para a mesa",
-    what: "Ao escolher o menu num restaurante, o passo das entradas e extras para partilhar mostra o que os outros do grupo já pediram («Ana e mais 2 pediram»). Só a contagem e os primeiros nomes, nunca alergias nem valores.",
+    title: "Escolhas dentro de cada menu e o que o grupo já pediu",
+    what: "Nos restaurantes, cada menu passa a ter escolhas (entrada, prato, sobremesa, com preço a mais opcional), guardadas por pessoa. Ao escolher, aparece o que os outros do grupo já escolheram, nas escolhas do menu e nas entradas para partilhar na mesa («Ana e mais 2»). Só a contagem e os primeiros nomes, nunca alergias nem valores.",
     check: { kind: "marker", id: "258" },
   },
 ];
