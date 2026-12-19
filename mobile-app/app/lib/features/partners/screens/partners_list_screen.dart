@@ -35,7 +35,7 @@ import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/line_tabs.dart' show BigTitle, LineTab, LineTabs;
 import '../../../shared/widgets/v2_kit.dart';
 import 'partner_detail_screen.dart';
-import '../widgets/partner_cards.dart' show FavoriteHeart, PartnerBigCard, PartnerCarousel, PartnerCategoryFocus, PartnerListRow;
+import '../widgets/partner_cards.dart' show FavoriteHeart, PartnerBigCard, PartnerCarousel, PartnerListRow;
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/money.dart';
 import '../../../core/partner_profile/partner_location.dart';
@@ -242,12 +242,7 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
         .toList()
       ..sort();
 
-    // Com uma categoria escolhida, os cartões dizem essa categoria (pedido
-    // 2026-12-19: a quinta com 5 categorias aparecia em «Bandas e Músicos»
-    // a dizer «Espaço / Quinta»).
-    return PartnerCategoryFocus(
-      slug: _filter,
-      child: GradientScaffold(
+    return GradientScaffold(
       background: AppBackground.subtle,
       body: Stack(
         children: [
@@ -677,7 +672,6 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
             ),
         ],
       ),
-    ),
     );
   }
 

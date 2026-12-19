@@ -192,28 +192,6 @@ class FavoriteHeart extends ConsumerWidget {
   }
 }
 
-/// A categoria escolhida na página Parceiros: os cartões por baixo dizem
-/// essa (se o parceiro a tiver) em vez da primeira (pedido 2026-12-19).
-class PartnerCategoryFocus extends InheritedWidget {
-  final String? slug;
-  const PartnerCategoryFocus({super.key, required this.slug, required super.child});
-
-  static String? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PartnerCategoryFocus>()?.slug;
-
-  @override
-  bool updateShouldNotify(PartnerCategoryFocus old) => old.slug != slug;
-}
-
-/// A categoria a mostrar no cartão: a escolhida, se o parceiro a tiver.
-String partnerCategoryLabelFor(BuildContext context, Partner p) {
-  final slug = PartnerCategoryFocus.of(context);
-  if (slug != null) {
-    final i = p.categorySlugs.indexOf(slug);
-    if (i >= 0 && i < p.categoryLabels.length) return p.categoryLabels[i];
-  }
-  return p.primaryCategoryLabel;
-}
-
 /// Cartão de parceiro (mockup «Parceiros · cartões novos», 2026-11-20; sem
 /// caixa nem sombra e foto toda redonda desde 2026-11-22 — [PhotoCard]):
 /// foto com a etiqueta («Em destaque», «Novo») e a nota; logótipo redondo
@@ -282,7 +260,7 @@ class PartnerBigCard extends ConsumerWidget {
       title: capFirst(partner.name),
       titleBadges: badges ?? PartnerBadges(partner),
       titleAction: FavoriteHeart(partner),
-      meta: [partnerCategoryLabelFor(context, partner), meta],
+      meta: [partner.primaryCategoryLabel, meta],
       footerLeft: PartnerHighlight(partner),
       footerRight: PriceBox(price.$1, price.$2, outlined: true),
     );
