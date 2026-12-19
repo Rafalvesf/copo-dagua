@@ -1,3 +1,4 @@
+import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
 import '../../../shared/widgets/search_pill.dart';
 import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
@@ -7,7 +8,6 @@ import '../../event/widgets/organizer_suggestions.dart' show orgMissingCategorie
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 
 import 'package:flutter/material.dart';
-import '../../../shared/widgets/alert_outline.dart';
 import 'package:copo_dagua_app/shared/widgets/scrolling_header.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:copo_dagua_app/core/partners/promotions.dart';
@@ -213,6 +213,16 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
     // (incluindo "Todas as localizações", `''`), ou a localização do
     // casamento como sugestão inicial antes de escolher alguma.
     final effectiveLocation = _selectedLocation ?? eventLocation ?? '';
+    // Sem parceiros na zona (pedido 2026-12-19, proposta B): diz-se numa
+    // pílula suave ao lado da zona, em vez da caixa amarela por baixo.
+    final noneNearTop = !widget.selectionMode &&
+        effectiveLocation.isNotEmpty &&
+        partnersAsync.maybeWhen(
+          data: (list) =>
+              list.isNotEmpty &&
+              !list.any((s) => s.location == 'Âmbito nacional' || _near(s.location, effectiveLocation)),
+          orElse: () => false,
+        );
     final locationOptions = partnersAsync
         .maybeWhen(
           data: (list) => list
@@ -247,7 +257,14 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                     child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       // `Expanded` + à esquerda (pedido 2026-12-19): com o
                       // `Flexible` e o `Spacer` o coração ficava a meio.
-                      Expanded(child: Align(alignment: Alignment.centerLeft, child: SnappyTap(
+                      // A zona e, sem parceiros lá, a pílula suave ao lado;
+                      // num ecrã estreito a pílula passa para baixo.
+                      Expanded(child: Align(alignment: Alignment.centerLeft, child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 0,
+                        children: [
+                      SnappyTap(
                     onTap: () => _showLocationPicker(locationOptions),
                     semanticLabel: 'Escolher a zona',
                     // O mesmo desenho do Explorar (pedido 2026-12-14): o
@@ -267,7 +284,14 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                         ),
                       ]),
                     ),
-                  ))),
+                  ),
+                      if (noneNearTop)
+                        SnappyTap(
+                          onTap: () => _showLocationPicker(locationOptions),
+                          semanticLabel: 'Sem parceiros nesta zona, a ver todo o país. Mudar a zona',
+                          child: const SoftPill('Sem parceiros, a ver todo o país', SoftTone.pending),
+                        ),
+                      ]))),
                       V2RoundButton(icon: Hi.heart, tooltip: 'Favoritos', onTap: _showFavoritesSheet),
                     ]),
                   ),
@@ -452,35 +476,6 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                         // pílulas de cima.
                       }
                       final head = <Widget>[
-                        if (noneNear && !widget.selectionMode)
-                          Padding(
-                            // 16 da caixa verde de cima (pedido 2026-12-19:
-                            // estavam coladas) e cantos 6 (§0).
-                            padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 14),
-                            // Aviso amarelo com a linha (mockup «Parceiros»,
-                            // 2026-11-30).
-                            child: AlertOutline(
-                              tone: AlertTone.pending,
-                              radius: 6,
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                // Ícone «!» em vez do ponto (pedido 2026-11-30).
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 1),
-                                  child: Icon(Hi.exclamationCircle, size: 20, color: Color(0xFFF2A01B)),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Text('Ainda não há parceiros em $effectiveLocation',
-                                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                                    const Text('Mostramos os parceiros de todo o país.',
-                                        style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-                                  ]),
-                                ),
-                              ]),
-                            ),
-                          ),
                         for (final (i, sec) in sections.indexed) ...[
                           // Títulos grossos 22 em maiúsculas (mockup «tri»).
                           Padding(

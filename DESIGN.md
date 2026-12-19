@@ -882,9 +882,7 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   favoritos (preto 44) à direita, alinhados ao centro; **Empresas / Lojas em duas pílulas 38** a dividir a
   largura, **com o ícone** (pasta / presente) para se distinguirem, a
   escolhida preta; a pesquisa (**a mesma do Explorar**, `SearchPill`: cinzenta, sem linha, cantos 6, 48, com o botão dos filtros 48 no mesmo cinzento ao lado; pedido 2026-12-19); as categorias em pílulas; sem parceiros na
-  zona, o **aviso amarelo** com a linha e o **ícone «!»** amarelo 20 (em vez
-  do ponto) («Ainda não há parceiros em X» 16 +
-  «Mostramos os parceiros de todo o país.» 13). Os cartões e as secções:
+  zona, a **pílula suave amarela** «Sem parceiros, a ver todo o país» (`SoftPill`) **ao lado da zona** (passa para baixo dela num ecrã estreito; tocar abre as zonas) — pedido 2026-12-19, proposta B; substitui a caixa amarela por baixo. Os cartões e as secções:
   - **Cartão de parceiro** (`PartnerBigCard`, `partner_cards.dart`): o
     cartão com foto do §4 (**sem caixa nem sombra**, foto toda redonda) —
     etiqueta «Novo» (branca) e nota na foto (sem «Em destaque»: a secção já o diz); logótipo
