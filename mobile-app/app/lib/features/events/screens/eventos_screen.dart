@@ -278,63 +278,33 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     int asc(DateTime? a, DateTime? b) => a == null ? (b == null ? 0 : 1) : (b == null ? -1 : a.compareTo(b));
     final ownNext = [for (final e in own) if (!past(e.eventDate)) e];
     final guestNext = [for (final e in guest) if (!past(e.eventDate)) e];
-    // «A seguir»: os meus e os de convidado juntos, o mais perto primeiro.
-    // «A seguir» só com os próximos 7 dias (pedido 2026-12-14), numa
-    // agenda por dia — diferente dos cartões grandes das outras abas.
-    final week = day0.add(const Duration(days: 7));
-    bool soon(DateTime? d) => d != null && !past(d) && !DateTime(d.year, d.month, d.day).isAfter(week);
-    final next = <_AgendaItem>[
-      for (final e in ownNext)
-        if (soon(e.eventDate))
-          _AgendaItem(
-            date: e.eventDate!,
-            title: capFirst(e.displayNames),
-            meta: ['Organizas', if ((e.venue ?? e.location)?.trim().isNotEmpty == true) (e.venue?.trim().isNotEmpty == true ? e.venue! : e.location!)].join(', '),
-            cover: e.coverPhotoUrl,
-            onTap: () async {
-              await ref.read(eventControllerProvider.notifier).select(e.id);
-              if (context.mounted) context.push('/evento');
-            },
-          ),
-      for (final e in guestNext)
-        if (soon(e.eventDate))
-          _AgendaItem(
-            date: e.eventDate!,
-            title: capFirst(e.displayNames),
-            meta: [
-              guestRole(e.eventId),
-              if (e.ceremonyTime?.trim().isNotEmpty == true) e.ceremonyTime!.trim(),
-              if ((e.venue ?? e.location)?.trim().isNotEmpty == true) (e.venue?.trim().isNotEmpty == true ? e.venue! : e.location!),
-            ].join(', '),
-            cover: e.coverPhotoUrl,
-            onTap: () => context.push('/guest-home/${e.eventId}'),
-          ),
-    ]..sort((a, b) => a.date.compareTo(b.date));
-    // O próximo de todos (para a caixa de destaque e para o «A seguir» vazio).
-    final upcoming = <(DateTime, String, VoidCallback)>[
-      for (final e in ownNext)
-        if (e.eventDate != null)
-          (e.eventDate!, capFirst(e.displayNames), () async {
-            await ref.read(eventControllerProvider.notifier).select(e.id);
-            if (context.mounted) context.push('/evento');
-          }),
-      for (final e in guestNext)
-        if (e.eventDate != null) (e.eventDate!, capFirst(e.displayNames), () => context.push('/guest-home/${e.eventId}')),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
-    final first = upcoming.firstOrNull;
-    String inDays(DateTime d) {
-      final n = DateTime(d.year, d.month, d.day).difference(day0).inDays;
-      return n == 0 ? 'é hoje' : n == 1 ? 'é amanhã' : 'faltam $n dias';
-    }
-    final pastCards = <(DateTime?, Widget)>[
-      for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
-      for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
+    // «A seguir» (pedido 2026-12-19): sempre os 2 mais próximos, os que
+    // organizo e os de convidado juntos, em cartões completos. Sem a caixa
+    // verde.
+    final upcomingCards = <(DateTime?, Widget)>[
+      for (final e in ownNext) (e.eventDate, _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')),
+      for (final e in guestNext) (e.eventDate, _InvitedEventCard(event: e, role: guestRole(e.eventId))),
+    ]..sort((a, b) => asc(a.$1, b.$1));
+    final nextCards = [for (final c in upcomingCards.take(2)) c.$2];
+    // Passados (pedido 2026-12-19): em linhas, como no Convidado.
+    final pastLines = <(DateTime?, Widget)>[
+      for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventLine(event: e, role: 'Organizaste')),
+      for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventLine(event: e, role: ticketed.contains(e.eventId) ? 'Bilhete' : 'Foste convidado', past: true)),
     ]..sort((a, b) => asc(b.$1, a.$1));
     List<Widget> stack(List<Widget> cards) => [
           for (final (i, c) in cards.indexed) ...[
             if (i > 0) const SizedBox(height: 24),
             _Pad(c),
           ],
+        ];
+    // Linhas com a linha fina entre elas.
+    List<Widget> lines(List<Widget> rows) => [
+          _Pad(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, r) in rows.indexed) ...[
+              if (i > 0) const Divider(height: 1, thickness: 1, color: AppTheme.line),
+              r,
+            ],
+          ])),
         ];
     Widget empty(String title, String text) => _Pad(Padding(
           padding: const EdgeInsets.only(top: 24),
@@ -344,25 +314,10 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final mineContent = <Widget>[
       if (pending.isNotEmpty) _Pad(_InviteNotice(event: pending.first, more: pending.length - 1)),
       for (final inv in orgInvites) _Pad(_OrganizerInviteNotice(invite: inv)),
-      // Caixa de destaque (pedido 2026-12-14, mockup «principais»): o
-      // próximo evento e o botão para o abrir.
-      if (first != null && pending.isEmpty)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 0, AppTheme.screenMargin, 16),
-          child: HeroInfoCard(
-            big: '${first.$1.day}',
-            small: const ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][first.$1.month - 1],
-            title: '${first.$2}, ${inDays(first.$1)}',
-            cta: 'Abrir o evento',
-            reaction: Estrela.piscar,
-            onTap: first.$3,
-          ),
-        ),
-      // Abas (pedido 2026-12-07, proposta B «Abas e cartões largos»): cada
-      // evento num cartão a toda a largura, com o dia e o papel na foto.
+      // Abas (pedido 2026-12-07, proposta B «Abas e cartões largos»).
       LineTabs(
         tabs: [
-          LineTab('A seguir', count: next.length),
+          LineTab('A seguir', count: nextCards.length),
           LineTab('Organizo', count: ownNext.length),
           LineTab('Convidado', count: guestNext.length),
           const LineTab('Passados'),
@@ -372,34 +327,30 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       ),
       const SizedBox(height: 16),
       ...switch (_mineTab) {
-        0 => next.isEmpty
-            ? first != null
-                ? [
-                    empty('Nada nos próximos 7 dias',
-                        'O próximo é ${first.$2}, ${formatShortDatePt(first.$1).replaceFirst(',', '')}.'),
-                  ]
-                : [
+        0 => nextCards.isNotEmpty
+            ? stack(nextCards)
+            : [
                     _RowLabel('Criar um evento'),
                     const _Pad(_CelebrateCard()),
                     const SizedBox(height: 12),
                     const _Pad(_InviteTile()),
-                  ]
-            : [_Pad(_Agenda(items: next))],
+                  ],
         1 => ownNext.isEmpty
             ? [
                 empty('Ainda não organizas nenhum evento', 'Toca no «+» em cima para criar o teu.'),
               ]
             : stack([for (final e in ownNext) _MyEventCard(event: e, active: e.id == activeId, role: 'Organizas')]),
+        // Convidado em linhas (pedido 2026-12-19): menos detalhe que o cartão.
         2 => guestNext.isEmpty
             ? [
                 empty('Ainda não és convidado', 'Os eventos para onde te convidam aparecem aqui.'),
                 const SizedBox(height: 16),
                 const _Pad(_InviteTile()),
               ]
-            : stack([for (final e in guestNext) _InvitedEventCard(event: e, role: guestRole(e.eventId))]),
-        _ => pastCards.isEmpty
+            : lines([for (final e in guestNext) _InvitedEventLine(event: e, role: guestRole(e.eventId))]),
+        _ => pastLines.isEmpty
             ? [empty('Ainda sem eventos passados', 'Os eventos que já aconteceram ficam aqui, com as fotos.')]
-            : stack([for (final c in pastCards) c.$2]),
+            : lines([for (final c in pastLines) c.$2]),
       },
       const SizedBox(height: 16),
     ];
@@ -1957,75 +1908,122 @@ class ProfileInterestsSection extends ConsumerWidget {
   }
 }
 
-/// Um evento dos próximos 7 dias na agenda do «A seguir».
-class _AgendaItem {
-  final DateTime date;
+
+/// Linha de um evento (pedido 2026-12-19: Convidado e Passados em linhas):
+/// capa quadrada reta 56, nome 16, «dia, local» 13 e, por baixo, o estado
+/// 13 ou o que falta fazer a amarelo; a seta à direita e a linha fina
+/// entre linhas.
+class _EventLineRow extends StatelessWidget {
+  final Widget cover;
   final String title;
   final String meta;
-  final String? cover;
+  final String? note;
+  final bool noteIsTask;
   final VoidCallback onTap;
-  const _AgendaItem({required this.date, required this.title, required this.meta, required this.cover, required this.onTap});
-}
-
-/// «A seguir» em agenda (pedido 2026-12-14): os dias («HOJE», «AMANHÃ»,
-/// «SEX 18 DEZ») em maiúsculas 12 e, em cada um, uma linha por evento —
-/// capa quadrada reta 56, nome 16, «papel, hora, local» 13 e a seta —, com
-/// a linha fina entre linhas.
-class _Agenda extends StatelessWidget {
-  final List<_AgendaItem> items;
-  const _Agenda({required this.items});
+  const _EventLineRow({
+    required this.cover,
+    required this.title,
+    required this.meta,
+    required this.note,
+    required this.onTap,
+    this.noteIsTask = false,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final day0 = DateTime(now.year, now.month, now.day);
-    String label(DateTime d) {
-      final n = DateTime(d.year, d.month, d.day).difference(day0).inDays;
-      if (n == 0) return 'HOJE';
-      if (n == 1) return 'AMANHÃ';
-      return formatShortDatePt(d).replaceFirst(',', '').toUpperCase();
-    }
-
-    final out = <Widget>[];
-    String? last;
-    for (final it in items) {
-      final l = label(it.date);
-      if (l != last) {
-        out.add(Padding(
-          padding: EdgeInsets.only(top: last == null ? 0 : 20, bottom: 4),
-          child: Text(l, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: AppTheme.inkMuted)),
-        ));
-        last = l;
-      } else {
-        out.add(const Divider(height: 1, thickness: 1, color: AppTheme.line));
-      }
-      out.add(SnappyTap(
-        onTap: it.onTap,
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(children: [
-            SizedBox(
-              width: 56,
-              height: 56,
-              child: it.cover?.isNotEmpty == true
-                  ? Image.network(it.cover!, fit: BoxFit.cover, cacheWidth: 168,
-                      errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF3A3733)))
-                  : const ColoredBox(color: Color(0xFF3A3733), child: Center(child: Icon(Hi.ticket, size: 22, color: Colors.white))),
-            ),
+            SizedBox(width: 56, height: 56, child: cover),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                const SizedBox(height: 2),
-                Text(it.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                if (meta.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                ],
+                if (note != null && note!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(note!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: noteIsTask
+                          ? const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF8A5A00))
+                          : const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+                ],
               ]),
             ),
+            const SizedBox(width: 8),
             const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
           ]),
         ),
-      ));
+      );
+}
+
+String _placeOf(String? venue, String? location) =>
+    venue?.trim().isNotEmpty == true ? venue!.trim() : (location?.trim().isNotEmpty == true ? location!.trim() : '');
+
+/// Evento meu em linha (Passados).
+class _MyEventLine extends ConsumerWidget {
+  final Event event;
+  final String role;
+  const _MyEventLine({required this.event, required this.role});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => _EventLineRow(
+        cover: _coverImage(event.id, event.eventType, event.coverPhotoUrl),
+        title: capFirst(event.displayNames),
+        meta: [if (event.eventDate != null) _dayLine(event.eventDate), _placeOf(event.venue, event.location)]
+            .where((x) => x.isNotEmpty)
+            .join(', '),
+        note: role,
+        onTap: () async {
+          await ref.read(eventControllerProvider.notifier).select(event.id);
+          if (context.mounted) context.push('/evento');
+        },
+      );
+}
+
+/// Evento de convidado em linha (Convidado e Passados): o que falta fazer
+/// a amarelo («Diz se vais», «Escolher o menu e pagar»…) ou o papel.
+class _InvitedEventLine extends ConsumerWidget {
+  final GuestEvent event;
+  final String role;
+  final bool past;
+  const _InvitedEventLine({required this.event, required this.role, this.past = false});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    String? task;
+    if (!past) {
+      final steps = ref.watch(_guestStepsProvider(event.eventId)).value?.steps ?? const <(String, String, bool)>[];
+      final next = steps.where((s) => !s.$3).firstOrNull;
+      final tables = (ref.watch(myEventTablesProvider(event.eventId)).value ?? const <EventTable>[])
+          .where((t) => t.needsAction)
+          .toList();
+      task = next?.$1 == 'rsvp'
+          ? 'Diz se vais'
+          : tables.isNotEmpty
+              ? (tables.first.eachChooses && !tables.first.chose ? 'Escolher o menu e pagar' : 'Pagar a tua parte')
+              : next?.$1 == 'gift'
+                  ? 'Oferece um presente'
+                  : null;
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: out);
+    return _EventLineRow(
+      cover: _coverImage(event.eventId, event.eventType, event.coverPhotoUrl),
+      title: capFirst(event.displayNames),
+      meta: [if (event.eventDate != null) _dayLine(event.eventDate), _placeOf(event.venue, event.location)]
+          .where((x) => x.isNotEmpty)
+          .join(', '),
+      note: task ?? role,
+      noteIsTask: task != null,
+      onTap: () {
+        markEventOpened(event.eventId);
+        context.push('/guest-home/${event.eventId}');
+      },
+    );
   }
 }
