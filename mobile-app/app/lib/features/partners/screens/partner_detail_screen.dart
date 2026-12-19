@@ -43,6 +43,9 @@ import '../../../shared/widgets/navigation_sheet.dart' show showNavigationSheet;
 import '../../../shared/widgets/venue_map.dart' show VenueMap;
 import '../../../shared/money.dart';
 import '../../../core/partners/category_figure.dart';
+import '../../../shared/widgets/line_tabs.dart' show LineTab, LineTabs;
+import '../../../core/guest_home/menu_prepick.dart';
+import '../../../shared/widgets/buttons.dart' show PrimaryButton;
 import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import 'package:copo_dagua_app/shared/widgets/sized_network_image.dart';
@@ -179,6 +182,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
   /// «Como escolhem» (190): falso = igual para todos (escolhe-se aqui um
   /// menu), verdadeiro = cada um escolhe o seu na app antes de pagar.
   bool _eachChooses = false;
+  /// Abas dos restaurantes (pedido 2026-12-19): 0 Menus, 1 Sobre, 2 Avaliações.
+  int _infoTab = 0;
 
   /// Percentagem do sinal deste parceiro (`partner_deposit_pct`, 191): 100
   /// = sem sinal. Lida ao abrir «Reservar».
@@ -605,47 +610,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
       );
     }
 
-    return Material(
-      color: cream,
-      child: Stack(
-        children: [
-          SingleChildScrollView(
-            controller: _scroll,
-            padding: EdgeInsets.only(bottom: bottomPad + 130),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Lugar da foto do topo (a foto está fixa por cima, no Stack).
-                const SizedBox(height: _kHeroHeight),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
-                  child: _PartnerHeadCard(
-                    partner: partner,
-                    priceBox: PriceBox(defaultBox().$1, defaultBox().$2, outlined: true),
-                    ratingText: summary.count > 0 ? avgText : null,
-                    reviewCount: summary.count,
-                    responds: responds,
-                    figureText: figureText,
-                    stats: [
-                      (avgText, 'Nota'),
-                      ('${stats?.followers ?? 0}', 'Seguidores'),
-                      ('${stats?.eventsDone ?? 0}', 'Eventos'),
-                    ],
-                    buttons: widget.ownerView
-                        ? widget.ownerButtons
-                        : widget.selectionMode
-                        ? null
-                        : _PartnerFollow(
-                            partnerId: partner.id,
-                            outlined: false,
-                            onNeedAccount: pub ? _needAccount : null,
-                            second: ProfileButton(
-                              'Mensagem',
-                              onTap: pub ? _needAccount : (_openingChat ? null : _openChat),
-                            ),
-                          ),
-                  ),
-                ),
+    // Blocos da página (pedido 2026-12-19): nos restaurantes com menus por
+    // pessoa vão em abas — Menus / Sobre / Avaliações; nos outros, como antes.
+    final aboutTop = <Widget>[
                 // Horário resumido perto da bio (pedido 2026-11-25).
                 OpeningHoursInline(partnerId: partner.id),
                 // Eventos onde vai estar e onde já esteve (migração 247).
@@ -661,6 +628,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 12, AppTheme.screenMargin, 0),
                     child: statusNote(),
                   ),
+    ];
+    final packagesBlock = <Widget>[
                 if (packages.isNotEmpty) ...[
                   KeyedSubtree(
                     key: _packagesKey,
@@ -717,11 +686,15 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                           onTap: _requestingQuote ? null : () => _requestQuote()),
                     ),
                 ],
+    ];
+    final quoteBlock = <Widget>[
                 // Só orçamento: quanto pode custar (migração 203).
                 if (quoteOnly && reference != null) ...[
                   sectionTitle('Quanto pode custar'),
                   _ReferenceCard(price: reference, note: partner.referenceNote),
                 ],
+    ];
+    final portfolioBlock = <Widget>[
                 if (portfolioPhotos.isNotEmpty) ...[
                   KeyedSubtree(key: _portfolioKey, child: sectionTitle(
                     'Portfólio',
@@ -754,6 +727,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     ),
                   ),
                 ],
+    ];
+    final placeBlock = <Widget>[
                 // Horário de funcionamento (241): antes de «Onde fica».
                 OpeningHoursSection(partnerId: partner.id, titleBuilder: (t) => sectionTitle(t)),
                 if (partner.location.isNotEmpty) ...[
@@ -775,6 +750,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     ]),
                   ),
                 ],
+    ];
+    final reviewsBlock = <Widget>[
                 KeyedSubtree(key: _reviewsKey, child: const SizedBox.shrink()),
                 _ReviewsSection(
                   partnerId: partner.id,
@@ -782,6 +759,100 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                   partnerAvatarUrl: partner.imageUrl,
                   title: (count, action, onAction) => sectionTitle('Avaliações', action: action, onAction: onAction),
                 ),
+    ];
+    final menuSections = [
+      for (final (k, label) in kExtraSections)
+        if (extras.any((e) => e.section == k)) (label, extras.where((e) => e.section == k).toList()),
+    ];
+    final menusTab = <Widget>[
+      KeyedSubtree(key: _packagesKey, child: const SizedBox(height: 8)),
+      RowGroup(flat: true, children: [
+        for (var i = 0; i < packages.length; i++)
+          _PackageRow(
+            package: packages[i],
+            first: i == 0,
+            selected: false,
+            viewOnly: true,
+            onTap: () => _openMenu(packages[i], canReserve: canReserve, pub: pub),
+          ),
+      ]),
+      // Depois do menu: entradas, bebidas e sobremesas (258).
+      for (final (label, list) in menuSections) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 24, AppTheme.screenMargin, 4),
+          child: Text(label.toUpperCase(),
+              style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+        ),
+        RowGroup(flat: true, children: [
+          for (final (i, e) in list.indexed) _ExtraInfoRow(extra: e, first: i == 0),
+        ]),
+      ],
+      const Padding(
+        padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, 14, AppTheme.screenMargin, 0),
+        child: Text('Cada pessoa escolhe o seu menu depois de reservar.',
+            style: TextStyle(fontSize: 13, color: AppTheme.inkMuted, height: 1.4)),
+      ),
+    ];
+
+    return Material(
+      color: cream,
+      child: Stack(
+        children: [
+          SingleChildScrollView(
+            controller: _scroll,
+            padding: EdgeInsets.only(bottom: bottomPad + 130),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Lugar da foto do topo (a foto está fixa por cima, no Stack).
+                const SizedBox(height: _kHeroHeight),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+                  child: _PartnerHeadCard(
+                    partner: partner,
+                    priceBox: PriceBox(defaultBox().$1, defaultBox().$2, outlined: true),
+                    ratingText: summary.count > 0 ? avgText : null,
+                    reviewCount: summary.count,
+                    responds: responds,
+                    figureText: figureText,
+                    stats: [
+                      (avgText, 'Nota'),
+                      ('${stats?.followers ?? 0}', 'Seguidores'),
+                      ('${stats?.eventsDone ?? 0}', 'Eventos'),
+                    ],
+                    buttons: widget.ownerView
+                        ? widget.ownerButtons
+                        : widget.selectionMode
+                        ? null
+                        : _PartnerFollow(
+                            partnerId: partner.id,
+                            outlined: false,
+                            onNeedAccount: pub ? _needAccount : null,
+                            second: ProfileButton(
+                              'Mensagem',
+                              onTap: pub ? _needAccount : (_openingChat ? null : _openChat),
+                            ),
+                          ),
+                  ),
+                ),
+                if (!menusOnly) ...[
+                  ...aboutTop,
+                  ...packagesBlock,
+                  ...quoteBlock,
+                  ...portfolioBlock,
+                  ...placeBlock,
+                  ...reviewsBlock,
+                ] else ...[
+                  const SizedBox(height: 18),
+                  LineTabs(
+                    tabs: const [LineTab('Menus'), LineTab('Sobre'), LineTab('Avaliações')],
+                    selected: _infoTab,
+                    onSelect: (i) => setState(() => _infoTab = i),
+                  ),
+                  if (_infoTab == 0) ...menusTab,
+                  if (_infoTab == 1) ...[...aboutTop, ...portfolioBlock, ...placeBlock],
+                  if (_infoTab == 2) ...reviewsBlock,
+                ],
                 if (pub)
                   const Padding(
                     padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -953,6 +1024,23 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
 
   /// «Reservar mesa»: cada convidado escolhe o seu menu depois (190).
   Future<void> _openTableSheet() => _openFlow(kind: ReserveKind.mesa, send: _sendTable);
+
+  /// Popup do menu (opção 1, pedido 2026-12-19): o que inclui e
+  /// «Reservar com este menu» — fica escolhido para mim quando for escolher.
+  Future<void> _openMenu(ServicePackage pkg, {required bool canReserve, required bool pub}) async {
+    final go = await showIslandSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => _MenuSheet(package: pkg, canReserve: canReserve || pub),
+    );
+    if (go != true || !mounted) return;
+    if (pub) {
+      _needAccount();
+      return;
+    }
+    ref.read(menuPrepickProvider.notifier).set(widget.partner.id, pkg.id);
+    await _openTableSheet();
+  }
 
   Future<void> _share(Partner partner) async {
     final link = publicLink('/parceiro/${partner.id}');
@@ -1918,4 +2006,89 @@ class _BottomBar extends StatelessWidget {
           ),
         ]),
       );
+}
+
+
+/// Extra do restaurante no separador Menus (entradas, bebidas, sobremesas):
+/// nome 16, o que é 13 e o preço à direita. Só para ver.
+class _ExtraInfoRow extends StatelessWidget {
+  final ServiceExtra extra;
+  final bool first;
+  const _ExtraInfoRow({required this.extra, required this.first});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppTheme.line))),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(extra.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              if (extra.details.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(extra.details.join(', '), maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              ],
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Text('${euros(extra.price)}${priceUnitSuffix(extra.priceUnit)}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        ]),
+      );
+}
+
+/// Popup do menu: nome 22, preço por pessoa, o que inclui, o que não
+/// inclui e «Reservar com este menu» (verde 52).
+class _MenuSheet extends StatelessWidget {
+  final ServicePackage package;
+  final bool canReserve;
+  const _MenuSheet({required this.package, required this.canReserve});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = package;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 26, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(p.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          const SizedBox(height: 4),
+          Text('${p.isStartingPrice ? 'Desde ' : ''}${euros(p.price)}${priceUnitSuffix(p.priceUnit)}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          if (p.description.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(p.description.trim(), style: const TextStyle(fontSize: 14, color: AppTheme.ink, height: 1.4)),
+          ],
+          if (p.includes.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            const Text('INCLUI', style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+            const SizedBox(height: 4),
+            for (final (i, l) in p.includes.indexed)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: AppTheme.line))),
+                child: Row(children: [
+                  const Icon(Hi.check, size: 16, color: AppTheme.action),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(l, style: const TextStyle(fontSize: 15, color: AppTheme.ink))),
+                ]),
+              ),
+          ],
+          if ((p.excludes ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Não inclui: ${p.excludes!.trim()}', style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          ],
+          const SizedBox(height: 20),
+          if (canReserve)
+            PrimaryButton(label: 'Reservar com este menu', onPressed: () => Navigator.of(context).pop(true))
+          else
+            const Text('Depois de reservares, escolhes aqui o teu menu.',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+        ]),
+      ),
+    );
+  }
 }
