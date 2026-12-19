@@ -17,6 +17,10 @@ import '../../../shared/widgets/step_sheet_head.dart';
 import '../../payments/open_payment.dart';
 import '../../partners/widgets/reserve_flow.dart' show PaidForSheet;
 import '../../../core/supabase/supabase_config.dart';
+import '../../../core/guest_home/menu_prepick.dart';
+import '../../../core/page_transitions.dart' show PushTransition;
+import '../../../shared/widgets/v2_kit.dart' show V2RoundButton;
+import '../../../shared/widgets/sized_network_image.dart';
 
 /// O que fica escolhido para uma pessoa.
 class _Pick {
@@ -115,6 +119,9 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
   }
 
   var paidFor = [...t.paidFor];
+  // O menu que escolhi na página do restaurante antes de reservar (opção 1,
+  // pedido 2026-12-19) vem já escolhido para mim.
+  final prepick = ref.read(menuPrepickProvider)[t.partnerId];
   final picks = <String, _Pick>{
     for (final p in people)
       p.key: _Pick(
@@ -122,7 +129,9 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
         mine: p.mine,
         savedPackageId: p.packageId,
         basePrice: p.basePrice,
-        packageId: packages.any((k) => k.id == p.packageId) ? p.packageId : null,
+        packageId: packages.any((k) => k.id == p.packageId)
+            ? p.packageId
+            : (p.isMe && p.menu && packages.any((k) => k.id == prepick) ? prepick : null),
         allergies: p.allergies ?? '',
         none: p.allergies != null && p.allergies!.trim().isEmpty,
       ),
@@ -137,6 +146,9 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
   final deadline = t.choiceDeadline;
   final sub = [t.partnerName, if (deadline != null) 'escolhe até ${shortDate(deadline)}'].join(', ');
   var stage = 0; // 0 menus · 1 extras · 2 guardar e pagar
+  // O que o grupo já pediu da mesa (258), para «Ana e mais 2 pediram».
+  final groupPicks = await fetchGroupPicks(t.bookingId);
+  if (!context.mounted) return;
   while (context.mounted) {
     anyIPay = anyIPayNow();
     final chosenPkgs = {for (final p in picks.values) ?p.packageId};
@@ -146,11 +158,13 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
     final upgrade = _upgradeTotal(picks, packages);
     final total = 1 + (inviteExtras.isEmpty ? 0 : 1) + (anyIPay || picked.isNotEmpty || upgrade > 0 ? 1 : 0);
     if (stage == 0) {
-      final ok = await showIslandSheet<Object>(
-        confirmExit: anyIPay,
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => _MenusStep(
+      // Na página do restaurante (pedido 2026-12-19): a escolha aparece no
+      // mesmo sítio onde se veem os menus.
+      final ok = await _openOnPartnerPage<Object>(
+        context,
+        t.partnerId,
+        t.partnerName,
+        (_) => _MenusStep(
           people: people,
           packages: packages,
           picks: picks,
@@ -196,12 +210,13 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
       continue;
     }
     if (stage == 1 && inviteExtras.isNotEmpty) {
-      final r = await showIslandSheet<Object>(
-        confirmExit: true,
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => _ExtrasStep(
+      final r = await _openOnPartnerPage<Object>(
+        context,
+        t.partnerId,
+        t.partnerName,
+        (_) => _ExtrasStep(
           extras: inviteExtras,
+          groupPicks: groupPicks,
           picked: picked,
           base: _menusTotal([for (final p in people) if (p.iPay && p.menu) p], picks, packages) + upgrade,
           step: (2, total),
@@ -256,6 +271,7 @@ Future<void> chooseMenuAndPay(BuildContext context, WidgetRef ref, String eventI
       return;
     }
     ref.invalidate(myEventTablesProvider(eventId));
+    ref.read(menuPrepickProvider.notifier).clear(t.partnerId);
     if (!context.mounted) return;
     final paymentId = res.paymentId;
     if (paymentId == null || res.amount <= 0) {
@@ -778,6 +794,9 @@ class _MenusStepState extends State<_MenusStep> {
 
 class _ExtrasStep extends StatefulWidget {
   final List<ServiceExtra> extras;
+
+  /// O que o grupo já pediu (258): «Ana e mais 2 pediram».
+  final Map<String, ({int count, List<String> names})> groupPicks;
   final Set<String> picked;
   final double base;
   final (int, int) step;
@@ -787,6 +806,7 @@ class _ExtrasStep extends StatefulWidget {
   final bool payAfterMenus;
   const _ExtrasStep({
     required this.extras,
+    this.groupPicks = const {},
     required this.picked,
     required this.base,
     required this.step,
@@ -801,8 +821,27 @@ class _ExtrasStep extends StatefulWidget {
 class _ExtrasStepState extends State<_ExtrasStep> {
   late final Set<String> _on = {...widget.picked};
 
+  /// «Ana pediu» / «Ana e mais 2 pediram» (258).
+  String? _who(ServiceExtra e) {
+    final g = widget.groupPicks[e.id];
+    if (g == null || g.count <= 0 || g.names.isEmpty) return null;
+    final first = g.names.first;
+    return g.count == 1 ? '$first pediu' : '$first e mais ${g.count - 1} pediram';
+  }
+
+  Widget _row(ServiceExtra e) => _Row(
+        title: e.name,
+        meta: [?_who(e), if (e.details.isNotEmpty) e.details.join(', ')].join('. '),
+        trailing: '+ ${euros(e.price)}',
+        on: _on.contains(e.id),
+        onTap: () => setState(() => _on.contains(e.id) ? _on.remove(e.id) : _on.add(e.id)),
+      );
+
   @override
   Widget build(BuildContext context) {
+    // Depois do menu: Entradas, Bebidas e Sobremesas (258), cada uma com o
+    // seu grupo; sem secções, como antes.
+    final sectioned = widget.extras.any((e) => e.section != 'other');
     final add = widget.extras.where((e) => _on.contains(e.id)).fold<double>(0, (s, e) => s + e.price);
     final last = !widget.payAfterMenus && _on.isEmpty;
     final go = last ? 'Guardar' : 'Continuar ${euros(widget.base + add)}';
@@ -811,21 +850,20 @@ class _ExtrasStepState extends State<_ExtrasStep> {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         StepSheetHead(
           step: widget.step,
-          title: 'Queres juntar alguma coisa?',
+          title: sectioned ? 'Entradas, bebidas e sobremesas' : 'Queres juntar alguma coisa?',
           subtitle: widget.subtitle,
           onBack: () => Navigator.of(context).pop('back'),
         ),
         const SizedBox(height: 16),
-        _Group([
-          for (final e in widget.extras)
-            _Row(
-              title: e.name,
-              meta: e.details.join(', '),
-              trailing: '+ ${euros(e.price)}',
-              on: _on.contains(e.id),
-              onTap: () => setState(() => _on.contains(e.id) ? _on.remove(e.id) : _on.add(e.id)),
-            ),
-        ]),
+        if (!sectioned)
+          _Group([for (final e in widget.extras) _row(e)])
+        else
+          for (final (k, label) in kExtraSections)
+            if (widget.extras.any((e) => e.section == k)) ...[
+              _Caps(label.toUpperCase()),
+              _Group([for (final e in widget.extras.where((e) => e.section == k)) _row(e)]),
+              const SizedBox(height: 16),
+            ],
         const SizedBox(height: 16),
         Row(children: [
           Expanded(
@@ -885,4 +923,65 @@ Future<List<String>?> _editPaidFor(BuildContext context, String eventId, List<St
     ),
   );
   return chosen?.keys.toList();
+}
+
+
+/// Abre um passo da escolha na página do restaurante (pedido 2026-12-19):
+/// a foto e o nome do restaurante em cima e a escolha por baixo, no mesmo
+/// sítio onde se veem os menus. Devolve o que o passo devolver ao fechar.
+Future<T?> _openOnPartnerPage<T>(BuildContext context, String partnerId, String partnerName, WidgetBuilder step) {
+  return Navigator.of(context).push<T>(PageRouteBuilder<T>(
+    transitionDuration: const Duration(milliseconds: 300),
+    reverseTransitionDuration: const Duration(milliseconds: 180),
+    pageBuilder: (ctx, _, _) => _PartnerChoosePage(partnerId: partnerId, partnerName: partnerName, step: step),
+    transitionsBuilder: (ctx, animation, _, child) => PushTransition(animation: animation, child: child),
+  ));
+}
+
+class _PartnerChoosePage extends ConsumerWidget {
+  final String partnerId;
+  final String partnerName;
+  final WidgetBuilder step;
+  const _PartnerChoosePage({required this.partnerId, required this.partnerName, required this.step});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final partner = ref.watch(partnerByIdProvider(partnerId)).value;
+    final photo = partner?.imageUrl;
+    final top = MediaQuery.paddingOf(context).top;
+    final meta = [
+      ?partner?.primaryCategoryLabel,
+      if ((partner?.location ?? '').isNotEmpty) partner!.location.split(', ').first,
+    ].join(', ');
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(
+          height: 150 + top,
+          child: Stack(fit: StackFit.expand, children: [
+            if (photo != null)
+              SizedNetworkImage(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF3A3733)))
+            else
+              const ColoredBox(color: Color(0xFF3A3733)),
+            Positioned(
+              left: 8,
+              top: top + 6,
+              child: V2RoundButton(icon: Hi.arrowLeft, tooltip: 'Voltar', onPhoto: true, onTap: () => Navigator.of(context).maybePop()),
+            ),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(partner?.name ?? partnerName,
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            if (meta.isNotEmpty)
+              Text(meta, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          ]),
+        ),
+        Expanded(child: SafeArea(top: false, child: Builder(builder: step))),
+      ]),
+    );
+  }
 }

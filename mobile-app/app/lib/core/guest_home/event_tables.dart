@@ -255,6 +255,26 @@ Future<({String? paymentId, double amount})> chooseMenus({
   return (paymentId: m['payment_id'] as String?, amount: ((m['amount'] as num?) ?? 0).toDouble());
 }
 
+/// O que o grupo já pediu da mesa (258): por extra, quantos e os primeiros
+/// nomes. Vazio antes da migração ou se falhar.
+Future<Map<String, ({int count, List<String> names})>> fetchGroupPicks(String bookingId) async {
+  try {
+    final res = await supabase.rpc('booking_group_picks', params: {'p_booking_id': bookingId});
+    final extras = res is Map ? res['extras'] : null;
+    if (extras is! List) return const {};
+    return {
+      for (final e in extras)
+        if (e is Map && e['extra_id'] is String)
+          e['extra_id'] as String: (
+            count: (e['count'] as num?)?.toInt() ?? 0,
+            names: [for (final n in (e['names'] as List?) ?? const []) '$n'],
+          ),
+    };
+  } catch (_) {
+    return const {};
+  }
+}
+
 /// «Nós pagamos por» depois da reserva (216/218).
 Future<void> setPaidFor(String bookingId, List<String> keys) =>
     supabase.rpc('set_paid_for', params: {'p_quote_request_id': null, 'p_booking_id': bookingId, 'p_keys': keys});

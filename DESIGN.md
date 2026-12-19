@@ -1338,6 +1338,7 @@ Muito semelhante ao painel do convidado (§6.4), com as mesmas peças.
   valor 20 e o botão que diz o que falta («Falta o menu da Rita») → 2
   «Queres juntar alguma coisa?» (os extras do convite, **depois dos
   menus**; «Sem extras» + «Continuar · 98 €») → 3 pagar.
+- **Na página do restaurante** (pedido 2026-12-19; manda sobre o «Popup» acima): «Escolher menu e pagar» abre a **página do restaurante** — a foto 150 com o voltar branco, o nome 20 e «categoria, zona» 13 — e a escolha aparece por baixo, no mesmo sítio dos menus: «PARA QUEM», o menu de cada pessoa (e dos acompanhantes), as alergias e o botão que diz o que falta. Depois, no mesmo sítio, **«Entradas, bebidas e sobremesas»**: os extras do restaurante por secção (`_Caps` ENTRADAS / BEBIDAS / SOBREMESAS / OUTROS), cada um com **«Ana e mais 2 pediram»** (o que o grupo já pediu, `booking_group_picks`, migração 258); depois pagar. O menu escolhido em «Reservar com este menu» (§6.2) vem já escolhido para mim.
 - **Muitas pessoas** (mais de 8 por quem escolhes, p. ex. «Pagamos nós»):
   o popup abre em **«Todos · N»** — um menu para todos de uma vez («O mesmo
   menu para todos. Muda o de alguém em «Por pessoa»…») — e as pílulas por
