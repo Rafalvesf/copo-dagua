@@ -66,7 +66,12 @@ class LineTabs extends StatefulWidget {
 
 class _LineTabsState extends State<LineTabs> {
   final _ctrl = ScrollController();
-  double _slot = 0;
+
+  /// Onde começa e que largura tem cada aba (com o espaço à volta), para a
+  /// escolhida entrar à vista.
+  List<double> _starts = const [];
+  List<double> _widths = const [];
+  double _view = 0;
 
   @override
   void didUpdateWidget(LineTabs old) {
@@ -83,15 +88,16 @@ class _LineTabsState extends State<LineTabs> {
   }
 
   void _reveal({required bool animate}) {
-    if (!mounted || !_ctrl.hasClients || _slot <= 0) return;
+    final i = widget.selected;
+    if (!mounted || !_ctrl.hasClients || i < 0 || i >= _starts.length) return;
     final pos = _ctrl.position;
-    final start = widget.selected * _slot;
-    final end = start + _slot;
+    final start = _starts[i];
+    final end = start + _widths[i];
     final viewStart = pos.pixels;
-    final viewEnd = viewStart + LineTabs.maxVisible * _slot;
+    final viewEnd = viewStart + _view;
     double? target;
     if (start < viewStart) target = start;
-    if (end > viewEnd + 0.5) target = end - LineTabs.maxVisible * _slot;
+    if (end > viewEnd + 0.5) target = end - _view;
     if (target == null) return;
     target = target.clamp(0.0, pos.maxScrollExtent);
     if (animate && !MediaQuery.disableAnimationsOf(context)) {
@@ -107,27 +113,67 @@ class _LineTabsState extends State<LineTabs> {
     super.dispose();
   }
 
+  /// Largura do nome (e do contador) de uma aba, no tamanho maior que pode
+  /// ter, para nada saltar ao escolher.
+  double _labelWidth(BuildContext context, LineTab t) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: t.label,
+        style: TextStyle(
+          fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+          fontSize: widget.accent ? 16 : 14,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final w = tp.width.ceilToDouble();
+    tp.dispose();
+    return w + (t.count > 0 ? 6 + 20 : 0);
+  }
+
+  // O mesmo espaço entre cada nome (pedido 2026-12-19: «os espaços entre
+  // cada estão diferentes»): cada aba fica com a largura do nome e o que
+  // sobra das 3 primeiras reparte-se por igual — metade de cada lado, por
+  // isso entre dois nomes fica sempre o mesmo espaço. Com mais de 3, a fila
+  // desliza com esse mesmo espaço.
   @override
   Widget build(BuildContext context) => Container(
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
         child: LayoutBuilder(builder: (context, c) {
           final n = widget.tabs.length;
           final inner = c.maxWidth - widget.margin * 2;
-          _slot = inner / (n < LineTabs.maxVisible ? (n == 0 ? 1 : n) : LineTabs.maxVisible);
-          final row = Row(children: [
+          final widths = [for (final t in widget.tabs) _labelWidth(context, t)];
+          final shown = n < LineTabs.maxVisible ? n : LineTabs.maxVisible;
+          final used = widths.take(shown).fold<double>(0, (a, b) => a + b);
+          final gap = shown == 0 ? 0.0 : ((inner - used) / shown).clamp(16.0, double.infinity);
+          final starts = <double>[];
+          final slots = <double>[];
+          var x = 0.0;
+          for (final w in widths) {
+            starts.add(x);
+            slots.add(w + gap);
+            x += w + gap;
+          }
+          _starts = starts;
+          _widths = slots;
+          _view = inner;
+          final row = Row(mainAxisSize: MainAxisSize.min, children: [
             for (final (i, t) in widget.tabs.indexed)
               SizedBox(
-                width: _slot,
+                width: slots[i],
                 child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _Tab(tab: t, on: i == widget.selected, accent: widget.accent, onTap: () => widget.onSelect(i)),
-                  ),
+                  child: _Tab(tab: t, on: i == widget.selected, accent: widget.accent, onTap: () => widget.onSelect(i)),
                 ),
               ),
           ]);
-          if (n <= LineTabs.maxVisible) {
-            return Padding(padding: EdgeInsets.symmetric(horizontal: widget.margin), child: row);
+          if (x <= inner + 0.5) {
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: widget.margin),
+              child: Center(child: row),
+            );
           }
           return SingleChildScrollView(
             controller: _ctrl,
