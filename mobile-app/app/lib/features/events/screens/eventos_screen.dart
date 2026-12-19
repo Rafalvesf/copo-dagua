@@ -390,6 +390,8 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final ads = mine || searching ? const <AppCard>[] : (ref.watch(pageAdsProvider('explorar')).value ?? const <AppCard>[]);
     final adC = forYou.isEmpty ? null : pickCarouselAd(ads, 'explorar.para_ti', _zone);
     final adB = pickBannerAd(ads, 'explorar.meio', _zone);
+    // A feita no admin (Modo criador): fica no lugar da caixa verde automática.
+    final topCard = pickTopCard(ads, 'explorar.topo', _zone);
     final forYouCards = <Widget>[for (final it in forYou) _SquareEventCard(item: it)];
     if (adC != null) forYouCards.insert(forYouCards.length < 2 ? forYouCards.length : 2, SponsoredSquareCard(card: adC));
     // No máximo 5 no carrossel (pedido 2026-12-19); com mais, o último é
@@ -452,7 +454,12 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       ),
       // Caixa de destaque do Explorar (pedido 2026-12-14): quem ainda não
       // organiza nada que venha aí é convidado a criar um evento.
-      if (organizer && ownNext.isEmpty && !filtering)
+      if (topCard != null && !filtering)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
+          child: CreatorHeroCard(card: topCard),
+        )
+      else if (organizer && ownNext.isEmpty && !filtering)
         Padding(
           padding: const EdgeInsets.fromLTRB(AppTheme.screenMargin, 16, AppTheme.screenMargin, 0),
           child: HeroGreenCard(

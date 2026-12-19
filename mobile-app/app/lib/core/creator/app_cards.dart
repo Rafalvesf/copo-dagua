@@ -7,9 +7,10 @@ import '../auth/auth_controller.dart';
 import '../models/models.dart';
 import '../supabase/supabase_config.dart';
 
-/// Cartão do Modo criador (migração 257) — aqui só a publicidade (260):
-/// C, o cartão «Patrocinado» no 3.º lugar de um carrossel, e B, a foto a
-/// toda a largura entre a 1.ª e a 2.ª secção.
+/// Cartão do Modo criador (migração 257), feito no admin, página Publicidade:
+/// A, a caixa verde do topo (sugestão da app, sem «Patrocinado»); C, o cartão
+/// «Patrocinado» no 3.º lugar de um carrossel; e B, a foto a toda a largura
+/// entre a 1.ª e a 2.ª secção.
 class AppCard {
   final String id;
   final String anchor;
@@ -22,6 +23,7 @@ class AppCard {
   final String? imageUrl;
   final String? partnerId;
   final String? eventId;
+  final String? mascot;
   final bool sponsored;
   final List<String> zones;
   final List<String> audience;
@@ -42,6 +44,7 @@ class AppCard {
     this.imageUrl,
     this.partnerId,
     this.eventId,
+    this.mascot,
     this.sponsored = true,
     this.zones = const [],
     this.audience = const ['couple', 'guest', 'partner'],
@@ -61,6 +64,7 @@ class AppCard {
         imageUrl: r['image_url'] as String?,
         partnerId: r['partner_id'] as String?,
         eventId: r['event_id'] as String?,
+        mascot: r['mascot'] as String?,
         sponsored: r['sponsored'] as bool? ?? false,
         zones: [for (final z in (r['zones'] as List?) ?? const []) '$z'],
         audience: [for (final a in (r['audience'] as List?) ?? const []) '$a'],
@@ -148,7 +152,6 @@ final pageAdsProvider = FutureProvider.autoDispose.family<List<AppCard>, String>
         .from('app_cards')
         .select()
         .like('anchor', '$page.%')
-        .eq('sponsored', true)
         .order('priority', ascending: false) as List;
     return [
       for (final r in rows)
@@ -172,6 +175,15 @@ AppCard? pickCarouselAd(List<AppCard> ads, String anchor, String? zone) {
 AppCard? pickBannerAd(List<AppCard> ads, String anchor, String? zone) {
   for (final c in ads) {
     if (c.anchor == anchor && c.design == 'photo_banner' && c.fitsZone(zone)) return c;
+  }
+  return null;
+}
+
+/// A: a caixa verde do topo feita no admin (a de maior prioridade para a
+/// zona). Quando existe, fica no lugar da caixa automática da app.
+AppCard? pickTopCard(List<AppCard> cards, String anchor, String? zone) {
+  for (final c in cards) {
+    if (c.anchor == anchor && c.design == 'hero_green' && c.fitsZone(zone)) return c;
   }
   return null;
 }

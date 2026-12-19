@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/creator/app_cards.dart';
 import '../../core/theme/app_theme.dart';
 import '../hero_icons.dart';
+import 'estrela.dart' show Estrela;
+import 'page_hero_card.dart';
 import 'sized_network_image.dart';
 import 'snappy_tap.dart';
 
@@ -178,4 +180,27 @@ class SponsoredSquareCard extends StatelessWidget {
           ),
         ),
       );
+}
+
+
+/// A, a caixa verde do topo feita no admin (Modo criador): o mesmo
+/// `HeroGreenCard` das sugestões da app, com o texto e a mascote escolhidos.
+class CreatorHeroCard extends StatelessWidget {
+  final AppCard card;
+  const CreatorHeroCard({super.key, required this.card});
+
+  @override
+  Widget build(BuildContext context) {
+    final reaction = Estrela.values.where((e) => e.name == card.mascot).firstOrNull ?? Estrela.feliz;
+    return AdViewGate(
+      card: card,
+      child: HeroGreenCard(
+        kicker: card.kicker ?? '',
+        title: card.title,
+        cta: card.ctaLabel ?? 'Ver',
+        reaction: reaction,
+        onTap: () => _openAd(context, card),
+      ),
+    );
+  }
 }
