@@ -165,7 +165,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         ProfileEventPhotos(profileId: profile.id, own: true),
                         // Os eventos em que marquei «Interessado» (249).
                         ProfileInterestsSection(profileId: profile.id),
-                        _MyFollowing(profileId: profile.id),
+                        // Sem a secção «A seguir» (pedido 2026-12-19).
                       ],
                     ),
                   ),
@@ -625,7 +625,8 @@ class _MyProfileCard extends ConsumerStatefulWidget {
 /// perfil» 40 e, ao lado, o botão quadrado das sugestões, que mostra ou
 /// esconde «Sugestões para ti» (pessoas e parceiros, migração 248).
 class _MyProfileCardState extends ConsumerState<_MyProfileCard> {
-  bool _suggestions = true;
+  // Desligadas por omissão (pedido 2026-12-19): o botão mostra-as.
+  bool _suggestions = false;
 
   @override
   Widget build(BuildContext context) {
@@ -889,14 +890,3 @@ class _SuggestionsState extends ConsumerState<_Suggestions> {
       ]);
 }
 
-class _MyFollowing extends ConsumerWidget {
-  final String profileId;
-  const _MyFollowing({required this.profileId});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pub = ref.watch(publicProfileProvider(profileId)).value;
-    if (pub == null) return const SizedBox.shrink();
-    return FollowingSection(profileId: profileId, people: pub.followingPeople, partners: pub.followingPartners);
-  }
-}

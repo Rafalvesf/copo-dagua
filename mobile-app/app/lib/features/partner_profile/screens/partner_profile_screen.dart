@@ -167,7 +167,6 @@ class _PartnerProfileScreenState extends ConsumerState<PartnerProfileScreen> {
                     ],
                   ]),
                 ),
-                if (profile != null) _PartnerFollowing(profileId: profile.id),
               ],
             ),
           ),
@@ -279,17 +278,6 @@ class _BusinessHeaderState extends ConsumerState<_BusinessHeader> {
   }
 }
 
-class _PartnerFollowing extends ConsumerWidget {
-  final String profileId;
-  const _PartnerFollowing({required this.profileId});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pub = ref.watch(publicProfileProvider(profileId)).value;
-    if (pub == null || pub.followingPeople + pub.followingPartners == 0) return const SizedBox.shrink();
-    return FollowingSection(profileId: profileId, people: pub.followingPeople, partners: pub.followingPartners);
-  }
-}
 
 /// Estado de revisão de `partner_profiles.status` — sem nenhum botão de
 /// submissão manual (pedido explícito do utilizador: "Não quero um
