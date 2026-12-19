@@ -1,4 +1,5 @@
 import '../../../shared/widgets/snap_carousel.dart';
+import '../../../shared/widgets/see_more.dart';
 import '../../../shared/widgets/sponsored_ads.dart';
 import '../../../core/creator/app_cards.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
@@ -467,6 +468,10 @@ class PartnerCarousel extends StatelessWidget {
   /// 2026-12-19). Os do Modo criador (260) também contam a vista.
   final Set<String> sponsored;
   final Map<String, AppCard> ads;
+
+  /// No máximo [kCarouselMax] cartões (pedido 2026-12-19); com mais, o
+  /// último é «Ver mais», que chama isto.
+  final VoidCallback? onSeeAll;
   const PartnerCarousel({
     super.key,
     required this.partners,
@@ -474,16 +479,21 @@ class PartnerCarousel extends StatelessWidget {
     this.highlighted = const {},
     this.sponsored = const {},
     this.ads = const {},
+    this.onSeeAll,
   });
 
   // O mesmo carrossel dos eventos do Explorar (pedido 2026-11-30): a
   // largura, as margens, a ponta do cartão seguinte e o espaço entre
   // cartões iguais aos do Explorar.
   @override
-  Widget build(BuildContext context) => SnapCarousel(
+  Widget build(BuildContext context) {
+    final more = onSeeAll != null && partners.length > kCarouselMax;
+    final shown = more ? kCarouselMax : partners.length;
+    return SnapCarousel(
         peek: true,
-        itemCount: partners.length,
+        itemCount: shown + (more ? 1 : 0),
         itemBuilder: (context, i) {
+          if (i == shown) return SeeMoreTile(width: double.infinity, height: 300, onTap: onSeeAll!);
           final p = partners[i];
           final card = PartnerBigCard(
             partner: p,
@@ -500,6 +510,7 @@ class PartnerCarousel extends StatelessWidget {
           return ad == null ? card : AdViewGate(card: ad, child: card);
         },
       );
+  }
 }
 
 /// Salto do coração ao guardar (skill `ux-motion` §7/§9, 2026-11-25): de 1

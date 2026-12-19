@@ -47,6 +47,7 @@ import '../../../shared/widgets/line_tabs.dart' show BigTitle, LineTab, LineTabs
 import '../../../shared/widgets/section_frame.dart' show FrameEmpty;
 import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/sponsored_ads.dart';
+import '../../../shared/widgets/see_more.dart';
 import '../../../core/creator/app_cards.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../core/events/tickets.dart' show BoughtTicket, myBoughtTicketsProvider;
@@ -86,6 +87,12 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
   /// Abas de «Meus eventos» (pedido 2026-12-07, proposta B): A seguir,
   /// Organizo, Convidado e Passados (os bilhetes são o QR da Entrada).
   int _mineTab = 0;
+
+  /// Quantos se mostram em cada aba de «Meus eventos» (15 de cada vez).
+  final Map<int, int> _mineShown = {};
+
+  /// Quantos de «Hoje» se mostram no Explorar (15 de cada vez).
+  int _todayShown = kVerticalPage;
   // Descobrir: procurar por nome ou zona e filtrar por data (2026-11).
   final _search = TextEditingController();
   _When _when = _When.any;
@@ -293,20 +300,27 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
       for (final e in own) if (past(e.eventDate)) (e.eventDate, _MyEventLine(event: e, role: 'Organizaste')),
       for (final e in guest) if (past(e.eventDate)) (e.eventDate, _InvitedEventLine(event: e, role: ticketed.contains(e.eventId) ? 'Bilhete' : 'Foste convidado', past: true)),
     ]..sort((a, b) => asc(b.$1, a.$1));
+    // 15 de cada vez em cada aba, com «Ver mais» (pedido 2026-12-19).
+    final cap = _mineShown[_mineTab] ?? kVerticalPage;
+    Widget? more(int total) => total > cap
+        ? SeeMoreButton(onTap: () => setState(() => _mineShown[_mineTab] = cap + kVerticalPage))
+        : null;
     List<Widget> stack(List<Widget> cards) => [
-          for (final (i, c) in cards.indexed) ...[
+          for (final (i, c) in cards.take(cap).indexed) ...[
             if (i > 0) const SizedBox(height: 24),
             _Pad(c),
           ],
+          ?more(cards.length),
         ];
     // Linhas com a linha fina entre elas.
     List<Widget> lines(List<Widget> rows) => [
           _Pad(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final (i, r) in rows.indexed) ...[
+            for (final (i, r) in rows.take(cap).indexed) ...[
               if (i > 0) const Divider(height: 1, thickness: 1, color: AppTheme.line),
               r,
             ],
           ])),
+          ?more(rows.length),
         ];
     Widget empty(String title, String text) => _Pad(Padding(
           padding: const EdgeInsets.only(top: 24),
@@ -378,6 +392,22 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
     final adB = pickBannerAd(ads, 'explorar.meio', _zone);
     final forYouCards = <Widget>[for (final it in forYou) _SquareEventCard(item: it)];
     if (adC != null) forYouCards.insert(forYouCards.length < 2 ? forYouCards.length : 2, SponsoredSquareCard(card: adC));
+    // No máximo 5 no carrossel (pedido 2026-12-19); com mais, o último é
+    // «Ver mais», que abre «Para ti» todo.
+    if (forYouCards.length > kCarouselMax) {
+      forYouCards
+        ..removeRange(kCarouselMax, forYouCards.length)
+        ..add(SeeMoreTile(
+          width: 150,
+          height: 150,
+          onTap: () => openSeeAll(
+            context,
+            title: 'Para ti',
+            count: forYou.length,
+            itemBuilder: (_, k) => _WideEventCard(item: forYou[k]),
+          ),
+        ));
+    }
     Widget? banner(double top) => adB == null
         ? null
         : SponsoredBanner(
@@ -485,11 +515,15 @@ class _EventosScreenState extends ConsumerState<EventosScreen> {
                 style: TextStyle(fontSize: 14, color: AppTheme.inkMuted)),
           )
         else
-          for (final (i, it) in todays.indexed)
+        ...[
+          // 15 de cada vez, com «Ver mais» (pedido 2026-12-19).
+          for (final (i, it) in todays.take(_todayShown).indexed)
             Padding(
               padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, i == 0 ? 0 : 22, AppTheme.screenMargin, 0),
               child: _WideEventCard(item: it),
             ),
+          if (todays.length > _todayShown) SeeMoreButton(onTap: () => setState(() => _todayShown += kVerticalPage)),
+        ],
         if (forYou.isEmpty) ?banner(24),
         const SizedBox(height: 24),
       ],

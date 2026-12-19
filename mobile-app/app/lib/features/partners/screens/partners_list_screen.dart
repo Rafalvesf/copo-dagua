@@ -1,4 +1,5 @@
 import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
+import '../../../shared/widgets/see_more.dart';
 import '../../../shared/widgets/sponsored_ads.dart';
 import '../../../core/creator/app_cards.dart';
 import '../../../shared/widgets/search_pill.dart';
@@ -59,6 +60,9 @@ class PartnersListScreen extends ConsumerStatefulWidget {
 
 class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
   late String? _filter = widget.categorySlug;
+
+  /// Quantos da lista toda se mostram (15 de cada vez, pedido 2026-12-19).
+  int _listShown = kVerticalPage;
 
   /// Separador por cima da navbar: 0 = Empresas, 1 = Lojas (2026-11-07).
   int _tab = 0;
@@ -515,6 +519,18 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                             // Os pagos levam «Patrocinado» (só em «Em destaque»).
                             sponsored: i == 0 ? paidIds : const {},
                             ads: i == 0 && adCPartner != null && adCRaw != null ? {adCPartner.id: adCRaw} : const {},
+                            // No máximo 5; o «Ver mais» abre a secção toda.
+                            onSeeAll: () => openSeeAll(
+                              context,
+                              title: sec.$1,
+                              count: sec.$2.length,
+                              itemBuilder: (ctx, k) => PartnerBigCard(
+                                partner: sec.$2[k],
+                                width: null,
+                                sponsored: (i == 0 && paidIds.contains(sec.$2[k].id)) || sec.$2[k].id == adCPartner?.id,
+                                onTap: () => _openDetails(ctx, sec.$2[k]),
+                              ),
+                            ),
                             onTap: (p) {
                               // Destaque pago: a reserva que vier daqui paga +6%.
                               if (sec.$3.contains(p.id) && paidIds.contains(p.id)) trackPromotionClick(p.id);
@@ -560,11 +576,19 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                             0,
                             widget.selectionMode ? 40 : 200,
                           ),
-                          itemCount: head.length + partners.length,
+                          // 15 de cada vez, com «Ver mais» (pedido 2026-12-19).
+                          itemCount: head.length + (partners.length < _listShown ? partners.length : _listShown) + (partners.length > _listShown ? 1 : 0),
                           itemBuilder: (context, i) {
                             if (i < head.length) return head[i];
+                            final shownCount = partners.length < _listShown ? partners.length : _listShown;
+                            if (i - head.length == shownCount) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: SeeMoreButton(onTap: () => setState(() => _listShown += kVerticalPage)),
+                              );
+                            }
                             final partner = partners[i - head.length];
-                            final last = i - head.length == partners.length - 1;
+                            final last = i - head.length == shownCount - 1;
                             // Linha grossa entre cartões empilhados (2026-11-22).
                             return Padding(
                               padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
