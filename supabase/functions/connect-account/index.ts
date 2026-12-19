@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
       .single()
     : await supabase
       .from("partner_profiles")
-      .select("id, stripe_account_id, contact_email, business_name, phone")
+      .select("id, stripe_account_id, contact_email, business_name, phone, address_line, postal_code, city, description, website_url, instagram_url")
       .eq("id", user.id)
       .single();
   if (profileError || !profile) return json({ error: "not_found" }, 404);
@@ -65,6 +65,29 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
   let accountId = profile.stripe_account_id as string | null;
+
+  // Uma só conta Stripe por pessoa (2026-12-19): quem já tem conta como
+  // parceiro e passa a vender bilhetes (ou o contrário) reutiliza a mesma —
+  // os dados verificados, o IBAN e o saldo ficam num só sítio. O webhook já
+  // atualiza o estado nas duas tabelas pelo id da conta (migração 149).
+  if (!accountId) {
+    const other = organizer ? "partner_profiles" : "profiles";
+    const { data: o } = await admin.from(other).select("stripe_account_id").eq("id", user.id).maybeSingle();
+    const otherId = (o as { stripe_account_id?: string | null } | null)?.stripe_account_id ?? null;
+    if (otherId) {
+      try {
+        const acc = await stripe.accounts.retrieve(otherId);
+        await admin.from(table).update({
+          stripe_account_id: acc.id,
+          stripe_charges_enabled: acc.charges_enabled,
+          stripe_payouts_enabled: acc.payouts_enabled,
+        }).eq("id", user.id);
+        accountId = acc.id;
+      } catch {
+        // conta apagada na Stripe: segue sem ela
+      }
+    }
+  }
 
   async function syncFlags(acc: { id: string; charges_enabled: boolean; payouts_enabled: boolean }) {
     await admin.rpc("sync_stripe_account_status", {
@@ -102,9 +125,12 @@ Deno.serve(async (req) => {
 
     // Dados pedidos com o UI da app (2026-10-25): sem formulários da Stripe.
     if (action === "prefill") {
-      if (!accountId) return json({ prefill: null });
+      // O que já deu no onboarding da À Nossa! preenche o que a Stripe ainda
+      // não tem (2026-12-19): nome, email, telefone, morada, descrição e site.
+      const fromApp = appDefaults(profile as Record<string, unknown>, organizer, user.email ?? null);
+      if (!accountId) return json({ prefill: fromApp });
       const a = await stripe.accounts.retrieve(accountId);
-      return json({ prefill: await prefill(stripe, a) });
+      return json({ prefill: mergeDefaults(await prefill(stripe, a), fromApp) });
     }
     if (action === "details") {
       const d = body.details as Details | undefined;
@@ -256,4 +282,53 @@ function json(body: unknown, status = 200): Response {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+}
+
+type Prefill = Record<string, unknown>;
+
+function str(v: unknown): string {
+  return typeof v === "string" ? v.trim() : "";
+}
+
+/// Os dados que a pessoa já deu na À Nossa!, no formato do `prefill`.
+function appDefaults(p: Record<string, unknown>, organizer: boolean, authEmail: string | null): Prefill {
+  const address = str(p.address_line) || str(p.postal_code) || str(p.city)
+    ? { line1: str(p.address_line), line2: "", postal_code: str(p.postal_code), city: str(p.city) }
+    : null;
+  const email = str(p.contact_email) || authEmail || "";
+  const phone = str(p.phone);
+  if (organizer) {
+    const parts = str(p.full_name).split(/\s+/).filter(Boolean);
+    return {
+      business_type: null,
+      person: {
+        first_name: parts[0] ?? "",
+        last_name: parts.length > 1 ? parts[parts.length - 1] : "",
+        email,
+        phone,
+      },
+      company: null,
+    };
+  }
+  return {
+    business_type: null,
+    person: { email, phone, address },
+    company: { name: str(p.business_name), phone, address },
+    product_description: str(p.description).slice(0, 300),
+    url: str(p.website_url) || str(p.instagram_url),
+  };
+}
+
+/// Junta: o que a Stripe já tem manda; os campos vazios vêm da À Nossa!.
+function mergeDefaults(stripe: Prefill, app: Prefill): Prefill {
+  const out: Prefill = { ...stripe };
+  for (const [k, v] of Object.entries(app)) {
+    const cur = out[k];
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      out[k] = cur && typeof cur === "object" ? mergeDefaults(cur as Prefill, v as Prefill) : v;
+    } else if (cur === undefined || cur === null || cur === "") {
+      out[k] = v;
+    }
+  }
+  return out;
 }
