@@ -39,7 +39,8 @@ class _PartnerProfileProgressState extends ConsumerState<PartnerProfileProgress>
       PartnerSetupTarget.businessInfo => '/partner-business-info',
       PartnerSetupTarget.profile => '/partner-profile',
       PartnerSetupTarget.portfolio => '/partner-portfolio',
-      PartnerSetupTarget.pricing => '/partner-pricing',
+      // Sem nenhum menu, abre logo «O teu primeiro menu» (mockup «08b»).
+      PartnerSetupTarget.pricing => widget.completion.packagesCount == 0 ? '/partner-pricing/primeiro' : '/partner-pricing',
       PartnerSetupTarget.payout => '/partner-payments/setup',
       PartnerSetupTarget.hours => '/partner-hours',
       PartnerSetupTarget.location => '/partner-location',
