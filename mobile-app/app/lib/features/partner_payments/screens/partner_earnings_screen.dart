@@ -77,7 +77,11 @@ class EarningPayment {
   /// Sinal pago num pedido ainda não aceite (sem reserva): fica cativo.
   final bool onRequest;
 
+  /// Quem pagou a reserva (`couple_id`), para contar os clientes novos.
+  final String? clientId;
+
   const EarningPayment({
+    this.clientId,
     this.releasedAt,
     this.partnerFee,
     this.estFee = 0,
@@ -139,7 +143,7 @@ final earningPaymentsProvider = FutureProvider.autoDispose<List<EarningPayment>>
     feeCfg = await ref.watch(partnerFeeConfigProvider.future);
   } catch (_) {}
   const ev = 'events(event_type, partner_name_1, partner_name_2, profile_photo_url, cover_photo_url)';
-  const base = 'id, booking_id, type, status, amount, paid_at, due_at, created_at, bookings(total_amount, event_date, $ev)';
+  const base = 'id, booking_id, type, status, amount, paid_at, due_at, created_at, bookings(total_amount, event_date, couple_id, $ev)';
   List rows;
   var withRelease = true;
   try {
@@ -158,7 +162,7 @@ final earningPaymentsProvider = FutureProvider.autoDispose<List<EarningPayment>>
   try {
     requestRows = await supabase
         .from('payments')
-        .select('id, type, status, amount, paid_at, due_at, created_at, partner_fee_amount, quote_requests(total_amount, event_date, $ev)')
+        .select('id, type, status, amount, paid_at, due_at, created_at, partner_fee_amount, quote_requests(total_amount, event_date, couple_id, $ev)')
         .eq('partner_id', id)
         .eq('status', 'paid')
         .isFilter('booking_id', null)
@@ -189,6 +193,7 @@ final earningPaymentsProvider = FutureProvider.autoDispose<List<EarningPayment>>
       transferred: n(r['transferred_amount']),
       estFee: feeCfg == null ? 0 : feeCfg.feeForPayment(amount, total > 0 ? total : amount),
       onRequest: onRequest,
+      clientId: b?['couple_id'] as String?,
       eventDate: d(b?['event_date']),
       client: n1.isEmpty ? 'Cliente' : (n2.isEmpty ? n1 : '$n1 & $n2'),
       clientPhoto: (e?['profile_photo_url'] as String?) ?? (e?['cover_photo_url'] as String?),
@@ -415,20 +420,13 @@ class _Summary extends ConsumerWidget {
     final perMonth = [
       for (var i = 6; i >= 0; i--) received0.where((p) => inMonth(arrived(p), i)).fold<double>(0, (s, p) => s + p.net),
     ];
-    // Por receber: o que falta pagar dos contratos em vigor, sem a taxa.
-    final contracts = ref.watch(partnerContractsProvider).value ?? const <PartnerContract>[];
-    double netOf(double v, double total) {
-      if (fee == null || v <= 0) return v;
-      final r = v - fee.feeForPayment(v, total > 0 ? total : v);
-      return r < 0 ? 0 : r;
+    // Clientes novos: quem pagou pela primeira vez este mês.
+    final firstPaid = <String, DateTime>{};
+    for (final p in pays.where((p) => p.paid && p.paidAt != null && p.clientId != null)) {
+      final f = firstPaid[p.clientId!];
+      if (f == null || p.paidAt!.isBefore(f)) firstPaid[p.clientId!] = p.paidAt!;
     }
-
-    final toReceive = contracts
-        .where((c) => c.status == 'awaiting_deposit' || c.status == 'confirmed' || c.status == 'completed')
-        .fold<double>(0, (s, c) {
-      final left = netOf(c.total, c.total) - netOf(c.paid, c.total);
-      return s + (left > 0.009 ? left : 0);
-    });
+    final newClients = firstPaid.values.where((d) => inMonth(d, 0)).length;
     final next = pays.where((p) => p.held || p.status == 'pending').toList()
       ..sort((a, b) => (a.releaseAt ?? a.dueAt ?? a.eventDate ?? DateTime(9999)).compareTo(b.releaseAt ?? b.dueAt ?? b.eventDate ?? DateTime(9999)));
     // O que vendes mais: as reservas dos últimos 30 dias, por menu ou pacote.
@@ -495,7 +493,7 @@ class _Summary extends ConsumerWidget {
               'dos pedidos que recebes'),
         ),
         const SizedBox(width: 12),
-        Expanded(child: _Num('POR RECEBER', euros(toReceive), 'dos contratos em vigor')),
+        Expanded(child: _Num('CLIENTES NOVOS', '$newClients', 'em ${_monthsLong[now.month - 1]}')),
       ]),
       if (next.isNotEmpty) ...[
         _Title('A seguir', count: next.length),
