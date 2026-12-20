@@ -34,6 +34,22 @@ String exportPartnerFeeText = '';
 /// Escalões do organizador (migração 127). [total] = valor total da
 /// reserva (define a percentagem efetiva); sem ele, o próprio valor.
 FeeConfig exportOrgFee = const FeeConfig();
+
+/// Taxa do parceiro (escalões e valor fixo), para mostrar sempre o que o
+/// parceiro recebe mesmo (pedido 2026-12-20: «descontas SEMPRE a comissão»).
+/// Vem de `platform_settings`; quem tem as taxas do parceiro (Premium, país)
+/// pode substituí-la antes de criar o ficheiro.
+FeeConfig exportPartnerFee = const FeeConfig();
+double partnerFeeOf(double amount, [double? total]) {
+  if (exportPartnerFee.isZero || amount <= 0) return 0;
+  final t = (total ?? 0) > 0 ? total! : amount;
+  return exportPartnerFee.feeForPayment(amount, t);
+}
+
+double partnerNetOf(double amount, [double? total]) {
+  final v = amount - partnerFeeOf(amount, total);
+  return v < 0 ? 0 : v;
+}
 double commissionOf(double partnerAmount, [double? total]) {
   final cents = (partnerAmount * 100).round();
   final pct = exportOrgFee.tiers.isEmpty ? exportCommissionPct : exportOrgFee.effectivePct(total ?? partnerAmount);
@@ -50,6 +66,13 @@ Future<void> _loadCommission() async {
     final row = await platformSettingsRow();
     exportCommissionPct = (row['platform_commission_percentage'] as num).toDouble();
     exportOrgFee = FeeConfig.parse(row['organizer_fee_tiers'], flatPct: exportCommissionPct);
+    exportPartnerFee = FeeConfig.parse(row['partner_fee_tiers'],
+            flatPct: (row['partner_fee_percentage'] as num?)?.toDouble() ?? 0)
+        .withFixedOf(FeeConfig(
+          fixed: ((row['fixed_fee_cents'] as num?)?.toDouble() ?? 100) / 100,
+          smallUpTo: ((row['partner_small_order_cents'] as num?)?.toDouble() ?? 1500) / 100,
+          smallFixed: ((row['partner_small_fixed_fee_cents'] as num?)?.toDouble() ?? 50) / 100,
+        ));
     final raw = row['partner_fee_tiers'];
     String pct(num p) => p % 1 == 0 ? p.toStringAsFixed(0) : p.toStringAsFixed(1);
     if (raw is List && raw.isNotEmpty) {
@@ -152,6 +175,10 @@ class ReportData {
 
   double get paidTotal => payments.where((p) => p.isPaid).fold(0.0, (a, p) => a + p.amount);
   double get dueTotal => bookings.fold(0.0, (a, b) => a + b.due);
+
+  /// O mesmo, sem a taxa do parceiro (o que recebe mesmo).
+  double get paidNet => payments.where((p) => p.isPaid).fold(0.0, (a, p) => a + partnerNetOf(p.amount, p.total));
+  double get dueNet => bookings.fold(0.0, (a, b) => a + partnerNetOf(b.due, b.total));
 
   /// Com a taxa do organizador, reserva a reserva (escalões).
   double get paidTotalWithFee => payments.where((p) => p.isPaid).fold(0.0, (a, p) => a + withCommission(p.amount, p.total));

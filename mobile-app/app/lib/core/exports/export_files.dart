@@ -93,13 +93,13 @@ pw.Widget _table(List<String> headers, List<List<String>> rows, {Set<int> right 
 List<List<String>> _bookingRows(ReportData r, {required bool partnerSide}) => [
       for (final b in r.bookings)
         partnerSide
-            ? [b.number, b.counterpart, b.service, _d(b.eventDate), b.status, _e(b.total), _e(b.paid), _e(b.due)]
+            ? [b.number, b.counterpart, b.service, _d(b.eventDate), b.status, _e(partnerNetOf(b.total, b.total)), _e(partnerNetOf(b.paid, b.total)), _e(partnerNetOf(b.due, b.total))]
             : [b.number, b.counterpart, b.service, _d(b.eventDate), b.status, _e(withCommission(b.total, b.total)), _e(withCommission(b.paid, b.total)), _e(withCommission(b.due, b.total))],
     ];
 List<List<String>> _paymentRows(ReportData r, {required bool partnerSide}) => [
       for (final p in r.payments)
         partnerSide
-            ? [_d(p.paidAt ?? p.dueAt), p.bookingNumber, p.payer, p.type, p.status, _e(p.amount), _e(commissionOf(p.amount, p.total)), _e(withCommission(p.amount, p.total))]
+            ? [_d(p.paidAt ?? p.dueAt), p.bookingNumber, p.payer, p.type, p.status, _e(p.amount), _e(partnerFeeOf(p.amount, p.total)), _e(partnerNetOf(p.amount, p.total))]
             : [_d(p.paidAt ?? p.dueAt), p.bookingNumber, p.payee, p.type, p.status, _e(p.amount), _e(commissionOf(p.amount, p.total)), _e(withCommission(p.amount, p.total))],
     ];
 
@@ -118,8 +118,8 @@ Future<Uint8List> reportPdf(ReportData r, {required bool partnerSide}) async {
       _header(r.title, r.owner),
       if (partnerSide)
         _stats([
-          ('Recebido', _e(r.paidTotal)),
-          ('Por receber', _e(r.dueTotal)),
+          ('Recebido', _e(r.paidNet)),
+          ('Por receber', _e(r.dueNet)),
           ('Clientes', '${r.bookings.map((b) => b.counterpart).toSet().length}'),
           ('Reservas', '${r.bookings.length}'),
         ])
@@ -135,7 +135,7 @@ Future<Uint8List> reportPdf(ReportData r, {required bool partnerSide}) async {
       _section('Pagamentos'),
       _table(
         partnerSide
-            ? ['Data', 'Reserva', who, 'Tipo', 'Estado', 'Recebido', 'Taxa de serviço*', 'Cliente pagou']
+            ? ['Data', 'Reserva', who, 'Tipo', 'Estado', 'Valor', 'Taxa de serviço*', 'Recebido']
             : ['Data', 'Reserva', who, 'Tipo', 'Estado', 'Serviço', 'Taxa de serviço', 'Total pago'],
         _paymentRows(r, partnerSide: partnerSide),
         right: {5, 6, 7},
@@ -144,9 +144,7 @@ Future<Uint8List> reportPdf(ReportData r, {required bool partnerSide}) async {
         padding: const pw.EdgeInsets.only(top: 4),
         child: pw.Text(
           partnerSide
-              ? (exportPartnerFeeText.isNotEmpty
-                  ? '* Taxa de serviço da À Nossa! ($exportPctLabel, IVA incluído) paga pelo cliente por cima do teu valor. Ao que recebes é descontada a taxa de serviço da À Nossa! ($exportPartnerFeeText do valor da reserva, IVA incluído) quando o dinheiro é libertado.'
-                  : '* Taxa de serviço da À Nossa! ($exportPctLabel) paga pelo cliente por cima do teu valor — não é descontada ao que recebes.')
+              ? '* Taxa de serviço da À Nossa! descontada ao teu valor${exportPartnerFeeText.isNotEmpty ? ' ($exportPartnerFeeText do valor da reserva, mais o valor fixo, IVA incluído)' : ''}. Todos os valores já vêm sem ela: é o que recebes.'
               : 'Taxa de serviço da À Nossa! ($exportPctLabel, IVA incluído) sobre o valor do parceiro. ${partnerSide ? '' : 'Totais da tabela de reservas já com taxa de serviço.'}',
           style: const pw.TextStyle(color: _muted, fontSize: 8),
         ),
@@ -268,8 +266,8 @@ Uint8List reportXlsx(ReportData r, {required bool partnerSide}) {
   final who = partnerSide ? 'Cliente' : 'Parceiro';
   sheet('Resumo', ['Indicador', 'Valor (€)'], partnerSide
       ? [
-          ['Recebido', r.paidTotal],
-          ['Por receber', r.dueTotal],
+          ['Recebido', r.paidNet],
+          ['Por receber', r.dueNet],
           ['Clientes', r.bookings.map((b) => b.counterpart).toSet().length],
           ['Reservas', r.bookings.length],
         ]
@@ -283,22 +281,24 @@ Uint8List reportXlsx(ReportData r, {required bool partnerSide}) {
   sheet(partnerSide ? 'Clientes' : 'Parceiros', ['Reserva', who, 'Serviço', 'Data do evento', 'Local', 'Estado', 'Total (€)', 'Pago (€)', 'Em falta (€)'], [
     for (final b in r.bookings)
       partnerSide
-          ? [b.number, b.counterpart, b.service, b.eventDate, b.location, b.status, b.total, b.paid, b.due]
+          ? [b.number, b.counterpart, b.service, b.eventDate, b.location, b.status, partnerNetOf(b.total, b.total), partnerNetOf(b.paid, b.total), partnerNetOf(b.due, b.total)]
           : [b.number, b.counterpart, b.service, b.eventDate, b.location, b.status, withCommission(b.total, b.total), withCommission(b.paid, b.total), withCommission(b.due, b.total)],
   ]);
   sheet('Pagamentos', [
     'Data', 'Reserva', who, 'Tipo', 'Estado',
-    partnerSide ? 'Recebido (€)' : 'Serviço (€)',
-    'Taxa de serviço $exportPctLabel (€)',
-    partnerSide ? 'Cliente pagou (€)' : 'Total pago (€)',
+    partnerSide ? 'Valor (€)' : 'Serviço (€)',
+    partnerSide ? 'Taxa de serviço (€)' : 'Taxa de serviço $exportPctLabel (€)',
+    partnerSide ? 'Recebido (€)' : 'Total pago (€)',
     'Sem IVA (€)', 'IVA ${(vatRate * 100).round()}% (€)',
   ], [
     for (final p in r.payments)
       [
         p.paidAt ?? p.dueAt, p.bookingNumber, partnerSide ? p.payer : p.payee, p.type, p.status,
-        p.amount, commissionOf(p.amount, p.total), withCommission(p.amount, p.total),
-        vatBase(partnerSide ? p.amount : withCommission(p.amount, p.total)),
-        vatAmount(partnerSide ? p.amount : withCommission(p.amount, p.total)),
+        p.amount,
+        partnerSide ? partnerFeeOf(p.amount, p.total) : commissionOf(p.amount, p.total),
+        partnerSide ? partnerNetOf(p.amount, p.total) : withCommission(p.amount, p.total),
+        vatBase(partnerSide ? partnerNetOf(p.amount, p.total) : withCommission(p.amount, p.total)),
+        vatAmount(partnerSide ? partnerNetOf(p.amount, p.total) : withCommission(p.amount, p.total)),
       ],
   ]);
   if (!partnerSide) {
