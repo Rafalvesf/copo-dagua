@@ -947,7 +947,7 @@ List<Future<void> Function()> get _deferredPages => <Future<void> Function()>[l1
   // 2026-11-24: estes ficavam de fora e só se iam buscar ao abrir (eram os
   // «outros sítios» onde aparecia «Não foi possível abrir»). Um teste
   // (test/core/deferred_pages_test.dart) garante que nenhum fica de fora.
-  l28b.loadLibrary, l28c.loadLibrary, l28d.loadLibrary, l63.loadLibrary, lacct.loadLibrary,
+  l28b.loadLibrary, l28c.loadLibrary, l28d.loadLibrary, l63.loadLibrary, l90.loadLibrary, lacct.loadLibrary,
   lentry.loadLibrary, lext.loadLibrary, lpay.loadLibrary, lpd.loadLibrary, lpub.loadLibrary];
 
 /// Ecrã de arranque (splash). Mostrado só no primeiro instante, enquanto a
