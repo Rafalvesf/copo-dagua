@@ -821,6 +821,14 @@ export const MIGRATIONS: PendingMigration[] = [
     after: "261",
     check: { kind: "column", table: "partner_profiles", column: "monthly_goal" },
   },
+  {
+    file: "263_premium_publicidade_do_parceiro.sql",
+    date: "2026-12-20",
+    title: "Premium: o que o parceiro gastou no destaque",
+    what: "Para a página Premium mostrar «A tua publicidade»: os toques no destaque nos últimos 30 dias e o que o parceiro pagou a mais de taxa pelas reservas que chegaram por ele, para calcular o custo por toque. E guarda o «Porquê?» (opcional) de quem cancela o Premium.",
+    after: "262",
+    check: { kind: "marker", id: "263" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
