@@ -411,7 +411,6 @@ class _Summary extends ConsumerWidget {
     final coming = pays.where((p) => p.held).fold<double>(0, (s, p) => s + p.net);
     final change = last <= 0 ? null : ((received - last) / last * 100).round();
     final bookingsPaid = thisMonth.map((p) => p.bookingId).toSet().length;
-    final feeTotal = thisMonth.fold<double>(0, (s, p) => s + p.fee);
     final months = [for (var i = 6; i >= 0; i--) DateTime(now.year, now.month - i, 1)];
     final perMonth = [
       for (var i = 6; i >= 0; i--) received0.where((p) => inMonth(arrived(p), i)).fold<double>(0, (s, p) => s + p.net),
@@ -477,12 +476,12 @@ class _Summary extends ConsumerWidget {
         Expanded(child: _Num('VALOR MÉDIO', bookingsPaid == 0 ? '—' : euros(received / bookingsPaid), 'por reserva')),
       ]),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: _Num('TAXA DE SERVIÇO', euros(feeTotal), 'o que pagaste em ${_monthsLong[now.month - 1]}')),
-        const SizedBox(width: 12),
         Expanded(
           child: _Num('ACEITAS', stats == null || stats.requests == 0 ? '—' : '${(stats.accepted / stats.requests * 100).round()} %',
               'dos pedidos que recebes'),
         ),
+        const SizedBox(width: 12),
+        const Expanded(child: SizedBox.shrink()),
       ]),
       if (next.isNotEmpty) ...[
         _Title('A seguir', count: next.length),
