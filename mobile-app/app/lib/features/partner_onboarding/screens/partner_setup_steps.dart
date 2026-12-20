@@ -12,7 +12,7 @@ String inCity(String city) {
 }
 
 /// Para onde leva o botão de um passo em falta.
-enum PartnerSetupTarget { businessInfo, profile, portfolio, pricing, payout }
+enum PartnerSetupTarget { businessInfo, profile, portfolio, pricing, payout, hours, location }
 
 /// Um passo do perfil do parceiro (Início, «O teu perfil»; «Já está quase!»).
 class PartnerSetupStep {

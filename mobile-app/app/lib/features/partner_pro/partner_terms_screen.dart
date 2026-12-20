@@ -14,7 +14,7 @@ import '../../shared/widgets/snappy_tap.dart';
 /// restaurantes: a calculadora da taxa por pedido, os planos Normal e
 /// Premium e os exemplos. Os valores vêm de `platform_settings`; sem sessão
 /// (a tabela só se lê com conta), ficam os da 255.
-class _Terms {
+class PartnerTerms {
   final double pct; // plano normal
   final double proDiscount; // pontos a menos no Premium
   final double small; // valor fixo até [upTo]
@@ -23,7 +23,7 @@ class _Terms {
   final double proMonthly;
   final int trialMonths;
   final int shopFree;
-  const _Terms({
+  const PartnerTerms({
     this.pct = 4,
     this.proDiscount = 2,
     this.small = 0.5,
@@ -38,14 +38,14 @@ class _Terms {
       ((v * (pro ? proPct : pct) / 100 + (v <= upTo ? small : fixed)) * 100).round() / 100;
 }
 
-final _termsProvider = FutureProvider<_Terms>((ref) async {
+final partnerTermsProvider = FutureProvider<PartnerTerms>((ref) async {
   try {
     final r = await platformSettingsRow();
     final tiers = r['partner_fee_tiers'];
     final pct = tiers is List && tiers.isNotEmpty && tiers.first is Map && (tiers.first as Map)['pct'] is num
         ? ((tiers.first as Map)['pct'] as num).toDouble()
         : (r['partner_fee_percentage'] as num?)?.toDouble() ?? 4;
-    return _Terms(
+    return PartnerTerms(
       pct: pct,
       proDiscount: (r['pro_fee_discount'] as num?)?.toDouble() ?? 2,
       small: ((r['partner_small_fixed_fee_cents'] as num?)?.toDouble() ?? 50) / 100,
@@ -56,7 +56,7 @@ final _termsProvider = FutureProvider<_Terms>((ref) async {
       shopFree: (r['free_shop_products'] as num?)?.toInt() ?? 5,
     );
   } catch (_) {
-    return const _Terms();
+    return const PartnerTerms();
   }
 });
 
@@ -84,7 +84,7 @@ class _PartnerTermsScreenState extends ConsumerState<PartnerTermsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(_termsProvider).value ?? const _Terms();
+    final t = ref.watch(partnerTermsProvider).value ?? const PartnerTerms();
     final signedIn = ref.watch(authControllerProvider.select((s) => s.profile != null));
     final v = _value;
     final fee = t.fee(v);

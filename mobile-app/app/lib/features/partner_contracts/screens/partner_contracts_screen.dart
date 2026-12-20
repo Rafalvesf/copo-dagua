@@ -196,7 +196,7 @@ class _ContractCard extends StatelessWidget {
     final (label, bg, fg) = _statusChip(c);
     final progress = c.total <= 0 ? 0.0 : (c.paid / c.total).clamp(0.0, 1.0);
     return SnappyTap(
-      onTap: () => _showDetails(context, c),
+      onTap: () => showPartnerContract(context, c),
       child: Container(
         color: Colors.transparent,
         child: Column(
@@ -234,7 +234,10 @@ class _ContractCard extends StatelessWidget {
     );
   }
 
-  void _showDetails(BuildContext context, PartnerContract c) {
+}
+
+/// O contrato em popup (também em Ganhos › Contratos).
+void showPartnerContract(BuildContext context, PartnerContract c) {
     Widget row(String k, String v) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
@@ -285,7 +288,6 @@ class _ContractCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _Empty extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_controller.dart';
+import '../../shared/widgets/opening_hours.dart' show OpeningHours;
 import '../supabase/supabase_config.dart';
 
 /// Quanto falta ao perfil do parceiro para pedir a verificação (fluxo novo,
@@ -22,6 +23,15 @@ class PartnerCompletion {
   final bool nationwide;
   final List<String> categories;
 
+  /// Para os passos do Início por completar (mockup «00 Início», 2026-12-20).
+  final String descriptionText;
+  final OpeningHours? hours;
+  final bool location;
+  final String pricingMode; // packages | quote_only
+  final double? averageQuotePrice;
+  final String averageQuoteUnit; // person | unit (262)
+  final int packagesCount;
+
   const PartnerCompletion({
     required this.basics,
     required this.logo,
@@ -35,7 +45,16 @@ class PartnerCompletion {
     this.travelKm,
     this.nationwide = false,
     this.categories = const [],
+    this.descriptionText = '',
+    this.hours,
+    this.location = false,
+    this.pricingMode = 'quote_only',
+    this.averageQuotePrice,
+    this.averageQuoteUnit = 'person',
+    this.packagesCount = 0,
   });
+
+  bool get hoursDone => hours != null && !hours!.isEmpty;
 
   static const minPhotos = 3;
 
@@ -102,6 +121,13 @@ final partnerCompletionProvider = FutureProvider<PartnerCompletion?>((ref) async
     travelKm: row['max_travel_distance_km'] as int?,
     nationwide: nationwide,
     categories: labels,
+    descriptionText: ((row['description'] as String?) ?? '').trim(),
+    hours: OpeningHours.fromJson(row['opening_hours']),
+    location: nationwide || areas.isNotEmpty || ((row['city'] as String?) ?? '').trim().isNotEmpty,
+    pricingMode: pricingMode,
+    averageQuotePrice: (row['average_quote_price'] as num?)?.toDouble(),
+    averageQuoteUnit: (row['average_quote_unit'] as String?) ?? 'person',
+    packagesCount: (packages as List).length,
   );
 });
 

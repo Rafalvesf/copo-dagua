@@ -14,6 +14,8 @@ import '../../../shared/widgets/partner_bottom_nav.dart';
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
+import 'package:copo_dagua_app/shared/hero_icons.dart';
+import 'package:copo_dagua_app/shared/leave.dart';
 
 enum _BookingSegment { recebidos, confirmados, concluidos }
 
@@ -182,13 +184,14 @@ class _PartnerBookingsScreenState extends ConsumerState<PartnerBookingsScreen> {
           ListView(
             padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, MediaQuery.paddingOf(context).top + 12, AppTheme.screenMargin, 140),
             children: [
-              const SizedBox(
-                height: 44,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Pedidos', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                ),
+              // Abre por cima do Início (pedido 2026-12-20): com a seta.
+              Align(
+                alignment: Alignment.centerLeft,
+                child: V2RoundButton(icon: Hi.arrowLeft, tooltip: 'Voltar', onTap: () => leave(context)),
               ),
+              const SizedBox(height: 8),
+              const Text('Pedidos', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              const SizedBox(height: 12),
               KitPills([
                 for (final seg in _BookingSegment.values)
                   KitPill(
@@ -232,7 +235,7 @@ class _PartnerBookingsScreenState extends ConsumerState<PartnerBookingsScreen> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: PartnerBottomNav(current: PartnerTab.requests),
+            child: PartnerBottomNav(current: PartnerTab.home),
           ),
         ],
       ),

@@ -53,7 +53,11 @@ class HeroGreenCard extends StatelessWidget {
   final String cta;
   final VoidCallback onTap;
   final Estrela reaction;
-  const HeroGreenCard({super.key, required this.kicker, required this.title, required this.cta, required this.onTap, this.reaction = Estrela.feliz});
+
+  /// Frase 13 a verde 100 por baixo do título (o Premium no Início do
+  /// parceiro, pedido 2026-12-20).
+  final String? text;
+  const HeroGreenCard({super.key, required this.kicker, required this.title, required this.cta, required this.onTap, this.reaction = Estrela.feliz, this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +82,10 @@ class HeroGreenCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 20, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
+                    if (text != null) ...[
+                      const SizedBox(height: 4),
+                      Text(text!, style: const TextStyle(fontSize: 13, height: 1.3, color: AppTheme.green100)),
+                    ],
                     const SizedBox(height: 12),
                     _Btn40(cta, bg: Colors.white, fg: AppTheme.green900),
                   ]),

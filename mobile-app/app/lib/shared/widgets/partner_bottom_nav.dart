@@ -13,7 +13,7 @@ import 'first_run_tour.dart';
 import 'floating_filter_bar.dart' show ConnectedFilterNav;
 import 'press_scale.dart';
 
-enum PartnerTab { home, requests, chat, profile }
+enum PartnerTab { home, earnings, chat, profile }
 
 /// Doca do lado do parceiro — mesma estrutura visual que
 /// [FloatingBottomNav] do lado do Noivo/a (doca branca, 4 separadores,
@@ -69,11 +69,13 @@ class PartnerBottomNav extends ConsumerWidget {
               Flexible(
                 flex: 7,
                 child: _NavIcon(
-                    icon: Hi.inbox,
-                    activeIcon: Hi.inboxOutline,
-                    active: current == PartnerTab.requests,
-                    onTap: () => context.go('/partner-requests'),
-                    label: 'Pedidos',
+                    // Ganhos (pedido 2026-12-20): Pagamentos, Resultados e
+                    // Contratos juntos; os pedidos passaram para o Início.
+                    icon: Hi.banknotes,
+                    activeIcon: Hi.banknotes,
+                    active: current == PartnerTab.earnings,
+                    onTap: () => context.go('/partner-ganhos'),
+                    label: 'Ganhos',
                   ),
               ),
               Flexible(
