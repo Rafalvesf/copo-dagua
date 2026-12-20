@@ -221,13 +221,19 @@ Deno.serve(async (req) => {
   // → 2 % + 1 €; 6 % + 1 € → 4 % + 1 €). Reserva um crédito do pagador e
   // outro do parceiro.
   const payerCredit = await takeFeeDiscount(admin, user.id, payment.id as string);
-  const payerDiscountPct = payerCredit.pct;
+  // Migração 264 (pedido do Rafael, 2026-12-20): o prémio de convites
+  // volta a ser metade da taxa de serviço numa reserva — a percentagem e o
+  // valor fixo de 1 € a metade (4 % + 1 € → 2 % + 0,50 €). O valor fixo dos
+  // pedidos pequenos (0,50 €) e o +% do destaque não mudam.
+  const payerHalf = payerCredit.kind === "invite" ? payerCredit.pct / 100 : 0;
+  const payerDiscountPct = payerHalf > 0 ? 0 : payerCredit.pct;
+  const payerFixedCents = Math.round(fixedCents * (1 - payerHalf));
   const feeFor = (tiers: FeeTier[]) => paymentFeeCents(
     partnerAmountCents,
     Math.max(bookingTotalCents, partnerAmountCents),
-    proTiers(tiers, payerCredit.points),
-    Math.max(0, commissionPct - payerCredit.points),
-  ) + fixedCents;
+    scaleTiers(proTiers(tiers, payerCredit.points), payerHalf),
+    Math.max(0, commissionPct - payerCredit.points) * (1 - payerHalf),
+  ) + payerFixedCents;
   const discounted = (cents: number, pct: number) => Math.round(cents * (1 - pct / 100));
   const applicationFeeCents = discounted(feeFor(organizerTiersForCard(sett, region)), payerDiscountPct);
   const baseChargeCents = partnerAmountCents + discounted(feeFor(organizerTiersForCard(sett, "EEA")), payerDiscountPct);
@@ -261,17 +267,24 @@ Deno.serve(async (req) => {
     ? Math.max(0, Math.round(Number(sett.partner_small_fixed_fee_cents ?? 50)))
     : fixedCents;
   // O crédito do parceiro só se gasta quando ele paga taxa.
-  const partnerCredit = partnerFree ? { pct: 0, points: 0 } : await takeFeeDiscount(admin, payment.partner_id as string, payment.id as string);
-  const partnerDiscountPct = partnerCredit.pct;
+  const partnerCredit = partnerFree
+    ? { pct: 0, points: 0, kind: null as string | null }
+    : await takeFeeDiscount(admin, payment.partner_id as string, payment.id as string);
+  // Convites (264): metade da percentagem e do 1 € fixo; o fixo pequeno fica.
+  const partnerHalf = partnerCredit.kind === "invite" ? partnerCredit.pct / 100 : 0;
+  const partnerDiscountPct = partnerHalf > 0 ? 0 : partnerCredit.pct;
   const partnerPoints = (isPro ? Number(sett.pro_fee_discount ?? 1) : 0) + partnerCredit.points;
+  const partnerFixedNow = bookingTotalCents <= smallOrderCents
+    ? partnerFixedCents
+    : Math.round(partnerFixedCents * (1 - partnerHalf));
   const partnerFeeCents = partnerFree ? 0 : discounted(Math.min(
     partnerAmountCents,
     paymentFeeCents(
       partnerAmountCents,
       Math.max(bookingTotalCents, partnerAmountCents),
-      proTiers(partnerTiers, partnerPoints),
-      Math.max(0, partnerFeePct - partnerPoints),
-    ) + Math.round((partnerAmountCents * promoExtraPct) / 100) + partnerFixedCents,
+      scaleTiers(proTiers(partnerTiers, partnerPoints), partnerHalf),
+      Math.max(0, partnerFeePct - partnerPoints) * (1 - partnerHalf),
+    ) + Math.round((partnerAmountCents * promoExtraPct) / 100) + partnerFixedNow,
   ), partnerDiscountPct);
   const bookingNumber = (payment.bookings as unknown as { booking_number: string } | null)?.booking_number ?? "";
   const label = payment.type === "deposit" ? "Sinal" : payment.type === "guest_share" ? "A tua parte" : "Pagamento final";
@@ -339,6 +352,7 @@ Deno.serve(async (req) => {
         commission_cents: String(applicationFeeCents),
         partner_fee_cents: String(partnerFeeCents),
         fixed_fee_cents: String(fixedCents),
+        payer_fixed_fee_cents: String(payerFixedCents),
         held: holdDeposit ? "1" : "0",
         card_region: region,
       },
@@ -390,14 +404,15 @@ Deno.serve(async (req) => {
     amount_cents: totalChargeCents,
     base_amount_cents: baseChargeCents,
     card_region: region,
-    fee_discount_pct: payerDiscountPct,
+    fee_discount_pct: payerHalf > 0 ? payerCredit.pct : payerDiscountPct,
     fee_discount_points: payerCredit.points,
+    fee_discount_kind: payerCredit.kind,
     // A taxa que fica nesta transação (percentagem + fixo), para a app a
     // mostrar tal como é («2 % + 1 €»), não só o desconto.
     fee_pct_now: partnerAmountCents > 0
-      ? Math.round(((applicationFeeCents - fixedCents) / partnerAmountCents) * 1000) / 10
+      ? Math.round(((applicationFeeCents - payerFixedCents) / partnerAmountCents) * 1000) / 10
       : 0,
-    fee_fixed_cents: fixedCents,
+    fee_fixed_cents: payerFixedCents,
     email: user.email ?? null,
     status: intent.status,
     ...(mbNew ? { multibanco: { entity: mbNew.entity, reference: mbNew.reference, expires_at: mbNew.expires_at } } : {}),
@@ -470,20 +485,33 @@ async function partnerIsPro(admin: any, partnerId: string): Promise<boolean> {
 // deno-lint-ignore no-explicit-any
 /// Migração 210: crédito em percentagem (boas-vindas) ou em pontos
 /// (convites). Antes da 210, só a percentagem (`take_fee_credit`).
-async function takeFeeDiscount(admin: any, profileId: string | null, paymentId: string): Promise<{ pct: number; points: number }> {
-  if (!profileId) return { pct: 0, points: 0 };
+async function takeFeeDiscount(
+  admin: any,
+  profileId: string | null,
+  paymentId: string,
+): Promise<{ pct: number; points: number; kind: string | null }> {
+  if (!profileId) return { pct: 0, points: 0, kind: null };
   try {
     const { data, error } = await admin.rpc("take_fee_discount", { p_profile: profileId, p_payment: paymentId });
-    if (error) return { pct: await takeFeeCredit(admin, profileId, paymentId), points: 0 };
-    const pct = Number((data as Record<string, unknown> | null)?.pct ?? 0);
-    const points = Number((data as Record<string, unknown> | null)?.points ?? 0);
+    if (error) return { pct: await takeFeeCredit(admin, profileId, paymentId), points: 0, kind: null };
+    const d = data as Record<string, unknown> | null;
+    const pct = Number(d?.pct ?? 0);
+    const points = Number(d?.points ?? 0);
+    const kind = d?.kind;
     return {
       pct: Number.isFinite(pct) && pct > 0 && pct <= 100 ? pct : 0,
       points: Number.isFinite(points) && points > 0 && points <= 100 ? points : 0,
+      kind: typeof kind === "string" ? kind : null,
     };
   } catch {
-    return { pct: 0, points: 0 };
+    return { pct: 0, points: 0, kind: null };
   }
+}
+
+/// Convites (264): a percentagem de cada escalão a menos `half` (0,5 = metade).
+function scaleTiers<T extends { pct: number }>(tiers: T[], half: number): T[] {
+  if (!half || half <= 0) return tiers;
+  return tiers.map((t) => ({ ...t, pct: t.pct * (1 - half) }));
 }
 
 async function takeFeeCredit(admin: any, profileId: string | null, paymentId: string): Promise<number> {

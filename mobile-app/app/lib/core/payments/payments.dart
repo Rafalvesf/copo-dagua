@@ -149,6 +149,7 @@ PaymentIntentInfo paymentIntentInfoFromJson(Map<String, dynamic> d) {
     cardRegion: d['card_region'] as String?,
     feeDiscountPct: (d['fee_discount_pct'] as num?)?.toDouble() ?? 0,
     feeDiscountPoints: (d['fee_discount_points'] as num?)?.toDouble() ?? 0,
+    feeDiscountKind: d['fee_discount_kind'] as String?,
     feePctNow: (d['fee_pct_now'] as num?)?.toDouble(),
     feeFixedCents: (d['fee_fixed_cents'] as num?)?.toInt(),
   );
@@ -191,6 +192,9 @@ class PaymentIntentInfo {
   /// (4 % + 1 € → 2 % + 1 €).
   final double feeDiscountPoints;
 
+  /// `invite` (prémio de convites, metade da taxa; migração 264) ou `welcome`.
+  final String? feeDiscountKind;
+
   /// A taxa desta transação: percentagem (ex.: 2) e valor fixo (1 €).
   final double? feePctNow;
   final int? feeFixedCents;
@@ -205,6 +209,7 @@ class PaymentIntentInfo {
     this.cardRegion,
     this.feeDiscountPct = 0,
     this.feeDiscountPoints = 0,
+    this.feeDiscountKind,
     this.feePctNow,
     this.feeFixedCents,
   });
@@ -261,6 +266,7 @@ Future<PaymentIntentInfo> _createPaymentIntent(String paymentId, PayMethod metho
     cardRegion: d['card_region'] as String?,
     feeDiscountPct: (d['fee_discount_pct'] as num?)?.toDouble() ?? 0,
     feeDiscountPoints: (d['fee_discount_points'] as num?)?.toDouble() ?? 0,
+    feeDiscountKind: d['fee_discount_kind'] as String?,
     feePctNow: (d['fee_pct_now'] as num?)?.toDouble(),
     feeFixedCents: (d['fee_fixed_cents'] as num?)?.toInt(),
   );

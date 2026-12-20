@@ -58,6 +58,9 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   double _discountPct = 0;
   // Prémio de convites (migração 210): pontos a menos na percentagem.
   double _discountPoints = 0;
+
+  /// Prémio de convites (pontos da 210 ou metade da taxa da 264).
+  bool _inviteDiscount = false;
   // A taxa desta transação, como fica (ex.: «2 % + 1 €»).
   String? _feeNow;
   MultibancoRef? _mb;
@@ -237,6 +240,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           _amountCents = info.amountCents;
       _discountPct = info.feeDiscountPct;
       _discountPoints = info.feeDiscountPoints;
+      _inviteDiscount = info.feeDiscountPoints > 0 || info.feeDiscountKind == 'invite';
       _feeNow = info.feePctNow == null ? null : '${_pts(info.feePctNow!)} % + ${_eur((info.feeFixedCents ?? 100) / 100)}';
           setState(() {
             _mb = info.multibanco;
@@ -307,6 +311,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       _amountCents = info.amountCents;
       _discountPct = info.feeDiscountPct;
       _discountPoints = info.feeDiscountPoints;
+      _inviteDiscount = info.feeDiscountPoints > 0 || info.feeDiscountKind == 'invite';
       _feeNow = info.feePctNow == null ? null : '${_pts(info.feePctNow!)} % + ${_eur((info.feeFixedCents ?? 100) / 100)}';
       if (pmId != null && info.cardRegion != null && info.cardRegion != 'EEA' && info.amountCents > before) {
         final ok = await _confirmCardFee(info);
@@ -359,6 +364,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
         _amountCents = info.amountCents;
       _discountPct = info.feeDiscountPct;
       _discountPoints = info.feeDiscountPoints;
+      _inviteDiscount = info.feeDiscountPoints > 0 || info.feeDiscountKind == 'invite';
       _feeNow = info.feePctNow == null ? null : '${_pts(info.feePctNow!)} % + ${_eur((info.feeFixedCents ?? 100) / 100)}';
         return info.clientSecret;
       } catch (e) {
@@ -390,6 +396,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       _amountCents = info.amountCents;
       _discountPct = info.feeDiscountPct;
       _discountPoints = info.feeDiscountPoints;
+      _inviteDiscount = info.feeDiscountPoints > 0 || info.feeDiscountKind == 'invite';
       _feeNow = info.feePctNow == null ? null : '${_pts(info.feePctNow!)} % + ${_eur((info.feeFixedCents ?? 100) / 100)}';
       if (info.status == 'succeeded') return _done();
       setState(() => _step = _Step.mbWayWaiting);
@@ -571,10 +578,10 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       child: Column(children: [
         if (base != null && total > base) ...[
           line(a.title, euros(base, cents: true)),
-          line(_discountPct > 0
+          line(_discountPct > 0 && !_inviteDiscount
                   ? 'Taxa de serviço (−${_discountPct.toStringAsFixed(0)} %)'
-                  : _discountPoints > 0
-                      ? 'Taxa de serviço (${_feeNow ?? '−${_pts(_discountPoints)} %'}, oferta)'
+                  : _inviteDiscount
+                      ? 'Taxa de serviço (${_feeNow ?? (_discountPoints > 0 ? '−${_pts(_discountPoints)} %' : 'metade')}, oferta)'
                       : 'Taxa de serviço',
               euros(total - base, cents: true)),
           const Divider(height: 8, color: Color(0xFFD9D9D9)),
@@ -585,7 +592,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
           const Spacer(),
           Text(_amountLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
         ]),
-        if (_discountPoints > 0) _inviteOffer(),
+        if (_inviteDiscount) _inviteOffer(),
       ]),
     );
   }
@@ -600,8 +607,8 @@ class _PayScreenState extends ConsumerState<PayScreen> {
     final s = ref.watch(myInviteStatsProvider).value;
     final times = s == null ? 0 : s.credits;
     final who = s == null || s.counted <= 0 ? '' : 'Convidaste ${s.counted} ${s.counted == 1 ? 'pessoa' : 'pessoas'} que já ${s.counted == 1 ? 'pagou' : 'pagaram'} na app. ';
-    final fee = _feeNow ?? '${_pts(_discountPoints)} % mais baixa';
-    final when = times > 1 ? 'Tens a taxa a $fee em $times transações, esta incluída.' : 'Nesta transação a taxa fica a $fee.';
+    final fee = _feeNow ?? (_discountPoints > 0 ? '${_pts(_discountPoints)} % mais baixa' : 'metade');
+    final when = times > 1 ? 'Tens a taxa a $fee em $times reservas, esta incluída.' : 'Nesta reserva a taxa fica a $fee.';
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
