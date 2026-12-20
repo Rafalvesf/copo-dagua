@@ -32,6 +32,7 @@ import '../../../core/feedback/app_feedback.dart';
 import '../../../core/models/models.dart';
 import '../../../core/moderation/moderation.dart';
 import '../../../core/partner_profile/partner_location.dart';
+import '../../../core/profile/username.dart' show myUsernameProvider;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/event/event_controller.dart';
 import '../../../shared/public_link.dart';
@@ -797,59 +798,162 @@ class _ProSection extends ConsumerWidget {
 class _PartnerSettings extends ConsumerWidget {
   const _PartnerSettings();
 
+  static const _months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  /// Um popup com linhas (Dados pessoais, Email e palavra-passe, Termos).
+  void _rows(BuildContext context, String title, List<Widget> rows) => showIslandSheet<void>(
+        context: context,
+        builder: (c) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            const SizedBox(height: 8),
+            SettingsGroup(children: rows),
+          ]),
+        ),
+      );
+
+  // Mockup «11 Definições» (2026-12-20).
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(authControllerProvider).profile;
-    return _SettingsPage(
-      title: 'Definições',
-      children: [
-        const _ProSection(),
-        const _SectionTitle('Negócio'),
-        _Group(
-          children: [
-            _Row(icon: Hi.buildingStorefront, label: 'Informações do negócio', onTap: () => context.push('/partner-business-info')),
-            _Row(icon: Hi.calendar, label: 'Regras de cancelamento', onTap: () => context.push('/partner-cancellation')),
-            _Row(icon: Hi.currencyEuro, label: 'Preços e pacotes', onTap: () => context.push('/partner-pricing')),
-            _Row(
-              icon: Hi.mapPin,
-              label: 'Localização',
-              value: ref.watch(partnerLocationProvider).maybeWhen(
-                    data: (l) => l == null || l.isEmpty ? null : (l.city.isNotEmpty ? l.city : l.summary),
-                    orElse: () => null,
+    if (profile == null) return const SizedBox.shrink();
+    final name = (profile.businessName?.isEmpty ?? true) ? profile.fullName : profile.businessName!;
+    final handle = ref.watch(myUsernameProvider).value?.username;
+    final pro = ref.watch(myPartnerProProvider).value;
+    final account = const _AccountSection();
+    final blocked = ref.watch(blockedProfilesProvider).value ?? const <String>{};
+
+    final String proTitle;
+    final String proMeta;
+    if (pro != null && pro.active) {
+      final until = pro.until;
+      final price = pro.interval == 'year' ? '${euros(pro.priceYearly)} por ano' : '${euros(pro.priceMonthly)} por mês';
+      proTitle = 'Premium ativo';
+      proMeta = pro.interval == 'gift'
+          ? 'Oferta da À Nossa!${until == null ? '' : ' até ${until.day} ${_months[until.month - 1]}'}'
+          : until == null
+              ? price
+              : pro.hasSubscription
+                  ? '$price, renova a ${until.day} ${_months[until.month - 1]}'
+                  : 'Até ${until.day} ${_months[until.month - 1]}, não é renovado';
+    } else {
+      proTitle = 'Premium';
+      proMeta = pro != null && pro.trialAvailable
+          ? '${pro.trialMonths} ${pro.trialMonths == 1 ? 'mês grátis' : 'meses grátis'}, depois ${euros(pro.priceMonthly)} por mês'
+          : 'Menos taxa em cada reserva';
+    }
+
+    return GradientScaffold(
+      gradientOverride: const LinearGradient(colors: [Colors.white, Colors.white]),
+      body: Column(children: [
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(AppTheme.screenMargin, MediaQuery.paddingOf(context).top + 16, AppTheme.screenMargin, 24),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SnappyTap(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.centerLeft,
+                    child: const Icon(Hi.chevronLeft, size: 24, color: AppTheme.ink),
                   ),
-              onTap: () => context.push('/partner-location'),
-            ),
-            _Row(
-              icon: Hi.map,
-              label: 'Área de deslocação',
-              value: profile?.maxTravelDistanceKm == null ? null : 'até ${profile!.maxTravelDistanceKm} km',
-              onTap: () => context.push('/partner-business-info'),
-            ),
-            _Row(icon: Hi.rectangleStack, label: 'Fotos e vídeos', onTap: () => context.push('/partner-portfolio')),
-          ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text('Definições', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              const SizedBox(height: 2),
+              Text([name, if (handle != null && handle.isNotEmpty) '@$handle'].join(', '),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
+              const SizedBox(height: 20),
+              if (pro == null || pro.active || pro.enabled)
+                SnappyTap(
+                  onTap: () => context.push('/partner-pro'),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppTheme.green50,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: AppTheme.green100),
+                    ),
+                    child: Row(children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+                        child: const Icon(Hi.star, size: 24, color: Colors.white),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(proTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                          const SizedBox(height: 2),
+                          Text(proMeta, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted)),
+                        ]),
+                      ),
+                      const Icon(Hi.chevronRight, size: 16, color: AppTheme.inkMuted),
+                    ]),
+                  ),
+                ),
+              const SettingsSectionTitle('Conta'),
+              SettingsGroup(children: [
+                SettingsRow(
+                  label: 'Dados pessoais',
+                  onTap: () => _rows(context, 'Dados pessoais', [
+                    SettingsRow(label: 'Nome', value: profile.fullName, onTap: () => account._editName(context, ref, profile.fullName)),
+                    if (blocked.isNotEmpty)
+                      SettingsRow(label: 'Pessoas bloqueadas', value: '${blocked.length}', onTap: () => account._blockedList(context, ref)),
+                    SettingsRow(label: 'Descarregar os meus dados', onTap: () => _exportData(context)),
+                  ]),
+                ),
+                SettingsRow(
+                  label: 'Email e palavra-passe',
+                  onTap: () => _rows(context, 'Email e palavra-passe', [
+                    SettingsRow(label: 'Email', value: profile.email),
+                    SettingsRow(label: 'Mudar a palavra-passe', onTap: () => account._resetPassword(context, ref, profile.email)),
+                  ]),
+                ),
+                SettingsRow(
+                  label: 'Notificações',
+                  onTap: () => _rows(context, 'Notificações', const [_PushRow()]),
+                ),
+              ]),
+              const SettingsSectionTitle('O negócio'),
+              SettingsGroup(children: [
+                SettingsRow(label: 'Dados do negócio', onTap: () => context.push('/partner-business-info')),
+                SettingsRow(label: 'Menus e preços', onTap: () => context.push('/partner-pricing')),
+                SettingsRow(label: 'Horário e disponibilidade', onTap: () => context.push('/partner-availability')),
+                SettingsRow(label: 'Localização', onTap: () => context.push('/partner-location')),
+                SettingsRow(label: 'Cancelamento', onTap: () => context.push('/partner-cancellation')),
+              ]),
+              const SettingsSectionTitle('Pagamentos'),
+              SettingsGroup(children: [
+                SettingsRow(label: 'NIF e IBAN', onTap: () => context.push('/partner-payments/setup')),
+                SettingsRow(label: 'Premium', onTap: () => context.push('/partner-pro')),
+              ]),
+              const SettingsSectionTitle('Ajuda'),
+              SettingsGroup(children: [
+                SettingsRow(label: 'Falar com a equipa', onTap: () => context.push('/support')),
+                SettingsRow(
+                  label: 'Termos e privacidade',
+                  onTap: () => _rows(context, 'Termos e privacidade', [
+                    SettingsRow(label: 'Termos', onTap: () => context.push('/termos')),
+                    SettingsRow(label: 'Privacidade', onTap: () => context.push('/privacidade')),
+                  ]),
+                ),
+                SettingsRow(label: 'Apagar a conta', color: const Color(0xFF9A3B27), onTap: () => account._deleteAccount(context, ref)),
+              ]),
+            ],
+          ),
         ),
-        const _SectionTitle('Pedidos'),
-        _Group(
-          children: [
-            _Row(icon: Hi.calendarDays, label: 'Calendário e datas bloqueadas', onTap: () => context.push('/partner-calendar')),
-            _Row(icon: Hi.starOutline, label: 'Avaliações', onTap: () => context.push('/partner-reviews')),
-          ],
+        Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
+          child: const SettingsSignOutText(),
         ),
-        const _SectionTitle('Pagamentos'),
-        _Group(
-          children: [
-            _Row(icon: Hi.creditCard, label: 'Pagamentos', onTap: () => context.push('/partner-payments')),
-            _Row(icon: Hi.documentText, label: 'Contratos', onTap: () => context.push('/partner-contracts')),
-          ],
-        ),
-        const _ProSection(),
-        const _InviteSection(),
-        const _SectionTitle('Conta'),
-        const _AccountSection(),
-        const _SectionTitle('Ajuda'),
-        const _HelpGroup(),
-        const _SignOut(),
-      ],
+      ]),
     );
   }
 }
