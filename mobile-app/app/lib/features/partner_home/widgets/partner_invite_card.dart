@@ -49,6 +49,14 @@ class PartnerInviteCard extends ConsumerWidget {
               const SizedBox(height: 2),
               Text('A cada ${stats.freeEvery} que trazes, o ${stats.freeEvery}.º fica sem taxa de serviço',
                   style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              const SizedBox(height: 4),
+              // Quantos faltam para o próximo sem taxa (pedido 2026-12-20).
+              Text(
+                stats.untilNextFree == 1
+                    ? 'Falta 1 cliente para o próximo sem taxa'
+                    : 'Faltam ${stats.untilNextFree} clientes para o próximo sem taxa',
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.green900),
+              ),
             ]),
           ),
           const SizedBox(width: 12),

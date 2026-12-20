@@ -937,6 +937,8 @@ class _PartnerSettings extends ConsumerWidget {
               const SettingsSectionTitle('Ajuda'),
               SettingsGroup(children: [
                 SettingsRow(label: 'Falar com a equipa', onTap: () => context.push('/support')),
+                SettingsRow(label: 'Reportar um erro', onTap: () => showBugReportSheet(context, ref)),
+                SettingsRow(label: 'Classificar a app', onTap: () => RatingPrompt.show(context, ref)),
                 SettingsRow(
                   label: 'Termos e privacidade',
                   onTap: () => _rows(context, 'Termos e privacidade', [
