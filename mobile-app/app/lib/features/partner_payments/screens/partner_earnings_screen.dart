@@ -479,7 +479,7 @@ class _Summary extends ConsumerWidget {
         ],
       ),
       const _Title('Últimos 7 meses'),
-      const SizedBox(height: 8),
+      const SizedBox(height: 2),
       _Bars(values: perMonth, labels: [for (final m in months) _monthsShort[m.month - 1]]),
       const _Title('Números'),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -539,38 +539,74 @@ class _Summary extends ConsumerWidget {
 String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 /// Barras dos últimos 7 meses (o mês de agora a verde 700, os outros a 300).
-class _Bars extends StatelessWidget {
+/// As barras dos últimos meses (pedido 2026-12-20): tocar numa barra mostra
+/// quanto se recebeu nesse mês por cima dela; abre no mês atual.
+class _Bars extends StatefulWidget {
   final List<double> values;
   final List<String> labels;
   const _Bars({required this.values, required this.labels});
 
   @override
+  State<_Bars> createState() => _BarsState();
+}
+
+class _BarsState extends State<_Bars> {
+  late int _sel = widget.values.length - 1;
+
+  @override
   Widget build(BuildContext context) {
+    final values = widget.values;
     final max = values.fold<double>(0, (m, v) => v > m ? v : m);
-    return SizedBox(
-      height: 140,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        for (var i = 0; i < values.length; i++) ...[
-          if (i > 0) const SizedBox(width: 10),
-          Expanded(
-            child: Semantics(
-              label: '${labels[i]}: ${euros(values[i])}',
-              child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                Container(
-                  height: max <= 0 ? 2 : (110 * values[i] / max).clamp(2, 110).toDouble(),
-                  decoration: BoxDecoration(
-                    color: i == values.length - 1 ? AppTheme.action : AppTheme.progress,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                  ),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Toca numa barra para ver quanto recebeste nesse mês', style: TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: 160,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (var i = 0; i < values.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == _sel,
+                label: '${widget.labels[i]}: ${euros(values[i])}',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _sel = i),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    if (i == _sel)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(euros(values[i]),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
+                        ),
+                      ),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      height: max <= 0 ? 2 : (110 * values[i] / max).clamp(2, 110).toDouble(),
+                      decoration: BoxDecoration(
+                        color: i == _sel ? AppTheme.action : AppTheme.progress,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(widget.labels[i],
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: i == _sel ? FontWeight.w700 : FontWeight.w600,
+                            color: i == _sel ? AppTheme.ink : AppTheme.inkMuted)),
+                  ]),
                 ),
-                const SizedBox(height: 6),
-                Text(labels[i], style: const TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
-              ]),
+              ),
             ),
-          ),
-        ],
-      ]),
-    );
+          ],
+        ]),
+      ),
+    ]);
   }
 }
 
