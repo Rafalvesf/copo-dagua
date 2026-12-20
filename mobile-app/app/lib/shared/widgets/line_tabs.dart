@@ -135,11 +135,10 @@ class _LineTabsState extends State<LineTabs> {
   }
 
   // O mesmo espaço entre cada nome (pedido 2026-12-19: «os espaços entre
-  // cada estão diferentes») e **a fila dentro das margens** (pedido
-  // 2026-12-19: «olha a margem»): cada aba fica com a largura do nome, a
-  // primeira encosta à margem esquerda, a 3.ª à direita, e o que sobra
-  // reparte-se por igual entre os nomes. Com mais de 3, a fila desliza com
-  // esse mesmo espaço. Uma só aba fica ao centro.
+  // cada estão diferentes»): cada aba fica com a largura do nome e o que
+  // sobra das 3 primeiras reparte-se por igual — metade de cada lado, por
+  // isso entre dois nomes fica sempre o mesmo espaço. Com mais de 3, a fila
+  // desliza com esse mesmo espaço.
   @override
   Widget build(BuildContext context) => Container(
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
@@ -149,28 +148,31 @@ class _LineTabsState extends State<LineTabs> {
           final widths = [for (final t in widget.tabs) _labelWidth(context, t)];
           final shown = n < LineTabs.maxVisible ? n : LineTabs.maxVisible;
           final used = widths.take(shown).fold<double>(0, (a, b) => a + b);
-          final gap = shown <= 1 ? 0.0 : ((inner - used) / (shown - 1)).clamp(16.0, double.infinity);
+          final gap = shown == 0 ? 0.0 : ((inner - used) / shown).clamp(16.0, double.infinity);
           final starts = <double>[];
           final slots = <double>[];
           var x = 0.0;
-          for (final (i, w) in widths.indexed) {
+          for (final w in widths) {
             starts.add(x);
-            slots.add(w);
-            x += w + (i < n - 1 ? gap : 0);
+            slots.add(w + gap);
+            x += w + gap;
           }
           _starts = starts;
           _widths = slots;
           _view = inner;
           final row = Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final (i, t) in widget.tabs.indexed) ...[
-              if (i > 0) SizedBox(width: gap),
-              _Tab(tab: t, on: i == widget.selected, accent: widget.accent, onTap: () => widget.onSelect(i)),
-            ],
+            for (final (i, t) in widget.tabs.indexed)
+              SizedBox(
+                width: slots[i],
+                child: Center(
+                  child: _Tab(tab: t, on: i == widget.selected, accent: widget.accent, onTap: () => widget.onSelect(i)),
+                ),
+              ),
           ]);
           if (x <= inner + 0.5) {
             return Padding(
               padding: EdgeInsets.symmetric(horizontal: widget.margin),
-              child: Align(alignment: shown <= 1 ? Alignment.center : Alignment.centerLeft, child: row),
+              child: Center(child: row),
             );
           }
           return SingleChildScrollView(
