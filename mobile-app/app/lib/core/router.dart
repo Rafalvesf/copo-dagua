@@ -11,7 +11,7 @@ import '../features/events/screens/entry_screen.dart' deferred as lentry;
 import '../features/settings/screens/organizers_screen.dart' show OrganizersScreen, PermissionGate;
 import '../features/gifts/screens/gift_list_screens.dart' show OrganizerGiftListScreen, GiftShopScreen, GiftReturnScreen;
 import '../features/gifts/screens/partner_shop_screen.dart' show PartnerShopScreen;
-import '../features/partner_pro/partner_pro_screen.dart' show PartnerProScreen;
+import '../features/partner_pro/partner_pro_screen.dart' show PartnerProScreen, PartnerProCancelScreen;
 import 'event/organizers.dart' show OrganizerPerm;
 import '../features/messages/team_messages.dart' deferred as l2;
 import 'package:flutter/foundation.dart';
@@ -460,6 +460,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/username', builder: (context, state) =>lazyPage([l62.loadLibrary], () =>  l62.UsernameScreen())),
       // Plano Pro dos parceiros (migração 161).
       GoRoute(path: '/partner-pro', builder: (context, state) => PartnerProScreen(returned: state.uri.queryParameters['ok'] == '1')),
+      GoRoute(path: '/partner-pro/cancelar', builder: (context, state) => const PartnerProCancelScreen()),
       GoRoute(path: '/condicoes', builder: (context, state) => const PartnerTermsScreen()),
       // QR da conta (migração 228): quem lê abre «Quem é». `/entrada/` fica
       // para os QR lidos por apps antigas (códigos fixos dão «QR inválido»).
