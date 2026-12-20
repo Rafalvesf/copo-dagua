@@ -14,6 +14,7 @@ import '../../../core/home/home_providers.dart' show partnerFeeConfigProvider;
 import '../../../core/models/models.dart';
 import '../../../core/partner_app/partner_analytics.dart';
 import '../../../core/partner_app/partner_app_providers.dart';
+import '../../../core/payments/partner_connect.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/hero_icons.dart';
@@ -26,6 +27,7 @@ import '../../../shared/widgets/partner_bottom_nav.dart';
 import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
+import 'partner_payments_screen.dart' show withdrawBalance;
 import '../../partner_contracts/screens/partner_contracts_screen.dart' show PartnerContract, partnerContractsProvider, showPartnerContract;
 
 /// Ganhos do parceiro (pedido do Rafael, 2026-12-20, mockups «02 Ganhos ·
@@ -621,7 +623,11 @@ class _PaymentsState extends ConsumerState<_Payments> {
   Widget build(BuildContext context) {
     final all = ref.watch(earningPaymentsProvider).value ?? const <EarningPayment>[];
     final held = all.where((p) => p.held).fold<double>(0, (s, p) => s + p.amount);
-    final available = all.where((p) => p.received).fold<double>(0, (s, p) => s + p.amount);
+    // O disponível é o saldo real da conta Stripe do parceiro (pedido
+    // 2026-12-20: «não reflete o que está na minha conta»).
+    final connect = ref.watch(partnerConnectStatusProvider).value;
+    final available = (connect?.availableCents ?? 0) / 100;
+    final canWithdraw = connect != null && connect.payoutsEnabled && connect.availableCents > 0;
     final nextRelease = all.where((p) => p.held && p.releaseAt != null).map((p) => p.releaseAt!).fold<DateTime?>(
         null, (m, d) => m == null || d.isBefore(m) ? d : m);
     final list = switch (_filter) {
@@ -645,16 +651,32 @@ class _PaymentsState extends ConsumerState<_Payments> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Expanded(child: _GreyNum('DISPONÍVEL', euros(available), 'já na tua conta')),
+        Expanded(
+          child: _GreyNum(
+            'DISPONÍVEL',
+            euros(available, cents: true),
+            connect == null || !connect.hasAccount ? 'sem conta ligada' : 'na tua conta, para levantar',
+          ),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: _GreyNum('CATIVO', euros(held), nextRelease == null ? 'nada retido' : 'o próximo chega a ${_shortDate(nextRelease)}'),
         ),
       ]),
+      const SizedBox(height: 10),
+      _Green44(
+        canWithdraw ? 'Levantar ${euros(available, cents: true)}' : 'Levantar',
+        onTap: canWithdraw
+            ? () async {
+                await withdrawBalance(context, ref, connect!);
+                ref.invalidate(partnerConnectStatusProvider);
+              }
+            : null,
+      ),
       _Row(
         lead: const SizedBox.shrink(),
         title: 'Recebes na tua conta',
-        sub: 'IBAN, levantamentos e a conta Stripe',
+        sub: connect?.bankLast4 == null ? 'IBAN, levantamentos e a conta Stripe' : 'IBAN terminado em ${connect!.bankLast4}',
         trailing: _Outline32('Mudar', onTap: () => context.push('/partner-payments')),
         onTap: () => context.push('/partner-payments'),
       ),
@@ -732,6 +754,28 @@ class _GreyNum extends StatelessWidget {
           Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
           Text(sub, maxLines: 2, style: const TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
         ]),
+      );
+}
+
+class _Green44 extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  const _Green44(this.label, {required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap,
+        semanticLabel: label,
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(
+            color: onTap == null ? AppTheme.inset : AppTheme.action,
+            shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(AppRadius.button)),
+          ),
+          child: Text(label,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: onTap == null ? AppTheme.inkMuted : Colors.white)),
+        ),
       );
 }
 
