@@ -14,7 +14,10 @@ import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
 /// para convidar os próprios clientes — a cada 5 que pagam a 1.ª reserva,
 /// o 5.º fica sem taxa de serviço.
 class PartnerInviteCard extends ConsumerWidget {
-  const PartnerInviteCard({super.key});
+  /// Caixa pequena do Início (mockup «01 Início», 2026-12-20): verde 50 com
+  /// a linha verde 100, título 16, frase 13 e «Convidar» verde 32.
+  final bool compact;
+  const PartnerInviteCard({super.key, this.compact = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,6 +32,40 @@ class PartnerInviteCard extends ConsumerWidget {
         text: 'Organiza o teu evento comigo na À Nossa!: orçamento, contrato e pagamento protegido num só sítio. $link',
         subject: 'Convite À Nossa!',
       ));
+    }
+
+    if (compact) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.green50,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: AppTheme.green100),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Convida os teus clientes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              const SizedBox(height: 2),
+              Text('A cada ${stats.freeEvery} que trazes, o ${stats.freeEvery}.º fica sem taxa de serviço',
+                  style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          PressScale(
+            child: GestureDetector(
+              onTap: share,
+              child: Container(
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppTheme.action, borderRadius: BorderRadius.circular(6)),
+                child: const Text('Convidar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+            ),
+          ),
+        ]),
+      );
     }
 
     Future<void> copy() async {

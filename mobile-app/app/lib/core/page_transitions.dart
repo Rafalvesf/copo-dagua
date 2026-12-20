@@ -27,7 +27,7 @@ void installBrowserBackDetection() => back.listenBrowserBack(() => _browserBackA
 /// convidados). Decide para que lado desliza a troca de separador.
 const Map<String, int> _tabOrder = {
   '/eventos': 0, '/partners': 1, '/meus-eventos': 2, '/evento': 2, '/wedding': 2, '/chat': 3, '/home': 4,
-  '/partner-home': 0, '/partner-requests': 1, '/partner-messages': 2, '/partner-profile': 3,
+  '/partner-home': 0, '/partner-ganhos': 1, '/partner-messages': 2, '/partner-profile': 3,
   '/guest-home': 2, '/guest-gallery': 2, '/guest-gifts': 2, '/guest-profile': 4,
 };
 

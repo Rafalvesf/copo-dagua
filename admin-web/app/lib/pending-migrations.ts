@@ -813,6 +813,14 @@ export const MIGRATIONS: PendingMigration[] = [
     after: "260",
     check: { kind: "marker", id: "261" },
   },
+  {
+    file: "262_parceiro_meta_e_unidade.sql",
+    date: "2026-12-20",
+    title: "Parceiro: meta do mês e valor mediano por pessoa ou por peça",
+    what: "Guarda a meta do mês que o parceiro escolhe em Ganhos e se o valor mediano de quem trabalha por orçamento é por pessoa ou por peça.",
+    after: "261",
+    check: { kind: "column", table: "partner_profiles", column: "monthly_goal" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";

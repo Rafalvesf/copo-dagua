@@ -81,6 +81,7 @@ import '../features/partner_messages/screens/partner_messages_screen.dart' defer
 import '../features/partner_contracts/screens/partner_contracts_screen.dart' deferred as l42;
 import '../features/partner_onboarding/screens/partner_welcome_screen.dart' deferred as l43;
 import '../features/partner_payments/screens/partner_payments_screen.dart' deferred as l44;
+import '../features/partner_payments/screens/partner_earnings_screen.dart' deferred as l90;
 import '../features/partner_profile/screens/business_info_screen.dart' deferred as l45;
 import '../features/partner_profile/screens/partner_location_screen.dart' deferred as l46;
 import '../features/partner_profile/screens/partner_cancellation_screen.dart' deferred as l47;
@@ -595,7 +596,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/partner-pricing',
         builder: (context, state) =>lazyPage([l49.loadLibrary], () =>  l49.PartnerPricingScreen()),
       ),
+      // Ganhos (pedido 2026-12-20): Resumo, Pagamentos e Contratos.
       tabRoute(
+        path: '/partner-ganhos',
+        builder: (context, state) => lazyPage([l90.loadLibrary], () => l90.PartnerEarningsScreen(
+              initialTab: int.tryParse(state.uri.queryParameters['aba'] ?? '') ?? 0,
+            )),
+      ),
+      // Os pedidos passaram para o Início (abas Pedidos / Confirmados /
+      // Concluídos); a lista toda abre por cima.
+      GoRoute(
         path: '/partner-requests',
         builder: (context, state) =>lazyPage([l36.loadLibrary], () =>  l36.PartnerBookingsScreen(
           initialSegment: state.uri.queryParameters['segment'],
