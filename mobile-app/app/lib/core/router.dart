@@ -597,6 +597,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/partner-pricing',
         builder: (context, state) =>lazyPage([l49.loadLibrary], () =>  l49.PartnerPricingScreen()),
       ),
+      // O primeiro menu e os extras (mockups «08b» e «08c», 2026-12-20).
+      GoRoute(
+        path: '/partner-pricing/primeiro',
+        builder: (context, state) => lazyPage([l49.loadLibrary], () => l49.PartnerFirstMenuScreen()),
+      ),
+      GoRoute(
+        path: '/partner-pricing/extras',
+        builder: (context, state) => lazyPage([l49.loadLibrary], () => l49.PartnerFirstExtrasScreen()),
+      ),
       // Ganhos (pedido 2026-12-20): Resumo, Pagamentos e Contratos.
       tabRoute(
         path: '/partner-ganhos',

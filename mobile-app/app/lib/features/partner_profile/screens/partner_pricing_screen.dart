@@ -10,6 +10,7 @@ import '../../../shared/widgets/premium_kit.dart' show PillButton, StickyActionB
 
 import '../../../core/models/models.dart';
 import '../../../core/partner_app/partner_app_providers.dart';
+import '../../../core/partner_profile/partner_completion.dart';
 import '../../../core/partner_profile/partner_profile_controller.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
@@ -180,7 +181,52 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
         final packages = pricing.packages;
         final isPackages = pricing.pricingMode == 'packages';
         final extras = ref.watch(partnerOwnExtrasProvider).value ?? const <ServiceExtra>[];
+        final completion = ref.watch(partnerCompletionProvider).value;
         return [
+          // Mockup «08d» (2026-12-20): depois do primeiro menu, enquanto o
+          // perfil não estiver completo.
+          if (isPackages && packages.isNotEmpty && completion != null && !completion.complete) ...[
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.green50,
+                border: Border.all(color: AppTheme.green100),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(color: AppTheme.action, shape: BoxShape.circle),
+                  child: const Icon(Hi.check, size: 18, color: Colors.white),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Primeiro menu guardado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                    SizedBox(height: 2),
+                    Text('Falta pouco para apareceres aos clientes.', style: _meta),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                SnappyTap(
+                  onTap: () => context.go('/partner-home'),
+                  semanticLabel: 'Ver o que falta',
+                  child: Container(
+                    height: 32,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    decoration: const ShapeDecoration(
+                      color: AppTheme.action,
+                      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
+                    ),
+                    child: const Text('Ver o que falta', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 20),
+          ],
           const _GroupCaps('Como cobras', top: 0),
           const SizedBox(height: 8),
           Row(children: [
@@ -1109,5 +1155,298 @@ class _ItemPhotoPickerState extends State<ItemPhotoPicker> {
         ]),
       ),
     ]);
+  }
+}
+
+// ------------------------------------------------- o primeiro menu e extras
+
+/// «O teu primeiro menu» (mockup «08b», pedido 2026-12-20): para quem ainda
+/// não tem nenhum menu, uma página (não um popup) com a foto, o nome, o
+/// preço, o que inclui e o que não inclui. «Guardar menu e avançar» abre
+/// «Queres juntar extras?».
+class PartnerFirstMenuScreen extends ConsumerStatefulWidget {
+  const PartnerFirstMenuScreen({super.key});
+
+  @override
+  ConsumerState<PartnerFirstMenuScreen> createState() => _PartnerFirstMenuScreenState();
+}
+
+class _PartnerFirstMenuScreenState extends ConsumerState<PartnerFirstMenuScreen> {
+  final _name = TextEditingController();
+  final _price = TextEditingController();
+  final _excludes = TextEditingController();
+  final List<TextEditingController> _lines = [TextEditingController()];
+  String _unit = 'person';
+  String? _image;
+  bool _tried = false;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _price, _excludes, ..._lines]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _tried = true);
+    final includes = [for (final c in _lines) if (c.text.trim().isNotEmpty) c.text.trim()];
+    final price = double.tryParse(_price.text.trim().replaceAll(',', '.').replaceAll('€', '')) ?? 0;
+    if (_name.text.trim().isEmpty || includes.isEmpty || price <= 0) return;
+    if (!await confirmVatIncluded(context, price)) return;
+    if (!mounted) return;
+    setState(() => _busy = true);
+    try {
+      await setPartnerPricingMode('packages');
+      await addServicePackage(
+        name: _name.text.trim(),
+        description: '',
+        price: price,
+        isStartingPrice: false,
+        position: 0,
+        includes: includes,
+        excludes: _excludes.text.trim().isEmpty ? null : _excludes.text.trim(),
+        priceUnit: _unit,
+        imageUrl: _image,
+      );
+      ref.invalidate(partnerPricingProvider);
+      await ref.read(partnerProfileControllerProvider.notifier).refreshReviewStatus();
+      if (mounted) context.pushReplacement('/partner-pricing/extras');
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível guardar. Tenta novamente.')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const red = Color(0xFFC8553D);
+    final price = double.tryParse(_price.text.trim().replaceAll(',', '.').replaceAll('€', '')) ?? 0;
+    return GradientScaffold(
+      background: AppBackground.feed,
+      body: Stack(children: [
+        KitPage(
+          pinnedBack: true,
+          bottom: 160,
+          children: [
+            const KitHeader(),
+            const KitTitle('O teu primeiro menu', subtitle: 'É o que os clientes veem e escolhem depois de reservar.'),
+            const SizedBox(height: 20),
+            ItemPhotoPicker(
+              url: _image,
+              label: 'Juntar foto',
+              sub: 'Opcional',
+              onChanged: (u) => setState(() => _image = u),
+            ),
+            const SizedBox(height: 18),
+            const _SheetCaps('Nome'),
+            OnbField(
+              controller: _name,
+              hint: 'Ex.: Menu Tasca',
+              maxLength: 40,
+              error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao menu.' : null,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 14),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const _SheetCaps('Preço'),
+                  OnbField(
+                    controller: _price,
+                    hint: '0 €',
+                    keyboardType: TextInputType.number,
+                    error: _tried && price <= 0 ? 'Escreve o preço.' : null,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const _SheetCaps('Por'),
+                  Row(children: [
+                    Expanded(child: _ModePill('pessoa', on: _unit == 'person', onTap: () => setState(() => _unit = 'person'))),
+                    const SizedBox(width: 6),
+                    Expanded(child: _ModePill('peça', on: _unit == 'unit', onTap: () => setState(() => _unit = 'unit'))),
+                  ]),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 18),
+            const _SheetCaps('O que inclui'),
+            for (final c in _lines) ...[
+              OnbField(controller: c, hint: 'Ex.: Prato do dia', onChanged: (_) => setState(() {})),
+              const SizedBox(height: 8),
+            ],
+            if (_tried && _lines.every((c) => c.text.trim().isEmpty))
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text('Escreve pelo menos uma coisa que o menu inclui.', style: TextStyle(fontSize: 13, color: red)),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _Outline('+ Juntar linha', height: 36, onTap: _lines.length >= 12 ? null : () => setState(() => _lines.add(TextEditingController()))),
+            ),
+            const SizedBox(height: 18),
+            const _SheetCaps('Não inclui (opcional)'),
+            OnbField(controller: _excludes, hint: 'Ex.: Sobremesa e entradas'),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.green50,
+                border: Border.all(color: AppTheme.green100),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('A seguir: os extras', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                SizedBox(height: 4),
+                Text('Entradas, bebidas e sobremesas que os clientes juntam ao menu. Mais menus juntas depois em «Menus e preços».', style: _meta),
+              ]),
+            ),
+          ],
+        ),
+        StickyActionBar(
+          button: PillButton(_busy ? 'A guardar…' : 'Guardar menu e avançar', onPressed: _busy ? null : _save),
+          note: 'Os clientes veem logo na tua página',
+        ),
+      ]),
+    );
+  }
+}
+
+/// «Queres juntar extras?» (mockup «08c»): o menu acabado de guardar e as
+/// secções Entradas, Bebidas, Sobremesas e Outros com «+ Juntar».
+/// «Continuar» e «Saltar, junto depois» levam a «Menus e preços».
+class PartnerFirstExtrasScreen extends ConsumerStatefulWidget {
+  const PartnerFirstExtrasScreen({super.key});
+
+  @override
+  ConsumerState<PartnerFirstExtrasScreen> createState() => _PartnerFirstExtrasScreenState();
+}
+
+class _PartnerFirstExtrasScreenState extends ConsumerState<PartnerFirstExtrasScreen> {
+  bool _busy = false;
+
+  Future<void> _edit(List<ServicePackage> packages, List<ServiceExtra> extras, String section, [ServiceExtra? extra]) async {
+    final result = await showIslandSheet<_ExtraResult>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _EditExtraSheet(extra: extra, packages: packages, section: extra?.section ?? section),
+    );
+    if (result == null) return;
+    setState(() => _busy = true);
+    try {
+      if (result.delete) {
+        if (extra != null) await removeServiceExtra(extra.id);
+      } else {
+        await saveServiceExtra(
+          id: extra?.id,
+          name: result.name,
+          details: result.details,
+          price: result.price,
+          priceUnit: result.priceUnit,
+          packageIds: result.packageIds,
+          position: extra?.position ?? extras.length,
+          section: result.section,
+          imageUrl: result.imageUrl,
+        );
+      }
+      ref.invalidate(partnerOwnExtrasProvider);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível guardar. Tenta novamente.')));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _done() => context.pushReplacement('/partner-pricing');
+
+  @override
+  Widget build(BuildContext context) {
+    final packages = ref.watch(partnerPricingProvider).value?.packages ?? const <ServicePackage>[];
+    final extras = ref.watch(partnerOwnExtrasProvider).value ?? const <ServiceExtra>[];
+    final first = packages.isEmpty ? null : packages.first;
+    return GradientScaffold(
+      background: AppBackground.feed,
+      body: Stack(children: [
+        KitPage(
+          pinnedBack: true,
+          bottom: 190,
+          children: [
+            const KitHeader(),
+            const KitTitle('Queres juntar extras?',
+                subtitle: 'Aparecem aos clientes depois de escolherem os menus. Podes saltar e juntar depois.'),
+            if (first != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(border: Border.all(color: AppTheme.line), borderRadius: BorderRadius.circular(6)),
+                child: _ItemRow(
+                  photo: first.imageUrl,
+                  size: 52,
+                  title: first.name,
+                  sub: first.includes.join(', '),
+                  price: euros(first.price),
+                  unit: switch (first.priceUnit) { 'person' => 'por pessoa', 'unit' => 'por peça', _ => null },
+                  last: true,
+                  onTap: null,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text('O teu primeiro menu, já guardado.', style: _meta),
+            ],
+            for (final (key, label) in kExtraSections)
+              Builder(builder: (context) {
+                final list = extras.where((e) => (kExtraSections.any((x) => x.$1 == e.section) ? e.section : 'other') == key).toList();
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const SizedBox(height: 22),
+                  Row(children: [
+                    Expanded(child: _GroupCaps('$label (${list.length})', top: 0)),
+                    _Outline('+ Juntar', height: 32, onTap: _busy ? null : () => _edit(packages, extras, key)),
+                  ]),
+                  if (list.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
+                      child: Text('Ainda sem ${label.toLowerCase()}', style: _meta),
+                    ),
+                  for (var i = 0; i < list.length; i++)
+                    _ItemRow(
+                      photo: list[i].imageUrl,
+                      size: 40,
+                      title: list[i].name,
+                      price: euros(list[i].price),
+                      last: false,
+                      onTap: _busy ? null : () => _edit(packages, extras, key, list[i]),
+                    ),
+                ]);
+              }),
+          ],
+        ),
+        StickyActionBar(
+          button: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            PillButton('Continuar', onPressed: _done),
+            const SizedBox(height: 10),
+            SnappyTap(
+              onTap: _done,
+              semanticLabel: 'Saltar, junto depois',
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 4),
+                child: Text('Saltar, junto depois',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
   }
 }
