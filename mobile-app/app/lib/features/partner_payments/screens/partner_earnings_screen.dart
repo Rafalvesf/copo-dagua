@@ -415,6 +415,20 @@ class _Summary extends ConsumerWidget {
     final perMonth = [
       for (var i = 6; i >= 0; i--) received0.where((p) => inMonth(arrived(p), i)).fold<double>(0, (s, p) => s + p.net),
     ];
+    // Por receber: o que falta pagar dos contratos em vigor, sem a taxa.
+    final contracts = ref.watch(partnerContractsProvider).value ?? const <PartnerContract>[];
+    double netOf(double v, double total) {
+      if (fee == null || v <= 0) return v;
+      final r = v - fee.feeForPayment(v, total > 0 ? total : v);
+      return r < 0 ? 0 : r;
+    }
+
+    final toReceive = contracts
+        .where((c) => c.status == 'awaiting_deposit' || c.status == 'confirmed' || c.status == 'completed')
+        .fold<double>(0, (s, c) {
+      final left = netOf(c.total, c.total) - netOf(c.paid, c.total);
+      return s + (left > 0.009 ? left : 0);
+    });
     final next = pays.where((p) => p.held || p.status == 'pending').toList()
       ..sort((a, b) => (a.releaseAt ?? a.dueAt ?? a.eventDate ?? DateTime(9999)).compareTo(b.releaseAt ?? b.dueAt ?? b.eventDate ?? DateTime(9999)));
     // O que vendes mais: as reservas dos últimos 30 dias, por menu ou pacote.
@@ -481,7 +495,7 @@ class _Summary extends ConsumerWidget {
               'dos pedidos que recebes'),
         ),
         const SizedBox(width: 12),
-        const Expanded(child: SizedBox.shrink()),
+        Expanded(child: _Num('POR RECEBER', euros(toReceive), 'dos contratos em vigor')),
       ]),
       if (next.isNotEmpty) ...[
         _Title('A seguir', count: next.length),
