@@ -616,17 +616,15 @@ final _myPageCountsProvider = FutureProvider.autoDispose<({int menus, int extras
   final id = ref.watch(authControllerProvider.select((s) => s.profile?.id));
   if (id == null) return (menus: 0, extras: 0, photos: 0, hours: null);
   try {
-    final r = await Future.wait([
-      supabase.from('partner_service_packages').select('id').eq('partner_id', id),
-      supabase.from('partner_service_extras').select('id').eq('partner_id', id),
-      supabase.from('partner_portfolio_items').select('id').eq('partner_id', id).eq('media_type', 'image'),
-      supabase.from('partner_profiles').select('opening_hours').eq('id', id).maybeSingle(),
-    ]);
+    final menus = await supabase.from('partner_service_packages').select('id').eq('partner_id', id);
+    final extras = await supabase.from('partner_service_extras').select('id').eq('partner_id', id);
+    final photos = await supabase.from('partner_portfolio_items').select('id').eq('partner_id', id).eq('media_type', 'image');
+    final row = await supabase.from('partner_profiles').select('opening_hours').eq('id', id).maybeSingle();
     return (
-      menus: (r[0] as List).length,
-      extras: (r[1] as List).length,
-      photos: (r[2] as List).length,
-      hours: OpeningHours.fromJson((r[3] as Map?)?['opening_hours']),
+      menus: menus.length,
+      extras: extras.length,
+      photos: photos.length,
+      hours: OpeningHours.fromJson(row?['opening_hours']),
     );
   } catch (_) {
     return (menus: 0, extras: 0, photos: 0, hours: null);
