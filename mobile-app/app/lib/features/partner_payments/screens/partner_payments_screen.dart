@@ -308,7 +308,7 @@ class _Incoming extends ConsumerWidget {
     if (list.isEmpty) {
       return _Rows([
         (b?.held ?? 0) > 0.009
-            ? _RowData('Pago, por libertar', null, euros(b!.held))
+            ? _RowData('Pago, por libertar', null, euros(b!.heldNet))
             : const _RowData('Nada a caminho', 'Os pagamentos aparecem aqui quando os clientes pagam.', null),
       ]);
     }
@@ -319,7 +319,7 @@ class _Incoming extends ConsumerWidget {
           p.deposit
               ? (p.releaseAt == null ? 'Sinal, liberta em 48 h' : 'Sinal, liberta a ${date(p.releaseAt!.toLocal())}')
               : (p.releaseAt == null ? 'Resto, 3 dias depois do evento' : 'Resto, liberta a ${date(p.releaseAt!.toLocal())}'),
-          euros(p.amount, cents: true),
+          euros(p.net, cents: true),
         ),
     ]);
   }
@@ -334,13 +334,13 @@ class _ToReceive extends ConsumerWidget {
     final feeCfg = ref.watch(partnerFeeConfigProvider).value ?? const PartnerFeeConfig();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Rows([
-        _RowData('Sinais por pagar', 'Os clientes ainda não pagaram', euros(b?.pendingDeposits ?? 0)),
-        _RowData('Restante por cobrar', 'Pago até 30 dias antes do evento', euros(b?.uncollectedBalance ?? 0)),
+        _RowData('Sinais por pagar', 'Os clientes ainda não pagaram', euros(b?.pendingDepositsNet ?? 0)),
+        _RowData('Restante por cobrar', 'Pago até 30 dias antes do evento', euros(b?.uncollectedNet ?? 0)),
       ]),
       const SizedBox(height: 8),
       Text(
         'O sinal é libertado 48 h depois de o cliente o pagar; o restante, 3 dias depois do evento.'
-        '${feeCfg.isZero ? '' : ' Valores antes da taxa da À Nossa! (${feeCfg.describeWithFixed((v) => euros(v, cents: v % 1 != 0))} por pagamento, IVA incluído), descontada nessa altura.'}',
+        '${feeCfg.isZero ? '' : ' Valores já sem a taxa da À Nossa! (${feeCfg.describeWithFixed((v) => euros(v, cents: v % 1 != 0))} por pagamento, IVA incluído): é o que recebes.'}',
         style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600, color: AppTheme.inkMuted),
       ),
     ]);

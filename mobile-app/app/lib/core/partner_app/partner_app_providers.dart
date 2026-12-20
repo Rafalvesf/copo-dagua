@@ -6,7 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions, PostgrestException;
 
 import '../auth/auth_controller.dart';
-import '../home/home_providers.dart' show mapRealBookingStatus;
+import '../home/home_providers.dart' show mapRealBookingStatus, partnerFeeConfigProvider;
+import '../payments/fee_config.dart' show FeeConfig;
 import '../models/models.dart';
 import '../supabase/supabase_config.dart';
 import '../payments/refunds.dart';
@@ -528,7 +529,11 @@ class IncomingPayment {
   /// Quando é libertado: sinal 48 h depois de pago, o resto 3 dias
   /// depois do evento. `null` se não houver data.
   final DateTime? releaseAt;
-  const IncomingPayment({required this.client, required this.deposit, required this.amount, this.releaseAt});
+
+  /// O que o parceiro recebe, sem a taxa de serviço da À Nossa!
+  final double net;
+  const IncomingPayment({required this.client, required this.deposit, required this.amount, this.releaseAt, double? net})
+      : net = net ?? amount;
 }
 
 class PartnerBalanceData {
@@ -542,17 +547,35 @@ class PartnerBalanceData {
   /// do evento, sem disputa (migração 119).
   final double held;
 
+  /// Os mesmos valores sem a taxa de serviço da À Nossa! (pedido
+  /// 2026-12-20: «descontas SEMPRE a comissão»).
+  final double heldNet;
+  final double pendingDepositsNet;
+  final double uncollectedNet;
+
   const PartnerBalanceData({
     required this.received,
     required this.pendingDeposits,
     required this.uncollectedBalance,
     this.held = 0,
+    this.heldNet = 0,
+    this.pendingDepositsNet = 0,
+    this.uncollectedNet = 0,
     this.incoming = const [],
   });
 }
 
 final partnerBalanceProvider = FutureProvider<PartnerBalanceData>((ref) async {
   final partnerId = _partnerId(ref);
+  FeeConfig? feeCfg;
+  try {
+    feeCfg = await ref.watch(partnerFeeConfigProvider.future);
+  } catch (_) {}
+  double net(double v, double total) {
+    if (feeCfg == null || v <= 0) return v;
+    final r = v - feeCfg.feeForPayment(v, total > 0 ? total : v);
+    return r < 0 ? 0 : r;
+  }
 
   // Revisto 2026-10-19: contava só sinais e o "restante por cobrar" era
   // total − sinal mesmo depois de o restante estar pago. Agora, por
@@ -589,6 +612,9 @@ final partnerBalanceProvider = FutureProvider<PartnerBalanceData>((ref) async {
   double pendingDeposits = 0;
   double uncollectedBalance = 0;
   double held = 0;
+  double heldNet = 0;
+  double pendingNet = 0;
+  double uncollectedNet = 0;
   for (final row in rows.cast<Map<String, dynamic>>()) {
     final total = (row['total_amount'] as num).toDouble();
     double paid = 0;
@@ -598,6 +624,7 @@ final partnerBalanceProvider = FutureProvider<PartnerBalanceData>((ref) async {
       if (p['status'] == 'paid') paid += amount;
       if (p['status'] == 'paid' && p.containsKey('released_at') && p['released_at'] == null) {
         held += amount;
+        heldNet += net(amount, total);
         if (detailed) {
           final deposit = p['type'] == 'deposit';
           final paidAt = DateTime.tryParse((p['paid_at'] as String?) ?? '');
@@ -607,15 +634,22 @@ final partnerBalanceProvider = FutureProvider<PartnerBalanceData>((ref) async {
             deposit: deposit,
             amount: amount,
             releaseAt: deposit ? paidAt?.add(const Duration(hours: 48)) : event?.add(const Duration(days: 3)),
+            net: net(amount, total),
           ));
         }
       }
-      if (p['status'] == 'pending' && p['type'] == 'deposit') pendingDeposit += amount;
+      if (p['status'] == 'pending' && p['type'] == 'deposit') {
+        pendingDeposit += amount;
+        pendingNet += net(amount, total);
+      }
     }
     received += paid;
     pendingDeposits += pendingDeposit;
     final rest = total - paid - pendingDeposit;
-    if (rest > 0.009) uncollectedBalance += rest;
+    if (rest > 0.009) {
+      uncollectedBalance += rest;
+      uncollectedNet += net(rest, total);
+    }
   }
 
   return PartnerBalanceData(
@@ -623,6 +657,9 @@ final partnerBalanceProvider = FutureProvider<PartnerBalanceData>((ref) async {
     pendingDeposits: pendingDeposits,
     uncollectedBalance: uncollectedBalance,
     held: held,
+    heldNet: heldNet,
+    pendingDepositsNet: pendingNet,
+    uncollectedNet: uncollectedNet,
     incoming: incoming..sort((a, b) => (a.releaseAt ?? DateTime(9999)).compareTo(b.releaseAt ?? DateTime(9999))),
   );
 });

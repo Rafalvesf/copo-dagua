@@ -386,6 +386,11 @@ Deno.serve(async (req) => {
   if (holdDeposit) {
     await admin.from("payments").update({ is_held: true }).eq("id", payment.id).then(() => {}, () => {});
   }
+  // A taxa do parceiro deste pagamento (pedido 2026-12-20: a app mostra
+  // sempre o que o parceiro recebe, sem a taxa). Na libertação é
+  // substituída pela taxa final (release-partner-funds).
+  await admin.from("payments").update({ partner_fee_amount: partnerFeeCents / 100 })
+    .eq("id", payment.id).is("released_at", null).then(() => {}, () => {});
 
   const { error: recordError } = await supabase.rpc("record_stripe_checkout_session", {
     p_payment_id: payment.id,

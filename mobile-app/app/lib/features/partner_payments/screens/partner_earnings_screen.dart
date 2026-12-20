@@ -9,11 +9,13 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/exports/export_files.dart' deferred as files;
-import '../../../core/exports/exports.dart' show loadPartnerReport, ReportData, commissionOf;
+import '../../../core/exports/exports.dart' as exports show loadPartnerReport, ReportData, partnerFeeOf, partnerNetOf;
+import '../../../core/exports/exports.dart' show exportPartnerFee;
 import '../../../core/home/home_providers.dart' show partnerFeeConfigProvider;
 import '../../../core/models/models.dart';
 import '../../../core/partner_app/partner_analytics.dart';
 import '../../../core/partner_app/partner_app_providers.dart';
+import '../../../core/payments/fee_config.dart' show FeeConfig;
 import '../../../core/payments/partner_connect.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
@@ -61,7 +63,26 @@ class EarningPayment {
   final String? clientPhoto;
   final String eventLabel;
 
+  /// Quando chegou à conta Stripe do parceiro (`released_at`).
+  final DateTime? releasedAt;
+
+  /// A taxa de serviço da À Nossa! deste pagamento: a gravada ao pagar
+  /// (`partner_fee_amount`) ou, sem ela, a estimada com as taxas do parceiro.
+  final double? partnerFee;
+  final double estFee;
+
+  /// O que foi transferido para o parceiro (`transferred_amount`).
+  final double? transferred;
+
+  /// Sinal pago num pedido ainda não aceite (sem reserva): fica cativo.
+  final bool onRequest;
+
   const EarningPayment({
+    this.releasedAt,
+    this.partnerFee,
+    this.estFee = 0,
+    this.transferred,
+    this.onRequest = false,
     required this.id,
     required this.bookingId,
     required this.type,
@@ -78,6 +99,16 @@ class EarningPayment {
     required this.eventLabel,
   });
 
+  /// O que o parceiro recebe mesmo: sempre sem a taxa de serviço da À Nossa!
+  /// (pedido do Rafael, 2026-12-20: «descontas SEMPRE a comissão»).
+  double get net {
+    if (transferred != null) return transferred!;
+    final f = partnerFee ?? estFee;
+    return amount - f < 0 ? 0 : amount - f;
+  }
+
+  double get fee => amount - net;
+
   bool get paid => status == 'paid';
   bool get held => paid && !released;
   bool get received => paid && released;
@@ -85,7 +116,7 @@ class EarningPayment {
 
   /// Quando chega: o sinal 48 h depois de pago, o resto 3 dias depois do
   /// evento (migrações 119 e 124).
-  DateTime? get releaseAt => !held
+  DateTime? get releaseAt => !held || onRequest
       ? null
       : type == 'deposit'
           ? paidAt?.add(const Duration(hours: 48))
@@ -103,42 +134,71 @@ class EarningPayment {
 final earningPaymentsProvider = FutureProvider.autoDispose<List<EarningPayment>>((ref) async {
   final id = ref.watch(authControllerProvider.select((s) => s.profile?.id));
   if (id == null) return const [];
-  const base = 'id, booking_id, type, status, amount, paid_at, due_at, created_at, '
-      'bookings(total_amount, event_date, events(event_type, partner_name_1, partner_name_2, profile_photo_url, cover_photo_url))';
+  FeeConfig? feeCfg;
+  try {
+    feeCfg = await ref.watch(partnerFeeConfigProvider.future);
+  } catch (_) {}
+  const ev = 'events(event_type, partner_name_1, partner_name_2, profile_photo_url, cover_photo_url)';
+  const base = 'id, booking_id, type, status, amount, paid_at, due_at, created_at, bookings(total_amount, event_date, $ev)';
   List rows;
   var withRelease = true;
   try {
-    rows = await supabase.from('payments').select('$base, released_at').eq('partner_id', id).not('booking_id', 'is', null);
+    rows = await supabase
+        .from('payments')
+        .select('$base, released_at, partner_fee_amount, transferred_amount')
+        .eq('partner_id', id)
+        .not('booking_id', 'is', null);
   } on PostgrestException {
     withRelease = false;
     rows = await supabase.from('payments').select(base).eq('partner_id', id).not('booking_id', 'is', null);
   }
+  // Sinais pagos ao pedir (migração 207), antes de o pedido ser aceite: o
+  // dinheiro está cativo mas ainda não há reserva.
+  List requestRows = const [];
+  try {
+    requestRows = await supabase
+        .from('payments')
+        .select('id, type, status, amount, paid_at, due_at, created_at, partner_fee_amount, quote_requests(total_amount, event_date, $ev)')
+        .eq('partner_id', id)
+        .eq('status', 'paid')
+        .isFilter('booking_id', null)
+        .not('quote_request_id', 'is', null);
+  } catch (_) {}
   DateTime? d(Object? v) => v == null ? null : DateTime.tryParse('$v')?.toLocal();
+  double? n(Object? v) => (v as num?)?.toDouble();
+  EarningPayment build(Map<String, dynamic> r, Map<String, dynamic>? b, {required bool onRequest}) {
+    final e = b?['events'] as Map<String, dynamic>?;
+    final n1 = ((e?['partner_name_1'] as String?) ?? '').trim();
+    final n2 = ((e?['partner_name_2'] as String?) ?? '').trim();
+    final type = EventType.fromDb(e?['event_type'] as String?);
+    final amount = n(r['amount']) ?? 0;
+    final total = n(b?['total_amount']) ?? 0;
+    return EarningPayment(
+      id: '${r['id']}',
+      bookingId: '${r['booking_id'] ?? r['id']}',
+      type: '${r['type']}',
+      status: '${r['status']}',
+      amount: amount,
+      bookingTotal: total,
+      paidAt: d(r['paid_at']),
+      dueAt: d(r['due_at']),
+      createdAt: d(r['created_at']) ?? DateTime.now(),
+      released: onRequest ? false : (withRelease ? r['released_at'] != null : true),
+      releasedAt: d(r['released_at']),
+      partnerFee: n(r['partner_fee_amount']),
+      transferred: n(r['transferred_amount']),
+      estFee: feeCfg == null ? 0 : feeCfg.feeForPayment(amount, total > 0 ? total : amount),
+      onRequest: onRequest,
+      eventDate: d(b?['event_date']),
+      client: n1.isEmpty ? 'Cliente' : (n2.isEmpty ? n1 : '$n1 & $n2'),
+      clientPhoto: (e?['profile_photo_url'] as String?) ?? (e?['cover_photo_url'] as String?),
+      eventLabel: e == null ? '' : type.label.toLowerCase(),
+    );
+  }
+
   return [
-    for (final r in rows.cast<Map<String, dynamic>>())
-      () {
-        final b = r['bookings'] as Map<String, dynamic>?;
-        final e = b?['events'] as Map<String, dynamic>?;
-        final n1 = ((e?['partner_name_1'] as String?) ?? '').trim();
-        final n2 = ((e?['partner_name_2'] as String?) ?? '').trim();
-        final type = EventType.fromDb(e?['event_type'] as String?);
-        return EarningPayment(
-          id: '${r['id']}',
-          bookingId: '${r['booking_id']}',
-          type: '${r['type']}',
-          status: '${r['status']}',
-          amount: (r['amount'] as num?)?.toDouble() ?? 0,
-          bookingTotal: (b?['total_amount'] as num?)?.toDouble() ?? 0,
-          paidAt: d(r['paid_at']),
-          dueAt: d(r['due_at']),
-          createdAt: d(r['created_at']) ?? DateTime.now(),
-          released: withRelease ? r['released_at'] != null : true,
-          eventDate: d(b?['event_date']),
-          client: n1.isEmpty ? 'Cliente' : (n2.isEmpty ? n1 : '$n1 & $n2'),
-          clientPhoto: (e?['profile_photo_url'] as String?) ?? (e?['cover_photo_url'] as String?),
-          eventLabel: type.label.toLowerCase(),
-        );
-      }(),
+    for (final r in rows.cast<Map<String, dynamic>>()) build(r, r['bookings'] as Map<String, dynamic>?, onRequest: false),
+    for (final r in requestRows.cast<Map<String, dynamic>>()) build(r, r['quote_requests'] as Map<String, dynamic>?, onRequest: true),
   ]..sort((a, b) => b.when.compareTo(a.when));
 });
 
@@ -177,7 +237,7 @@ class _PartnerEarningsScreenState extends ConsumerState<PartnerEarningsScreen> {
             children: [
               const Text('Ganhos', style: TextStyle(fontSize: 28, height: 34 / 28, fontWeight: FontWeight.w700, color: AppTheme.ink)),
               const SizedBox(height: 2),
-              const Text('O que recebeste e o que vem a caminho', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              const Text('O que recebes, já sem a taxa de serviço da À Nossa!', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               const SizedBox(height: 20),
               LineTabs(
                 margin: 0,
@@ -340,17 +400,21 @@ class _Summary extends ConsumerWidget {
       return d.year == m.year && d.month == m.month;
     }
 
-    final paid = pays.where((p) => p.paid).toList();
-    final thisMonth = paid.where((p) => inMonth(p.paidAt, 0)).toList();
-    final received = thisMonth.fold<double>(0, (s, p) => s + p.amount);
-    final last = paid.where((p) => inMonth(p.paidAt, 1)).fold<double>(0, (s, p) => s + p.amount);
-    final coming = pays.where((p) => p.held || p.status == 'pending').fold<double>(0, (s, p) => s + p.amount);
+    // Tudo sem a taxa de serviço da À Nossa! (o que o parceiro recebe mesmo).
+    // «Recebido» é o que já chegou à conta (libertado), pelo dia em que
+    // chegou; «A caminho» é só o que está cativo.
+    final received0 = pays.where((p) => p.received).toList();
+    DateTime? arrived(EarningPayment p) => p.releasedAt ?? p.paidAt;
+    final thisMonth = received0.where((p) => inMonth(arrived(p), 0)).toList();
+    final received = thisMonth.fold<double>(0, (s, p) => s + p.net);
+    final last = received0.where((p) => inMonth(arrived(p), 1)).fold<double>(0, (s, p) => s + p.net);
+    final coming = pays.where((p) => p.held).fold<double>(0, (s, p) => s + p.net);
     final change = last <= 0 ? null : ((received - last) / last * 100).round();
     final bookingsPaid = thisMonth.map((p) => p.bookingId).toSet().length;
-    final feeTotal = fee == null ? null : thisMonth.fold<double>(0, (s, p) => s + fee.feeForPayment(p.amount, p.bookingTotal > 0 ? p.bookingTotal : p.amount));
+    final feeTotal = thisMonth.fold<double>(0, (s, p) => s + p.fee);
     final months = [for (var i = 6; i >= 0; i--) DateTime(now.year, now.month - i, 1)];
     final perMonth = [
-      for (var i = 6; i >= 0; i--) paid.where((p) => inMonth(p.paidAt, i)).fold<double>(0, (s, p) => s + p.amount),
+      for (var i = 6; i >= 0; i--) received0.where((p) => inMonth(arrived(p), i)).fold<double>(0, (s, p) => s + p.net),
     ];
     final next = pays.where((p) => p.held || p.status == 'pending').toList()
       ..sort((a, b) => (a.releaseAt ?? a.dueAt ?? a.eventDate ?? DateTime(9999)).compareTo(b.releaseAt ?? b.dueAt ?? b.eventDate ?? DateTime(9999)));
@@ -361,7 +425,9 @@ class _Summary extends ConsumerWidget {
         (b.status == BookingStatus.confirmado || b.status == BookingStatus.concluido) && b.eventDate.isAfter(since))) {
       final k = b.packageLabel.trim().isEmpty ? 'Por orçamento' : b.packageLabel.trim();
       final o = sold[k] ?? (n: 0, people: 0, total: 0.0);
-      sold[k] = (n: o.n + 1, people: o.people + (b.people ?? 0), total: o.total + (b.totalAmount ?? 0));
+      final t = b.totalAmount ?? 0;
+      final net = fee == null ? t : t - fee.feeForPayment(t, t);
+      sold[k] = (n: o.n + 1, people: o.people + (b.people ?? 0), total: o.total + (net < 0 ? 0 : net));
     }
     final top = sold.entries.toList()..sort((a, b) => b.value.total.compareTo(a.value.total));
 
@@ -411,7 +477,7 @@ class _Summary extends ConsumerWidget {
         Expanded(child: _Num('VALOR MÉDIO', bookingsPaid == 0 ? '—' : euros(received / bookingsPaid), 'por reserva')),
       ]),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: _Num('TAXA DE SERVIÇO', feeTotal == null ? '—' : euros(feeTotal), 'em ${_monthsLong[now.month - 1]}')),
+        Expanded(child: _Num('TAXA DE SERVIÇO', euros(feeTotal), 'o que pagaste em ${_monthsLong[now.month - 1]}')),
         const SizedBox(width: 12),
         Expanded(
           child: _Num('ACEITAS', stats == null || stats.requests == 0 ? '—' : '${(stats.accepted / stats.requests * 100).round()} %',
@@ -428,7 +494,7 @@ class _Summary extends ConsumerWidget {
                 .whereType<String>()
                 .join(', '),
             trailing: _Amount(
-              p.amount,
+              p.net,
               pill: p.held && p.releaseAt != null
                   ? SoftPill('Chega a ${_shortDate(p.releaseAt!)}', SoftTone.green)
                   : const SoftPill('À espera do pagamento', SoftTone.pending),
@@ -622,7 +688,7 @@ class _PaymentsState extends ConsumerState<_Payments> {
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(earningPaymentsProvider).value ?? const <EarningPayment>[];
-    final held = all.where((p) => p.held).fold<double>(0, (s, p) => s + p.amount);
+    final held = all.where((p) => p.held).fold<double>(0, (s, p) => s + p.net);
     // O disponível é o saldo real da conta Stripe do parceiro (pedido
     // 2026-12-20: «não reflete o que está na minha conta»).
     final connect = ref.watch(partnerConnectStatusProvider).value;
@@ -632,7 +698,7 @@ class _PaymentsState extends ConsumerState<_Payments> {
         null, (m, d) => m == null || d.isBefore(m) ? d : m);
     final list = switch (_filter) {
       1 => all.where((p) => p.received).toList(),
-      2 => all.where((p) => p.held || p.status == 'pending').toList(),
+      2 => all.where((p) => p.held).toList(),
       _ => all.where((p) => p.status != 'failed').toList(),
     };
     final now = DateTime.now();
@@ -713,11 +779,15 @@ class _PaymentsState extends ConsumerState<_Payments> {
             title: p.client,
             sub: [p.typeLabel, if (p.eventLabel.isNotEmpty) p.eventLabel, if (p.eventDate != null) _shortDate(p.eventDate!)].join(', '),
             trailing: _Amount(
-              p.amount,
+              p.net,
               pill: switch (p.status) {
                 'refunded' => const SoftPill('Devolvido', SoftTone.urgent),
                 'pending' || 'overdue' => const SoftPill('Por pagar', SoftTone.pending),
-                _ => p.held ? const SoftPill('Cativo', SoftTone.info) : const SoftPill('Recebido', SoftTone.green),
+                _ => p.onRequest
+                    ? const SoftPill('Cativo, pedido', SoftTone.info)
+                    : p.held
+                        ? const SoftPill('Cativo', SoftTone.info)
+                        : const SoftPill('Recebido', SoftTone.green),
               },
             ),
           ),
@@ -822,20 +892,24 @@ class _Outline44 extends StatelessWidget {
 }
 
 /// «Descarregar o extrato»: PDF ou CSV com os pagamentos e a taxa.
-class _StatementSheet extends StatefulWidget {
+class _StatementSheet extends ConsumerStatefulWidget {
   const _StatementSheet();
 
   @override
-  State<_StatementSheet> createState() => _StatementSheetState();
+  ConsumerState<_StatementSheet> createState() => _StatementSheetState();
 }
 
-class _StatementSheetState extends State<_StatementSheet> {
+class _StatementSheetState extends ConsumerState<_StatementSheet> {
   String? _busy;
 
   Future<void> _go(String kind) async {
     setState(() => _busy = kind);
     try {
-      final r = await loadPartnerReport();
+      final r = await exports.loadPartnerReport();
+      // As taxas do próprio parceiro (Premium, país), para o que recebe mesmo.
+      try {
+        exportPartnerFee = await ref.read(partnerFeeConfigProvider.future);
+      } catch (_) {}
       await files.loadLibrary();
       if (kind == 'pdf') {
         final bytes = await files.reportPdf(r, partnerSide: true);
@@ -860,7 +934,7 @@ class _StatementSheetState extends State<_StatementSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Descarregar o extrato', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.ink)),
           const SizedBox(height: 2),
-          const Text('Todos os pagamentos, com a taxa de serviço e o IVA.', style: _meta),
+          const Text('Todos os pagamentos, com o que recebes já sem a taxa de serviço.', style: _meta),
           const SizedBox(height: 16),
           Row(children: [
             Expanded(child: _Btn52(_busy == 'csv' ? 'A criar…' : 'CSV', outlined: true, onTap: _busy == null ? () => _go('csv') : null)),
@@ -872,7 +946,7 @@ class _StatementSheetState extends State<_StatementSheet> {
 }
 
 /// O extrato em CSV (separador «;», como o Excel em Portugal).
-Uint8List _csv(ReportData r) {
+Uint8List _csv(exports.ReportData r) {
   String cell(Object? v) {
     final s = v is DateTime
         ? '${v.year}-${v.month.toString().padLeft(2, '0')}-${v.day.toString().padLeft(2, '0')}'
@@ -883,9 +957,9 @@ Uint8List _csv(ReportData r) {
   }
 
   final lines = <String>[
-    ['Data', 'Reserva', 'Cliente', 'Serviço', 'Tipo', 'Estado', 'Recebido (€)', 'Taxa de serviço (€)'].join(';'),
+    ['Data', 'Reserva', 'Cliente', 'Serviço', 'Tipo', 'Estado', 'Valor (€)', 'Taxa de serviço (€)', 'Recebido (€)'].join(';'),
     for (final p in r.payments)
-      [p.paidAt ?? p.dueAt, p.bookingNumber, p.payer, p.service, p.type, p.status, p.amount, commissionOf(p.amount, p.total)].map(cell).join(';'),
+      [p.paidAt ?? p.dueAt, p.bookingNumber, p.payer, p.service, p.type, p.status, p.amount, exports.partnerFeeOf(p.amount, p.total), exports.partnerNetOf(p.amount, p.total)].map(cell).join(';'),
   ];
   // BOM para o Excel ler os acentos.
   return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(lines.join('\r\n'))]);
@@ -899,14 +973,22 @@ class _Contracts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final all = ref.watch(partnerContractsProvider).value ?? const <PartnerContract>[];
+    final fee = ref.watch(partnerFeeConfigProvider).value;
+    // Sempre sem a taxa de serviço da À Nossa! (pedido 2026-12-20).
+    double net(double v, double total) {
+      if (fee == null || v <= 0) return v;
+      final r = v - fee.feeForPayment(v, total > 0 ? total : v);
+      return r < 0 ? 0 : r;
+    }
+
     bool done(PartnerContract c) => c.status == 'completed' && c.paid + 0.009 >= c.total;
     final waiting = all.where((c) => c.status == 'awaiting_deposit').toList();
     final active = all.where((c) => c.status == 'confirmed' || (c.status == 'completed' && !done(c))).toList();
     final finished = all.where(done).toList()..sort((a, b) => (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0)));
     final cancelled = all.where((c) => c.status.startsWith('cancelled') || c.status == 'expired').toList();
     final live = [...waiting, ...active];
-    final total = live.fold<double>(0, (s, c) => s + c.total);
-    final paid = live.fold<double>(0, (s, c) => s + c.paid);
+    final total = live.fold<double>(0, (s, c) => s + net(c.total, c.total));
+    final paid = live.fold<double>(0, (s, c) => s + net(c.paid, c.total));
     final lastDate = live.map((c) => c.date).whereType<DateTime>().fold<DateTime?>(null, (m, d) => m == null || d.isAfter(m) ? d : m);
 
     Widget row(PartnerContract c) {
@@ -926,7 +1008,7 @@ class _Contracts extends ConsumerWidget {
           SoftPill(label, tone),
           if (steps > 0) ...[const SizedBox(height: 8), _Steps(steps)],
         ]),
-        trailing: _Amount(c.total),
+        trailing: _Amount(net(c.total, c.total)),
         onTap: () => showPartnerContract(context, c),
       );
     }
