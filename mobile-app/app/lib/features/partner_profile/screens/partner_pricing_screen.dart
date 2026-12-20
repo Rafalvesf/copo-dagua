@@ -1,4 +1,3 @@
-import '../../../shared/widgets/section_frame.dart';
 import 'package:copo_dagua_app/shared/hero_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,22 +5,20 @@ import '../../../shared/widgets/sized_network_image.dart';
 import '../../../shared/widgets/page_kit.dart';
 import '../../../shared/widgets/vat_confirm.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/premium_kit.dart' show PillButton, StickyActionBar;
 
 import '../../../core/models/models.dart';
 import '../../../core/partner_app/partner_app_providers.dart';
 import '../../../core/partner_profile/partner_profile_controller.dart';
 import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../shared/widgets/buttons.dart';
-import '../../../shared/widgets/gradient_mark.dart';
 import '../../../shared/widgets/gradient_scaffold.dart';
-import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/feedback.dart';
 import '../../../shared/money.dart';
 import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/onb_kit.dart';
-import 'package:copo_dagua_app/shared/widgets/skeleton.dart';
 import 'package:copo_dagua_app/shared/widgets/press_scale.dart';
 
 const _maxPackages = 3;
@@ -95,8 +92,13 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
       minPeople: pkg.minPeople,
       maxPeople: pkg.maxPeople,
       imageUrl: pkg.imageUrl,
+      canDelete: true,
     );
     if (result == null) return;
+    if (result.delete) {
+      await _removePackage(pkg);
+      return;
+    }
     await _withBusy(() => editServicePackage(
           pkg.id,
           name: result.name,
@@ -118,10 +120,13 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
     final result = await showIslandSheet<_ExtraResult>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _EditExtraSheet(extra: extra, packages: packages),
+      builder: (context) => _EditExtraSheet(extra: extra, packages: packages, section: extra?.section ?? 'other'),
     );
     if (result == null) return;
+    if (result.delete) {
+      if (extra != null) await _removeExtra(extra);
+      return;
+    }
     await _withBusy(() => saveServiceExtra(
           id: extra?.id,
           name: result.name,
@@ -141,180 +146,251 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
     ref.invalidate(partnerOwnExtrasProvider);
   }
 
+  Future<void> _addExtra(List<ServicePackage> packages, List<ServiceExtra> extras, String section) async {
+    final result = await showIslandSheet<_ExtraResult>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _EditExtraSheet(extra: null, packages: packages, section: section),
+    );
+    if (result == null) return;
+    if (result.delete) return;
+    await _withBusy(() => saveServiceExtra(
+          name: result.name,
+          details: result.details,
+          price: result.price,
+          priceUnit: result.priceUnit,
+          packageIds: result.packageIds,
+          position: extras.length,
+          section: result.section,
+          imageUrl: result.imageUrl,
+        ));
+    ref.invalidate(partnerOwnExtrasProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final pricingAsync = ref.watch(partnerPricingProvider);
+    final me = supabase.auth.currentUser?.id;
+
+    // Mockup «08 Menus e preços» (2026-12-20).
+    final List<Widget> content = pricingAsync.when(
+      loading: () => const [Padding(padding: EdgeInsets.only(top: 40), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))],
+      error: (err, st) => [AsyncErrorView(onRetry: () => ref.invalidate(partnerPricingProvider))],
+      data: (pricing) {
+        final packages = pricing.packages;
+        final isPackages = pricing.pricingMode == 'packages';
+        final extras = ref.watch(partnerOwnExtrasProvider).value ?? const <ServiceExtra>[];
+        return [
+          const _GroupCaps('Como cobras', top: 0),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: _ModePill('Menus e produtos', on: isPackages, onTap: _busy ? null : () => _setMode('packages'))),
+            const SizedBox(width: 8),
+            Expanded(child: _ModePill('Por orçamento', on: !isPackages, onTap: _busy ? null : () => _setMode('quote_only'))),
+          ]),
+          if (!isPackages) ...[
+            const _BigCaps('Quanto pode custar'),
+            const Text('Os clientes pedem-te um orçamento à medida, sem menus com preço.', style: _meta),
+            const SizedBox(height: 16),
+            _AverageQuoteField(
+              initialValue: pricing.averageQuotePrice,
+              initialNote: pricing.referenceNote,
+              busy: _busy,
+              onSave: _saveAveragePrice,
+            ),
+          ] else ...[
+            const _BigCaps('Menus'),
+            for (var i = 0; i < packages.length; i++)
+              _ItemRow(
+                photo: packages[i].imageUrl,
+                size: 52,
+                title: packages[i].name,
+                sub: packages[i].includes.isNotEmpty ? packages[i].includes.join(', ') : packages[i].description,
+                price: '${packages[i].isStartingPrice ? 'Desde ' : ''}${euros(packages[i].price)}',
+                unit: switch (packages[i].priceUnit) { 'person' => 'por pessoa', 'unit' => 'por peça', _ => null },
+                last: i == packages.length - 1,
+                onTap: _busy ? null : () => _editPackage(packages[i]),
+              ),
+            if (packages.length < _maxPackages) ...[
+              const SizedBox(height: 14),
+              _Outline('+ Adicionar menu', height: 44, onTap: _busy ? null : () => _addPackage(packages.length)),
+            ],
+            const SizedBox(height: 8),
+            const Text('Cada pessoa escolhe um menu depois de reservar. Toca num menu para mudar o preço, a foto ou o que inclui.', style: _meta),
+            if (packages.isNotEmpty) ...[
+              const _BigCaps('Extras'),
+              const Padding(padding: EdgeInsets.only(top: 2), child: Text('Aparecem depois dos menus, para a mesa ou para cada um.', style: _meta)),
+              for (final (key, label) in kExtraSections) ...[
+                Builder(builder: (context) {
+                  final list = extras.where((e) => (kExtraSections.any((x) => x.$1 == e.section) ? e.section : 'other') == key).toList();
+                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const SizedBox(height: 18),
+                    Row(children: [
+                      Expanded(child: _GroupCaps('$label (${list.length})', top: 0)),
+                      _Outline('+ Juntar', height: 32, onTap: _busy ? null : () => _addExtra(packages, extras, key)),
+                    ]),
+                    if (list.isEmpty)
+                      Padding(padding: const EdgeInsets.only(top: 6), child: Text('Ainda sem ${label.toLowerCase()}.', style: _meta)),
+                    for (var i = 0; i < list.length; i++)
+                      _ItemRow(
+                        photo: list[i].imageUrl,
+                        size: 40,
+                        title: list[i].name,
+                        price: '${euros(list[i].price)}${list[i].priceUnit == 'person' ? ' p/ pessoa' : ''}',
+                        last: i == list.length - 1,
+                        onTap: _busy ? null : () => _editExtra(packages, extras, list[i]),
+                      ),
+                  ]);
+                }),
+              ],
+            ],
+          ],
+          const SizedBox(height: 24),
+          const _FinalPaymentDaysCard(),
+        ];
+      },
+    );
 
     return GradientScaffold(
       background: AppBackground.feed,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+      body: Stack(children: [
+        KitPage(
+          pinnedBack: true,
+          bottom: 160,
           children: [
-            PageHeader(
-              title: 'Serviços e preços',
-              subtitle: 'Escolhe como os clientes veem os teus preços.',
-              trailing: const AccountSwitcherBadge(),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: pricingAsync.when(
-                loading: () => const SkeletonList(),
-                error: (err, st) => AsyncErrorView(onRetry: () => ref.invalidate(partnerPricingProvider)),
-                data: (pricing) {
-                  final packages = pricing.packages;
-                  final isPackages = pricing.pricingMode == 'packages';
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppTheme.screenMargin,
-                      0,
-                      AppTheme.screenMargin,
-                      24,
-                    ),
-                    children: [
-                      // Mockup «Páginas do parceiro» → Serviços e preços.
-                      KitPills(top: 0, [
-                        KitPill(label: 'Pacotes', selected: isPackages, onTap: _busy ? null : () => _setMode('packages')),
-                        KitPill(label: 'Só orçamento', selected: !isPackages, onTap: _busy ? null : () => _setMode('quote_only')),
-                      ]),
-                      const SizedBox(height: 16),
-                      // Mockup «Parceiro · Serviços e preços» (2026-11-25):
-                      // cada parte numa moldura.
-                      if (!isPackages)
-                        SectionFrame(
-                          title: 'Quanto pode custar',
-                          top: 0,
-                          children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Os clientes vão pedir-te um orçamento à medida — sem pacotes fixos com preço.',
-                                style: TextStyle(color: AppTheme.inkMuted, fontSize: AppFontSize.md, height: 1.4),
-                              ),
-                              const SizedBox(height: 16),
-                              _AverageQuoteField(
-                                initialValue: pricing.averageQuotePrice,
-                                initialNote: pricing.referenceNote,
-                                busy: _busy,
-                                onSave: _saveAveragePrice,
-                              ),
-                            ],
-                          ),
-                        ])
-                      else ...[
-                        SectionFrame(
-                          title: packages.isEmpty ? 'Pacotes' : 'Pacotes (${packages.length})',
-                          top: 0,
-                          children: [
-                            if (packages.isEmpty)
-                              const FrameNote('Ainda sem pacotes. Junta o primeiro para os clientes poderem reservar.'),
-                            if (packages.isNotEmpty)
-                              KitGroup([
-                                for (final pkg in packages)
-                                  KitRow(
-                                    title: pkg.name,
-                                    sub: [
-                                      '${pkg.isStartingPrice ? 'Desde ' : ''}${euros(pkg.price)}${priceUnitSuffix(pkg.priceUnit)}',
-                                      if (pkg.includes.isNotEmpty) '${pkg.includes.length} ${pkg.includes.length == 1 ? 'coisa incluída' : 'coisas incluídas'}',
-                                      if (pkg.description.trim().isNotEmpty) pkg.description.trim(),
-                                    ].join(', '),
-                                    onTap: _busy ? null : () => _editPackage(pkg),
-                                    trailing: IslandMenuButton<String>(
-                                      tooltip: 'Mais opções',
-                                      padding: EdgeInsets.zero,
-                                      icon: const Icon(Hi.ellipsisHorizontal, size: 18, color: AppTheme.inkMuted),
-                                      onSelected: (v) {
-                                        if (_busy) return;
-                                        if (v == 'edit') _editPackage(pkg);
-                                        if (v == 'delete') _removePackage(pkg);
-                                      },
-                                      itemBuilder: (_) => const [
-                                        PopupMenuItem(value: 'edit', child: Text('Editar')),
-                                        PopupMenuItem(value: 'delete', child: Text('Remover')),
-                                      ],
-                                    ),
-                                  ),
-                              ]),
-                            if (packages.length < _maxPackages)
-                              SnappyTap(
-                                onTap: _busy ? () {} : () => _addPackage(packages.length),
-                                child: Container(
-                                  height: 44,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: AppTheme.ink, width: 1.5),
-                                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                                  ),
-                                  child: const Text(
-                                    '+ Adicionar pacote',
-                                    style: TextStyle(
-                                      color: AppTheme.ink,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            const SizedBox(height: 8),
-                          ],
-                        ),
-                        // Extras (188): só aparecem ao cliente depois de ele
-                        // escolher um dos pacotes marcados.
-                        if (packages.isNotEmpty)
-                          Builder(builder: (context) {
-                            final extras = ref.watch(partnerOwnExtrasProvider).value ?? const <ServiceExtra>[];
-                            String where(ServiceExtra e) => e.packageIds.isEmpty
-                                ? 'Em todos os pacotes'
-                                : packages.where((p) => e.packageIds.contains(p.id)).map((p) => p.name).join(', ');
-                            return SectionFrame(title: extras.isEmpty ? 'Extras' : 'Extras (${extras.length})', children: [
-                              const FrameNote('Aparecem ao cliente só depois de escolher um dos pacotes que marcares.'),
-                              if (extras.isNotEmpty)
-                                KitGroup([
-                                  for (final e in extras)
-                                    KitRow(
-                                      title: e.name,
-                                      sub: [
-                                        if (e.section != 'other') kExtraSections.firstWhere((x) => x.$1 == e.section, orElse: () => kExtraSections.last).$2,
-                                        where(e),
-                                      ].join(', '),
-                                      onTap: _busy ? null : () => _editExtra(packages, extras, e),
-                                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                                        Text('${euros(e.price)}${priceUnitSuffix(e.priceUnit)}',
-                                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-                                        IslandMenuButton<String>(
-                                          tooltip: 'Mais opções',
-                                          padding: EdgeInsets.zero,
-                                          icon: const Icon(Hi.ellipsisHorizontal, size: 18, color: AppTheme.inkMuted),
-                                          onSelected: (v) {
-                                            if (_busy) return;
-                                            if (v == 'edit') _editExtra(packages, extras, e);
-                                            if (v == 'delete') _removeExtra(e);
-                                          },
-                                          itemBuilder: (_) => const [
-                                            PopupMenuItem(value: 'edit', child: Text('Editar')),
-                                            PopupMenuItem(value: 'delete', child: Text('Remover')),
-                                          ],
-                                        ),
-                                      ]),
-                                    ),
-                                ]),
-                              FrameButton44('+ Adicionar extra', outlined: true, onTap: _busy ? () {} : () => _editExtra(packages, extras)),
-                            ]);
-                          }),
-                      ],
-                      const SizedBox(height: 16),
-                      const _FinalPaymentDaysCard(),
-                    ],
-                  );
-                },
-              ),
-            ),
+            const KitHeader(),
+            const KitTitle('Menus e preços', subtitle: 'O que os clientes veem e escolhem depois de reservar'),
+            const SizedBox(height: 20),
+            ...content,
           ],
         ),
-      ),
+        if (me != null)
+          StickyActionBar(
+            button: PillButton('Ver como os clientes', outlined: true, onPressed: () => context.push('/parceiro/$me')),
+            note: 'As mudanças aparecem logo na tua página',
+          ),
+      ]),
     );
   }
+}
+
+const _meta = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.inkMuted, height: 1.35);
+
+/// Título 16 negrito em maiúsculas (28 acima).
+class _BigCaps extends StatelessWidget {
+  final String text;
+  const _BigCaps(this.text);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 28),
+        child: Text(text.toUpperCase(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+      );
+}
+
+/// Rótulo 12 em maiúsculas com espaçamento 2.
+class _GroupCaps extends StatelessWidget {
+  final String text;
+  final double top;
+  const _GroupCaps(this.text, {this.top = 18});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(top: top),
+        child: Text(text.toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+      );
+}
+
+class _ModePill extends StatelessWidget {
+  final String label;
+  final bool on;
+  final VoidCallback? onTap;
+  const _ModePill(this.label, {required this.on, required this.onTap});
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap ?? () {},
+        child: Container(
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: on ? AppTheme.action : AppTheme.inset, borderRadius: BorderRadius.circular(6)),
+          child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
+        ),
+      );
+}
+
+class _Outline extends StatelessWidget {
+  final String label;
+  final double height;
+  final VoidCallback? onTap;
+  const _Outline(this.label, {required this.height, required this.onTap});
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap ?? () {},
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: const ShapeDecoration(
+            color: Colors.white,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(Radius.circular(AppRadius.button)),
+              side: BorderSide(color: AppTheme.ink, width: 1.5),
+            ),
+          ),
+          child: Text(label, style: TextStyle(fontSize: height >= 44 ? 14 : 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        ),
+      );
+}
+
+/// Linha de um menu (foto 52) ou extra (foto 40): foto quadrada reta (ou
+/// «Foto» cinzenta), nome 16, o que inclui 13, o preço à direita e a seta.
+class _ItemRow extends StatelessWidget {
+  final String? photo;
+  final double size;
+  final String title;
+  final String? sub;
+  final String price;
+  final String? unit;
+  final bool last;
+  final VoidCallback? onTap;
+  const _ItemRow({required this.photo, required this.size, required this.title, this.sub, required this.price, this.unit, required this.last, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap ?? () {},
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(color: Colors.white, border: last ? null : const Border(bottom: BorderSide(color: AppTheme.line))),
+          child: Row(children: [
+            SizedBox(
+              width: size,
+              height: size,
+              child: photo == null || photo!.isEmpty
+                  ? Container(
+                      color: AppTheme.inset,
+                      alignment: Alignment.center,
+                      child: const Text('Foto', style: TextStyle(fontSize: 10, color: AppTheme.inkMuted)),
+                    )
+                  : SizedNetworkImage(photo!, width: size, height: size, fit: BoxFit.cover),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                if (sub != null && sub!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: _meta),
+                ],
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(price, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              if (unit != null) Text(unit!, style: _meta),
+            ]),
+            const SizedBox(width: 4),
+            const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
+          ]),
+        ),
+      );
 }
 
 class _SegmentButton extends StatelessWidget {
@@ -514,6 +590,7 @@ class EditPackageResult {
   final int? minPeople;
   final int? maxPeople;
   final String? imageUrl;
+  final bool delete;
 
   const EditPackageResult({
     required this.name,
@@ -526,6 +603,7 @@ class EditPackageResult {
     this.minPeople,
     this.maxPeople,
     this.imageUrl,
+    this.delete = false,
   });
 }
 
@@ -541,12 +619,13 @@ Future<EditPackageResult?> showEditPackageSheet(
   int? minPeople,
   int? maxPeople,
   String? imageUrl,
+  bool canDelete = false,
 }) {
   return showIslandSheet<EditPackageResult>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
     builder: (context) => _EditPackageSheet(
+      canDelete: canDelete,
       name: name,
       description: description,
       price: price,
@@ -586,8 +665,10 @@ class _EditPackageSheet extends StatefulWidget {
   final int? minPeople;
   final int? maxPeople;
   final String? imageUrl;
+  final bool canDelete;
 
   const _EditPackageSheet({
+    required this.canDelete,
     required this.name,
     required this.description,
     required this.price,
@@ -613,10 +694,10 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
   late final _max = TextEditingController(text: widget.maxPeople?.toString() ?? '');
   late final List<TextEditingController> _lines = [
     for (final l in widget.includes) TextEditingController(text: l),
-    if (widget.includes.isEmpty) ...[TextEditingController(), TextEditingController()],
+    if (widget.includes.isEmpty) TextEditingController(),
   ];
   // 'total' | 'person' | 'from' (desde)
-  late String _unit = widget.isStartingPrice ? 'from' : widget.priceUnit;
+  late String _unit = widget.name.isEmpty ? 'person' : widget.priceUnit;
   late String? _image = widget.imageUrl;
   bool _tried = false;
 
@@ -655,10 +736,10 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
         name: _name.text.trim(),
         description: _description.text.trim(),
         price: price,
-        isStartingPrice: _unit == 'from',
+        isStartingPrice: widget.isStartingPrice,
         includes: includes,
         excludes: _excludes.text.trim().isEmpty ? null : _excludes.text.trim(),
-        priceUnit: _unit == 'person' ? 'person' : 'total',
+        priceUnit: _unit,
         minPeople: int.tryParse(_min.text.trim()),
         maxPeople: int.tryParse(_max.text.trim()),
         imageUrl: _image,
@@ -670,92 +751,98 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
   Widget build(BuildContext context) {
     const red = Color(0xFFC8553D);
     final noIncludes = _tried && _lines.every((c) => c.text.trim().isEmpty);
+    final filled = _lines.where((c) => c.text.trim().isNotEmpty).length;
+    // Mockup «09 Editar menu» (2026-12-20).
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
+      child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        decoration: const BoxDecoration(
-          color: AppTheme.background,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-        ),
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.name.isEmpty ? 'Novo pacote' : 'Pacote',
+              Text(widget.name.isEmpty ? 'Novo menu' : widget.name,
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22, color: AppTheme.ink)),
               const SizedBox(height: 4),
-              const Text('Diz exatamente o que o cliente recebe. É isto que ele vê antes de pedir e o que fica combinado.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              const Text('Toca para mudar. Os clientes veem logo.', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               const SizedBox(height: 16),
-              // Foto do menu / pacote (259), opcional.
-              ItemPhotoPicker(url: _image, onChanged: (u) => setState(() => _image = u)),
+              ItemPhotoPicker(
+                url: _image,
+                size: 76,
+                label: _image == null ? 'Juntar foto' : 'Mudar foto',
+                sub: 'Quadrada, aparece com 52 na lista',
+                onChanged: (u) => setState(() => _image = u),
+              ),
+              const SizedBox(height: 18),
+              const _SheetCaps('Nome'),
+              OnbField(controller: _name, maxLength: 40, error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao menu.' : null),
               const SizedBox(height: 14),
-              OnbField(controller: _name, label: 'Nome', maxLength: 40, error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao pacote.' : null),
-              const SizedBox(height: 14),
-              OnbField(controller: _price, label: 'Preço (€)', keyboardType: TextInputType.number),
-              const SizedBox(height: 10),
-              KitPills(top: 0, [
-                KitPill(label: 'Total', selected: _unit == 'total', onTap: () => setState(() => _unit = 'total')),
-                KitPill(label: 'Por pessoa', selected: _unit == 'person', onTap: () => setState(() => _unit = 'person')),
-                KitPill(label: 'Desde', selected: _unit == 'from', onTap: () => setState(() => _unit = 'from')),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const _SheetCaps('Preço'),
+                    OnbField(controller: _price, hint: '€', keyboardType: TextInputType.number),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const _SheetCaps('Por'),
+                    Row(children: [
+                      Expanded(child: _ModePill('pessoa', on: _unit == 'person', onTap: () => setState(() => _unit = 'person'))),
+                      const SizedBox(width: 6),
+                      Expanded(child: _ModePill('peça', on: _unit == 'unit', onTap: () => setState(() => _unit = 'unit'))),
+                    ]),
+                  ]),
+                ),
               ]),
               const SizedBox(height: 18),
-              const OnbGroupLabel('O que inclui'),
-              const SizedBox(height: 4),
-              const Text('Uma coisa por linha, com quantidades, horas ou número de pessoas.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              const SizedBox(height: 8),
+              _SheetCaps('Inclui ($filled)'),
               for (final c in _lines) ...[
-                OnbField(
-                  controller: c,
-                  hint: 'Ex.: Mesa de doces com 6 sobremesas',
-                  error: isVagueLine(c.text) ? 'Diz quantos: «6 sobremesas», «3 horas», «até 120 pessoas».' : null,
-                  onChanged: (_) => setState(() {}),
-                ),
+                OnbField(controller: c, hint: 'Ex.: Prato do dia', onChanged: (_) => setState(() {})),
                 const SizedBox(height: 8),
               ],
               if (noIncludes)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 8),
-                  child: Text('Escreve pelo menos uma coisa que o pacote inclui.', style: TextStyle(fontSize: 13, color: red)),
+                  child: Text('Escreve pelo menos uma coisa que o menu inclui.', style: TextStyle(fontSize: 13, color: red)),
                 ),
-              PressScale(child: OutlinedButton(
-                onPressed: _lines.length >= 12 ? null : () => setState(() => _lines.add(TextEditingController())),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.ink,
-                  minimumSize: const Size(0, 44),
-                  side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                  shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
-                  textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 14, fontWeight: FontWeight.w700),
-                ),
-                child: const Text('Juntar linha'),
-              )),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _Outline('+ Juntar linha', height: 36, onTap: _lines.length >= 12 ? null : () => setState(() => _lines.add(TextEditingController()))),
+              ),
               const SizedBox(height: 18),
-              OnbField(controller: _excludes, label: 'Não inclui', hint: 'Ex.: bolo, bar depois do jantar'),
-              const SizedBox(height: 4),
-              const Text('Evita surpresas: o que costumam perguntar e não está no preço.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              const SizedBox(height: 18),
-              const OnbGroupLabel('Para quantas pessoas'),
-              const SizedBox(height: 8),
+              const _SheetCaps('Não inclui'),
+              OnbField(controller: _excludes, hint: 'Ex.: Sobremesa e entradas'),
+              const SizedBox(height: 24),
               Row(children: [
-                Expanded(child: OnbField(controller: _min, hint: 'Mínimo', keyboardType: TextInputType.number)),
-                const SizedBox(width: 10),
-                Expanded(child: OnbField(controller: _max, hint: 'Máximo', keyboardType: TextInputType.number)),
+                if (widget.canDelete) ...[
+                  Expanded(
+                    child: PillButton('Apagar menu', outlined: true, onPressed: () => Navigator.of(context).pop(const EditPackageResult(
+                          name: '', description: '', price: 0, isStartingPrice: false, delete: true))),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(child: PillButton('Guardar', onPressed: _save)),
               ]),
-              const SizedBox(height: 14),
-              OnbField(controller: _description, label: 'Descrição curta (opcional)'),
-              const SizedBox(height: 20),
-              PrimaryButton(label: 'Guardar pacote', onPressed: _save),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _SheetCaps extends StatelessWidget {
+  final String text;
+  const _SheetCaps(this.text);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(text.toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+      );
 }
 
 class _ExtraResult {
@@ -766,15 +853,18 @@ class _ExtraResult {
   final List<String> packageIds;
   final String section;
   final String? imageUrl;
-  const _ExtraResult(this.name, this.details, this.price, this.priceUnit, this.packageIds, this.section, this.imageUrl);
+  final bool delete;
+  const _ExtraResult(this.name, this.details, this.price, this.priceUnit, this.packageIds, this.section, this.imageUrl, {this.delete = false});
 }
 
-/// Folha do extra (mockup «Perfis dos parceiros» → Novo extra): o que é,
-/// exatamente, o preço e a unidade, e depois de que pacotes aparece.
+/// Novo extra (mockup «10 Novo extra», 2026-12-20): a foto (opcional), a
+/// secção, o nome e o preço. O resto do extra (o que é, a unidade e depois
+/// de que menus aparece) fica como estava.
 class _EditExtraSheet extends StatefulWidget {
   final ServiceExtra? extra;
   final List<ServicePackage> packages;
-  const _EditExtraSheet({required this.extra, required this.packages});
+  final String section;
+  const _EditExtraSheet({required this.extra, required this.packages, required this.section});
 
   @override
   State<_EditExtraSheet> createState() => _EditExtraSheetState();
@@ -782,119 +872,79 @@ class _EditExtraSheet extends StatefulWidget {
 
 class _EditExtraSheetState extends State<_EditExtraSheet> {
   late final _name = TextEditingController(text: widget.extra?.name ?? '');
-  late final _price = TextEditingController(text: widget.extra == null ? '' : widget.extra!.price.toStringAsFixed(0));
-  late final List<TextEditingController> _lines = [
-    for (final l in widget.extra?.details ?? const <String>[]) TextEditingController(text: l),
-    if ((widget.extra?.details ?? const []).isEmpty) TextEditingController(),
-  ];
-  late String _unit = widget.extra?.priceUnit ?? 'total';
-  late final Set<String> _pkgs = {...?widget.extra?.packageIds};
-  late String _section = widget.extra?.section ?? 'other';
+  late final _price = TextEditingController(
+      text: widget.extra == null ? '' : widget.extra!.price.toStringAsFixed(widget.extra!.price == widget.extra!.price.roundToDouble() ? 0 : 2).replaceAll('.', ','));
+  late String _section = widget.section;
   late String? _image = widget.extra?.imageUrl;
   bool _tried = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _price, ..._lines]) {
-      c.dispose();
-    }
+    _name.dispose();
+    _price.dispose();
     super.dispose();
   }
 
   void _save() {
     setState(() => _tried = true);
     final price = double.tryParse(_price.text.trim().replaceAll(',', '.'));
-    final details = [for (final c in _lines) if (c.text.trim().isNotEmpty) c.text.trim()];
-    if (_name.text.trim().isEmpty || price == null || details.isEmpty) return;
-    // Todos marcados = vazio (aparece em qualquer pacote).
-    final ids = _pkgs.length == widget.packages.length ? <String>[] : _pkgs.toList();
-    Navigator.of(context).pop(_ExtraResult(_name.text.trim(), details, price, _unit, ids, _section, _image));
+    if (_name.text.trim().isEmpty || price == null) return;
+    final e = widget.extra;
+    Navigator.of(context).pop(_ExtraResult(
+      _name.text.trim(),
+      e?.details ?? const [],
+      price,
+      e?.priceUnit ?? 'total',
+      e?.packageIds ?? const [],
+      _section,
+      _image,
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
-    final allOn = _pkgs.isEmpty || _pkgs.length == widget.packages.length;
+    final editing = widget.extra != null;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        decoration: const BoxDecoration(
-          color: AppTheme.background,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-        ),
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(widget.extra == null ? 'Novo extra' : 'Extra',
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22, color: AppTheme.ink)),
-            const SizedBox(height: 4),
-            const Text('Aparece ao cliente só depois de ele escolher um dos pacotes que marcares.',
-                style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-            const SizedBox(height: 16),
-            ItemPhotoPicker(url: _image, onChanged: (u) => setState(() => _image = u)),
-            const SizedBox(height: 14),
-            OnbField(controller: _name, label: 'Nome', maxLength: 40, error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao extra.' : null),
-            const SizedBox(height: 14),
-            // Secção (258): depois do menu, os extras aparecem arrumados
-            // em Entradas, Bebidas e Sobremesas.
-            const OnbGroupLabel('Onde aparece'),
-            const SizedBox(height: 8),
-            KitPills(top: 0, [
-              for (final (k, label) in kExtraSections)
-                KitPill(label: label, selected: _section == k, onTap: () => setState(() => _section = k)),
-            ]),
-            const SizedBox(height: 14),
-            const OnbGroupLabel('O que é, exatamente'),
-            const SizedBox(height: 8),
-            for (final c in _lines) ...[
-              OnbField(
-                controller: c,
-                hint: 'Ex.: Gin, 3 cocktails da casa e cerveja',
-                error: isVagueLine(c.text) ? 'Diz quanto: «3 horas», «1 barman por 40 pessoas».' : null,
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 8),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(editing ? widget.extra!.name : 'Novo extra', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22, color: AppTheme.ink)),
+          const SizedBox(height: 4),
+          const Text('Aparece aos clientes depois de escolherem os menus.', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          const SizedBox(height: 16),
+          ItemPhotoPicker(url: _image, size: 76, label: _image == null ? 'Juntar foto' : 'Mudar foto', sub: 'Opcional', onChanged: (u) => setState(() => _image = u)),
+          const SizedBox(height: 18),
+          const _SheetCaps('Secção'),
+          Row(children: [
+            for (final (k, label) in kExtraSections) ...[
+              if (k != kExtraSections.first.$1) const SizedBox(width: 6),
+              Expanded(child: _ModePill(label, on: _section == k, onTap: () => setState(() => _section = k))),
             ],
-            PressScale(child: OutlinedButton(
-              onPressed: _lines.length >= 6 ? null : () => setState(() => _lines.add(TextEditingController())),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.ink,
-                minimumSize: const Size(0, 44),
-                side: const BorderSide(color: AppTheme.ink, width: 1.5),
-                shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.button))),
-                textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 14, fontWeight: FontWeight.w700),
-              ),
-              child: const Text('Juntar linha'),
-            )),
-            const SizedBox(height: 14),
-            OnbField(controller: _price, label: 'Preço (€)', keyboardType: TextInputType.number,
-                error: _tried && double.tryParse(_price.text.trim().replaceAll(',', '.')) == null ? 'Indica o preço.' : null),
-            const SizedBox(height: 10),
-            KitPills(top: 0, [
-              KitPill(label: 'Total', selected: _unit == 'total', onTap: () => setState(() => _unit = 'total')),
-              KitPill(label: 'Por pessoa', selected: _unit == 'person', onTap: () => setState(() => _unit = 'person')),
-              KitPill(label: 'Por unidade', selected: _unit == 'unit', onTap: () => setState(() => _unit = 'unit')),
-            ]),
-            const SizedBox(height: 18),
-            const OnbGroupLabel('Aparece depois de escolherem'),
-            const SizedBox(height: 8),
-            KitGroup([
-              for (final p in widget.packages)
-                KitRow(
-                  title: p.name,
-                  trailing: Checkbox(
-                    value: allOn || _pkgs.contains(p.id),
-                    onChanged: (v) => setState(() {
-                      if (_pkgs.isEmpty) _pkgs.addAll(widget.packages.map((x) => x.id));
-                      v == true ? _pkgs.add(p.id) : _pkgs.remove(p.id);
-                    }),
-                  ),
-                ),
-            ]),
-            const SizedBox(height: 20),
-            PrimaryButton(label: 'Guardar extra', onPressed: _save),
           ]),
-        ),
+          const SizedBox(height: 18),
+          const _SheetCaps('Nome'),
+          OnbField(controller: _name, maxLength: 40, hint: 'Ex.: Jarro de sangria', error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao extra.' : null),
+          const SizedBox(height: 14),
+          const _SheetCaps('Preço'),
+          OnbField(
+            controller: _price,
+            hint: '€',
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            error: _tried && double.tryParse(_price.text.trim().replaceAll(',', '.')) == null ? 'Indica o preço.' : null,
+          ),
+          const SizedBox(height: 24),
+          Row(children: [
+            if (editing) ...[
+              Expanded(
+                child: PillButton('Apagar extra', outlined: true,
+                    onPressed: () => Navigator.of(context).pop(const _ExtraResult('', [], 0, 'total', [], 'other', null, delete: true))),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: PillButton(editing ? 'Guardar' : 'Juntar extra', onPressed: _save)),
+          ]),
+        ]),
       ),
     );
   }
@@ -994,7 +1044,10 @@ class _FinalPaymentDaysCardState extends ConsumerState<_FinalPaymentDaysCard> {
 class ItemPhotoPicker extends StatefulWidget {
   final String? url;
   final ValueChanged<String?> onChanged;
-  const ItemPhotoPicker({super.key, required this.url, required this.onChanged});
+  final double size;
+  final String? label;
+  final String? sub;
+  const ItemPhotoPicker({super.key, required this.url, required this.onChanged, this.size = 88, this.label, this.sub});
 
   @override
   State<ItemPhotoPicker> createState() => _ItemPhotoPickerState();
@@ -1029,8 +1082,8 @@ class _ItemPhotoPickerState extends State<ItemPhotoPicker> {
       SnappyTap(
         onTap: _pick,
         child: Container(
-          width: 88,
-          height: 88,
+          width: widget.size,
+          height: widget.size,
           color: AppTheme.inset,
           child: _busy
               ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))
@@ -1042,10 +1095,10 @@ class _ItemPhotoPickerState extends State<ItemPhotoPicker> {
       const SizedBox(width: 14),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(url == null ? 'Juntar foto' : 'Foto', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+          Text(widget.label ?? (url == null ? 'Juntar foto' : 'Foto'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
           const SizedBox(height: 2),
-          const Text('Opcional. Aparece ao lado do nome na tua página.',
-              style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          Text(widget.sub ?? 'Opcional. Aparece ao lado do nome na tua página.',
+              style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
           if (url != null) ...[
             const SizedBox(height: 6),
             SnappyTap(
