@@ -299,12 +299,7 @@ class _PartnersListScreenState extends ConsumerState<PartnersListScreen> {
                           child: const SoftPill('Sem parceiros, a ver todo o país', SoftTone.pending),
                         ),
                       ]))),
-                      // O coração encostado à margem (pedido 2026-12-19:
-                      // «olha a margem»): a área de toque 44 passa 10 para fora.
-                      Transform.translate(
-                        offset: const Offset(10, 0),
-                        child: V2RoundButton(icon: Hi.heart, tooltip: 'Favoritos', onTap: _showFavoritesSheet),
-                      ),
+                      V2RoundButton(icon: Hi.heart, tooltip: 'Favoritos', onTap: _showFavoritesSheet),
                     ]),
                   ),
                 // Empresas (contratar, reservar) vs Lojas (presentes e

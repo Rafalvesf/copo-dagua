@@ -40,9 +40,8 @@ antigos ainda falam de pílulas e círculos pretos).
   todas. **Ao centro, no máximo 3 à vista** (pedido 2026-12-13): com mais de
   3, a fila desliza na horizontal e a escolhida entra sempre à vista. **O
   mesmo espaço entre cada nome** (pedido 2026-12-19): cada aba tem a largura
-  do nome, **a primeira encosta à margem esquerda e a 3.ª à direita** (pedido
-  2026-12-19, «olha a margem») e o espaço que sobra reparte-se por igual
-  entre os nomes, também na fila que desliza. O traço da aba que sai some
+  do nome e o espaço que sobra das 3 primeiras reparte-se por igual (metade
+  de cada lado), também na fila que desliza. O traço da aba que sai some
   logo (sem o traço cinzento a meio da animação). O
   mesmo nas **categorias dos Parceiros**: «Todos» fixo à esquerda e mais
   duas à vista, as três da mesma largura com o texto ao centro; as outras
@@ -884,8 +883,7 @@ Pedido do Rafael, 2026-11-20. Vale para **todos** os popups da app
   cartões novos»; topo de 2026-11-30): a localidade à esquerda (**o mesmo
   desenho do Explorar**, pedido 2026-12-14: sem caixa, o pino 18 e a zona 16
   negrito, «Todas as zonas» sem zona, **à mesma altura do Explorar**) e os
-  favoritos (preto 44) à direita, alinhados ao centro, **o coração encostado
-  à margem** (a área de toque passa para fora, pedido 2026-12-19);; **Empresas / Lojas em duas pílulas 38** a dividir a
+  favoritos (preto 44) à direita, alinhados ao centro; **Empresas / Lojas em duas pílulas 38** a dividir a
   largura, **com o ícone** (pasta / presente) para se distinguirem, a
   escolhida preta; a pesquisa (**a mesma do Explorar**, `SearchPill`: cinzenta, sem linha, cantos 6, 48, com o botão dos filtros 48 no mesmo cinzento ao lado; pedido 2026-12-19); as categorias em pílulas; sem parceiros na
   zona, a **pílula suave amarela** «Sem parceiros, a ver todo o país» (`SoftPill`) **ao lado da zona** (passa para baixo dela num ecrã estreito; tocar abre as zonas) — pedido 2026-12-19, proposta B; substitui a caixa amarela por baixo. Os cartões e as secções:
