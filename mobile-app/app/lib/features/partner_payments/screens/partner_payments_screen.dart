@@ -41,65 +41,9 @@ class _PartnerPaymentsScreenState extends ConsumerState<PartnerPaymentsScreen> {
   String _eur(int cents) => euros(cents / 100, cents: true);
 
   Future<void> _withdraw(ConnectStatus s) async {
-    final ok = await showIslandDialog<bool>(
-      context: context,
-      builder: (ctx) => IslandAlert(
-        title: const Text('Levantar saldo'),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(_eur(s.availableCents),
-              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-          const SizedBox(height: 12),
-          _SheetRow(icon: Hi.buildingLibrary, text: 'Para o IBAN •••• ${s.bankLast4 ?? '—'}'),
-          const SizedBox(height: 8),
-          const _SheetRow(icon: Hi.clock, text: 'Chega em 1 a 3 dias úteis'),
-          const SizedBox(height: 8),
-          const _SheetRow(icon: Hi.banknotes, text: 'Sem custos de levantamento'),
-        ]),
-        actions: [
-          PressScale(child: TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar'))),
-          PressScale(child: FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Levantar'))),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
     setState(() => _paying = true);
     try {
-      final p = await requestPayout(amountCents: s.availableCents);
-      if (!mounted) return;
-      ref.invalidate(partnerConnectStatusProvider);
-      final arrival = p.arrival;
-      context.push(
-        '/pay/done',
-        extra: PayDoneArgs(
-          partnerName: '',
-          title: '',
-          amountLabel: _eur(p.amountCents),
-          headline: 'Levantamento pedido!',
-          subtitle: '${_eur(p.amountCents)} a caminho do teu IBAN',
-          lines: [
-            (
-              Hi.calendar,
-              arrival == null
-                  ? 'Chega em 1 a 3 dias úteis.'
-                  : 'Previsto até ${arrival.day.toString().padLeft(2, '0')}/${arrival.month.toString().padLeft(2, '0')}.',
-            ),
-            (Hi.buildingLibrary, 'IBAN •••• ${s.bankLast4 ?? '—'}'),
-            (Hi.clock, 'Acompanha o estado em Pagamentos › Levantamentos.'),
-          ],
-          primaryLabel: 'Ver pagamentos',
-          primaryRoute: '/partner-payments',
-          secondaryLabel: 'Voltar ao início',
-          secondaryRoute: '/partner-home',
-        ),
-      );
-    } on ConnectError catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(connectErrorMessage(e.code))));
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível levantar. Tenta novamente.')),
-        );
-      }
+      await withdrawBalance(context, ref, s);
     } finally {
       if (mounted) setState(() => _paying = false);
     }
@@ -571,5 +515,70 @@ class _OwedNote extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Levantar o saldo disponível da conta Stripe para o IBAN (também usado
+/// em Ganhos › Pagamentos, pedido 2026-12-20).
+Future<void> withdrawBalance(BuildContext context, WidgetRef ref, ConnectStatus s) async {
+  String eur(int cents) => euros(cents / 100, cents: true);
+  final ok = await showIslandDialog<bool>(
+    context: context,
+    builder: (ctx) => IslandAlert(
+      title: const Text('Levantar saldo'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(eur(s.availableCents),
+            style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+        const SizedBox(height: 12),
+        _SheetRow(icon: Hi.buildingLibrary, text: 'Para o IBAN •••• ${s.bankLast4 ?? '—'}'),
+        const SizedBox(height: 8),
+        const _SheetRow(icon: Hi.clock, text: 'Chega em 1 a 3 dias úteis'),
+        const SizedBox(height: 8),
+        const _SheetRow(icon: Hi.banknotes, text: 'Sem custos de levantamento'),
+      ]),
+      actions: [
+        PressScale(child: TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar'))),
+        PressScale(child: FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Levantar'))),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  try {
+    final p = await requestPayout(amountCents: s.availableCents);
+    if (!context.mounted) return;
+    ref.invalidate(partnerConnectStatusProvider);
+    final arrival = p.arrival;
+    context.push(
+      '/pay/done',
+      extra: PayDoneArgs(
+        partnerName: '',
+        title: '',
+        amountLabel: eur(p.amountCents),
+        headline: 'Levantamento pedido!',
+        subtitle: '${eur(p.amountCents)} a caminho do teu IBAN',
+        lines: [
+          (
+            Hi.calendar,
+            arrival == null
+                ? 'Chega em 1 a 3 dias úteis.'
+                : 'Previsto até ${arrival.day.toString().padLeft(2, '0')}/${arrival.month.toString().padLeft(2, '0')}.',
+          ),
+          (Hi.buildingLibrary, 'IBAN •••• ${s.bankLast4 ?? '—'}'),
+          (Hi.clock, 'Acompanha o estado em Pagamentos › Levantamentos.'),
+        ],
+        primaryLabel: 'Ver pagamentos',
+        primaryRoute: '/partner-payments',
+        secondaryLabel: 'Voltar ao início',
+        secondaryRoute: '/partner-home',
+      ),
+    );
+  } on ConnectError catch (e) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(connectErrorMessage(e.code))));
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível levantar. Tenta novamente.')),
+      );
+    }
   }
 }
