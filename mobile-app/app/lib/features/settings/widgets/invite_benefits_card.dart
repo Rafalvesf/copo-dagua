@@ -24,20 +24,22 @@ class InviteBenefitsCard extends ConsumerWidget {
     final link = inviteLink(code);
     final green = AppTheme.accentOliveDark;
     final pct = s.creditPct.toStringAsFixed(0);
-    // Prémio de convites em pontos (migração 210): 4 % + 1 € → 2 % + 1 €.
-    final pts = s.creditPoints == s.creditPoints.roundToDouble()
-        ? s.creditPoints.toStringAsFixed(0)
-        : s.creditPoints.toStringAsFixed(1).replaceAll('.', ',');
-    // A taxa como fica com a oferta (DESIGN.md §6.3: «2 % + 1 €», não só
-    // «−2 %»): o 1.º escalão de quem convida menos os pontos.
+    // Prémio de convites (migração 264): metade da taxa de serviço numa
+    // reserva — a percentagem e o 1 € a metade (4 % + 1 € → 2 % + 0,50 €).
+    // A taxa como fica (DESIGN.md §6.3), a partir do 1.º escalão de quem convida.
     final me = ref.watch(authControllerProvider).profile?.id;
     final cfg = s.isPartner
         ? (me == null ? null : ref.watch(partnerFeeRatesProvider(me)).value?.partner)
         : ref.watch(organizerFeeConfigProvider).value;
     final base = cfg == null ? null : (cfg.tiers.isNotEmpty ? cfg.tiers.first.pct : cfg.flatPct);
     String fmt(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1).replaceAll('.', ',');
-    final now = base == null ? null : (base - s.creditPoints).clamp(0, 100).toDouble();
-    final feeNow = now == null ? null : '${fmt(now)} % + 1 €';
+    final half = s.creditPct / 100;
+    final now = base == null ? null : base * (1 - half);
+    final fixedNow = 1 * (1 - half);
+    final feeNow = now == null
+        ? null
+        : '${fmt(now)} % + ${fixedNow == fixedNow.roundToDouble() ? fixedNow.toStringAsFixed(0) : fixedNow.toStringAsFixed(2).replaceAll('.', ',')} €';
+    final baseLabel = base == null ? null : '${fmt(base)} % + 1 €';
 
     Future<void> share() => SharePlus.instance.share(ShareParams(
           text: s.isPartner
@@ -62,8 +64,8 @@ class InviteBenefitsCard extends ConsumerWidget {
               if (s.isFounder) KitTag('Parceiro Fundador #${s.founderNumber}'),
               if (s.credits > 0)
                 KitTag(feeNow == null
-                    ? (s.credits == 1 ? 'Taxa −$pts % na próxima transação' : 'Taxa −$pts % em ${s.credits} transações')
-                    : (s.credits == 1 ? 'Taxa a $feeNow na próxima transação' : 'Taxa a $feeNow em ${s.credits} transações')),
+                    ? (s.credits == 1 ? 'Metade da taxa na próxima reserva' : 'Metade da taxa em ${s.credits} reservas')
+                    : (s.credits == 1 ? 'Taxa a $feeNow na próxima reserva' : 'Taxa a $feeNow em ${s.credits} reservas')),
               if (s.welcome) KitTag('$pct % na 1.ª transação'),
             ]),
           ),
@@ -72,8 +74,8 @@ class InviteBenefitsCard extends ConsumerWidget {
         const SizedBox(height: 4),
         Text(
           'A cada ${s.step} pessoas que entram pelo teu link e fazem o primeiro pagamento, '
-          'a taxa de serviço desce $pts % numa transação (ex.: 4 % + 1 € passa a 2 % + 1 €). '
-          '${s.step * 2} pessoas, 2 transações; e assim por diante.',
+          'pagas metade da taxa de serviço numa reserva (${baseLabel ?? '4 % + 1 €'} passa a ${feeNow ?? '2 % + 0,50 €'}). '
+          '${s.step * 2} pessoas, 2 reservas; e assim por diante.',
           style: const TextStyle(fontSize: 13, height: 1.4, color: AppTheme.inkMuted),
         ),
         const SizedBox(height: 14),

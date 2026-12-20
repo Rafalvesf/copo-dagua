@@ -829,6 +829,14 @@ export const MIGRATIONS: PendingMigration[] = [
     after: "262",
     check: { kind: "marker", id: "263" },
   },
+  {
+    file: "264_convite_metade_da_taxa.sql",
+    date: "2026-12-20",
+    title: "Convites: metade da taxa de serviço numa reserva",
+    what: "O prémio de convites volta a ser metade da taxa: a cada 5 convidados que já pagaram, a próxima reserva paga 2 % + 0,50 € em vez de 4 % + 1 € (sem prazo). O fixo dos pedidos pequenos (0,50 €) não muda. Os prémios por usar passam à regra nova.",
+    after: "263",
+    check: { kind: "marker", id: "264" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
