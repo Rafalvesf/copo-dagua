@@ -43,6 +43,7 @@ import '../../../shared/widgets/venue_map.dart' show VenueMap;
 import '../../../shared/money.dart';
 import '../../../core/partners/category_figure.dart';
 import '../../../shared/widgets/line_tabs.dart' show LineTab, LineTabs;
+import '../../../shared/widgets/push_ask_sheet.dart' show askPushForReservation;
 import '../../../core/guest_home/menu_prepick.dart';
 import '../../../shared/widgets/buttons.dart' show PrimaryButton;
 import '../../../shared/widgets/island_sheet.dart';
@@ -183,6 +184,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
   bool _eachChooses = false;
   /// Abas dos restaurantes (pedido 2026-12-19): 0 Menus, 1 Sobre, 2 Avaliações.
   int _infoTab = 0;
+  // As abas ficam presas por baixo do topo ao descer (pedido 2026-12-26).
+  final _tabsKey = GlobalKey();
+  final _stackKey = GlobalKey();
 
   /// Percentagem do sinal deste parceiro (`partner_deposit_pct`, 191): 100
   /// = sem sinal. Lida ao abrir «Reservar».
@@ -737,9 +741,16 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
       ),
     ];
 
+    Widget infoTabs() => LineTabs(
+          tabs: const [LineTab('Menus'), LineTab('Sobre'), LineTab('Avaliações')],
+          selected: _infoTab,
+          onSelect: (i) => setState(() => _infoTab = i),
+        );
+
     return Material(
       color: cream,
       child: Stack(
+        key: _stackKey,
         children: [
           SingleChildScrollView(
             controller: _scroll,
@@ -800,11 +811,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                   ...reviewsBlock,
                 ] else ...[
                   const SizedBox(height: 18),
-                  LineTabs(
-                    tabs: const [LineTab('Menus'), LineTab('Sobre'), LineTab('Avaliações')],
-                    selected: _infoTab,
-                    onSelect: (i) => setState(() => _infoTab = i),
-                  ),
+                  KeyedSubtree(key: _tabsKey, child: infoTabs()),
                   if (_infoTab == 0) ...menusTab,
                   if (_infoTab == 1) ...[...aboutTop, ...placeBlock],
                   if (_infoTab == 2) ...reviewsBlock,
@@ -826,6 +833,25 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
               ],
             ),
           ),
+          // Abas presas por baixo do topo reduzido ao descer (só restaurantes).
+          if (menusOnly)
+            AnimatedBuilder(
+              animation: _scroll,
+              builder: (context, _) {
+                final tabsBox = _tabsKey.currentContext?.findRenderObject() as RenderBox?;
+                final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+                final pin = topPad + 68;
+                if (tabsBox == null || stackBox == null || !tabsBox.attached) return const SizedBox.shrink();
+                final y = tabsBox.localToGlobal(Offset.zero, ancestor: stackBox).dy;
+                if (y > pin) return const SizedBox.shrink();
+                return Positioned(
+                  left: 0,
+                  right: 0,
+                  top: pin,
+                  child: ColoredBox(color: Colors.white, child: infoTabs()),
+                );
+              },
+            ),
           // Topo fixo: a foto encolhe de 300 até à faixa dos botões e fica.
           Positioned(
             left: 0,
@@ -966,6 +992,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
         },
       ),
     );
+    // Avisos dos pagamentos e do dia da reserva (só se ainda não estão ligados).
+    if (outcome != null && mounted) await askPushForReservation(context);
     if (outcome != null && outcome.openChat && mounted) await _openChat(event: outcome.event);
     if (outcome != null && outcome.openBooking && mounted) context.push('/bookings');
   }
