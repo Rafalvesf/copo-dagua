@@ -13,6 +13,8 @@ import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../shared/widgets/gradient_scaffold.dart';
+import '../../../shared/widgets/island_sheet.dart';
+import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/line_tabs.dart' show BigTitle, TabCount;
 import '../../../shared/widgets/opening_hours.dart' show OpeningHours, weekdayNamesPt;
 import '../../../shared/widgets/partner_bottom_nav.dart';
