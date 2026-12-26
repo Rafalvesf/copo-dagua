@@ -220,7 +220,8 @@ Deno.serve(async (req) => {
   // 210: prémio de convites = 2 pontos a menos na percentagem (4 % + 1 €
   // → 2 % + 1 €; 6 % + 1 € → 4 % + 1 €). Reserva um crédito do pagador e
   // outro do parceiro.
-  const payerCredit = await takeFeeDiscount(admin, user.id, payment.id as string);
+  // Os vales do restaurante (265) nunca servem a quem paga.
+  const payerCredit = await takeFeeDiscount(admin, user.id, payment.id as string, true);
   // Migração 264 (pedido do Rafael, 2026-12-20): o prémio de convites
   // volta a ser metade da taxa de serviço numa reserva — a percentagem e o
   // valor fixo de 1 € a metade (4 % + 1 € → 2 % + 0,50 €). O valor fixo dos
@@ -269,12 +270,19 @@ Deno.serve(async (req) => {
   // O crédito do parceiro só se gasta quando ele paga taxa.
   const partnerCredit = partnerFree
     ? { pct: 0, points: 0, kind: null as string | null }
-    : await takeFeeDiscount(admin, payment.partner_id as string, payment.id as string);
+    // Vale do restaurante (265): nunca na mesma venda em que o cliente usa
+    // um desconto dele; fica para a venda seguinte.
+    : await takeFeeDiscount(admin, payment.partner_id as string, payment.id as string, payerCredit.kind !== null || payerCredit.pct > 0 || payerCredit.points > 0);
   // Convites (264): metade da percentagem e do 1 € fixo; o fixo pequeno fica.
-  const partnerHalf = partnerCredit.kind === "invite" ? partnerCredit.pct / 100 : 0;
+  // Vale do restaurante (265): a taxa base toda a 0 (percentagem e fixo);
+  // o +% do destaque paga-se na mesma.
+  const partnerVoucher = partnerCredit.kind === "voucher";
+  const partnerHalf = partnerVoucher ? 1 : partnerCredit.kind === "invite" ? partnerCredit.pct / 100 : 0;
   const partnerDiscountPct = partnerHalf > 0 ? 0 : partnerCredit.pct;
   const partnerPoints = (isPro ? Number(sett.pro_fee_discount ?? 1) : 0) + partnerCredit.points;
-  const partnerFixedNow = bookingTotalCents <= smallOrderCents
+  const partnerFixedNow = partnerVoucher
+    ? 0
+    : bookingTotalCents <= smallOrderCents
     ? partnerFixedCents
     : Math.round(partnerFixedCents * (1 - partnerHalf));
   const partnerFeeCents = partnerFree ? 0 : discounted(Math.min(
@@ -494,10 +502,13 @@ async function takeFeeDiscount(
   admin: any,
   profileId: string | null,
   paymentId: string,
+  noVoucher = false,
 ): Promise<{ pct: number; points: number; kind: string | null }> {
   if (!profileId) return { pct: 0, points: 0, kind: null };
   try {
-    const { data, error } = await admin.rpc("take_fee_discount", { p_profile: profileId, p_payment: paymentId });
+    // Migração 265: com p_no_voucher; antes dela, a versão de 2 argumentos.
+    let { data, error } = await admin.rpc("take_fee_discount", { p_profile: profileId, p_payment: paymentId, p_no_voucher: noVoucher });
+    if (error) ({ data, error } = await admin.rpc("take_fee_discount", { p_profile: profileId, p_payment: paymentId }));
     if (error) return { pct: await takeFeeCredit(admin, profileId, paymentId), points: 0, kind: null };
     const d = data as Record<string, unknown> | null;
     const pct = Number(d?.pct ?? 0);

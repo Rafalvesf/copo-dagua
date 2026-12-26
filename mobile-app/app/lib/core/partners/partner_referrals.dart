@@ -157,3 +157,30 @@ final founderPartnersProvider = FutureProvider<Map<String, int>>((ref) async {
     return const {};
   }
 });
+
+/// Vales do restaurante (migração 265): cada conta nova que entra pelo link
+/// e paga pela 1.ª vez dá uma venda sem taxa de serviço, válida 30 dias, que
+/// entra sozinha na venda seguinte. `null` antes da migração (fica a regra
+/// antiga nos textos).
+class RestaurantVouchers {
+  final int open;
+  final DateTime? nextExpires;
+  final int total;
+  const RestaurantVouchers({this.open = 0, this.nextExpires, this.total = 0});
+}
+
+final myRestaurantVouchersProvider = FutureProvider<RestaurantVouchers?>((ref) async {
+  ref.watch(authControllerProvider.select((s) => s.profile?.id));
+  try {
+    final rows = await supabase.rpc('my_restaurant_vouchers') as List;
+    if (rows.isEmpty) return const RestaurantVouchers();
+    final r = (rows.first as Map).cast<String, dynamic>();
+    return RestaurantVouchers(
+      open: (r['open_count'] as num?)?.toInt() ?? 0,
+      nextExpires: DateTime.tryParse('${r['next_expires'] ?? ''}')?.toLocal(),
+      total: (r['new_clients'] as num?)?.toInt() ?? 0,
+    );
+  } catch (_) {
+    return null;
+  }
+});
