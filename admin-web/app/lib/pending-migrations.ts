@@ -845,6 +845,14 @@ export const MIGRATIONS: PendingMigration[] = [
     after: "263",
     check: { kind: "marker", id: "265" },
   },
+  {
+    file: "266_pagar_ate_2_dias_antes.sql",
+    date: "2026-12-26",
+    title: "Restaurantes: pagar até 2 dias antes, avisos 7, 3 e 1 dia antes",
+    what: "Nas reservas em que cada um paga o seu (restaurantes), o prazo para escolher e pagar passa de 3 para 2 dias antes do jantar, também nas reservas que já existem. Quem não paga até lá sai da reserva; os outros vão na mesma. Avisos da parte de cada um 7 dias antes do jantar, 3 dias antes e no último dia (em vez do aviso único de 48 h). Trocar o menu continua até 12 h antes.",
+    after: "265",
+    check: { kind: "marker", id: "266" },
+  },
 ];
 
 export const RAW_BASE = "https://raw.githubusercontent.com/Rafalvesf/copo-dagua/master/database/migrations/";
