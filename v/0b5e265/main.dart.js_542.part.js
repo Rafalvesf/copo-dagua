@@ -1,0 +1,16 @@
+((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B={
+aWA(d,e){var x=0,w=A.n(y.f),v,u
+var $async$aWA=A.j(function(f,g){if(f===1)return A.k(g,w)
+for(;;)switch(x){case 0:u=$.O().b
+u===$&&A.b()
+v=y.b
+x=2
+return A.d(u.aE("set_booking_private",A.S(["p_booking_id",d,"p_private",e],y.g,v),v),$async$aWA)
+case 2:return A.l(null,w)}})
+return A.m($async$aWA,w)}}
+A=c[0]
+B=a.updateHolder(c[113],B)
+var z=a.updateTypes([])
+var y={g:A.C("c"),b:A.C("@"),f:A.C("~")}};
+(a=>{a["HuN/pLVQjy1PvUfipX6D0m9kZg8="]=a.current})($__dart_deferred_initializers__);

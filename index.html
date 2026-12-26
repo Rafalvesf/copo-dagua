@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html class="tt-opening">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/copo-dagua/">
+
+  <meta charset="UTF-8">
+  <!-- Travão dos recarregamentos (2026-11-26, «faz reload e aparece o logo e
+       fundo verde constantemente»): a página só se recarrega sozinha 3 vezes
+       em 2 minutos, seja qual for o motivo, e guarda porquê. Também guarda
+       se a página fechou sem aviso (p.ex. o iPhone fechou-a por falta de
+       memória). A app envia isto ao Sentry na abertura seguinte. -->
+  <script>
+    (function () {
+      var L;
+      try { L = window.localStorage; L.setItem('tt-probe', '1'); } catch (e) { L = null; }
+      window.tchinMayReload = function (why) {
+        if (!L) return false;
+        try {
+          var now = Date.now();
+          var log = JSON.parse(L.getItem('tt-reloads') || '[]').filter(function (x) { return now - x.t < 120000; });
+          if (log.length >= 3) return false;
+          log.push({ t: now, why: why });
+          L.setItem('tt-reloads', JSON.stringify(log));
+          L.setItem('tt-last-reload', JSON.stringify({ t: now, why: why }));
+          return true;
+        } catch (e) { return false; }
+      };
+      window.tchinTakeReloadReport = function () {
+        if (!L) return null;
+        try {
+          var r = { reload: L.getItem('tt-last-reload'), crash: L.getItem('tt-crash') };
+          L.removeItem('tt-last-reload');
+          L.removeItem('tt-crash');
+          return r.reload || r.crash ? JSON.stringify(r) : null;
+        } catch (e) { return null; }
+      };
+      if (!L) return;
+      try {
+        var alive = +(L.getItem('tt-alive') || 0);
+        if (alive && !L.getItem('tt-left') && Date.now() - alive < 15000) {
+          L.setItem('tt-crash', JSON.stringify({ t: Date.now(), aliveAgoMs: Date.now() - alive, ua: navigator.userAgent }));
+        }
+        L.removeItem('tt-left');
+        var beat = function () { try { L.setItem('tt-alive', String(Date.now())); } catch (e) {} };
+        beat();
+        setInterval(beat, 5000);
+        addEventListener('pagehide', function () { try { L.setItem('tt-left', '1'); } catch (e) {} });
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Regresso de um pagamento que precisou de sair da app (2026-10-21):
+       guarda o id, limpa o endereço e salta a abertura e o brinde —
+       a app abre logo na confirmação do pagamento. -->
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        var id = q.get('pay_return');
+        if (!id) return;
+        window.tchinPayReturn = id;
+        window.tchinSkipOpening = true;
+        history.replaceState(null, '', location.pathname + '#/pay/return');
+        document.documentElement.classList.remove('tt-opening');
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Versões novas chegam logo (2026-10-17): o service worker antigo do
+       Flutter guardava a app em cache e o telemóvel continuava com a
+       versão anterior. Remove-o (e as caches dele) uma vez e recarrega. -->
+  <script>
+    (function () {
+      try {
+        if (!('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          // Só o service worker antigo do Flutter (cache). O das
+          // notificações (push_sw.js) fica — 2026-10-21.
+          regs = regs.filter(function (r) {
+            var sw = r.active || r.waiting || r.installing;
+            return !(sw && /push_sw\.js/.test(sw.scriptURL));
+          });
+          if (!regs.length) return;
+          Promise.all(regs.map(function (r) { return r.unregister(); }))
+            .then(function () {
+              return window.caches ? caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }) : null;
+            })
+            .then(function () {
+              try {
+                if (sessionStorage.getItem('tt-sw-reset')) return;
+                sessionStorage.setItem('tt-sw-reset', '1');
+              } catch (e) { return; }
+              if (window.tchinMayReload && !window.tchinMayReload('service-worker antigo')) return;
+              location.reload();
+            });
+        });
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Ecrãs carregados à parte (2026-11-09). Cada publicação guarda os
+       seus ficheiros em v/<versão>/: uma app aberta antes de uma
+       publicação nova continua a ir buscar os da SUA versão (antes ia
+       buscar os novos, que não encaixam, e dava "Sem ligação"). -->
+  <script>
+    (function () {
+      window.tchinBuild = '5ba82c6';
+      var versioned = window.tchinBuild.indexOf('__') !== 0;
+      function add(src, ok, err) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = function () { ok(); };
+        s.onerror = err;
+        document.head.appendChild(s);
+      }
+      // 2026-11-23 («Não foi possível abrir» ao mudar de página): o
+      // main.dart.js vem agora de v/<versão>/ e os ecrãs vêm da mesma pasta
+      // (o dart2js pede-os ao lado do main.dart.js). Assim o código e os
+      // ecrãs são sempre da mesma versão, mesmo com este index.html em
+      // cache (o GitHub Pages guarda-o 10 minutos e ignora o ?v=, por isso
+      // um index.html antigo juntava o código novo com os ecrãs antigos).
+      window.dartDeferredLibraryLoader = function (uri, ok, err) {
+        if (/\/v\/[^/]+\/main\.dart\.js_\d+\.part\.js/.test(uri)) return add(uri, ok, err);
+        var v = versioned ? uri.replace(/(main\.dart\.js_\d+\.part\.js)/, 'v/' + window.tchinBuild + '/$1') : uri;
+        add(v, ok, function (e) { if (v !== uri) add(uri, ok, err); else err(e); });
+      };
+      // Listas de fontes e imagens por versão (2026-11-11: depois de
+      // publicar os ícones novos, o telemóvel usava a lista antiga em cache
+      // e os ícones não apareciam).
+      // 2026-11-25 (ícones reduzidos, «a app na web está muito lenta»): cada
+      // publicação leva só os ícones que a app usa, por isso o ficheiro de
+      // cada tipo de letra muda de versão para versão — todos os tipos de
+      // letra (.otf/.ttf) vão também com o ?v=, para nunca juntar a lista
+      // nova com um ficheiro antigo em cache (ícones a desaparecer).
+      if (versioned && window.fetch) {
+        var f0 = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          if (typeof input === 'string' && /assets\/(FontManifest\.json|AssetManifest[^?/]*|[^?]+\.(otf|ttf))$/.test(input)) {
+            input = input + '?v=' + window.tchinBuild;
+          }
+          return f0(input, init);
+        };
+      }
+      // Último recurso: recarrega a página uma vez por minuto, já sem a
+      // abertura (a app pede isto quando um ecrã não carrega).
+      window.tchinReloadForNewVersion = function () {
+        try {
+          var last = +(sessionStorage.getItem('tt-reload-at') || 0);
+          if (Date.now() - last < 60000) return false;
+          if (window.tchinMayReload && !window.tchinMayReload('ecrã não carregou')) return false;
+          sessionStorage.setItem('tt-reload-at', String(Date.now()));
+          sessionStorage.setItem('tt-skip-opening', '1');
+        } catch (e) { return false; }
+        location.reload();
+        return true;
+      };
+      // Há uma versão publicada mais recente do que a que está a correr?
+      // (2026-11-24, «Não foi possível abrir» noutros sítios): com a app
+      // aberta horas seguidas, os ecrãs da versão antiga acabam por ser
+      // apagados do servidor. Pergunta sempre ao servidor, sem cache.
+      // Resolve com true (há versão nova), false (é a mesma) ou null (sem
+      // rede / sem versão, p.ex. em desenvolvimento).
+      window.tchinNewerVersionAvailable = function () {
+        if (!versioned || !window.fetch) return Promise.resolve(null);
+        return fetch('v/current.txt?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : null; })
+          .then(function (t) {
+            if (t == null) return null;
+            t = t.trim();
+            // A versão que está mesmo a correr é a do main.dart.js (pode
+            // ser diferente da deste index.html, se ele vier da cache).
+            var running = window.tchinBuild;
+            var ss = document.getElementsByTagName('script');
+            for (var i = 0; i < ss.length; i++) {
+              var m = /\/v\/([^/]+)\/main\.dart\.(js|mjs)/.exec(ss[i].src || '');
+              if (m) { running = m[1]; break; }
+            }
+            return t !== '' && t !== running;
+          })
+          .catch(function () { return null; });
+      };
+      // Recarrega já (sem o limite de um minuto) quando há mesmo uma versão
+      // nova; o limite de 10 s só evita um ciclo se algo correr mal.
+      window.tchinReloadNow = function () {
+        try {
+          var last = +(sessionStorage.getItem('tt-reload-at') || 0);
+          if (Date.now() - last < 10000) return false;
+          if (window.tchinMayReload && !window.tchinMayReload('versão nova publicada')) return false;
+          sessionStorage.setItem('tt-reload-at', String(Date.now()));
+          sessionStorage.setItem('tt-skip-opening', '1');
+        } catch (e) { return false; }
+        // Endereço novo (?r=): obriga o browser a ir buscar o index.html
+        // atual em vez do da cache (até 10 min) — senão abria outra vez a
+        // versão antiga e voltava a recarregar (2026-11-26).
+        // O Modo criador do admin (?criador=1) continua depois de recarregar.
+        location.replace(location.pathname + '?' + (/[?&]criador=1/.test(location.search) ? 'criador=1&' : '') + 'r=' + Date.now() + location.hash);
+        return true;
+      };
+      // Ao voltar à app (2026-11-24, «aconteceu novamente», app no ícone
+      // do ecrã principal): o telemóvel não fecha a app ao mudar de app —
+      // fica em pausa, às vezes dias, com a versão que tinha. Ao voltar
+      // (depois de pelo menos 30 s fora) ou a cada 20 min, pergunta ao
+      // servidor se há versão nova e, se houver, recarrega — nunca a meio
+      // de escrever.
+      (function () {
+        var hiddenAt = 0;
+        function typing() {
+          var a = document.activeElement;
+          return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+        }
+        function check() {
+          if (document.visibilityState !== 'visible' || typing()) return;
+          window.tchinNewerVersionAvailable().then(function (newer) {
+            if (newer === true && !typing()) window.tchinReloadNow();
+          });
+        }
+        window.tchinCheckForUpdate = check;
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+          if (hiddenAt && Date.now() - hiddenAt >= 30000) check();
+        });
+        // Voltar a uma página guardada pelo browser (bfcache).
+        window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+        setInterval(check, 20 * 60 * 1000);
+        // E uma vez logo a seguir a abrir: o index.html pode ter vindo da
+        // cache do telemóvel (até 10 min) com uma versão anterior.
+        setTimeout(check, 8000);
+      })();
+      // Modo criador do admin (pedido 2026-12-19): a app dentro do admin
+      // (iframe, ?criador=1) abre logo, sem a abertura.
+      try {
+        if (/[?&]criador=1/.test(location.search) && window.top !== window.self) {
+          window.tchinSkipOpening = true;
+          document.documentElement.classList.remove('tt-opening');
+        }
+      } catch (e) {}
+      try {
+        if (sessionStorage.getItem('tt-skip-opening')) {
+          sessionStorage.removeItem('tt-skip-opening');
+          window.tchinSkipOpening = true;
+          document.documentElement.classList.remove('tt-opening');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- Conversor de imagens (regra do Rafael, 2026-11-26): toda a imagem que
+       sobe para a app passa por aqui — lado maior até `max` px, WebP (ou JPEG
+       com fundo branco onde o browser não cria WebP, p.ex. iPhone). Feito pelo
+       browser (createImageBitmap + canvas), sem passar a foto inteira pela
+       memória da app. Ver lib/core/media/image_upload.dart. -->
+  <script>
+    window.tchinConvertImage = function (u8, max, q) {
+      return new Promise(function (resolve) {
+        try {
+          createImageBitmap(new Blob([u8])).then(function (bmp) {
+            var s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+            var w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+            var c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            var ctx = c.getContext('2d');
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(bmp, 0, 0, w, h);
+            if (bmp.close) bmp.close();
+            var done = function (b) {
+              if (!b) { resolve(null); return; }
+              b.arrayBuffer().then(function (ab) { c.width = c.height = 0; resolve({ bytes: new Uint8Array(ab), type: b.type }); })
+                .catch(function () { resolve(null); });
+            };
+            c.toBlob(function (b) {
+              if (b && b.type === 'image/webp') { done(b); return; }
+              // Sem WebP: JPEG sobre branco (o JPEG não tem transparência).
+              var j = document.createElement('canvas');
+              j.width = w; j.height = h;
+              var jc = j.getContext('2d');
+              jc.fillStyle = '#FFFFFF'; jc.fillRect(0, 0, w, h);
+              jc.drawImage(c, 0, 0);
+              j.toBlob(function (jb) { j.width = j.height = 0; done(jb); }, 'image/jpeg', q);
+            }, 'image/webp', q);
+          }).catch(function () { resolve(null); });
+        } catch (e) { resolve(null); }
+      });
+    };
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="À Nossa! — o teu evento, num só lugar.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="À Nossa!">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=bilhete">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png?v=bilhete"/>
+
+  <title>À Nossa!</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Velocidade (2026-11-03): liga-se já aos servidores de que a app
+       precisa e começa a descarregar o código e as fontes enquanto o
+       ecrã de abertura aparece, em vez de esperar pelo flutter_bootstrap. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://yknbtsmcmjxzzhijyiav.supabase.co" crossorigin>
+  <!-- O código da app (2026-11-20): só se adianta o main.dart.js quando o
+       browser NÃO corre a versão WebAssembly (aí o Flutter vai buscar o
+       main.dart.wasm) e com a mesma ?v= que o flutter_bootstrap pede — antes
+       o preload era sem ?v= e o telemóvel descarregava o código duas vezes. -->
+  <script>
+    (function () {
+      var wasm = false;
+      try {
+        wasm = typeof WebAssembly === 'object' &&
+          WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+      } catch (e) {}
+      if (wasm) return;
+      var b = window.tchinBuild || '';
+      var l = document.createElement('link');
+      l.rel = 'preload';
+      l.as = 'script';
+      // O mesmo caminho que o flutter_bootstrap pede (v/<versão>/main.dart.js).
+      l.href = (b && b.indexOf('__') !== 0 ? 'v/' + b + '/' : '') + 'main.dart.js';
+      document.head.appendChild(l);
+    })();
+  </script>
+  <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/louis_george_cafe/LouisGeorgeCafe-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/louis_george_cafe/LouisGeorgeCafe-Bold.ttf" as="font" type="font/ttf" crossorigin>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      /* Igual ao fundo da app — antes era #D1D4DA (cinzento-azulado),
+         que aparecia como uma barra azulada no topo no telemóvel. */
+      background: #FFFFFF;
+    }
+    /* Início 1 · Abertura — igual ao canvas, feita pela própria página
+       para correr logo ao abrir, mesmo enquanto a app ainda carrega.
+       As palavras brindam (1,6 s), fica a frase; quando a app está pronta
+       (e passaram pelo menos 3,2 s) o verde fecha em círculo e rebenta em
+       confetti. */
+    html.tt-opening, html.tt-opening body { background: #FFFFFF; }
+    /* A app começa por baixo da barra do telemóvel (horas, bateria):
+       no iPhone, como app no ecrã principal, a página ocupa o ecrã todo e
+       o topo da app ficava por baixo das horas (2026-10-25). A faixa da
+       barra mostra o fundo da página, que acompanha a cor do topo do ecrã
+       visível (tchinSetThemeColor). Sem barra (computador), não muda nada. */
+    /* 2026-11-11 ("conteúdo a passar por baixo das horas"): a app ocupa
+       o ecrã todo; a altura da barra das horas passa para a app em
+       window.tchinSafeTop e cada página começa abaixo dela, mas o conteúdo
+       sobe por baixo das horas com um nevoeiro. */
+    #app-host {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    @font-face { font-family: TT; src: url('assets/assets/fonts/louis_george_cafe/LouisGeorgeCafe-Bold.ttf'); font-weight: 700; }
+    #tt-splash { position: fixed; inset: 0; background: #FFFFFF; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px; z-index: 10; font-family: TT, Roboto, sans-serif; color: #171713;
+      clip-path: circle(75% at 50% 50%); }
+    /* Abertura branca com o bilhete verde ao centro, à maneira da Apple
+       (pedido do Rafael, 2026-12-13). Entra de 0,97 e pisca uma vez. */
+    #tt-splash .wrap { width: 168px; animation: ttIn .5s cubic-bezier(.2,.8,.2,1) both; }
+    #tt-splash .wrap svg { display: block; width: 100%; height: auto; }
+    #tt-splash .eyes { transform-box: fill-box; transform-origin: center; animation: ttBlink .18s ease-in-out .9s 1; }
+    #tt-splash .prep { position: absolute; bottom: 48px; font-size: 13px; color: #57534E; animation: ttT .5s ease-out 1.2s both; }
+    @keyframes ttIn { from { opacity: 0; transform: scale(.97) } to { opacity: 1; transform: none } }
+    @keyframes ttBlink { 0%, 100% { transform: none } 50% { transform: scaleY(.15) } }
+    @keyframes ttT { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+    #tt-splash .prep b { font-weight: inherit; opacity: 0; animation: ttDot 1.2s steps(1) infinite; }
+    #tt-splash .prep .d2 { animation-name: ttDot2; }
+    #tt-splash .prep .d3 { animation-name: ttDot3; }
+    @keyframes ttDot { 0% { opacity: 0 } 25%, 100% { opacity: 1 } }
+    @keyframes ttDot2 { 0%, 25% { opacity: 0 } 50%, 100% { opacity: 1 } }
+    @keyframes ttDot3 { 0%, 50% { opacity: 0 } 75%, 100% { opacity: 1 } }
+    /* saída */
+    #tt-splash.go { animation: ttExit .7s cubic-bezier(.7,0,.3,1) both; }
+    #tt-splash.go .wrap, #tt-splash.go .prep { animation: ttLift .5s ease-in both; }
+    @keyframes ttExit { from { clip-path: circle(75% at 50% 50%) } to { clip-path: circle(0% at 50% 50%) } }
+    @keyframes ttLift { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(-40px) } }
+    #tt-cf { position: fixed; inset: 0; pointer-events: none; z-index: 11; }
+    #tt-cf i { position: absolute; left: 50%; top: 50%; width: 8px; height: 13px; border-radius: 2px; opacity: 0; }
+    #tt-cf.go i { animation: ttBurst 1.15s cubic-bezier(.15,.7,.3,1) .65s both; }
+    @keyframes ttBurst { 0% { transform: translate(-50%,-50%) scale(0); opacity: 0 } 9% { transform: translate(-50%,-50%) scale(1); opacity: 1 }
+      52% { transform: translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)); opacity: 1 }
+      100% { transform: translate(calc(-50% + var(--dx)*1.1),calc(-50% + var(--dy) + 90px)) rotate(calc(var(--r)*1.6)); opacity: 0 } }
+    /* Ecrã sempre na vertical (2026-10-19): o iPhone não deixa a web
+       travar a rotação, por isso num telemóvel deitado aparece este aviso
+       por cima da app até voltar à vertical. */
+    #tt-rotate { display: none; }
+    @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+      #tt-rotate { display: flex; position: fixed; inset: 0; z-index: 20; background: #4C7758; color: #fff;
+        flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+        font-family: TT, Roboto, sans-serif; padding: 24px; }
+      #tt-rotate svg { animation: ttRot 1.8s ease-in-out infinite; }
+      #tt-rotate b { font-size: 22px; }
+      #tt-rotate span { font-size: 14px; color: #DDE5D3; }
+    }
+    @keyframes ttRot { 0%, 20% { transform: rotate(-90deg) } 60%, 100% { transform: rotate(0deg) } }
+  </style>
+  <style>
+    /* Sem selecionar/copiar texto fora das caixas de texto (2026-11-08). */
+    html, body, flutter-view, flt-glass-pane { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  </style>
+</head>
+<body>
+  <div id="tt-splash" role="img" aria-label="À Nossa!">
+    <span class="wrap"><svg viewBox="0 0 384 350" aria-hidden="true"><path fill="#4C7758" fill-rule="evenodd" d="M76.1,282.1 C68.6,281.4 62.9,279.6 54.9,275.6 C49.7,273.0 43.3,266.8 40.5,261.9 C40.2,261.4 39.8,260.6 39.5,260.1 C38.6,258.6 37.0,254.8 36.3,252.8 C34.8,248.0 34.0,241.8 34.5,237.4 C34.8,234.4 36.0,230.8 37.4,228.2 C38.9,225.6 41.3,223.3 45.1,220.8 C50.3,217.5 53.5,212.4 53.9,206.8 C54.4,200.3 51.7,194.9 46.3,191.2 C42.5,188.6 39.9,187.7 34.8,187.3 C31.8,187.0 30.4,186.5 27.8,185.0 C24.7,183.2 22.8,181.1 21.3,177.7 C19.0,172.8 18.7,165.5 20.3,159.5 C21.4,155.3 23.8,150.3 26.1,147.2 C28.3,144.2 33.3,139.6 36.9,137.2 C40.2,135.0 45.4,132.0 45.9,132.0 C46.0,132.0 46.4,131.8 46.8,131.6 C47.2,131.4 49.2,130.7 51.2,130.0 C53.2,129.3 55.7,128.5 56.6,128.1 C60.3,126.8 66.0,125.3 69.5,124.7 C72.2,124.3 74.2,124.7 76.2,126.0 C78.2,127.3 78.9,128.3 80.0,131.5 C81.6,136.3 82.6,137.7 85.4,139.0 C86.9,139.8 87.1,139.8 88.8,139.7 C91.4,139.5 92.8,138.9 94.2,137.5 C96.7,135.0 97.2,131.8 95.6,127.0 C95.1,125.5 94.8,123.9 94.8,123.3 C94.7,121.0 96.5,117.9 98.6,116.2 C100.3,114.9 102.5,113.9 106.4,112.9 C108.2,112.4 111.2,111.5 113.1,111.0 C115.1,110.4 117.4,109.7 118.4,109.5 C119.3,109.2 120.9,108.8 121.9,108.5 C122.8,108.2 125.4,107.6 127.5,107.0 C132.5,105.7 134.5,105.2 137.8,104.3 C139.2,103.8 141.2,103.3 142.3,103.0 C143.3,102.7 144.9,102.3 145.9,102.0 C146.8,101.7 148.3,101.3 149.1,101.1 C149.9,101.0 152.1,100.4 154.0,99.9 C155.9,99.4 159.7,98.4 162.5,97.8 C169.2,96.1 177.0,94.1 178.9,93.5 C179.7,93.3 181.4,92.8 182.8,92.5 C184.1,92.2 185.7,91.8 186.5,91.6 C187.3,91.4 188.6,91.1 189.5,90.9 C190.4,90.7 192.0,90.3 193.1,90.0 C194.2,89.7 195.8,89.3 196.6,89.1 C197.4,88.9 198.2,88.7 198.5,88.6 C199.0,88.4 203.4,87.2 204.5,87.0 C205.0,86.9 206.4,86.5 207.8,86.1 C211.1,85.2 217.5,83.6 220.0,83.0 C221.2,82.7 222.9,82.4 223.8,82.2 C224.6,82.0 226.4,81.6 227.7,81.3 C229.0,81.0 231.0,80.5 232.2,80.1 C233.3,79.8 235.5,79.2 237.0,78.9 C238.4,78.5 240.8,77.9 242.2,77.6 C245.1,76.9 248.2,76.1 250.0,75.6 C250.6,75.4 252.5,75.0 254.1,74.6 C255.8,74.3 257.7,73.8 258.4,73.6 C259.1,73.4 260.5,73.1 261.5,72.9 C262.5,72.7 264.4,72.3 265.6,72.0 C276.4,69.5 284.8,68.5 294.1,68.5 C308.4,68.5 318.2,71.1 326.2,76.9 C329.9,79.6 336.7,86.8 337.4,88.8 C337.5,89.0 337.7,89.3 337.9,89.5 C338.4,90.1 339.9,93.2 340.6,95.1 C341.8,98.2 342.2,99.9 342.6,102.5 C343.1,105.9 343.1,108.4 342.6,110.8 C341.9,114.8 340.1,117.4 336.1,120.3 C333.6,122.0 331.2,124.6 330.3,126.3 C327.8,131.2 327.0,136.2 328.0,140.8 C328.7,143.7 329.6,146.5 330.4,148.0 C330.8,148.6 331.2,149.4 331.4,149.8 C332.5,151.9 336.5,155.6 339.4,157.1 C340.9,158.0 344.7,159.4 346.6,160.0 C355.2,162.6 359.1,165.7 362.4,172.6 C364.8,177.7 365.6,181.6 365.6,188.1 C365.6,192.3 365.6,193.1 365.0,194.9 C363.0,201.9 360.6,206.4 357.0,209.9 C352.2,214.5 345.0,218.7 338.4,221.0 C335.3,222.0 325.4,224.8 318.8,226.5 C315.0,227.4 310.5,228.6 308.9,229.0 C307.2,229.4 305.2,229.9 304.4,230.1 C301.1,230.9 299.8,231.2 298.6,231.6 C295.5,232.5 293.6,233.0 287.0,234.5 C285.7,234.8 283.9,235.3 283.0,235.5 C282.0,235.8 281.1,236.0 281.0,236.0 C280.8,236.0 279.9,236.2 279.0,236.5 C278.1,236.7 276.9,237.1 276.2,237.2 C275.6,237.4 274.1,237.8 272.8,238.2 C271.4,238.5 270.0,238.9 269.5,239.0 C269.0,239.1 267.1,239.6 265.2,240.1 C263.4,240.5 260.8,241.2 259.4,241.5 C253.0,242.9 251.4,243.3 247.6,244.5 C246.8,244.7 245.0,245.3 243.6,245.6 C239.6,246.7 238.8,246.9 234.4,248.2 C232.0,249.0 229.7,249.6 229.1,249.8 C227.9,250.1 225.6,250.8 221.1,252.1 C209.7,255.7 208.7,256.0 204.9,257.0 C203.9,257.3 202.1,257.8 200.9,258.2 C199.6,258.6 197.1,259.4 195.2,259.8 C190.6,261.1 186.7,262.3 183.1,263.5 C181.5,264.1 178.3,265.1 176.0,265.7 C171.9,266.8 171.4,266.9 166.9,268.0 C165.6,268.3 163.6,268.8 162.2,269.1 C160.9,269.5 159.3,269.9 158.5,270.1 C150.9,271.9 150.0,272.1 147.7,272.1 C145.5,272.1 145.3,272.1 143.7,271.3 C142.0,270.5 141.5,269.9 140.0,267.4 C138.5,264.9 136.3,263.7 132.9,263.6 C131.1,263.6 130.7,263.7 129.1,264.5 C126.3,265.8 124.7,267.9 124.4,270.6 C124.0,273.8 120.9,276.6 115.9,278.2 C112.6,279.3 107.1,280.6 102.6,281.4 C96.7,282.4 83.0,282.8 76.1,282.1 Z M131.6,260.4 C133.0,259.7 134.1,258.7 135.0,257.2 C135.4,256.4 135.6,255.7 135.7,254.2 C135.8,252.1 135.7,251.3 134.2,246.7 C133.4,244.1 133.1,243.3 132.2,242.4 C129.6,239.4 125.3,238.3 122.3,239.8 C120.7,240.7 120.1,241.4 119.1,243.2 C118.5,244.4 118.4,244.9 118.4,246.6 C118.4,248.3 118.6,249.2 119.6,252.0 C121.7,258.3 122.1,259.1 124.0,260.2 C125.4,261.0 126.4,261.2 128.6,261.1 C129.9,261.1 130.7,260.9 131.6,260.4 Z M121.9,230.5 C124.1,229.4 125.5,227.1 125.7,224.2 C125.8,222.8 125.7,222.1 125.1,220.3 C124.7,219.1 124.2,217.5 124.0,216.6 C123.7,215.8 123.5,215.0 123.5,214.8 C123.5,214.1 122.1,211.4 121.3,210.7 C119.9,209.4 118.7,208.9 116.6,208.8 C114.2,208.7 113.0,209.0 111.3,210.2 C108.6,212.0 107.9,215.0 109.0,218.9 C109.3,219.8 109.7,221.4 110.0,222.4 C110.9,225.3 111.6,227.1 112.2,228.0 C112.8,229.0 114.7,230.5 115.9,231.0 C117.0,231.4 120.8,231.1 121.9,230.5 Z M112.0,200.0 C113.9,199.0 115.1,197.7 115.7,195.7 C116.5,193.5 116.4,192.4 115.1,188.7 C114.5,186.9 113.8,184.8 113.6,184.1 C112.7,181.3 111.7,179.9 109.4,178.5 C108.0,177.6 104.9,177.6 103.1,178.5 C99.9,179.9 98.1,183.3 98.9,186.3 C99.6,189.2 102.1,196.2 102.6,197.1 C104.6,200.5 108.5,201.7 112.0,200.0 Z M102.1,169.1 C104.5,168.0 106.2,165.1 106.2,162.4 C106.2,160.6 103.5,152.1 102.4,150.4 C101.6,149.2 99.7,148.0 97.8,147.6 C96.3,147.2 95.9,147.2 94.5,147.5 C92.7,147.9 91.2,148.8 90.3,150.1 C89.6,151.2 88.8,153.7 88.8,154.8 C88.8,155.6 90.5,161.4 91.0,162.3 C91.1,162.5 91.3,163.0 91.4,163.5 C91.9,166.1 93.5,168.1 95.9,169.3 C97.8,170.3 99.9,170.2 102.1,169.1 Z"/><path class="eyes" fill="#FFFFFF" fill-rule="evenodd" d="M184.4,214.0 C183.5,213.9 182.3,213.7 181.8,213.4 C178.4,212.0 177.4,211.6 175.9,210.5 C173.6,209.1 169.2,204.6 167.7,202.4 C166.2,200.1 164.6,197.3 164.4,196.5 C164.3,196.2 164.1,195.8 164.0,195.6 C163.5,195.0 161.7,189.9 161.0,187.2 C159.1,180.0 159.1,170.6 161.0,163.9 C162.1,160.2 164.0,156.2 166.0,153.6 C172.8,144.8 184.2,143.5 193.6,150.4 C200.8,155.7 206.0,164.7 208.0,175.1 C210.7,189.1 207.8,201.6 200.2,209.0 C198.3,210.8 196.6,212.0 194.0,213.0 C191.1,214.2 188.7,214.4 184.4,214.0 Z M261.6,194.1 C260.6,193.9 257.4,192.8 256.0,192.2 C247.9,188.3 240.7,178.1 238.1,166.8 C237.4,163.8 236.7,158.2 236.8,155.6 C236.8,152.7 237.5,147.0 238.2,144.1 C239.7,138.6 241.4,135.6 245.2,131.8 C247.1,129.9 248.1,129.1 249.6,128.3 C256.3,124.8 263.2,125.5 270.3,130.3 C272.5,131.8 276.4,135.7 278.0,138.2 C282.0,144.2 283.4,147.8 284.9,155.0 C285.7,158.8 286.0,166.1 285.5,170.2 C284.7,177.8 282.0,184.0 277.6,188.4 C273.8,192.2 269.9,194.0 265.0,194.1 C263.6,194.2 262.0,194.2 261.6,194.1 Z"/></svg></span>
+    <span class="prep">A preparar o brinde<b class="d1">.</b><b class="d2">.</b><b class="d3">.</b></span>
+  </div>
+  <div id="tt-rotate" role="alert">
+    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+    <b>Roda o telemóvel</b>
+    <span>A app funciona na vertical.</span>
+  </div>
+  <div id="tt-cf" aria-hidden="true"></div>
+  <script>
+    // Android/PWA instalada: tenta travar mesmo a rotação (o iPhone não
+    // deixa — aí fica o aviso acima).
+    (function () {
+      function lock() {
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(function () {});
+          }
+        } catch (e) {}
+      }
+      lock();
+      window.addEventListener('pointerdown', lock, { once: true });
+    })();
+    // A app muda a cor da barra do topo conforme o fundo da página.
+    // Enquanto a abertura verde cobre o ecrã, a app pode pedir outra cor
+    // (o primeiro ecrã desenha-se por baixo): guarda-a e só a aplica
+    // quando o círculo verde deixa de cobrir o topo (2026-10-19 — antes o
+    // topo ficava branco por cima do verde).
+    window.tchinOpening = true;
+    window.tchinPendingBar = null;
+    window.tchinSetThemeColor = function (c) {
+      if (window.tchinOpening) { window.tchinPendingBar = c; return; }
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', c);
+      // Safari 26 (iOS) já não usa o theme-color: pinta a barra do topo
+      // com o fundo da página. Por isso o fundo do html/body acompanha a
+      // cor (verde no brinde, branco no resto) — 2026-10-18.
+      document.documentElement.style.background = c;
+      document.body.style.background = c;
+    };
+    (function () {
+      if (window.tchinSkipOpening) {
+        window.tchinOpening = false;
+        var sp0 = document.getElementById('tt-splash'); if (sp0) sp0.remove();
+        var cf0 = document.getElementById('tt-cf'); if (cf0) cf0.remove();
+        return;
+      }
+      var colors = ['#4F6B4A', '#F2D98D', '#F3C9CF', '#A9BC8F', '#E8B44C', '#DDE5D3', '#F3B9C1'];
+      var cf = document.getElementById('tt-cf');
+      for (var i = 0; i < 30; i++) {
+        var a = i / 30 * Math.PI * 2, d = 110 + (i * 37 % 100);
+        var el = document.createElement('i');
+        el.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
+        el.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
+        el.style.setProperty('--r', ((i % 2 ? -1 : 1) * (180 + i * 17)) + 'deg');
+        el.style.background = colors[i % colors.length];
+        if (i % 4 === 0) { el.style.width = '8px'; el.style.height = '8px'; el.style.borderRadius = '9px'; }
+        cf.appendChild(el);
+      }
+      var t0 = Date.now(), ready = false, gone = false;
+      function exit() {
+        if (gone || !ready || Date.now() - t0 < 1500) return;
+        gone = true;
+        var sp = document.getElementById('tt-splash');
+        sp.classList.add('go');
+        cf.classList.add('go');
+        // Instante exato em que o círculo (75% → 0, cubic-bezier(.7,0,.3,1),
+        // 0,7 s) deixa de cobrir o topo do ecrã.
+        var w = innerWidth, h = innerHeight, R = Math.sqrt(w * w + h * h) / Math.SQRT2;
+        var target = Math.min(1, Math.max(0, 1 - h / (1.5 * R)));
+        function bz(t, a, b) { var u = 1 - t; return 3 * u * u * t * a + 3 * u * t * t * b + t * t * t; }
+        var lo = 0, hi = 1;
+        for (var k = 0; k < 30; k++) { var mid = (lo + hi) / 2; if (bz(mid, 0, 1) < target) lo = mid; else hi = mid; }
+        var px = bz(lo, 0.7, 0.3);
+        setTimeout(function () {
+          window.tchinOpening = false;
+          document.documentElement.classList.remove('tt-opening');
+          window.tchinSetThemeColor(window.tchinPendingBar || '#FFFFFF');
+        }, Math.round(700 * px));
+        setTimeout(function () { sp.remove(); }, 750);
+        setTimeout(function () { cf.remove(); }, 2000);
+      }
+      window.addEventListener('flutter-first-frame', function () {
+        // um instante para o primeiro ecrã ficar desenhado por baixo
+        setTimeout(function () { ready = true; exit(); }, 250);
+      });
+      setTimeout(exit, 1500);
+      // segurança: nunca fica preso na abertura
+      setTimeout(function () { ready = true; exit(); }, 12000);
+    })();
+  </script>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script>
+    // Pagamento dentro da app. 2026-10-25 ("quero tudo feito na app"): o
+    // ecrã é todo desenhado pelo Flutter. Daqui só vem o que não pode
+    // passar pela app:
+    // - os 3 campos do cartão (número, validade, CVC) — iframes mínimos da
+    //   Stripe com a letra e as cores da app, sem nada da Stripe à vista
+    //   (regras PCI: o número do cartão nunca toca na app);
+    // - Apple Pay / Google Pay — a janela de pagamento do próprio telemóvel.
+    // MB WAY e Multibanco já não usam nada daqui (confirmados no servidor).
+    // Entrar com Google na web (2026-10-28): botão oficial do Google
+    // (Google Identity Services). Devolve um ID token, validado pelo
+    // Supabase com o nonce; não há redirecionamento para supabase.co.
+    window.tchinGoogle = (function () {
+      var ready = null;
+      function load() {
+        if (!ready) {
+          ready = new Promise(function (res, rej) {
+            var s = document.createElement('script');
+            s.src = 'https://accounts.google.com/gsi/client';
+            s.async = true;
+            s.onload = res;
+            s.onerror = rej;
+            document.head.appendChild(s);
+          });
+        }
+        return ready;
+      }
+      async function sha256(t) {
+        var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+        return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+      }
+      var handler = null;
+      return {
+        createHost: function () {
+          var d = document.createElement('div');
+          d.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
+          return d;
+        },
+        render: async function (host, clientId, width, onCred) {
+          await load();
+          var raw = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random())) + Date.now();
+          var hashed = await sha256(raw);
+          handler = function (r) { onCred(r.credential, raw); };
+          google.accounts.id.initialize({
+            client_id: clientId,
+            nonce: hashed,
+            callback: function (r) { if (handler) handler(r); },
+            ux_mode: 'popup',
+            use_fedcm_for_button: true,
+            itp_support: true,
+          });
+          host.innerHTML = '';
+          google.accounts.id.renderButton(host, {
+            type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
+            shape: 'pill', width: Math.max(200, Math.min(400, Math.round(width))),
+            locale: 'pt-PT', logo_alignment: 'center',
+          });
+        },
+      };
+    })();
+
+    window.tchinPay = (function () {
+      var stripe = null, key = null, elements = null, parts = {}, pr = null, prKey = '';
+      var FONT = 'LouisGeorgeCafe';
+      function load() {
+        return new Promise(function (res, rej) {
+          if (window.Stripe) return res();
+          var s = document.createElement('script');
+          s.src = 'https://js.stripe.com/v3/';
+          s.onload = function () { res(); };
+          s.onerror = function () { rej(new Error('stripe_js')); };
+          document.head.appendChild(s);
+        });
+      }
+      function init(pk) {
+        return load().then(function () {
+          if (!stripe || key !== pk) { stripe = window.Stripe(pk, { locale: 'pt' }); key = pk; elements = null; pr = null; prKey = ''; }
+        });
+      }
+      function base() {
+        var b = document.querySelector('base');
+        return new URL((b && b.getAttribute('href')) || '/', location.href).href;
+      }
+      function destroyCard() {
+        Object.keys(parts).forEach(function (k) { try { parts[k].destroy(); } catch (e) {} });
+        parts = {};
+      }
+      function result(res) {
+        if (res.error) return JSON.stringify({ error: res.error.message || 'Pagamento recusado.', code: res.error.code || null });
+        var pi = res.paymentIntent || {};
+        // Sinal cativo (captura manual): para a app, já está pago.
+        return JSON.stringify({ status: pi.status === 'requires_capture' ? 'succeeded' : (pi.status || null) });
+      }
+      return {
+        createHost: function () {
+          var d = document.createElement('div');
+          d.style.width = '100%'; d.style.height = '100%';
+          d.style.display = 'flex'; d.style.alignItems = 'center';
+          return d;
+        },
+        // Campos do cartão: number | expiry | cvc, cada um no seu host.
+        mountCard: function (pk, hosts, onChange) {
+          return init(pk).then(function () {
+            destroyCard();
+            elements = stripe.elements({
+              locale: 'pt',
+              fonts: [{ family: FONT, src: 'url(' + base() + 'assets/assets/fonts/louis_george_cafe/LouisGeorgeCafe-Regular.ttf)', weight: '400' }]
+            });
+            var style = {
+              base: {
+                color: '#171713', fontFamily: FONT + ', Roboto, -apple-system, sans-serif', fontSize: '16px',
+                '::placeholder': { color: '#9A958C' }, iconColor: '#4C7758'
+              },
+              invalid: { color: '#B3261E', iconColor: '#B3261E' }
+            };
+            var state = { number: false, expiry: false, cvc: false }, brand = '', err = '';
+            var map = { number: 'cardNumber', expiry: 'cardExpiry', cvc: 'cardCvc' };
+            Object.keys(map).forEach(function (k) {
+              var opts = { style: style };
+              if (k === 'number') { opts.showIcon = true; opts.placeholder = '1234 1234 1234 1234'; }
+              if (k === 'expiry') opts.placeholder = 'MM / AA';
+              if (k === 'cvc') opts.placeholder = 'CVC';
+              var el = elements.create(map[k], opts);
+              var host = hosts[k];
+              host.innerHTML = '';
+              var inner = document.createElement('div');
+              inner.style.width = '100%';
+              host.appendChild(inner);
+              el.mount(inner);
+              el.on('change', function (e) {
+                state[k] = !!e.complete;
+                if (k === 'number' && e.brand) brand = e.brand;
+                err = e.error ? e.error.message : '';
+                onChange(JSON.stringify({ complete: state.number && state.expiry && state.cvc, error: err, brand: brand }));
+              });
+              parts[k] = el;
+            });
+            return 'ok';
+          });
+        },
+        // Migração 181: o método de pagamento primeiro, para o servidor ver
+        // de onde é o cartão antes de fixar a taxa de serviço.
+        cardMethod: function (email) {
+          if (!stripe || !parts.number) return Promise.resolve(JSON.stringify({ error: 'Os campos do cartão não carregaram.' }));
+          return stripe.createPaymentMethod({ type: 'card', card: parts.number, billing_details: { email: email || undefined } })
+            .then(function (r) {
+              if (r.error) return JSON.stringify({ error: r.error.message || 'O cartão não é válido.' });
+              return JSON.stringify({ id: r.paymentMethod.id });
+            })
+            .catch(function (e) { return JSON.stringify({ error: (e && e.message) || 'Não foi possível ler o cartão.' }); });
+        },
+        // QR de pagamento no evento (migração 229): 3DS de um pagamento
+        // ou de guardar o cartão; o método já está no intent.
+        confirmAction: function (pk, secret, setup) {
+          return init(pk).then(function () {
+            if (setup) {
+              return stripe.confirmCardSetup(secret).then(function (r) {
+                if (r.error) return JSON.stringify({ error: r.error.message || 'O banco não confirmou o cartão.' });
+                return JSON.stringify({ status: (r.setupIntent && r.setupIntent.status) || null });
+              });
+            }
+            return stripe.confirmCardPayment(secret).then(result);
+          }).catch(function (e) { return JSON.stringify({ error: (e && e.message) || 'Não foi possível confirmar.' }); });
+        },
+        payCard: function (secret, email, pmId) {
+          if (!stripe || (!parts.number && !pmId)) return Promise.resolve(JSON.stringify({ error: 'Os campos do cartão não carregaram.' }));
+          return stripe.confirmCardPayment(secret, {
+            payment_method: pmId ? pmId : { card: parts.number, billing_details: { email: email || undefined } }
+          }).then(result).catch(function (e) { return JSON.stringify({ error: (e && e.message) || 'Pagamento falhou.' }); });
+        },
+        // Apple Pay / Google Pay disponível neste telemóvel? '' se não.
+        wallet: function (pk, cents, label) {
+          return init(pk).then(function () {
+            var k = cents + '|' + label;
+            if (!pr || prKey !== k) {
+              pr = stripe.paymentRequest({ country: 'PT', currency: 'eur', total: { label: label, amount: cents } });
+              prKey = k;
+            }
+            return pr.canMakePayment().then(function (r) {
+              if (!r) return '';
+              return r.applePay ? 'apple_pay' : (r.googlePay ? 'google_pay' : '');
+            });
+          }).catch(function () { return ''; });
+        },
+        // Abre a janela do telemóvel (tem de ser chamado no toque). O
+        // client secret só é pedido depois de a pessoa escolher o cartão.
+        payWallet: function (getSecret) {
+          if (!pr) return Promise.resolve(JSON.stringify({ error: 'Indisponível neste dispositivo.' }));
+          return new Promise(function (resolve) {
+            var done = false;
+            function finish(v) { if (!done) { done = true; resolve(v); } }
+            pr.off && pr.off('paymentmethod'); pr.off && pr.off('cancel');
+            pr.on('cancel', function () { finish(JSON.stringify({ cancelled: true })); });
+            pr.on('paymentmethod', function (ev) {
+              Promise.resolve(getSecret()).then(function (secret) {
+                if (!secret) { ev.complete('fail'); return finish(JSON.stringify({ error: 'Não foi possível iniciar o pagamento.' })); }
+                return stripe.confirmCardPayment(secret, { payment_method: ev.paymentMethod.id }, { handleActions: false })
+                  .then(function (r) {
+                    if (r.error) { ev.complete('fail'); return finish(result(r)); }
+                    ev.complete('success');
+                    if (r.paymentIntent && r.paymentIntent.status === 'requires_action') {
+                      return stripe.confirmCardPayment(secret).then(function (r2) { finish(result(r2)); });
+                    }
+                    finish(result(r));
+                  });
+              }).catch(function (e) { try { ev.complete('fail'); } catch (x) {} finish(JSON.stringify({ error: (e && e.message) || 'Pagamento falhou.' })); });
+            });
+            try { pr.show(); } catch (e) { finish(JSON.stringify({ error: 'Não foi possível abrir a janela de pagamento.' })); }
+          });
+        },
+        unmount: destroyCard
+      };
+    })();
+  </script>
+  <script>
+    // Notificações com a app fechada (Web Push, 2026-10-21). O pedido de
+    // permissão tem de vir de um toque do utilizador (botão na app).
+    // Câmara (passo de permissões do registo, 2026-10-25): pede e fecha
+    // logo a câmara, só para ficar autorizada.
+    window.tchinCamera = {
+      status: function () {
+        if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve('prompt');
+        return navigator.permissions.query({ name: 'camera' })
+          .then(function (r) { return r.state; })
+          .catch(function () { return 'prompt'; });
+      },
+      request: function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve('unsupported');
+        return navigator.mediaDevices.getUserMedia({ video: true })
+          .then(function (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); return 'granted'; })
+          .catch(function (e) { return (e && e.name === 'NotFoundError') ? 'unsupported' : 'denied'; });
+      }
+    };
+    window.tchinPush = (function () {
+      function b64ToBytes(b64) {
+        var pad = '='.repeat((4 - b64.length % 4) % 4);
+        var raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+        var out = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+      function supported() {
+        return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+      }
+      function standalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      }
+      function ios() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+      function reg() { return navigator.serviceWorker.register('push_sw.js'); }
+      return {
+        status: function () {
+          if (!supported()) return ios() && !standalone() ? 'ios_install' : 'unsupported';
+          return Notification.permission; // granted | denied | default
+        },
+        subscribe: function (publicKey) {
+          if (!supported()) return Promise.resolve(JSON.stringify({ error: 'unsupported' }));
+          return Notification.requestPermission().then(function (perm) {
+            if (perm !== 'granted') return JSON.stringify({ error: perm });
+            return reg().then(function (r) { return navigator.serviceWorker.ready.then(function () { return r; }); })
+              .then(function (r) {
+                return r.pushManager.getSubscription().then(function (sub) {
+                  return sub || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+                });
+              })
+              .then(function (sub) { return JSON.stringify(sub.toJSON()); });
+          }).catch(function (e) { return JSON.stringify({ error: (e && e.message) || 'failed' }); });
+        },
+        current: function () {
+          if (!supported() || Notification.permission !== 'granted') return Promise.resolve('');
+          return reg().then(function (r) { return r.pushManager.getSubscription(); })
+            .then(function (sub) { return sub ? JSON.stringify(sub.toJSON()) : ''; })
+            .catch(function () { return ''; });
+        },
+        unsubscribe: function () {
+          if (!supported()) return Promise.resolve('');
+          return navigator.serviceWorker.getRegistration().then(function (r) {
+            return r ? r.pushManager.getSubscription() : null;
+          }).then(function (sub) {
+            if (!sub) return '';
+            var ep = sub.endpoint;
+            return sub.unsubscribe().then(function () { return ep; });
+          }).catch(function () { return ''; });
+        }
+      };
+    })();
+  </script>
+  <script>
+    // Conta Stripe do parceiro dentro da app (2026-10-19): componente
+    // embutido de onboarding do Stripe Connect num platform view. O
+    // formulário (identidade, morada, IBAN) é da Stripe; os dados vão
+    // diretamente para a Stripe.
+    window.tchinConnect = (function () {
+      var el = null, ro = null;
+      function load() {
+        return new Promise(function (res, rej) {
+          if (window.StripeConnect && window.StripeConnect.init) return res();
+          var s = document.createElement('script');
+          s.src = 'https://connect-js.stripe.com/v1.0/connect.js';
+          s.onload = function () {
+            if (window.StripeConnect && window.StripeConnect.init) return res();
+            window.StripeConnect = window.StripeConnect || {};
+            window.StripeConnect.onLoad = function () { res(); };
+          };
+          s.onerror = function () { rej(new Error('connect_js')); };
+          document.head.appendChild(s);
+        });
+      }
+      function clean() {
+        if (ro) { ro.disconnect(); ro = null; }
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        el = null;
+      }
+      return {
+        createHost: function () {
+          var d = document.createElement('div');
+          d.style.width = '100%'; d.style.height = '100%'; d.style.overflow = 'auto';
+          return d;
+        },
+        mountOnboarding: function (host, pk, firstSecret, fnUrl, anon, token, onHeight, onEvent) {
+          return load().then(function () {
+            clean();
+            var used = false;
+            // Mesma letra da app (Louis George Café) no formulário da Stripe.
+            var fontBase = new URL((document.querySelector('base') && document.querySelector('base').getAttribute('href')) || '/', location.href).href
+              + 'assets/assets/fonts/louis_george_cafe/';
+            var instance = window.StripeConnect.init({
+              publishableKey: pk,
+              locale: 'pt-PT',
+              fonts: [
+                { family: 'LouisGeorgeCafe', src: 'url(' + fontBase + 'LouisGeorgeCafe-Regular.ttf)', weight: '400' },
+                { family: 'LouisGeorgeCafe', src: 'url(' + fontBase + 'LouisGeorgeCafe-Bold.ttf)', weight: '700' }
+              ],
+              fetchClientSecret: function () {
+                if (!used) { used = true; return Promise.resolve(firstSecret); }
+                return fetch(fnUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': anon },
+                  body: JSON.stringify({ action: 'session' })
+                }).then(function (r) { return r.json(); }).then(function (j) { return j.client_secret; });
+              },
+              appearance: {
+                overlays: 'dialog',
+                variables: {
+                  colorPrimary: '#4C7758', colorText: '#171713', colorSecondaryText: '#57534E',
+                  colorBackground: '#FFFFFF', colorBorder: '#E6E0D2', colorDanger: '#B3261E',
+                  borderRadius: '14px', buttonBorderRadius: '999px', formBorderRadius: '14px',
+                  fontFamily: 'LouisGeorgeCafe, Roboto, -apple-system, sans-serif',
+                  fontSizeBase: '15px', spacingUnit: '10px',
+                  buttonPrimaryColorBackground: '#4C7758', buttonPrimaryColorText: '#FFFFFF'
+                }
+              }
+            });
+            el = instance.create('account-onboarding');
+            try { el.setCollectionOptions({ fields: 'eventually_due', futureRequirements: 'include' }); } catch (e) {}
+            el.setOnExit(function () { onEvent('exit'); });
+            try { el.setOnLoadError(function () { onEvent('loaderror'); }); } catch (e) {}
+            try { el.setOnLoaderStart(function () { onEvent('ready'); }); } catch (e) { onEvent('ready'); }
+            host.innerHTML = '';
+            host.appendChild(el);
+            ro = new ResizeObserver(function () { onHeight(Math.ceil(el.getBoundingClientRect().height)); });
+            ro.observe(el);
+            return 'ok';
+          });
+        },
+        unmount: clean
+      };
+    })();
+  </script>
+  <div id="app-host"></div>
+  <div id="tt-safe" style="position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top, 0px);visibility:hidden;pointer-events:none"></div>
+  <div id="tt-safe-b" style="position:fixed;bottom:0;left:0;width:0;height:env(safe-area-inset-bottom, 0px);visibility:hidden;pointer-events:none"></div>
+  <script>
+    (function () {
+      function read() {
+        var el = document.getElementById('tt-safe');
+        window.tchinSafeTop = el ? el.getBoundingClientRect().height : 0;
+        // Barra do navegador em baixo (pedido 2026-12-26: «nunca ficar nada
+        // escondido atrás desta»): a área segura de baixo ou, quando a barra
+        // do Safari tapa a página sem a encolher, o que fica tapado. Com o
+        // teclado aberto não conta (o #app-host já encolhe até ao teclado).
+        var b = document.getElementById('tt-safe-b');
+        var safe = b ? b.getBoundingClientRect().height : 0;
+        var vv = window.visualViewport, covered = 0;
+        var a = document.activeElement;
+        var typing = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.hasAttribute('data-kbnav');
+        if (vv && !typing) covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        if (covered > 120) covered = 0;
+        window.tchinSafeBottom = Math.max(safe, covered);
+      }
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', read);
+      read();
+      window.addEventListener('resize', read);
+      window.addEventListener('orientationchange', function () { setTimeout(read, 300); });
+    })();
+  </script>
+  <script>
+    /* Modo criador do admin (pedido 2026-12-19): com ?criador=1 e a app
+       dentro de um iframe, o admin manda os cartões (rascunhos incluídos)
+       e a app diz onde ficam os lugares. */
+    (function () {
+      var framed = false;
+      try { framed = window.top !== window.self; } catch (e) { framed = true; }
+      window.tchinCreatorFramed = framed && /[?&]criador=1/.test(location.search);
+      if (!window.tchinCreatorFramed) return;
+      window.tchinCreatorPost = function (s) {
+        try { window.parent.postMessage(JSON.parse(s), '*'); } catch (e) {}
+      };
+      window.addEventListener('message', function (e) {
+        // Só a janela que contém a app (o admin). Dentro do iframe a app
+        // não tem sessão: quem a pusesse noutro site só mudava o que se vê
+        // nesse site.
+        if (e.source !== window.parent) return;
+        if (window.tchinCreatorOnMsg) {
+          try { window.tchinCreatorOnMsg(JSON.stringify(e.data)); } catch (err) {}
+        }
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js?v=5ba82c6" async></script>
+  <script>
+    // Teclado no telemóvel (2026-11-08: "puxa a caixa de mensagem para
+    // cima"). A app vive dentro de #app-host (modo embebido), e nesse modo o
+    // Flutter não recebe a altura do teclado: o teclado tapava a caixa de
+    // escrever. Encolhemos o #app-host até ao topo do teclado (visualViewport)
+    // e a app redimensiona-se sozinha; também impedimos o iOS de empurrar a
+    // página para cima.
+    (function () {
+      var vv = window.visualViewport;
+      if (!vv) return;
+      function typing() {
+        var a = document.activeElement;
+        // Os campos auxiliares do Safari (⌃ ⌄) não contam: têm data-kbnav.
+        return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.hasAttribute('data-kbnav');
+      }
+      function fit() {
+        var host = document.getElementById('app-host');
+        if (!host) return;
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+        // Só encolhe com um campo de texto ativo (2026-11-11: no iPhone a
+        // diferença de alturas aparecia sem teclado e escondia a app).
+        var kb = typing() ? window.innerHeight - vv.height : 0;
+        if (kb > 80) {
+          // 2026-11-24 («a caixa de texto não sobe»): no iPhone o Safari
+          // não encolhe a página com o teclado — só a área visível, que
+          // ainda se desloca para cima (vv.offsetTop). A app passa a ocupar
+          // exatamente a área visível: topo e altura, não só o fundo.
+          host.style.top = vv.offsetTop + 'px';
+          host.style.height = vv.height + 'px';
+          host.style.bottom = 'auto';
+        } else {
+          host.style.top = '0px';
+          host.style.height = '';
+          host.style.bottom = '0px';
+        }
+      }
+      // O teclado do iPhone abre com animação: voltar a medir durante ela.
+      function settle() { fit(); setTimeout(fit, 120); setTimeout(fit, 350); setTimeout(fit, 700); }
+      vv.addEventListener('resize', fit);
+      vv.addEventListener('scroll', fit);
+      window.addEventListener('focusin', settle);
+      window.addEventListener('focusout', function () { setTimeout(settle, 50); });
+    })();
+  </script>
+  <script>
+    // Barra do teclado do Safari: ⌃ ⌄ ✓ (2026-11-09). Dois campos
+    // invisíveis antes e depois da app: as setas do Safari saltam para eles
+    // e a app passa para o campo de texto anterior/seguinte (tchinKbNav).
+    // O ✓ tira o foco ao campo: a app fecha o teclado (tchinKbDone).
+    (function () {
+      var host = document.getElementById('app-host');
+      if (!host) return;
+      function mk(dir) {
+        var i = document.createElement('input');
+        i.type = 'text';
+        i.setAttribute('aria-hidden', 'true');
+        i.setAttribute('data-kbnav', '1');
+        i.setAttribute('autocomplete', 'off');
+        i.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;font-size:16px;border:0;padding:0;margin:0;pointer-events:none;';
+        i.addEventListener('focus', function () {
+          if (window.tchinKbNav) window.tchinKbNav(dir);
+          var me = i;
+          setTimeout(function () { if (document.activeElement === me) me.blur(); }, 300);
+        });
+        return i;
+      }
+      var prev = mk('prev'), next = mk('next');
+      host.parentNode.insertBefore(prev, host);
+      host.parentNode.insertBefore(next, host.nextSibling);
+      // O ✓ do Safari tira o foco ao campo e o próprio Flutter fecha a
+      // ligação de texto. Antes chamávamos tchinKbDone aqui, mas no iPhone o
+      // Flutter tira e volta a pôr o foco ao abrir o campo e o teclado
+      // fechava logo (2026-11-11: "não tenho teclado").
+    })();
+  </script>
+</body>
+</html>
