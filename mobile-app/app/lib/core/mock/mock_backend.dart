@@ -464,7 +464,7 @@ class MockBackend {
   }
 
   // O wizard completo de perfil de parceiro (categorias, portefólio, dados
-  // fiscais — ver partner-app/profile/) ainda não está implementado nesta
+  // fiscais — ver docs/arquivo/partner-app/profile/) ainda não está implementado nesta
   // app; isto so desbloqueia a conta para entrar na área do parceiro.
   Future<Profile> completePartnerOnboarding(String profileId) async {
     await Future.delayed(_latency ~/ 2);

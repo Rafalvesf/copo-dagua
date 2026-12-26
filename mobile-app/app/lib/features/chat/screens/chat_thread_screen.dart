@@ -642,7 +642,7 @@ class _ProposalCardState extends ConsumerState<_ProposalCard> {
             content: Text(
               e.code == 'P0001'
                   ? 'Esta proposta já não está disponível — foi recusada ou expirou.'
-                  // `P0007` = `partner_already_booked` (backend/bookings/tasks.md,
+                  // `P0007` = `partner_already_booked` (docs/arquivo/backend/bookings/tasks.md,
                   // "Prevenir overbooking") — o parceiro já tem outra reserva
                   // ativa na mesma data.
                   : e.code == 'P0007'

@@ -1647,7 +1647,7 @@ class ReceivedProposal {
 /// Mensagem trocada entre um parceiro e o casal cliente. `contractTitle`
 /// não-nulo marca a mensagem como um "cartão de contrato" em vez de texto
 /// livre — é assim que um contrato é "enviado no chat" (ver `tasks.md`
-/// de `partner-app/contracts/` para o modelo completo, ainda por
+/// de `docs/arquivo/partner-app/contracts/` para o modelo completo, ainda por
 /// implementar; isto é a versão mínima só de envio/receção no chat).
 class ChatMessage {
   final String id;
