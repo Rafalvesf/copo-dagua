@@ -159,7 +159,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
       head: head,
       sub: sub,
       note: '${_deposit && !urgent ? 'Tens até $when (30 dias antes do evento)' : 'Podes pagar até $when'}. '
-          'Avisamos-te 6 dias antes do prazo e nos últimos 3 dias. '
+          '${a.isGuestShare ? 'Avisamos-te 7 dias antes do jantar, 3 dias antes e no último dia. ' : 'Avisamos-te 6 dias antes do prazo e nos últimos 3 dias. '}'
           '${a.isGuestShare ? 'Pagas no convite, na app.' : 'Pagas em Reservas, no evento.'}',
     );
     if (later && mounted) leave(context, force: true);

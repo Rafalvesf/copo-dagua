@@ -236,7 +236,7 @@ Expanded(child: ScrollingHeader(
                       padding: const EdgeInsets.only(top: 8, bottom: 10),
                       child: Text(
                           booking.eachPays
-                              ? 'Fica reservado. Cada convidado paga ${euros((booking.totalAmount ?? 0) / ((booking.people ?? 1) < 1 ? 1 : booking.people!))} na app, 3 dias antes.'
+                              ? 'Fica reservado. Cada convidado paga ${euros((booking.totalAmount ?? 0) / ((booking.people ?? 1) < 1 ? 1 : booking.people!))} na app, até 2 dias antes.'
                               : 'Ao aceitar, o cliente paga para confirmar a reserva.',
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
@@ -567,7 +567,7 @@ class BookingChoicesSummary extends ConsumerWidget {
           booking.eachPays
               ? (booking.eachChooses
                   ? 'Cada convidado paga a sua parte quando escolhe.'
-                  : 'Cada convidado paga a sua parte na app, 3 dias antes.')
+                  : 'Cada convidado paga a sua parte na app, até 2 dias antes.')
               : 'Pagam os organizadores, depois de a escolha fechar.',
           style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
         ),

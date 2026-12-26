@@ -1534,7 +1534,7 @@ class CoupleBooking {
 
   /// Restaurantes (migração 246, pedido do Rafael, 2026-11-28): paga-se
   /// logo, ao escolher os menus — nas primeiras 48 h devolve-se tudo;
-  /// depois, não. Prazo: 3 dias antes do evento.
+  /// depois, não. Prazo: 2 dias antes do evento (migração 266).
   bool get isRestaurant => category == 'Restaurantes';
 
   /// 191: sem sinal nesta categoria — o primeiro pagamento é o valor todo.
