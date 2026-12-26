@@ -554,9 +554,9 @@ class _MenusStep extends StatefulWidget {
 /// menu, sem nomes (pedido 2026-12-26, mockup 16c; antes um menu para todos).
 const _kAll = '*';
 
-/// Mais de 4 pessoas: abre em «Todos» (por quantidade) e esconde as pílulas
-/// por pessoa atrás de «Por pessoa» (pedido 2026-12-26; antes 8).
-const _kMany = 4;
+/// Mais de uma pessoa: abre sempre em «Todos» (por quantidade, sem nomes) e
+/// esconde as pílulas por pessoa atrás de «Por pessoa» (pedido 2026-12-26).
+const _kMany = 1;
 
 class _MenusStepState extends State<_MenusStep> {
   late final List<MenuPerson> _menuPeople = [for (final p in widget.people) if (p.menu) p];
