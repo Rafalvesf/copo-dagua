@@ -628,7 +628,8 @@ class _MenusStepState extends State<_MenusStep> {
             ? 'Escolhe os menus'
             : 'Escolhe o teu menu';
     final chosenPkg = pick == null ? null : widget.packages.where((k) => k.id == pick.packageId).firstOrNull;
-    final collapsed = widget.people.length > _kMany && !_expand;
+    // Só conta quem pagas (acompanhantes ou «Pagamos nós»), pedido 2026-12-26.
+    final collapsed = _menuPeople.length > _kMany && !_expand;
 
     String pillFor(MenuPerson x) => [
           _label(x),
