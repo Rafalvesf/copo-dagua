@@ -118,11 +118,9 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
   Future<void> _removePackage(ServicePackage pkg) => _withBusy(() => removeServicePackage(pkg.id));
 
   Future<void> _editExtra(List<ServicePackage> packages, List<ServiceExtra> extras, [ServiceExtra? extra]) async {
-    final result = await showIslandSheet<_ExtraResult>(
-      context: context,
-      isScrollControlled: true,
+    final result = await Navigator.of(context).push<_ExtraResult>(MaterialPageRoute(
       builder: (context) => _EditExtraSheet(extra: extra, packages: packages, section: extra?.section ?? 'other'),
-    );
+    ));
     if (result == null) return;
     if (result.delete) {
       if (extra != null) await _removeExtra(extra);
@@ -148,11 +146,9 @@ class _PartnerPricingScreenState extends ConsumerState<PartnerPricingScreen> {
   }
 
   Future<void> _addExtra(List<ServicePackage> packages, List<ServiceExtra> extras, String section) async {
-    final result = await showIslandSheet<_ExtraResult>(
-      context: context,
-      isScrollControlled: true,
+    final result = await Navigator.of(context).push<_ExtraResult>(MaterialPageRoute(
       builder: (context) => _EditExtraSheet(extra: null, packages: packages, section: section),
-    );
+    ));
     if (result == null) return;
     if (result.delete) return;
     await _withBusy(() => saveServiceExtra(
@@ -667,9 +663,8 @@ Future<EditPackageResult?> showEditPackageSheet(
   String? imageUrl,
   bool canDelete = false,
 }) {
-  return showIslandSheet<EditPackageResult>(
-    context: context,
-    isScrollControlled: true,
+  // Em página, não em popup (pedido 2026-12-26, mockups 42 e 43).
+  return Navigator.of(context).push<EditPackageResult>(MaterialPageRoute(
     builder: (context) => _EditPackageSheet(
       canDelete: canDelete,
       name: name,
@@ -683,7 +678,7 @@ Future<EditPackageResult?> showEditPackageSheet(
       maxPeople: maxPeople,
       imageUrl: imageUrl,
     ),
-  );
+  ));
 }
 
 /// Linha vaga (2026-11-15: «pede ao parceiro para ser específico»): sem
@@ -797,28 +792,24 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
   Widget build(BuildContext context) {
     const red = Color(0xFFC8553D);
     final noIncludes = _tried && _lines.every((c) => c.text.trim().isEmpty);
-    final filled = _lines.where((c) => c.text.trim().isNotEmpty).length;
-    // Mockup «09 Editar menu» (2026-12-20).
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(widget.name.isEmpty ? 'Novo menu' : widget.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22, color: AppTheme.ink)),
-              const SizedBox(height: 4),
-              const Text('Toca para mudar. Os clientes veem logo.', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-              const SizedBox(height: 16),
+    // Mockups 42 «Editar menu» e 43 «Novo menu» (2026-12-26): a página do
+    // primeiro menu, com os campos preenchidos e a barra fixa em baixo.
+    final editing = widget.name.isNotEmpty;
+    return GradientScaffold(
+      background: AppBackground.feed,
+      body: Stack(children: [
+        KitPage(
+          pinnedBack: true,
+          bottom: 160,
+          children: [
+            const KitHeader(),
+            KitTitle(editing ? widget.name : 'Novo menu',
+                subtitle: editing ? 'As mudanças aparecem logo na tua página.' : 'Os clientes veem logo na tua página.'),
+            const SizedBox(height: 20),
               ItemPhotoPicker(
                 url: _image,
-                size: 76,
                 label: _image == null ? 'Juntar foto' : 'Mudar foto',
-                sub: 'Quadrada, aparece com 52 na lista',
+                sub: _image == null ? 'Opcional' : null,
                 onChanged: (u) => setState(() => _image = u),
               ),
               const SizedBox(height: 18),
@@ -845,7 +836,7 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
                 ),
               ]),
               const SizedBox(height: 18),
-              _SheetCaps('Inclui ($filled)'),
+              const _SheetCaps('O que inclui'),
               for (final c in _lines) ...[
                 OnbField(controller: c, hint: 'Ex.: Prato do dia', onChanged: (_) => setState(() {})),
                 const SizedBox(height: 8),
@@ -862,21 +853,21 @@ class _EditPackageSheetState extends State<_EditPackageSheet> {
               const SizedBox(height: 18),
               const _SheetCaps('Não inclui'),
               OnbField(controller: _excludes, hint: 'Ex.: Sobremesa e entradas'),
-              const SizedBox(height: 24),
-              Row(children: [
-                if (widget.canDelete) ...[
-                  Expanded(
-                    child: PillButton('Apagar menu', outlined: true, onPressed: () => Navigator.of(context).pop(const EditPackageResult(
-                          name: '', description: '', price: 0, isStartingPrice: false, delete: true))),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(child: PillButton('Guardar', onPressed: _save)),
-              ]),
-            ],
-          ),
+          ],
         ),
-      ),
+        StickyActionBar(
+          button: Row(children: [
+            if (widget.canDelete) ...[
+              Expanded(
+                child: PillButton('Apagar menu', outlined: true, onPressed: () => Navigator.of(context).pop(const EditPackageResult(
+                      name: '', description: '', price: 0, isStartingPrice: false, delete: true))),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: PillButton(editing ? 'Guardar' : 'Guardar menu', onPressed: _save)),
+          ]),
+        ),
+      ]),
     );
   }
 }
@@ -950,37 +941,42 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
   @override
   Widget build(BuildContext context) {
     final editing = widget.extra != null;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(editing ? widget.extra!.name : 'Novo extra', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22, color: AppTheme.ink)),
-          const SizedBox(height: 4),
-          const Text('Aparece aos clientes depois de escolherem os menus.', style: TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
-          const SizedBox(height: 16),
-          ItemPhotoPicker(url: _image, size: 76, label: _image == null ? 'Juntar foto' : 'Mudar foto', sub: 'Opcional', onChanged: (u) => setState(() => _image = u)),
-          const SizedBox(height: 18),
-          const _SheetCaps('Secção'),
-          Row(children: [
-            for (final (k, label) in kExtraSections) ...[
-              if (k != kExtraSections.first.$1) const SizedBox(width: 6),
-              Expanded(child: _ModePill(label, on: _section == k, onTap: () => setState(() => _section = k))),
-            ],
-          ]),
-          const SizedBox(height: 18),
-          const _SheetCaps('Nome'),
-          OnbField(controller: _name, maxLength: 40, hint: 'Ex.: Jarro de sangria', error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao extra.' : null),
-          const SizedBox(height: 14),
-          const _SheetCaps('Preço'),
-          OnbField(
-            controller: _price,
-            hint: '€',
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            error: _tried && double.tryParse(_price.text.trim().replaceAll(',', '.')) == null ? 'Indica o preço.' : null,
-          ),
-          const SizedBox(height: 24),
-          Row(children: [
+    // Mockup 44 (2026-12-26): o extra em página, como os menus.
+    return GradientScaffold(
+      background: AppBackground.feed,
+      body: Stack(children: [
+        KitPage(
+          pinnedBack: true,
+          bottom: 160,
+          children: [
+            const KitHeader(),
+            KitTitle(editing ? widget.extra!.name : 'Novo extra',
+                subtitle: editing ? 'As mudanças aparecem logo na tua página.' : 'Aparece aos clientes depois de escolherem os menus.'),
+            const SizedBox(height: 20),
+            ItemPhotoPicker(url: _image, label: _image == null ? 'Juntar foto' : 'Mudar foto', sub: _image == null ? 'Opcional' : null, onChanged: (u) => setState(() => _image = u)),
+            const SizedBox(height: 18),
+            const _SheetCaps('Secção'),
+            Row(children: [
+              for (final (k, label) in kExtraSections) ...[
+                if (k != kExtraSections.first.$1) const SizedBox(width: 6),
+                Expanded(child: _ModePill(label, on: _section == k, onTap: () => setState(() => _section = k))),
+              ],
+            ]),
+            const SizedBox(height: 18),
+            const _SheetCaps('Nome'),
+            OnbField(controller: _name, maxLength: 40, hint: 'Ex.: Jarro de sangria', error: _tried && _name.text.trim().isEmpty ? 'Dá um nome ao extra.' : null),
+            const SizedBox(height: 14),
+            const _SheetCaps('Preço'),
+            OnbField(
+              controller: _price,
+              hint: '€',
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              error: _tried && double.tryParse(_price.text.trim().replaceAll(',', '.')) == null ? 'Indica o preço.' : null,
+            ),
+          ],
+        ),
+        StickyActionBar(
+          button: Row(children: [
             if (editing) ...[
               Expanded(
                 child: PillButton('Apagar extra', outlined: true,
@@ -990,8 +986,8 @@ class _EditExtraSheetState extends State<_EditExtraSheet> {
             ],
             Expanded(child: PillButton(editing ? 'Guardar' : 'Juntar extra', onPressed: _save)),
           ]),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
 }
@@ -1334,11 +1330,9 @@ class _PartnerFirstExtrasScreenState extends ConsumerState<PartnerFirstExtrasScr
   bool _busy = false;
 
   Future<void> _edit(List<ServicePackage> packages, List<ServiceExtra> extras, String section, [ServiceExtra? extra]) async {
-    final result = await showIslandSheet<_ExtraResult>(
-      context: context,
-      isScrollControlled: true,
+    final result = await Navigator.of(context).push<_ExtraResult>(MaterialPageRoute(
       builder: (context) => _EditExtraSheet(extra: extra, packages: packages, section: extra?.section ?? section),
-    );
+    ));
     if (result == null) return;
     setState(() => _busy = true);
     try {
