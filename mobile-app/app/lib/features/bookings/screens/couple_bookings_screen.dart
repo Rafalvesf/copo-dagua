@@ -1024,7 +1024,7 @@ class _ProposalRowState extends ConsumerState<_ProposalRow> {
       // reportado pelo utilizador (2026-09-05).
       // `P0007` = `partner_already_booked` — o parceiro já tem outra
       // reserva ativa (`awaiting_deposit`/`confirmed`) na mesma data
-      // (backend/bookings/tasks.md, "Prevenir overbooking").
+      // (docs/arquivo/backend/bookings/tasks.md, "Prevenir overbooking").
       String? status;
       if (e.code == 'P0001') {
         status = await fetchProposalStatus(widget.proposal.id);

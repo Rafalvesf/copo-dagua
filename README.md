@@ -40,9 +40,8 @@ vigor e as regras (descontos, destaque, convites) estão nos Termos, em
 copo-dagua/
 ├── mobile-app/app/   → a app Flutter (código)
 ├── mobile-app/…      → documentação funcional dos módulos do organizador
-├── partner-app/      → documentação funcional dos módulos do parceiro
 ├── admin-web/        → painel de administração (código em admin-web/app/)
-├── backend/          → documentação por domínio: contratos de API e regras de negócio
+├── docs/arquivo/     → especificações antigas (backend/, partner-app/), só para consulta
 ├── database/         → migrações, seeds e testes da base de dados
 ├── supabase/         → Edge Functions
 ├── docs/             → produto, UX, arquitetura, API, legal, marketing, lojas
