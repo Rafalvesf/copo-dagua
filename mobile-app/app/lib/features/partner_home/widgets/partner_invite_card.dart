@@ -27,8 +27,8 @@ class PartnerInviteCard extends ConsumerWidget {
     String voucherLine(RestaurantVouchers v) => v.open == 0
         ? 'Entra sozinha na venda seguinte, durante 30 dias'
         : v.open == 1
-            ? 'Tens 1 venda sem taxa${v.nextExpires == null ? '' : ', até ${_day(v.nextExpires!)}'}'
-            : 'Tens ${v.open} vendas sem taxa${v.nextExpires == null ? '' : ', a primeira até ${_day(v.nextExpires!)}'}';
+            ? 'Tens 1 venda só com o valor fixo${v.nextExpires == null ? '' : ', até ${_day(v.nextExpires!)}'}'
+            : 'Tens ${v.open} vendas só com o valor fixo${v.nextExpires == null ? '' : ', a primeira até ${_day(v.nextExpires!)}'}';
     final code = stats?.code;
     if (stats == null || code == null) return const SizedBox.shrink();
     final link = partnerInviteLink(code);
@@ -56,7 +56,7 @@ class PartnerInviteCard extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(
                   vouchers != null
-                      ? 'Cada cliente novo que trazes dá-te uma venda sem taxa de serviço'
+                      ? 'Cada cliente novo que trazes dá-te uma venda sem a percentagem da taxa'
                       : 'A cada ${stats.freeEvery} que trazes, o ${stats.freeEvery}.º fica sem taxa de serviço',
                   style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               const SizedBox(height: 4),
@@ -125,8 +125,8 @@ class PartnerInviteCard extends ConsumerWidget {
         if (vouchers != null)
           const Text(
             'Cada cliente novo que cria conta pelo teu link ou QR e paga pela primeira vez dá-te uma venda '
-            'sem taxa de serviço, durante 30 dias. Entra sozinha na venda seguinte. '
-            'Quem já tinha conta não conta. A publicidade paga-se na mesma.',
+            'sem a percentagem da taxa de serviço, durante 30 dias: pagas só o valor fixo (1 €, ou 0,50 € até 15 €). '
+            'Entra sozinha na venda seguinte. Quem já tinha conta não conta. A publicidade paga-se na mesma.',
             style: TextStyle(fontSize: AppFontSize.sm + 1, height: 1.4, color: AppTheme.inkMuted),
           )
         else

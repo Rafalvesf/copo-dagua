@@ -274,14 +274,14 @@ Deno.serve(async (req) => {
     // um desconto dele; fica para a venda seguinte.
     : await takeFeeDiscount(admin, payment.partner_id as string, payment.id as string, payerCredit.kind !== null || payerCredit.pct > 0 || payerCredit.points > 0);
   // Convites (264): metade da percentagem e do 1 € fixo; o fixo pequeno fica.
-  // Vale do restaurante (265): a taxa base toda a 0 (percentagem e fixo);
-  // o +% do destaque paga-se na mesma.
+  // Vale do restaurante (265): só a percentagem a 0 (pedido 2026-12-26:
+  // «só a %»); o valor fixo e o +% do destaque pagam-se na mesma.
   const partnerVoucher = partnerCredit.kind === "voucher";
   const partnerHalf = partnerVoucher ? 1 : partnerCredit.kind === "invite" ? partnerCredit.pct / 100 : 0;
   const partnerDiscountPct = partnerHalf > 0 ? 0 : partnerCredit.pct;
   const partnerPoints = (isPro ? Number(sett.pro_fee_discount ?? 1) : 0) + partnerCredit.points;
   const partnerFixedNow = partnerVoucher
-    ? 0
+    ? partnerFixedCents
     : bookingTotalCents <= smallOrderCents
     ? partnerFixedCents
     : Math.round(partnerFixedCents * (1 - partnerHalf));

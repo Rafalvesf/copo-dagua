@@ -840,8 +840,8 @@ export const MIGRATIONS: PendingMigration[] = [
   {
     file: "265_vale_do_restaurante.sql",
     date: "2026-12-26",
-    title: "Vale do restaurante: uma venda sem taxa por cada cliente novo",
-    what: "Cada conta nova criada pelo link ou QR do restaurante que paga pela primeira vez dá ao restaurante uma venda sem taxa de serviço base, válida 30 dias, que entra sozinha na venda seguinte (a mais antiga primeiro; nunca na mesma venda em que o cliente usa um desconto dele). A publicidade paga-se na mesma. Substitui o «5.º cliente sem taxa». Não corras a 264: dispensa-a com o X.",
+    title: "Vale do restaurante: uma venda sem a percentagem por cada cliente novo",
+    what: "Cada conta nova criada pelo link ou QR do restaurante que paga pela primeira vez dá ao restaurante uma venda sem a percentagem da taxa de serviço (paga só o valor fixo), válida 30 dias, que entra sozinha na venda seguinte (a mais antiga primeiro; nunca na mesma venda em que o cliente usa um desconto dele). A publicidade paga-se na mesma. Substitui o «5.º cliente sem taxa». Não corras a 264: dispensa-a com o X.",
     after: "263",
     check: { kind: "marker", id: "265" },
   },

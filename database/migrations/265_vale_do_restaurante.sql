@@ -1,8 +1,9 @@
 -- 265: vale do restaurante (decisão do Rafael, 2026-12-26, auditoria).
 -- Cada CONTA NOVA criada pelo link ou QR do restaurante que faz o 1.º
--- pagamento na app dá ao restaurante 1 vale: uma venda sem a taxa de
--- serviço base (a percentagem e o valor fixo), válido 30 dias. Quem já
--- tinha conta não conta. A publicidade (o +% do destaque) paga-se na mesma.
+-- pagamento na app dá ao restaurante 1 vale: uma venda sem a percentagem
+-- da taxa de serviço (pedido 2026-12-26: «só a %»), válido 30 dias. O valor
+-- fixo (1 €, ou 0,50 € até 15 €) e a publicidade (o +% do destaque) pagam-se
+-- na mesma. Quem já tinha conta não conta.
 -- O vale usa-se SOZINHO nas vendas seguintes (pedido 2026-12-26: «vales de
 -- convite são usados automaticamente em próximas vendas»), o mais antigo
 -- primeiro, e nunca na mesma venda em que o cliente usa um desconto dele.
@@ -57,9 +58,9 @@ begin
   if not found then return; end if;
 
   insert into public.notifications (profile_id, type, title, subtitle, body, link)
-  values (p_partner, 'partner_referral', 'Ganhaste 1 venda sem taxa de serviço',
+  values (p_partner, 'partner_referral', 'Ganhaste 1 venda sem a percentagem da taxa',
           coalesce((select full_name from public.profiles where id = p_client), 'Um cliente novo'),
-          'Entra sozinho na próxima venda (até ' || to_char(v_until at time zone 'Europe/Lisbon', 'DD/MM') || ').',
+          'Na próxima venda pagas só o valor fixo da taxa (até ' || to_char(v_until at time zone 'Europe/Lisbon', 'DD/MM') || ').',
           '/partner-ganhos');
 end;
 $$;
