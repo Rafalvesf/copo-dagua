@@ -1358,11 +1358,7 @@ Muito semelhante ao painel do convidado (§6.4), com as mesmas peças.
   «Queres juntar alguma coisa?» (os extras do convite, **depois dos
   menus**; «Sem extras» + «Continuar · 98 €») → 3 pagar.
 - **Na página do restaurante** (pedido 2026-12-19; manda sobre o «Popup» acima): «Escolher menu e pagar» abre a **página do restaurante** — a foto 150 com o voltar branco, o nome 20 e «categoria, zona» 13 — e a escolha aparece por baixo, no mesmo sítio dos menus: «PARA QUEM», o menu de cada pessoa (e dos acompanhantes), as alergias e o botão que diz o que falta. Depois, no mesmo sítio, **«Entradas, bebidas e sobremesas»**: os extras do restaurante por secção (`_Caps` ENTRADAS / BEBIDAS / SOBREMESAS / OUTROS), cada um com **«Ana e mais 2 pediram»** (o que o grupo já pediu, `booking_group_picks`, migração 258); depois pagar. O menu escolhido em «Reservar com este menu» (§6.2) vem já escolhido para mim.
-- **Muitas pessoas** (mais de 8 por quem escolhes, p. ex. «Pagamos nós»):
-  o popup abre em **«Todos · N»** — um menu para todos de uma vez («O mesmo
-  menu para todos. Muda o de alguém em «Por pessoa»…») — e as pílulas por
-  pessoa ficam atrás de «Por pessoa (N)». Depois os extras e **um só
-  pagamento** com tudo junto.
+- **Muitas pessoas — por quantidade** (pedido 2026-12-26, mockup 16c; manda sobre o de 2026-11-22): **até 4 pessoas** escolhe-se **pessoa a pessoa** (16b, os nomes no topo); **com mais de 4 por quem pagas** (só conta quem pagas: os acompanhantes ou toda a gente com «Pagamos nós»; quem paga o seu escolhe o seu), abre em **«Todos (N)»** com **«QUANTOS DE CADA (N)»** — cada menu numa linha (nome 16, o que inclui 13, «18 € por pessoa» 13 negrito) com o «−» e o «+» em círculos `#F2F2F2` 36 e o número 16 ao meio; sem nomes. A barra diz «9 de 12 menus» e o botão o que falta («Faltam 3 menus»). Quem tem a app troca o seu menu depois; «Por pessoa (N)» continua lá para mudar o de alguém. Depois os extras e **um só pagamento** com tudo junto.
 - **«Nós pagamos por» depois da reserva** (pedido 2026-11-22, migração
   218): no topo do popup dos menus do organizador, quando cada convite
   paga o seu — «Nós pagamos por · N pessoas» + «Escolher» (abre «Por quem

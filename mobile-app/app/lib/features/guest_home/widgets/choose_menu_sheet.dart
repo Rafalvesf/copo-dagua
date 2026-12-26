@@ -364,6 +364,69 @@ class _Caps extends StatelessWidget {
       );
 }
 
+/// Uma linha «quantos de cada»: o menu e o «−» / «+» (mockup 16c).
+class _QtyRow extends StatelessWidget {
+  final String title;
+  final String? meta;
+  final String price;
+  final int count;
+  final bool canAdd;
+  final VoidCallback onAdd;
+  final VoidCallback onRemove;
+  const _QtyRow({
+    required this.title,
+    this.meta,
+    required this.price,
+    required this.count,
+    required this.canAdd,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  Widget _round(IconData icon, String label, bool enabled, VoidCallback onTap) => Semantics(
+        button: true,
+        enabled: enabled,
+        label: label,
+        child: SnappyTap(
+          onTap: enabled ? onTap : null,
+          child: Opacity(
+            opacity: enabled ? 1 : 0.35,
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppTheme.inset),
+              child: Icon(icon, size: 18, color: AppTheme.ink),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+              if (meta != null && meta!.isNotEmpty)
+                Text(meta!, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+              Text('$price por pessoa', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          _round(Hi.minus, 'Menos $title', count > 0, onRemove),
+          SizedBox(
+            width: 32,
+            child: Text('$count',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
+          ),
+          _round(Hi.plus, 'Mais $title', canAdd, onAdd),
+        ]),
+      );
+}
+
 class _Row extends StatelessWidget {
   final String title;
   final String? meta;
@@ -487,13 +550,13 @@ class _MenusStep extends StatefulWidget {
   State<_MenusStep> createState() => _MenusStepState();
 }
 
-/// «Todos»: um menu para todas as pessoas por quem escolho (muitos
-/// convidados, pedido 2026-11-22).
+/// «Todos»: com muitas pessoas, escolhe-se por quantidade — quantos de cada
+/// menu, sem nomes (pedido 2026-12-26, mockup 16c; antes um menu para todos).
 const _kAll = '*';
 
-/// A partir de quantas pessoas abre em «Todos» e esconde as pílulas por
-/// pessoa atrás de «Por pessoa».
-const _kMany = 8;
+/// Mais de 4 pessoas: abre em «Todos» (por quantidade) e esconde as pílulas
+/// por pessoa atrás de «Por pessoa» (pedido 2026-12-26; antes 8).
+const _kMany = 4;
 
 class _MenusStepState extends State<_MenusStep> {
   late final List<MenuPerson> _menuPeople = [for (final p in widget.people) if (p.menu) p];
@@ -565,10 +628,8 @@ class _MenusStepState extends State<_MenusStep> {
             ? 'Escolhe os menus'
             : 'Escolhe o teu menu';
     final chosenPkg = pick == null ? null : widget.packages.where((k) => k.id == pick.packageId).firstOrNull;
-    // «Todos»: o menu que todos têm (se for o mesmo).
-    final common = {for (final x in _menuPeople) picks[x.key]!.packageId};
-    final allPkg = common.length == 1 ? common.first : null;
-    final collapsed = widget.people.length > _kMany && !_expand;
+    // Só conta quem pagas (acompanhantes ou «Pagamos nós»), pedido 2026-12-26.
+    final collapsed = _menuPeople.length > _kMany && !_expand;
 
     String pillFor(MenuPerson x) => [
           _label(x),
@@ -633,24 +694,28 @@ class _MenusStepState extends State<_MenusStep> {
           const SizedBox(height: 16),
         ],
         if (all) ...[
-          _Caps('MENU PARA TODOS (${_menuPeople.length})'),
+          _Caps('QUANTOS DE CADA (${_menuPeople.length})'),
           _Group([
             for (final k in widget.packages)
-              _Row(
+              _QtyRow(
                 title: k.name,
                 meta: k.description,
-                trailing: euros(k.price),
-                on: allPkg == k.id,
-                onTap: () => setState(() {
-                  for (final x in _menuPeople) {
-                    picks[x.key]!.packageId = k.id;
-                  }
+                price: euros(k.price),
+                count: _menuPeople.where((x) => picks[x.key]!.packageId == k.id).length,
+                canAdd: _menuPeople.any((x) => picks[x.key]!.packageId == null),
+                onAdd: () => setState(() {
+                  final free = _menuPeople.where((x) => picks[x.key]!.packageId == null).firstOrNull;
+                  if (free != null) picks[free.key]!.packageId = k.id;
+                }),
+                onRemove: () => setState(() {
+                  final had = _menuPeople.where((x) => picks[x.key]!.packageId == k.id).lastOrNull;
+                  if (had != null) picks[had.key]!.packageId = null;
                 }),
               ),
           ]),
           const SizedBox(height: 10),
           const Text(
-            'O mesmo menu para todos. Muda o de alguém em «Por pessoa»; as alergias, cada convidado diz na app.',
+            'Quantos de cada, sem nomes. Quem tem a app pode trocar o seu depois; muda o de alguém em «Por pessoa». As alergias, cada convidado diz na app.',
             style: TextStyle(fontSize: 13, color: AppTheme.inkMuted),
           ),
           const SizedBox(height: 16),
