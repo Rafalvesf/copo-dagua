@@ -13,7 +13,6 @@ import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../shared/widgets/gradient_scaffold.dart';
-import '../../../shared/widgets/island_sheet.dart';
 import '../../../shared/widgets/line_tabs.dart' show BigTitle, TabCount;
 import '../../../shared/widgets/opening_hours.dart' show OpeningHours, weekdayNamesPt;
 import '../../../shared/widgets/partner_bottom_nav.dart';
@@ -23,7 +22,6 @@ import '../../../shared/widgets/section_frame.dart' show FrameEmpty;
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import '../../partner_bookings/widgets/request_row.dart' show requestDateLabel;
-import '../widgets/partner_invite_card.dart';
 import '../../partner_payments/screens/partner_earnings_screen.dart' show earningPaymentsProvider, EarningPayment;
 import '../../../shared/money.dart' show euros;
 import '../../../shared/widgets/page_kit.dart' show KitPage, KitHeader, KitTitle;
@@ -477,13 +475,6 @@ class _Shortcuts extends ConsumerWidget {
       const SizedBox(height: 10),
       Row(children: [
         Expanded(
-          child: _Tile('Convidar', 'O teu link', 'e o QR', () => showIslandSheet<void>(
-                context: context,
-                builder: (c) => const Padding(padding: EdgeInsets.fromLTRB(20, 24, 20, 20), child: PartnerInviteCard()),
-              )),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
           child: _Tile('A tua página', 'Ver e mudar', 'menus, fotos, horário', () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => GradientScaffold(
                   background: AppBackground.feed,
@@ -496,6 +487,8 @@ class _Shortcuts extends ConsumerWidget {
                 ),
               ))),
         ),
+        const SizedBox(width: 10),
+        const Expanded(child: SizedBox()),
       ]),
     ]);
   }
