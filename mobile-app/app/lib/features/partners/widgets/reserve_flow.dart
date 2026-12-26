@@ -1486,7 +1486,7 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
             ]),
           ],
           const SizedBox(height: 10),
-          _note('Cada convite paga por si e por quem traz, na app, até 3 dias antes. Os menus escolhem-se por pessoa.'),
+          _note('Cada convite paga por si e por quem traz, na app, até 2 dias antes. Os menus escolhem-se por pessoa.'),
         ]),
       );
 
@@ -1567,13 +1567,13 @@ class _ReserveFlowSheetState extends ConsumerState<ReserveFlowSheet> {
     } else {
       // Sem nada a pagar (pedido 2026-11-28): «Reserva feita», «Ver reserva» + «OK!».
       title = 'Reserva feita';
-      final due = d?.subtract(const Duration(days: 3));
+      final due = d?.subtract(const Duration(days: 2));
       text = _each
           ? '$name aceita ou recusa e avisamos-te. Cada convite escolhe os menus e paga a sua parte${due != null ? ' até ${reserveShortDay(due).toLowerCase()}' : ''}${widget.restaurant ? '; depois de pagar, já não se cancela' : ''}.'
           : widget.package == null
               ? '$name aceita ou recusa e avisamos-te. Depois, cada convidado escolhe o seu menu na app.'
               : _noDeposit && widget.restaurant
-                  ? '$name aceita ou recusa e avisamos-te. Depois escolhes os menus e pagas logo, até 3 dias antes. Tens 48 h depois de pagar para cancelar com tudo devolvido; depois, a devolução é parcial.'
+                  ? '$name aceita ou recusa e avisamos-te. Depois escolhes os menus e pagas logo, até 2 dias antes (avisamos 7 dias antes, 3 dias antes e no último dia). Tens 48 h depois de pagar para cancelar com tudo devolvido; depois, a devolução é parcial.'
               : _noDeposit
                   ? '$name aceita ou recusa e avisamos-te. Sem sinal: pagas tudo de uma vez, nos 6 dias antes do prazo. Depois de pagar, já não se cancela.'
                   : '$name $responds. Sem o sinal, $name pode aceitar outro pedido para este dia: pagas em Reservas, até 30 dias antes do evento.';

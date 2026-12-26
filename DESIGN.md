@@ -1301,9 +1301,9 @@ Muito semelhante ao painel do convidado (§6.4), com as mesmas peças.
   pagamento (300 €)», etiqueta «Por pagar» (nunca «Falta o sinal»).
 - **Restaurantes — pagar logo** (pedido do Rafael, 2026-11-28, migração
   246): quem reserva escolhe o menu dele e de quem traz e **paga logo** a
-  sua parte (cada convite paga o seu; o organizador, por quem paga), até **3
-  dias antes**. A tarefa de escolher e pagar aparece logo (não espera pelos
-  6 dias).
+  sua parte (cada convite paga o seu; o organizador, por quem paga), até **2
+  dias antes** do jantar (pedido 2026-12-26, migração 266; antes 3). A tarefa de escolher e pagar aparece logo (não espera pelos
+  6 dias). **Avisos: 7 dias antes, 3 dias antes e no último dia.** Quem não paga até lá **sai da reserva** e os outros vão na mesma; se ninguém pagar, a reserva cancela. Trocar o menu continua até 12 h antes (igual ou mais caro, paga-se a diferença).
 - **Cancelar depois de pagar** (pedidos 2026-11-28 e 2026-12-07,
   migração 252): **com sinal**, nas primeiras 48 h o sinal volta todo;
   depois perde-o, mas pode cancelar para não pagar o resto. **Pago por
