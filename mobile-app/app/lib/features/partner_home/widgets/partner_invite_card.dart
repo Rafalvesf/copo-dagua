@@ -22,6 +22,13 @@ class PartnerInviteCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(myPartnerReferralStatsProvider).value;
+    // Migração 265: vales do restaurante (null antes dela: regra antiga).
+    final vouchers = ref.watch(myRestaurantVouchersProvider).value;
+    String voucherLine(RestaurantVouchers v) => v.open == 0
+        ? 'Entra sozinha na venda seguinte, durante 30 dias'
+        : v.open == 1
+            ? 'Tens 1 venda sem taxa${v.nextExpires == null ? '' : ', até ${_day(v.nextExpires!)}'}'
+            : 'Tens ${v.open} vendas sem taxa${v.nextExpires == null ? '' : ', a primeira até ${_day(v.nextExpires!)}'}';
     final code = stats?.code;
     if (stats == null || code == null) return const SizedBox.shrink();
     final link = partnerInviteLink(code);
@@ -47,12 +54,17 @@ class PartnerInviteCard extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Convida os teus clientes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
               const SizedBox(height: 2),
-              Text('A cada ${stats.freeEvery} que trazes, o ${stats.freeEvery}.º fica sem taxa de serviço',
+              Text(
+                  vouchers != null
+                      ? 'Cada cliente novo que trazes dá-te uma venda sem taxa de serviço'
+                      : 'A cada ${stats.freeEvery} que trazes, o ${stats.freeEvery}.º fica sem taxa de serviço',
                   style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
               const SizedBox(height: 4),
               // Quantos faltam para o próximo sem taxa (pedido 2026-12-20).
               Text(
-                stats.untilNextFree == 1
+                vouchers != null
+                    ? voucherLine(vouchers)
+                    : stats.untilNextFree == 1
                     ? 'Falta 1 cliente para o próximo sem taxa'
                     : 'Faltam ${stats.untilNextFree} clientes para o próximo sem taxa',
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.green900),
@@ -110,6 +122,14 @@ class PartnerInviteCard extends ConsumerWidget {
         const Text('Convida os teus clientes',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.ink)),
         const SizedBox(height: 4),
+        if (vouchers != null)
+          const Text(
+            'Cada cliente novo que cria conta pelo teu link ou QR e paga pela primeira vez dá-te uma venda '
+            'sem taxa de serviço, durante 30 dias. Entra sozinha na venda seguinte. '
+            'Quem já tinha conta não conta. A publicidade paga-se na mesma.',
+            style: TextStyle(fontSize: AppFontSize.sm + 1, height: 1.4, color: AppTheme.inkMuted),
+          )
+        else
         Text(
           'A cada ${stats.freeEvery} clientes que trazes pelo teu link, o ${stats.freeEvery}.º fica '
           'sem taxa de serviço nas reservas contigo. Conta quem paga a primeira reserva contigo'
@@ -118,8 +138,8 @@ class PartnerInviteCard extends ConsumerWidget {
           style: const TextStyle(fontSize: AppFontSize.sm + 1, height: 1.4, color: AppTheme.inkMuted),
         ),
         const SizedBox(height: 12),
-        // Progresso até ao próximo cliente sem taxa de serviço.
-        Row(children: [
+        // Progresso até ao próximo cliente sem taxa de serviço (regra antiga).
+        if (vouchers == null) Row(children: [
           for (var i = 1; i <= stats.freeEvery; i++) ...[
             if (i > 1) const SizedBox(width: 6),
             Expanded(
@@ -165,7 +185,14 @@ class PartnerInviteCard extends ConsumerWidget {
         )),
         const SizedBox(height: 10),
         Text(
-          [
+          vouchers != null
+              ? [
+                  vouchers.total == 0
+                      ? 'Ainda nenhum cliente novo pagou pelo teu link.'
+                      : '${vouchers.total} ${vouchers.total == 1 ? 'cliente novo' : 'clientes novos'} pelo teu link.',
+                  '${voucherLine(vouchers)}.',
+                ].join(' ')
+              : [
             stats.countedClients == 0 && stats.pendingClients == 0
                 ? 'Ainda nenhum cliente entrou pelo teu link.'
                 : '${stats.countedClients} ${stats.countedClients == 1 ? 'cliente conta' : 'clientes contam'}'
@@ -180,6 +207,8 @@ class PartnerInviteCard extends ConsumerWidget {
       ]),
     );
   }
+
+  static String _day(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
 
   static String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }
