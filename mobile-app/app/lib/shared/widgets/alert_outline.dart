@@ -15,6 +15,21 @@ Color alertColor(AlertTone t) => switch (t) {
       AlertTone.invite => const Color(0xFF4C7758),
     };
 
+/// Fundo suave de cada tom (pedido 2026-12-20, mockup 25): os alertas são
+/// uma caixa de cor suave, sem linha nem ponto.
+Color alertSoftFill(AlertTone t) => switch (t) {
+      AlertTone.pending => const Color(0xFFFDF1DC),
+      AlertTone.urgent => const Color(0xFFF8E4DF),
+      AlertTone.invite => const Color(0xFFF1F6F2),
+    };
+
+/// Cor escura do título dentro do alerta suave.
+Color alertInk(AlertTone t) => switch (t) {
+      AlertTone.pending => const Color(0xFF8A5A00),
+      AlertTone.urgent => const Color(0xFF9A3B27),
+      AlertTone.invite => const Color(0xFF263B2D),
+    };
+
 /// Urgente quando o prazo acaba em 3 dias ou menos (ou já acabou).
 AlertTone toneForDue(DateTime? due) {
   if (due == null) return AlertTone.pending;
@@ -86,6 +101,21 @@ class _AlertOutlineState extends State<AlertOutline> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final color = alertColor(widget.tone);
+    // Alerta normal (fundo branco por omissão): caixa suave da cor do tom,
+    // cantos 6, sem linha nem brilho (pedido 2026-12-20). A moldura dos
+    // cartões (fundo transparente) continua com a linha.
+    if (widget.fill == Colors.white) {
+      return EnterScale(
+        child: Container(
+          padding: widget.padding,
+          decoration: ShapeDecoration(
+            color: alertSoftFill(widget.tone),
+            shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(6)),
+          ),
+          child: widget.child,
+        ),
+      );
+    }
     return EnterScale(child: AnimatedBuilder(
       animation: _c,
       builder: (context, child) {

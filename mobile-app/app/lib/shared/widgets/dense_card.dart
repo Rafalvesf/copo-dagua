@@ -166,13 +166,11 @@ class AlertStrip extends StatelessWidget {
           tone: tone,
           padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
           child: Row(children: [
-            AlertDot(tone),
-            const SizedBox(width: 10),
             Expanded(
               child: Text(text,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: alertInk(tone))),
             ),
             const SizedBox(width: 10),
             Container(

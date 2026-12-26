@@ -1567,10 +1567,15 @@ Pranchetas «Fluxo novo» do canvas. Peças em `shared/widgets/flow_kit.dart`
 
 ## 7. Alertas
 
-- **Nunca** fundo amarelo. Todos os alertas, avisos e etiquetas de estado
-  pendente são **fundo branco + linha fina (1,5 px) da cor do tom**, com um
-  ponto da mesma cor antes do texto e o botão de ação preto
-  (`AlertOutline`, `AlertStrip`, `shared/widgets/alert_outline.dart`).
+- **Alertas suaves** (pedido 2026-12-20, mockup 25; manda sobre o resto
+  deste §7): os alertas e avisos são uma **caixa da cor suave do tom, sem
+  linha nem ponto**, cantos 6, com o título 13/14 negrito na cor escura do
+  tom e a frase 13 — amarelo `#FDF1DC` / `#8A5A00`, vermelho `#F8E4DF` /
+  `#9A3B27`, verde `#F1F6F2` / `#263B2D` (`AlertOutline` com o fundo por
+  omissão, `AlertStrip`, `alertSoftFill`, `alertInk`). A moldura dos cartões
+  de evento (fundo transparente) mantém a linha da cor do tom.
+- *(Antes de 2026-12-20: fundo branco + linha fina 1,5 da cor do tom com um
+  ponto antes do texto.)*
 - Tons:
   - **Amarelo** `#F2A01B` — pendente (para fazer, falta o sinal,
     "Proposta por responder", taxas a descontar…).
