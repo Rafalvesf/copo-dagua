@@ -15,11 +15,19 @@ class SafeTop extends StatelessWidget {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final top = webSafeTop();
-    if (top <= mq.padding.top) return child;
+    // A barra do navegador em baixo (2026-12-26): as barras fixas, a navbar
+    // e os popups usam `padding.bottom` e ficam por cima dela.
+    final bottom = webSafeBottom();
+    final t = top > mq.padding.top ? top : mq.padding.top;
+    final b = bottom > mq.padding.bottom ? bottom : mq.padding.bottom;
+    if (t == mq.padding.top && b == mq.padding.bottom) return child;
     return MediaQuery(
       data: mq.copyWith(
-        padding: mq.padding.copyWith(top: top),
-        viewPadding: mq.viewPadding.copyWith(top: top),
+        padding: mq.padding.copyWith(top: t, bottom: b),
+        viewPadding: mq.viewPadding.copyWith(
+          top: t > mq.viewPadding.top ? t : mq.viewPadding.top,
+          bottom: b > mq.viewPadding.bottom ? b : mq.viewPadding.bottom,
+        ),
       ),
       child: child,
     );

@@ -19,6 +19,7 @@ cores, sombras ou tamanhos à mão quando já existe um.
 **Manda sobre o resto deste documento** onde houver conflito (os parágrafos
 antigos ainda falam de pílulas e círculos pretos).
 
+- **Regras de espaçamento** (pedido do Rafael, 2026-12-26: «aplica como regra leis de espaçamento, abas iguais ou parecidas regem-se por elas»): **as mesmas margens e espaços na app e na web** — 20 dos lados, a seta de voltar no canto de cima, o título 28 a 8 da seta e o subtítulo 13 por baixo, títulos de secção com 24 por cima e 12 por baixo, a barra fixa de baixo a 20 dos lados. **Onde fica o conteúdo:** as páginas com listas que crescem ou fazem scroll começam em cima (título à esquerda); as páginas de **uma só pergunta ou mensagem** (o código do email, «Olá outra vez», «Pedido feito», os dados) ficam **um pouco acima do meio** (cerca de um terço da altura), com a seta em cima e a barra fixa em baixo. Páginas e abas iguais ou parecidas seguem sempre estas regras. **Na web**, a barra fixa de baixo, a navbar, os popups e as pesquisas ficam **sempre por cima da barra do navegador** e do teclado — nada fica escondido atrás delas (`tchinSafeBottom` no `index.html`, aplicado pelo `SafeTop` ao `padding.bottom`).
 - **Ícones de navegação sem círculo:** voltar, sino, carrinho, QR, partilhar,
   coração, ⋯, ☰ e «+» são **o ícone preto 24 sozinho** (área de toque 44).
   Sobre uma foto ou o véu escuro do topo reduzido, **branco com sombra**
