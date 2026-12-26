@@ -5,6 +5,13 @@ de design da app (cores, letra, pesos, tamanhos, sombras, botões). Não a
 alteres nem te afastes dela sem o Rafael pedir explicitamente; se o fizeres a
 pedido, atualiza o `DESIGN.md` no mesmo PR.
 
+**Uma só linha de design (regra, 2026-12-26):** app, webapp, site, admin e
+mockups do canvas seguem o mesmo `DESIGN.md` — mesmas cores, letra, tamanhos,
+margens, espaços, ícones e mascote; nada fica diferente num sítio só. Nos
+mockups usar as peças reais de `design/mockups/` (a mascote verdadeira, os
+logótipos oficiais, Heroicons). Uma mudança pedida num mockup entra logo no
+`DESIGN.md` e vale para as páginas iguais ou parecidas em todo o lado.
+
 **Animações:** seguir a skill `animacoes` (`.claude/skills/animacoes/SKILL.md`)
 sempre que algo se mexe — entradas a 0,97, botões a 0,97 ao carregar, passos
 a deslizar, molas ao largar, etc.

@@ -19,6 +19,7 @@ cores, sombras ou tamanhos à mão quando já existe um.
 **Manda sobre o resto deste documento** onde houver conflito (os parágrafos
 antigos ainda falam de pílulas e círculos pretos).
 
+- **Uma só linha de design — app, web e mockups** (regra do Rafael, 2026-12-26: «manter sempre as linhas do design da app e não ficar diferente nas outras»): a app (organizador, parceiro e convidado), a webapp (o QR da mesa, as reservas sem conta), o site, o admin e **os mockups do canvas** usam **as mesmas cores, letra, tamanhos, cantos, margens, espaços, ícones, botões, popups e mascote** deste documento. Nada se desenha «à parte» num sítio só: o mesmo elemento tem o mesmo aspeto em todo o lado. **Os mockups puxam as peças reais** (`design/mockups/`): a mascote verdadeira (`mascote-<reação>.svg`, gerada de `estrela_svgs.dart`; nunca um bloco verde ou uma caixa «Mascote»), os ícones Heroicons e os logótipos oficiais. Uma mudança pedida num mockup passa a regra aqui e vale para todas as páginas iguais ou parecidas, na app, na web e nos outros mockups. **Mascote onde faz sentido** (pedido 2026-12-26): nas páginas de uma só mensagem e nos fins de fluxo (boas-vindas à mesa, «Olá outra vez», «Pedido feito», «Reserva feita», avisos em caixa verde) e nas caixas de destaque — com a reação do §6 (feliz a dar as boas-vindas, contente ao juntar-se, piscar o olho em pedidos e pagamentos, triste ao cancelar, ideia em dicas); **nunca** em formulários, listas ou contas. **Logótipos oficiais** (pedido 2026-12-26): onde aparece uma marca de fora (WhatsApp, Apple, Google, Instagram), usa-se o logótipo oficial dela, nunca um ícone genérico — o WhatsApp a verde `#25D366` (`design/mockups/whatsapp.svg`).
 - **Regras de espaçamento** (pedido do Rafael, 2026-12-26: «aplica como regra leis de espaçamento, abas iguais ou parecidas regem-se por elas»): **as mesmas margens e espaços na app e na web** — 20 dos lados, a seta de voltar no canto de cima, o título 28 a 8 da seta e o subtítulo 13 por baixo, títulos de secção com 24 por cima e 12 por baixo, a barra fixa de baixo a 20 dos lados. **Onde fica o conteúdo:** as páginas com listas que crescem ou fazem scroll começam em cima (título à esquerda); as páginas de **uma só pergunta ou mensagem** (o código do email, «Olá outra vez», «Pedido feito», os dados) ficam **um pouco acima do meio** (cerca de um terço da altura), com a seta em cima e a barra fixa em baixo. Páginas e abas iguais ou parecidas seguem sempre estas regras. **Na web**, a barra fixa de baixo, a navbar, os popups e as pesquisas ficam **sempre por cima da barra do navegador** e do teclado — nada fica escondido atrás delas (`tchinSafeBottom` no `index.html`, aplicado pelo `SafeTop` ao `padding.bottom`).
 - **Ícones de navegação sem círculo:** voltar, sino, carrinho, QR, partilhar,
   coração, ⋯, ☰ e «+» são **o ícone preto 24 sozinho** (área de toque 44).
@@ -532,8 +533,8 @@ conteúdo, a frase **19** e o botão **64** com a seta (texto 19, círculo 46).
 - **Ícones — uma só fonte** (regra do Rafael, 2026-11-30): **todos** os
   ícones da app vêm da fonte Heroicons (`Hi`, `shared/hero_icons.dart`) —
   nunca `Icons.*` do Material, `CupertinoIcons` nem desenhos à mão (o
-  `LineIcon` saiu). Exceções: o logótipo da Apple no «Entrar com a Apple»,
-  a coroa de louros do Fundador e a mascote. Sólidos por omissão; os de
+  `LineIcon` saiu). Exceções: os logótipos oficiais das marcas de fora (Apple no «Entrar com a Apple»,
+  Google, WhatsApp verde `#25D366`, Instagram), a coroa de louros do Fundador e a mascote. Sólidos por omissão; os de
   traço (`…Outline`) têm a linha **2,25** (o peso do negrito da Louis
   George Café) e são só para o separador ativo da navbar e estados vazios.
   **Navbar:** o separador ativo fica **leve** (traço) e os outros
