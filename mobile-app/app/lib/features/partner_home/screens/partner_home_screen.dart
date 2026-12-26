@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/models/models.dart';
-import '../../../core/partner_app/partner_analytics.dart';
 import '../../../core/partner_app/partner_app_providers.dart';
 import '../../../core/partner_profile/partner_completion.dart';
 import '../../../core/partners/partner_pro.dart';
@@ -15,9 +14,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/estrela.dart' show Estrela;
 import '../../../shared/widgets/gradient_scaffold.dart';
 import '../../../shared/widgets/island_sheet.dart';
-import '../../../shared/widgets/line_tabs.dart';
+import '../../../shared/widgets/line_tabs.dart' show BigTitle, TabCount;
 import '../../../shared/widgets/opening_hours.dart' show OpeningHours, weekdayNamesPt;
-import '../../../shared/widgets/page_hero_card.dart';
 import '../../../shared/widgets/partner_bottom_nav.dart';
 import '../../../shared/widgets/partner_notification_bell.dart';
 import '../../../shared/widgets/pay_alert_card.dart' show SoftPill, SoftTone;
@@ -25,16 +23,18 @@ import '../../../shared/widgets/section_frame.dart' show FrameEmpty;
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart';
 import '../../partner_bookings/widgets/request_row.dart' show requestDateLabel;
-import '../../partner_pro/partner_terms_screen.dart' show partnerTermsProvider, PartnerTerms;
 import '../widgets/partner_invite_card.dart';
+import '../../partner_payments/screens/partner_earnings_screen.dart' show earningPaymentsProvider, EarningPayment;
+import '../../../shared/money.dart' show euros;
+import '../../../shared/widgets/page_kit.dart' show KitPage, KitHeader, KitTitle;
 import '../widgets/partner_profile_progress.dart';
 
 /// Início do parceiro (pedido do Rafael, 2026-12-20, mockups «01 Início» e
 /// «00 Início, perfil por completar» do canvas «Parceiro · Início, Ganhos,
 /// Mensagens e Perfil»). Antes de verificado: o cartão «O TEU PERFIL»
-/// ([PartnerProfileProgress]). Depois: o Premium (para quem não tem),
-/// «PARA FAZER», as abas Pedidos / Confirmados / Concluídos, «ESTA
-/// SEMANA», «NÚMEROS», «A TUA PÁGINA» e o convite a outros parceiros.
+/// ([PartnerProfileProgress]). Depois (mockup 37, 2026-12-26): «ESTA
+/// SEMANA» com as reservas do dia escolhido e as pessoas, «PARA FAZER» e os
+/// atalhos Ganhos, Plano, Convidar e A tua página, que abrem o detalhe.
 class PartnerHomeScreen extends ConsumerStatefulWidget {
   const PartnerHomeScreen({super.key});
 
@@ -45,8 +45,6 @@ class PartnerHomeScreen extends ConsumerStatefulWidget {
 const _months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
-  int _tab = 0;
-
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(authControllerProvider).profile;
@@ -84,18 +82,14 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
               if (!published && completion != null)
                 PartnerProfileProgress(completion: completion)
               else if (published) ...[
-                const _PremiumCard(),
+                // Mockup 37 (pedido 2026-12-26): só o do dia — a semana com
+                // as reservas do dia escolhido, o «Para fazer» e os atalhos
+                // que abrem o detalhe.
+                _DaySection(all: all, today: today),
+                const SizedBox(height: 8),
                 _TodoSection(requests: toAnswer, reviews: reviews),
-                const SizedBox(height: 20),
-                _OrdersTabs(all: all, today: today, tab: _tab, onTab: (i) => setState(() => _tab = i)),
-                const SizedBox(height: 28),
-                _WeekSection(all: all, today: today),
-                const SizedBox(height: 28),
-                const _NumbersSection(),
-                const SizedBox(height: 28),
-                _YourPage(completion: completion),
-                const SizedBox(height: 20),
-                const PartnerInviteCard(compact: true),
+                const SizedBox(height: 24),
+                _Shortcuts(completion: completion),
               ],
             ],
           ),
@@ -153,33 +147,6 @@ class _Header extends ConsumerWidget {
           child: const IgnorePointer(child: V2RoundButton(icon: Hi.ellipsisHorizontal, tooltip: 'Mais opções')),
         ),
       ]);
-}
-
-/// O Premium, logo antes do «Para fazer» (pedido 2026-12-19), só para quem
-/// ainda não o tem.
-class _PremiumCard extends ConsumerWidget {
-  const _PremiumCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pro = ref.watch(myPartnerProProvider).value;
-    if (pro == null || !pro.enabled || pro.active) return const SizedBox.shrink();
-    final t = ref.watch(partnerTermsProvider).value ?? const PartnerTerms();
-    String pct(double v) => v % 1 == 0 ? v.toStringAsFixed(0) : v.toStringAsFixed(1).replaceAll('.', ',');
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: HeroGreenCard(
-        kicker: 'Premium',
-        title: 'Taxa de ${pct(t.proPct)} % em vez de ${pct(t.pct)} %',
-        text: pro.trialAvailable && pro.trialMonths > 0
-            ? 'O destaque mais barato e ${pro.trialMonths} ${pro.trialMonths == 1 ? 'mês grátis' : 'meses grátis'}'
-            : 'E o destaque mais barato',
-        cta: 'Ver o Premium',
-        reaction: Estrela.fixe,
-        onTap: () => context.push('/partner-pro'),
-      ),
-    );
-  }
 }
 
 /// Título de secção 22 com o número no círculo (mockup: «PARA FAZER ③»).
@@ -305,312 +272,6 @@ class _TodoSection extends StatelessWidget {
   }
 }
 
-/// Os 4 passos de um pedido (Pedido, Proposta, Sinal, Confirmado): traço 4,
-/// verde o que está feito.
-class _Steps extends StatelessWidget {
-  final int done;
-  const _Steps(this.done);
-
-  @override
-  Widget build(BuildContext context) => Row(children: [
-        for (var i = 0; i < 4; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
-          Expanded(
-            child: Container(
-              height: 4,
-              decoration: BoxDecoration(color: i < done ? AppTheme.action : const Color(0xFFE0E0E0), borderRadius: BorderRadius.circular(2)),
-            ),
-          ),
-        ],
-      ]);
-}
-
-/// Pedidos / Confirmados / Concluídos (mockup «01 Início»): no máximo 4 de
-/// cada e «Ver os pedidos todos».
-class _OrdersTabs extends StatelessWidget {
-  final List<Booking> all;
-  final DateTime today;
-  final int tab;
-  final ValueChanged<int> onTab;
-  const _OrdersTabs({required this.all, required this.today, required this.tab, required this.onTab});
-
-  @override
-  Widget build(BuildContext context) {
-    final open = all
-        .where((b) => b.status == BookingStatus.novo || b.status == BookingStatus.emAnalise || b.status == BookingStatus.aceite)
-        .toList()
-      ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
-    final confirmed = all.where((b) => b.status == BookingStatus.confirmado && !b.eventDate.isBefore(today)).toList()
-      ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
-    final finished = all
-        .where((b) => b.status == BookingStatus.concluido || (b.status == BookingStatus.confirmado && b.eventDate.isBefore(today)))
-        .toList()
-      ..sort((a, b) => b.eventDate.compareTo(a.eventDate));
-    final lists = [open, confirmed, finished];
-    final list = lists[tab];
-    (String, SoftTone, int) state(Booking b) => switch (b.status) {
-          BookingStatus.novo when !b.proposalSent => ('Por responder', SoftTone.pending, 1),
-          BookingStatus.novo || BookingStatus.emAnalise => ('Proposta enviada', SoftTone.info, 2),
-          BookingStatus.aceite => ('À espera do sinal', SoftTone.pending, 3),
-          BookingStatus.confirmado when b.eventDate.isBefore(today) => ('Concluído', SoftTone.green, 4),
-          BookingStatus.confirmado => ('Confirmada', SoftTone.green, 4),
-          BookingStatus.concluido => ('Concluído', SoftTone.green, 4),
-          BookingStatus.recusado => ('Recusado', SoftTone.urgent, 1),
-        };
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      LineTabs(
-        margin: 0,
-        tabs: [
-          LineTab('Pedidos', count: open.length),
-          LineTab('Confirmados', count: confirmed.length),
-          LineTab('Concluídos', count: finished.length),
-        ],
-        selected: tab,
-        onSelect: onTab,
-      ),
-      if (list.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20),
-          child: Text(
-            ['Sem pedidos abertos. Avisamos-te quando chegar um.', 'Ainda sem reservas confirmadas.', 'Ainda sem eventos concluídos.'][tab],
-            style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted),
-          ),
-        ),
-      for (final b in list.take(4))
-        Builder(builder: (context) {
-          final (label, tone, steps) = state(b);
-          return _Row(
-            lead: V2Avatar(b.clientName, size: 44, imageUrl: b.clientAvatarUrl),
-            title: b.clientName,
-            sub: _meta(b),
-            below: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SoftPill(label, tone),
-              const SizedBox(height: 8),
-              _Steps(steps),
-            ]),
-            onTap: () => context.push('/partner-requests/${b.id}', extra: b),
-          );
-        }),
-      const SizedBox(height: 12),
-      _Outline44('Ver os pedidos todos', onTap: () => context.push('/partner-requests')),
-    ]);
-  }
-}
-
-class _Outline44 extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  const _Outline44(this.label, {required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => SnappyTap(
-        onTap: onTap,
-        semanticLabel: label,
-        child: Container(
-          height: 44,
-          alignment: Alignment.center,
-          decoration: ShapeDecoration(
-            color: Colors.white,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(AppRadius.button)),
-              side: const BorderSide(color: AppTheme.ink, width: 1.5),
-            ),
-          ),
-          child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-        ),
-      );
-}
-
-/// ESTA SEMANA: segunda a domingo, hoje num círculo verde 36 e um ponto
-/// verde nos dias com eventos; por baixo, os eventos dos próximos 7 dias.
-/// Tocar num dia abre o calendário.
-class _WeekSection extends StatelessWidget {
-  final List<Booking> all;
-  final DateTime today;
-  const _WeekSection({required this.all, required this.today});
-
-  @override
-  Widget build(BuildContext context) {
-    final monday = today.subtract(Duration(days: today.weekday - 1));
-    final confirmed = all.where((b) => b.status == BookingStatus.confirmado).toList();
-    bool busy(DateTime d) => confirmed.any((b) => b.eventDate.year == d.year && b.eventDate.month == d.month && b.eventDate.day == d.day);
-    final next = confirmed.where((b) => !b.eventDate.isBefore(today) && b.eventDate.isBefore(today.add(const Duration(days: 7)))).toList()
-      ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
-    const letters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
-    const short = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const BigTitle('Esta semana'),
-      const SizedBox(height: 12),
-      SnappyTap(
-        onTap: () => context.push('/partner-calendar'),
-        semanticLabel: 'Ver o calendário',
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (var i = 0; i < 7; i++)
-            Builder(builder: (_) {
-              final d = monday.add(Duration(days: i));
-              final on = d == today;
-              return Column(children: [
-                Text(letters[i], style: const TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
-                const SizedBox(height: 4),
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: on ? AppTheme.action : null, shape: BoxShape.circle),
-                  child: Text('${d.day}',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(color: busy(d) ? AppTheme.action : Colors.transparent, shape: BoxShape.circle),
-                ),
-              ]);
-            }),
-        ]),
-      ),
-      for (final b in next.take(4))
-        _Row(
-          lead: SizedBox(
-            width: 44,
-            child: Column(children: [
-              Text('${b.eventDate.day}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
-              Text(short[b.eventDate.weekday - 1], style: const TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
-            ]),
-          ),
-          title: [b.eventType.label, if (b.people != null) '${b.people} pessoas'].join(', '),
-          sub: [
-            if (b.eventDate.hour != 0 || b.eventDate.minute != 0)
-              '${b.eventDate.hour.toString().padLeft(2, '0')}:${b.eventDate.minute.toString().padLeft(2, '0')}',
-            b.clientName,
-          ].join(', '),
-          trailing: const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
-          onTap: () => context.push('/partner-requests/${b.id}', extra: b),
-        ),
-      _Row(
-        lead: const SizedBox.shrink(),
-        title: 'Ver o calendário',
-        sub: next.isEmpty ? 'Sem eventos nos próximos 7 dias' : 'Todos os teus eventos',
-        trailing: const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
-        line: false,
-        onTap: () => context.push('/partner-calendar'),
-      ),
-    ]);
-  }
-}
-
-/// Tempo médio entre um pedido chegar e a primeira proposta, nos últimos 30
-/// dias (`null` sem pedidos respondidos).
-final _responseTimeProvider = FutureProvider.autoDispose<Duration?>((ref) async {
-  final id = ref.watch(authControllerProvider.select((s) => s.profile?.id));
-  if (id == null) return null;
-  final since = DateTime.now().subtract(const Duration(days: 30)).toUtc().toIso8601String();
-  try {
-    final reqs = await supabase.from('quote_requests').select('id, created_at').eq('partner_id', id).gte('created_at', since);
-    if ((reqs as List).isEmpty) return null;
-    final props = await supabase
-        .from('proposals')
-        .select('quote_request_id, created_at')
-        .eq('partner_id', id)
-        .inFilter('quote_request_id', [for (final r in reqs) (r as Map)['id']]);
-    final first = <String, DateTime>{};
-    for (final p in (props as List).cast<Map>()) {
-      final at = DateTime.parse('${p['created_at']}');
-      final k = '${p['quote_request_id']}';
-      if (first[k] == null || at.isBefore(first[k]!)) first[k] = at;
-    }
-    final waits = <Duration>[
-      for (final r in reqs.cast<Map>())
-        if (first['${r['id']}'] != null) first['${r['id']}']!.difference(DateTime.parse('${r['created_at']}')),
-    ];
-    if (waits.isEmpty) return null;
-    final total = waits.fold<int>(0, (s, d) => s + d.inMinutes);
-    return Duration(minutes: total ~/ waits.length);
-  } catch (_) {
-    return null;
-  }
-});
-
-String _durationLabel(Duration d) {
-  if (d.inMinutes < 60) return '${d.inMinutes.clamp(1, 59)} min';
-  if (d.inHours < 48) return '${d.inHours} h';
-  return '${d.inDays} dias';
-}
-
-/// NÚMEROS (mockup «01 Início»): 2 por linha, sem caixas, com a linha fina.
-/// As visitas ao perfil são do Premium: sem ele, «Só no Premium» (pedido
-/// 2026-12-20).
-class _NumbersSection extends ConsumerWidget {
-  const _NumbersSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(partnerAnalyticsProvider(AnalyticsPeriod.month)).value;
-    final resp = ref.watch(_responseTimeProvider).value;
-    final pro = ref.watch(myPartnerProProvider).value;
-    final views = ref.watch(partnerProStatsProvider).value;
-    final isPro = pro?.active ?? false;
-    final dReq = (s?.requests ?? 0) - (s?.previousRequests ?? 0);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const BigTitle('Números'),
-      const SizedBox(height: 4),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: _Num('PEDIDOS EM 30 DIAS', '${s?.requests ?? 0}',
-              dReq == 0 ? 'igual aos 30 dias antes' : '${dReq > 0 ? 'mais' : 'menos'} ${dReq.abs()} do que nos 30 dias antes',
-              onTap: () => context.push('/partner-stats')),
-        ),
-        const SizedBox(width: 12),
-        Expanded(child: _Num('RESPONDES EM', resp == null ? '—' : _durationLabel(resp), 'média dos últimos 30 dias')),
-      ]),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: _Num(
-            'NOTA',
-            s?.averageRating == null ? '—' : s!.averageRating!.toStringAsFixed(1).replaceAll('.', ','),
-            s == null || s.reviewCount == 0 ? 'ainda sem avaliações' : '${s.reviewCount} ${s.reviewCount == 1 ? 'avaliação' : 'avaliações'}',
-            onTap: () => context.push('/partner-reviews'),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: isPro
-              ? _Num('VISITAS AO PERFIL', '${views?.views30d ?? 0}', 'nos últimos 30 dias', onTap: () => context.push('/partner-stats'))
-              : _Num('VISITAS AO PERFIL', null, 'Só no Premium', onTap: () => context.push('/partner-pro')),
-        ),
-      ]),
-    ]);
-  }
-}
-
-class _Num extends StatelessWidget {
-  final String label;
-  final String? value; // null: bloqueado (Premium)
-  final String sub;
-  final VoidCallback? onTap;
-  const _Num(this.label, this.value, this.sub, {this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final box = Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.line))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(fontSize: 11, letterSpacing: 0.5, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
-        const SizedBox(height: 2),
-        if (value == null)
-          const SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: Icon(Hi.lockClosed, size: 22, color: AppTheme.ink)))
-        else
-          Text(value!,
-              style: const TextStyle(fontSize: 24, height: 1.25, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
-        Text(sub, maxLines: 2, style: const TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
-      ]),
-    );
-    return onTap == null ? box : SnappyTap(onTap: onTap, child: box);
-  }
-}
-
 /// Os números de «A tua página»: menus, extras e fotos.
 final _myPageCountsProvider = FutureProvider.autoDispose<({int menus, int extras, int photos, OpeningHours? hours})>((ref) async {
   final id = ref.watch(authControllerProvider.select((s) => s.profile?.id));
@@ -691,4 +352,185 @@ class _YourPage extends ConsumerWidget {
         ),
     ]);
   }
+}
+
+
+/// ESTA SEMANA (mockup 37): segunda a domingo, o dia escolhido num círculo
+/// verde (hoje ao abrir) e um ponto nos dias com reservas; por baixo, as
+/// reservas desse dia com a hora e as pessoas, e o total de pessoas.
+class _DaySection extends StatefulWidget {
+  final List<Booking> all;
+  final DateTime today;
+  const _DaySection({required this.all, required this.today});
+
+  @override
+  State<_DaySection> createState() => _DaySectionState();
+}
+
+class _DaySectionState extends State<_DaySection> {
+  late DateTime _day = widget.today;
+
+  static const _letters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  static const _names = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+
+  bool _same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+  String _hm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final today = widget.today;
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final confirmed = widget.all.where((b) => b.status == BookingStatus.confirmado).toList();
+    final ofDay = confirmed.where((b) => _same(b.eventDate, _day)).toList()..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+    final people = ofDay.fold<int>(0, (s, b) => s + (b.people ?? 0));
+    final now = DateTime.now();
+    final label = _same(_day, today) ? 'Hoje, ${_names[_day.weekday - 1]}' : '${_names[_day.weekday - 1][0].toUpperCase()}${_names[_day.weekday - 1].substring(1)} ${_day.day}';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const BigTitle('Esta semana'),
+      const SizedBox(height: 12),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        for (var i = 0; i < 7; i++)
+          Builder(builder: (_) {
+            final d = monday.add(Duration(days: i));
+            final on = _same(d, _day);
+            final busy = confirmed.any((b) => _same(b.eventDate, d));
+            return SnappyTap(
+              onTap: () => setState(() => _day = d),
+              semanticLabel: '${_names[i]} ${d.day}',
+              child: Column(children: [
+                Text(_letters[i], style: const TextStyle(fontSize: 11, color: AppTheme.inkMuted)),
+                const SizedBox(height: 4),
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: on ? AppTheme.action : null, shape: BoxShape.circle),
+                  child: Text('${d.day}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppTheme.ink)),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(color: busy && !on ? AppTheme.action : Colors.transparent, shape: BoxShape.circle),
+                ),
+              ]),
+            );
+          }),
+      ]),
+      const SizedBox(height: 14),
+      Row(children: [
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink))),
+        Text(ofDay.isEmpty ? 'Sem reservas' : '$people ${people == 1 ? 'pessoa' : 'pessoas'}',
+            style: TextStyle(fontSize: ofDay.isEmpty ? 13 : 16, fontWeight: ofDay.isEmpty ? FontWeight.w600 : FontWeight.w700, color: ofDay.isEmpty ? AppTheme.inkMuted : AppTheme.ink)),
+      ]),
+      for (final b in ofDay)
+        Opacity(
+          opacity: b.eventDate.isBefore(now) ? 0.5 : 1,
+          child: _Row(
+            lead: SizedBox(
+              width: 52,
+              child: Text(_hm(b.eventDate), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            ),
+            title: b.clientName,
+            sub: b.people == null ? b.eventType.label : '${b.people} pessoas',
+            trailing: const Icon(Hi.chevronRight, size: 18, color: AppTheme.inkMuted),
+            onTap: () => context.push('/partner-requests/${b.id}', extra: b),
+          ),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: SnappyTap(
+          onTap: () => context.push('/partner-calendar'),
+          semanticLabel: 'Ver a semana',
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Text('Ver a semana ›', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.action)),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Atalhos do Início (mockup 37): quadrados cinzentos que abrem o detalhe.
+class _Shortcuts extends ConsumerWidget {
+  final PartnerCompletion? completion;
+  const _Shortcuts({required this.completion});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pays = ref.watch(earningPaymentsProvider).value ?? const <EarningPayment>[];
+    final now = DateTime.now();
+    final month = pays.where((p) {
+      final d = p.releasedAt ?? p.paidAt;
+      return p.received && d != null && d.year == now.year && d.month == now.month;
+    }).fold<double>(0, (s, p) => s + p.net);
+    final pro = ref.watch(myPartnerProProvider).value;
+    final premium = pro?.active ?? false;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: _Tile('Ganhos', euros(month), 'em ${_monthsLong[now.month - 1]}', () => context.push('/partner-ganhos'))),
+        const SizedBox(width: 10),
+        Expanded(child: _Tile('O teu plano', premium ? 'Premium' : 'Sem plano', 'ver as vantagens', () => context.push('/partner-pro'))),
+      ]),
+      const SizedBox(height: 10),
+      Row(children: [
+        Expanded(
+          child: _Tile('Convidar', 'O teu link', 'e o QR', () => showIslandSheet<void>(
+                context: context,
+                builder: (c) => const Padding(padding: EdgeInsets.fromLTRB(20, 24, 20, 20), child: PartnerInviteCard()),
+              )),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _Tile('A tua página', 'Ver e mudar', 'menus, fotos, horário', () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => GradientScaffold(
+                  background: AppBackground.feed,
+                  body: KitPage(pinnedBack: true, children: [
+                    const KitHeader(),
+                    const KitTitle('A tua página'),
+                    const SizedBox(height: 12),
+                    _YourPage(completion: completion),
+                  ]),
+                ),
+              ))),
+        ),
+      ]),
+    ]);
+  }
+}
+
+const _monthsLong = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+class _Tile extends StatelessWidget {
+  final String label;
+  final String value;
+  final String sub;
+  final VoidCallback onTap;
+  const _Tile(this.label, this.value, this.sub, this.onTap);
+
+  @override
+  Widget build(BuildContext context) => SnappyTap(
+        onTap: onTap,
+        semanticLabel: '$label, $value',
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 96),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                child: Text(label.toUpperCase(),
+                    style: const TextStyle(fontSize: 11, letterSpacing: 0.5, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
+              ),
+              const Icon(Hi.chevronRight, size: 16, color: AppTheme.inkMuted),
+            ]),
+            const SizedBox(height: 6),
+            Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.ink)),
+            const SizedBox(height: 2),
+            Text(sub, style: const TextStyle(fontSize: 13, color: AppTheme.inkMuted)),
+          ]),
+        ),
+      );
 }
