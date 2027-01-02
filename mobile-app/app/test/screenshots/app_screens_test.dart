@@ -915,6 +915,8 @@ void main() {
           await t.pump(const Duration(milliseconds: 60));
         }
       };
+  testWidgets('62a0_painel_desce_40', (t) => _shoot(t, '62a0_painel_desce_40', couple, '/evento', after: scrollBy(58), settle: false));
+  testWidgets('62a1_painel_desce_80', (t) => _shoot(t, '62a1_painel_desce_80', couple, '/evento', after: scrollBy(98), settle: false));
   testWidgets('62a_painel_desce_meio', (t) => _shoot(t, '62a_painel_desce_meio', couple, '/evento', after: scrollBy(120), settle: false));
   testWidgets('62a2_painel_desce_caixa', (t) => _shoot(t, '62a2_painel_desce_caixa', couple, '/evento', after: scrollBy(215), settle: false));
   testWidgets('62b_painel_preso', (t) => _shoot(t, '62b_painel_preso', couple, '/evento', after: scrollBy(520), settle: false));
