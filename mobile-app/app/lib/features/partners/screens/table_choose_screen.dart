@@ -14,6 +14,7 @@ import '../../../core/table/table_draft.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/guest_home/menu_prepick.dart' show clearMenuPrepick;
 import '../../../shared/widgets/top_photo_row.dart';
+import '../../../shared/widgets/top_fade.dart';
 import '../../../shared/money.dart';
 import '../../../shared/widgets/app_progress.dart' show AppProgressBar;
 import '../../../shared/widgets/estrela.dart';
@@ -66,6 +67,21 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
   bool _forSplit = false; // com um só menu: «Para ti» / «Para dividir»
   bool _busy = false;
   String? _error;
+
+  /// Topo preso em lock-in (17k, 17l): ao descer 40, o menu reduz-se e as
+  /// abas ficam presas; ao voltar para cima, volta ao normal.
+  final _list = ScrollController();
+  bool _compact = false;
+
+  void _onList() {
+    if (!_list.hasClients) return;
+    final o = _list.offset;
+    if (!_compact && o > 40) {
+      setState(() => _compact = true);
+    } else if (_compact && o < 16) {
+      setState(() => _compact = false);
+    }
+  }
   _Done _done = _Done.none;
 
   TableDraft get d => widget.args.draft;
@@ -77,11 +93,13 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
   void initState() {
     super.initState();
     d.addListener(_changed);
+    _list.addListener(_onList);
   }
 
   @override
   void dispose() {
     d.removeListener(_changed);
+    _list.dispose();
     super.dispose();
   }
 
@@ -131,6 +149,8 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
   String _hm(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
   void _go(int step, {int menu = 0}) => setState(() {
+        _compact = false;
+        if (_list.hasClients) _list.jumpTo(0);
         _step = step;
         _menu = menu;
         _section = step == 1 ? 0 : _section;
@@ -174,10 +194,10 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
 
     if (_done != _Done.none) return _donePage(total + feeAmount, feeAmount);
 
-    final body = switch (_step) {
+    final (header, body) = switch (_step) {
       0 => _menuStep(chosen[_menu.clamp(0, chosen.length - 1)], sections, layout, links),
       1 => _splitStep(sections),
-      _ => _payStep(chosen, extras, layout, links, total, feeAmount),
+      _ => (const <Widget>[], _payStep(chosen, extras, layout, links, total, feeAmount)),
     };
     final count = '${d.menuCount} DE ${d.people} MENUS${d.extrasCount > 0 ? ', ${d.extrasCount} ${d.extrasCount == 1 ? 'EXTRA' : 'EXTRAS'}' : ''}';
     final lastMenu = _menu >= chosen.length - 1;
@@ -190,19 +210,63 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Stack(children: [
-          Positioned.fill(
-            child: ListView(
-              padding: EdgeInsets.only(top: topPad + 84, bottom: MediaQuery.paddingOf(context).bottom + 150),
-              children: [
+          if (_step == 2)
+            Positioned.fill(
+              child: ListView(
+                padding: EdgeInsets.only(top: topPad + 84, bottom: MediaQuery.paddingOf(context).bottom + 150),
+                children: [
+                  _Steps(step: _step, skipSplit: _single),
+                  StepSlide(
+                    id: '$_step-$_menu',
+                    order: _step * 100 + _menu,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+                  ),
+                ],
+              ),
+            )
+          else
+            // Os passos, o menu e as abas ficam presos; só a lista corre por
+            // baixo, com o esbatido quando está presa (17k, 17l).
+            Positioned.fill(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(height: topPad + 84),
                 _Steps(step: _step, skipSplit: _single),
-                StepSlide(
-                  id: '$_step-$_menu',
-                  order: _step * 100 + _menu,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+                ColoredBox(
+                  color: Colors.white,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: header),
                 ),
-              ],
+                Expanded(
+                  child: Stack(children: [
+                    Positioned.fill(
+                      child: ListView(
+                        controller: _list,
+                        // +40: ao reduzir, a lista cresce e não pode voltar a abrir sozinha.
+                        padding: EdgeInsets.only(top: 4, bottom: MediaQuery.paddingOf(context).bottom + 190),
+                        children: [
+                          StepSlide(
+                            id: '$_step-$_menu',
+                            order: _step * 100 + _menu,
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: _compact ? 1 : 0,
+                          duration: const Duration(milliseconds: 320),
+                          child: const TopFade(),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
+              ]),
             ),
-          ),
           Positioned(left: 0, right: 0, top: 0, child: _RestLine(draft: d, onBack: _back, onClose: _askExit, topPad: topPad)),
           if (_step < 2)
             _CountBar(
@@ -236,14 +300,15 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
   }
 
   // ---------- passo Menus ----------
-  List<Widget> _menuStep(ServicePackage p, List<(String, List<ServiceExtra>)> allSections, ExtraLayout layout, List<PackageLink> links) {
+  (List<Widget>, List<Widget>) _menuStep(ServicePackage p, List<(String, List<ServiceExtra>)> allSections, ExtraLayout layout, List<PackageLink> links) {
     final chosen = _chosen;
     // Com vários menus, as Entradas vêm para a mesa: só no passo «Dividir» (17g).
     final sections = _single ? allSections : [for (final s in allSections) if (s.$1 != 'Entradas') s];
     final n = d.menus[p.id] ?? 0;
     final sec = sections.isEmpty ? null : sections[_section.clamp(0, sections.length - 1)];
     // Com um só menu, as Entradas abrem em «Para dividir» (o normal é partilhar).
-    return [
+    // Em cima, presos (17k): «Menu 2 de 7», o menu (reduzido ao descer) e as abas.
+    final header = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
         child: Row(children: [
@@ -285,7 +350,34 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
           ],
         ]),
       ),
-      Padding(
+      AnimatedCrossFade(
+        duration: const Duration(milliseconds: 320),
+        sizeCurve: Curves.easeInOutCubic,
+        // Um sai antes de o outro entrar (nada fica por cima de nada).
+        firstCurve: const Interval(0, 0.5, curve: Curves.easeOut),
+        secondCurve: const Interval(0.5, 1, curve: Curves.easeIn),
+        crossFadeState: _compact ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+        // Reduzido (17k): a foto 40, o nome e o preço numa linha de 56.
+        secondChild: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+          child: SizedBox(
+            height: 56,
+            child: Row(children: [
+              _Photo(url: p.imageUrl, size: 40),
+              const SizedBox(width: 12),
+              Expanded(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _name16)),
+              const SizedBox(width: 12),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: _eur(TableDraft.menuPrice(p, d.isGroup))),
+                  const TextSpan(text: ' por pessoa', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: _muted)),
+                ]),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _ink),
+              ),
+            ]),
+          ),
+        ),
+        firstChild: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
         child: TopPhotoRow(
           photo: _Photo(url: p.imageUrl, size: 52),
@@ -303,8 +395,9 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
           ],
         ),
       ),
+      ),
       if (sections.isNotEmpty) ...[
-        const SizedBox(height: 16),
+        SizedBox(height: _compact ? 4 : 16),
         LineTabs(
           accent: true,
           tabs: [for (final s in sections) LineTab(s.$1)],
@@ -323,16 +416,21 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
               _Pill(label: 'Para dividir', on: _forSplit, onTap: () => setState(() => _forSplit = true)),
             ]),
           ),
+      ],
+    ];
+    // Por baixo corre só a lista (os extras e as alergias).
+    final body = <Widget>[
+      if (sec != null)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(children: [
-            for (final (i, e) in sec!.$2.indexed) _extraRow(e, i == 0, p, n, layout, links),
+            for (final (i, e) in sec.$2.indexed) _extraRow(e, i == 0, p, n, layout, links),
             const Divider(height: 1, thickness: 1, color: AppTheme.line),
           ]),
         ),
-      ],
       ..._allergies(),
     ];
+    return (header, body);
   }
 
   String _includesLine(ServicePackage p) {
@@ -395,7 +493,7 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
         child: Row(children: [
-          const Flexible(child: Text('ALERGIAS OU INTOLERÂNCIAS', style: _caps)),
+          const Text('ALERGIAS OU INTOLERÂNCIAS', maxLines: 1, softWrap: false, style: _caps),
           _InfoI(
             label: 'Alergias ou intolerâncias',
             onTap: () => _info(
@@ -545,9 +643,10 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
   }
 
   // ---------- passo Dividir ----------
-  List<Widget> _splitStep(List<(String, List<ServiceExtra>)> sections) {
+  (List<Widget>, List<Widget>) _splitStep(List<(String, List<ServiceExtra>)> sections) {
     final sec = sections.isEmpty ? null : sections[_section.clamp(0, sections.length - 1)];
-    return [
+    // Presos em cima (17l): «Para dividir» com o ⓘ e as abas.
+    final header = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
         child: Row(children: [
@@ -563,18 +662,29 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
           const Spacer(),
         ]),
       ),
-      const Padding(
-        padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
-        child: Text('Vem para a mesa e divide-se só por quem o escolher.', style: _meta13),
+      AnimatedCrossFade(
+        duration: const Duration(milliseconds: 320),
+        sizeCurve: Curves.easeInOutCubic,
+        // Um sai antes de o outro entrar (nada fica por cima de nada).
+        firstCurve: const Interval(0, 0.5, curve: Curves.easeOut),
+        secondCurve: const Interval(0.5, 1, curve: Curves.easeIn),
+        crossFadeState: _compact ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+        firstChild: const Padding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Text('Vem para a mesa e divide-se só por quem o escolher.', style: _meta13),
+        ),
+        secondChild: const SizedBox(width: double.infinity, height: 4),
       ),
-      if (sec != null) ...[
-        const SizedBox(height: 12),
+      if (sec != null)
         LineTabs(
           accent: true,
           tabs: [for (final s in sections) LineTab(s.$1)],
           selected: _section.clamp(0, sections.length - 1),
           onSelect: (i) => setState(() => _section = i),
         ),
+    ];
+    final body = <Widget>[
+      if (sec != null) ...[
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(children: [
@@ -591,6 +701,7 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       ],
       ..._allergies(),
     ];
+    return (header, body);
   }
 
   // ---------- passo Pagar (20 e 20′) ----------
