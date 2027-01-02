@@ -1,0 +1,11 @@
+((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
+$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A
+B=c[0]
+A=c[333]
+var z=a.updateTypes([])
+var y={d:B.C("r<c>")};(function constants(){var x=a.makeConstList
+A.VR=x(["S","T","Q","Q","S","S","D"],y.d)
+A.xp=x(["segunda","ter\xe7a","quarta","quinta","sexta","s\xe1bado","domingo"],y.d)
+A.bIq={"Comer fora":0,"Num espa\xe7o":1,"Em casa":2}
+A.xQ=new B.ca(A.bIq,["fora","espaco","casa"],B.C("ca<c,c>"))})()};
+(a=>{a["olht5VC9OcDoNWdMWoupzqQRFzI="]=a.current})($__dart_deferred_initializers__);

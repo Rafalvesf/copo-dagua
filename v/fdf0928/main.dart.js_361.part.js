@@ -1,0 +1,10 @@
+((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B,C
+A=c[0]
+B=c[2]
+C=c[339]
+var z=a.updateTypes([]);(function constants(){C.Qh=new A.ei("Recusado",B.dG,null)
+C.Qi=new A.ei("Em an\xe1lise",B.dG,null)
+C.Qj=new A.ei("Conclu\xeddo",B.dG,null)
+C.Qk=new A.ei("Proposta enviada",B.dG,null)})()};
+(a=>{a["p2WyDn2GjS8tKaj9hT0XcIwIz2k="]=a.current})($__dart_deferred_initializers__);

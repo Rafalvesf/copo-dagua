@@ -1,0 +1,6 @@
+((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[224]
+var z=a.updateTypes([]);(function constants(){B.qk=new A.b3(57465,"HeroiconsSolid",null,!1)})()};
+(a=>{a["jI7sKmwWJUmvDhbAXEYGeCNnK1I="]=a.current})($__dart_deferred_initializers__);

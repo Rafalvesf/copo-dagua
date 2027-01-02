@@ -1,0 +1,605 @@
+((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
+$__dart_deferred_initializers__.current=function(a,b,c,$){var J,A,B,E,F,G,C={
+df7(d){var w=0,v=A.n(x.g),u,t,s,r,q,p
+var $async$df7=A.j(function(e,f){if(e===1)return A.k(f,v)
+for(;;)switch(w){case 0:r=$.O().b
+r===$&&A.b()
+r=r.ax
+r===$&&A.b()
+t=x.N
+q=J
+p=x.f
+w=3
+return A.d(r.f6("create-ticket-checkout",A.U(["action","sync","ticket_id",d],t,t)),$async$df7)
+case 3:s=q.hk(p.a(f.a),t,x.z)
+t=A.y(s.h(0,"status"))
+r=t==null?"open":t
+u=new A.al7(A.y(s.h(0,"wedding_id")),r)
+w=1
+break
+case 1:return A.l(u,v)}})
+return A.m($async$df7,v)},
+b0r(d){return C.e6w(d)},
+e6w(d){var w=0,v=A.n(x.M),u,t=2,s=[],r,q,p,o,n,m,l,k,j
+var $async$b0r=A.j(function(e,f){if(e===1){s.push(f)
+w=t}for(;;)switch(w){case 0:t=4
+n=$.O().b
+n===$&&A.b()
+n=n.ax
+n===$&&A.b()
+w=7
+return A.d(n.f6("refund-event-tickets",d),$async$b0r)
+case 7:r=f
+n=x.Y.a(r.a)
+m=n==null?null:J.hk(n,x.N,x.z)
+q=m==null?B.ho:m
+n=A.aA(J.i(q,"refunded"))
+n=n==null?null:B.j.H(n)
+if(n==null)n=0
+l=A.aA(J.i(q,"failed"))
+l=l==null?null:B.j.H(l)
+if(l==null)l=0
+u=new C.aCR(n,l)
+w=1
+break
+t=2
+w=6
+break
+case 4:t=3
+j=s.pop()
+n=A.aa(j)
+if(n instanceof A.p2){p=n
+o=p.b
+if(x.f.b(o)){n=A.y(J.i(o,"error"))
+if(n==null)n="unknown"}else n="unknown"
+throw A.t(A.dYX(n))}else throw j
+w=6
+break
+case 3:w=2
+break
+case 6:case 1:return A.l(u,v)
+case 2:return A.k(s.at(-1),v)}})
+return A.m($async$b0r,v)},
+Il:function Il(d,e,f,g,h,i,j){var _=this
+_.a=d
+_.b=e
+_.c=f
+_.d=g
+_.e=h
+_.f=i
+_.r=j},
+dfl:function dfl(){},
+dfm:function dfm(d){this.a=d},
+yJ:function yJ(d,e,f,g,h,i){var _=this
+_.a=d
+_.b=e
+_.c=f
+_.d=g
+_.e=h
+_.r=i},
+d2O:function d2O(){},
+aCR:function aCR(d,e){this.a=d
+this.b=e},
+dYY(d){return new C.Ik(d,null)},
+dU5(){return new C.a92(null)},
+Ik:function Ik(d,e){this.d=d
+this.a=e},
+aXA:function aXA(){var _=this
+_.w="checking"
+_.x=null
+_.d=$
+_.c=_.a=null},
+cUQ:function cUQ(d){this.a=d},
+cUR:function cUR(d){this.a=d},
+cUS:function cUS(d,e,f){this.a=d
+this.b=e
+this.c=f},
+a92:function a92(d){this.a=d},
+ajH:function ajH(){var _=this
+_.x=_.w=!1
+_.d=$
+_.c=_.a=null},
+cs_:function cs_(d){this.a=d},
+crV:function crV(d){this.a=d},
+crW:function crW(d){this.a=d},
+crU:function crU(d,e,f,g){var _=this
+_.a=d
+_.b=e
+_.c=f
+_.d=g},
+crS:function crS(d){this.a=d},
+crT:function crT(d,e){this.a=d
+this.b=e},
+crQ:function crQ(d){this.a=d},
+crR:function crR(d){this.a=d},
+crX:function crX(d){this.a=d},
+crY:function crY(d,e){this.a=d
+this.b=e},
+crZ:function crZ(d,e,f){this.a=d
+this.b=e
+this.c=f},
+aXz:function aXz(d,e,f){this.e=d
+this.f=e
+this.a=f},
+cUP:function cUP(d,e){this.a=d
+this.b=e}},D,H
+J=c[1]
+A=c[0]
+B=c[2]
+E=c[140]
+F=c[334]
+G=c[335]
+C=a.updateHolder(c[11],C)
+D=c[333]
+H=c[163]
+C.Il.prototype={}
+C.yJ.prototype={}
+C.aCR.prototype={}
+C.Ik.prototype={
+P(){return new C.aXA()}}
+C.aXA.prototype={
+ac(){this.an()
+this.Mt()},
+Mt(){var w=0,v=A.n(x.H),u,t=2,s=[],r=this,q,p,o,n,m,l,k,j,i
+var $async$Mt=A.j(function(d,e){if(d===1){s.push(e)
+w=t}for(;;)switch(w){case 0:k=x.H
+j=0
+case 3:if(!(j<8&&r.c!=null)){w=4
+break}t=6
+w=9
+return A.d(C.df7(r.a.d),$async$Mt)
+case 9:q=e
+r.x=q.a
+if(q.b==="paid"){p=r.gN()
+o=$.kL()
+if(p.e==null)A.af(A.aJ(y.d))
+n=p.a9;(n===$?p.a9=A.n0(p,!1):n).wa(o,!1)
+o=$.vT()
+if(p.e==null)A.af(A.aJ(y.d))
+n=p.a9;(n===$?p.a9=A.n0(p,!1):n).wa(o,!1)
+if(q.a!=null){o=$.a2W()
+m=q.a
+m.toString
+m=o.$1(m)
+if(p.e==null)A.af(A.aJ(y.d))
+n=p.a9;(n===$?p.a9=A.n0(p,!1):n).wa(m,!1)}if(r.c!=null){new C.cUQ(r).$0()
+r.c.eu()}w=1
+break}t=2
+w=8
+break
+case 6:t=5
+i=s.pop()
+w=8
+break
+case 5:w=2
+break
+case 8:w=10
+return A.d(A.jj(B.E8,null,k),$async$Mt)
+case 10:++j
+w=3
+break
+case 4:if(r.c!=null)r.m(new C.cUR(r))
+case 1:return A.l(u,v)
+case 2:return A.k(s.at(-1),v)}})
+return A.m($async$Mt,v)},
+t(d){var w,v,u,t,s=this,r=null,q=s.w==="paid"
+if(q&&s.x!=null){w=s.gN()
+v=$.a2W()
+u=s.x
+u.toString
+u=w.E(v.$1(u),x.n)
+u=u.gu(u)
+t=u==null?r:u.c}else t=r
+w=x.p
+v=A.a([],w)
+if(s.w==="checking")v.push(B.ka)
+else{u=q?B.ly:B.hQ
+v.push(A.b3(u,$.aL,r,r,64))}v.push(B.br)
+switch(s.w){case"checking":u="A confirmar o pagamento\u2026"
+break
+case"paid":u="Bilhete comprado!"
+break
+default:u="Pagamento ainda por confirmar"
+break}v.push(A.f(u,r,r,r,r,r,B.nI,B.a4,r))
+v.push(B.O)
+if(q)u=t!=null?"J\xe1 est\xe1s no evento. Mostra este QR \xe0 entrada; tamb\xe9m o encontras no in\xedcio do evento.":"J\xe1 est\xe1s no evento. V\xeas o programa, a galeria e as novidades."
+else u=s.w==="pending"?"O pagamento pode demorar uns minutos a ficar confirmado. Avisamos quando estiver.":""
+v.push(A.f(u,r,r,r,r,r,B.acP,B.a4,r))
+if(t!=null)B.e.n(v,A.a([B.br,new A.ae1(t,"O teu evento",r)],w))
+v.push(B.ck)
+if(s.w!=="checking"){w=A.cb(B.P,r,r,r,D.c24,r,r,r,r,r)
+v.push(new A.aq(A.bI(A.f(q?"Ver o evento":"Voltar aos eventos",r,r,r,r,r,r,r,r),new C.cUS(s,q,d),w),r))}return A.cx(r,B.bv,A.bN(!0,A.bY(new A.I(B.ws,A.w(v,B.r,r,B.h,B.I),r),r,r),r,B.a5,!0),!0,r)}}
+C.a92.prototype={
+P(){return new C.ajH()}}
+C.ajH.prototype={
+ac(){this.an()
+$.b0N=!0
+A.jI(new C.cs_(this),x.H)},
+q(){$.b0N=!1
+this.a8()},
+Wn(){var w=0,v=A.n(x.H),u=1,t=[],s=[],r=this,q,p,o,n,m,l,k
+var $async$Wn=A.j(function(d,e){if(d===1){t.push(e)
+w=u}for(;;)switch(w){case 0:r.m(new C.crV(r))
+q=r.c.S(x.q).f
+u=3
+w=6
+return A.d(E.b1y(null),$async$Wn)
+case 6:p=e
+q.a2(A.c4(null,null,null,null,null,B.x,null,A.f("Levantamento de "+A.vM(p.b/100)+" pedido. Chega ao teu IBAN em 1\u20132 dias \xfateis.",null,null,null,null,null,null,null,null),null,B.W,null,null,null,null,null,null,null,null,null,null))
+r.gN().aa($.vS())
+s.push(5)
+w=4
+break
+case 3:u=2
+k=t.pop()
+l=A.aa(k)
+if(l instanceof H.yr){o=l
+n=null
+switch(o.a){case"no_balance":n="Ainda n\xe3o h\xe1 saldo dispon\xedvel."
+break
+case"payouts_disabled":n="A Stripe ainda est\xe1 a verificar os teus dados."
+break
+default:n="N\xe3o foi poss\xedvel levantar. Tenta outra vez."
+break}q.a2(A.c4(null,null,null,null,null,B.x,null,A.f(n,null,null,null,null,null,null,null,null),null,B.W,null,null,null,null,null,null,null,null,null,null))}else throw k
+s.push(5)
+w=4
+break
+case 2:s=[1]
+case 4:u=1
+if(r.c!=null)r.m(new C.crW(r))
+w=s.pop()
+break
+case 5:return A.l(null,v)
+case 1:return A.k(t.at(-1),v)}})
+return A.m($async$Wn,v)},
+ay5(d,e,f){var w=$.ae(),v=this.c
+v.toString
+return A.hx(!0,new C.crU(f,e,new A.aO(B.ax,w),d),v,x.N)},
+MG(d,e){return this.boF(d,e)},
+boF(d,e){var w=0,v=A.n(x.H),u,t=2,s=[],r=this,q,p,o,n,m,l,k
+var $async$MG=A.j(function(f,g){if(f===1){s.push(g)
+w=t}for(;;)switch(w){case 0:n=e.b
+m=e.d
+w=3
+return A.d(r.ay5("Reembolsar",n+" recebe "+A.vM(m)+" de volta e sai do evento. A taxa de servi\xe7o deste bilhete n\xe3o \xe9 devolvida.","Reembolsar "+n+"?"),$async$MG)
+case 3:l=g
+if(l==null||r.c==null){w=1
+break}q=r.c.S(x.q).f
+t=5
+n=l.length===0?null:l
+p=A.J(x.N,x.z)
+p.j(0,"action","refund_ticket")
+p.j(0,"ticket_id",e.a)
+if(n!=null)p.j(0,"reason",n)
+w=8
+return A.d(C.b0r(p),$async$MG)
+case 8:q.a2(A.c4(null,null,null,null,null,B.x,null,A.f("Reembolso de "+A.vM(m)+" feito. Chega ao cart\xe3o em 5 a 10 dias.",null,null,null,null,null,null,null,null),null,B.W,null,null,null,null,null,null,null,null,null,null))
+t=2
+w=7
+break
+case 5:t=4
+k=s.pop()
+if(A.aa(k) instanceof A.Do)q.a2(D.c5c)
+else throw k
+w=7
+break
+case 4:w=2
+break
+case 7:n=r.gN()
+n.aa($.dgu().$1(d))
+n.aa($.dgV().$1(d))
+case 1:return A.l(u,v)
+case 2:return A.k(s.at(-1),v)}})
+return A.m($async$MG,v)},
+JM(d,e){return this.b_G(d,e)},
+b_G(d,e){var w=0,v=A.n(x.H),u,t=2,s=[],r=[],q=this,p,o,n,m,l,k,j
+var $async$JM=A.j(function(f,g){if(f===1){s.push(g)
+w=t}for(;;)switch(w){case 0:l=e.a
+w=3
+return A.d(q.ay5("Cancelar evento","O evento sai do Descobrir e deixa de vender bilhetes. "+(l===0?"Ainda n\xe3o h\xe1 bilhetes vendidos.":"Os "+l+" bilhetes vendidos s\xe3o reembolsados ("+A.vM(e.b)+"); a taxa de servi\xe7o n\xe3o \xe9 devolvida.")+" N\xe3o d\xe1 para desfazer.","Cancelar o evento?"),$async$JM)
+case 3:k=g
+if(k==null||q.c==null){w=1
+break}q.m(new C.crQ(q))
+p=q.c.S(x.q).f
+t=5
+l=k.length===0?null:k
+n=A.J(x.N,x.z)
+n.j(0,"action","cancel_event")
+n.j(0,"wedding_id",d)
+if(l!=null)n.j(0,"reason",l)
+w=8
+return A.d(C.b0r(n),$async$JM)
+case 8:o=g
+if(o.b===0){l=o.a
+n=o.a===1?"bilhete reembolsado":"bilhetes reembolsados"
+n="Evento cancelado. "+l+" "+n+"."
+l=n}else l="Evento cancelado, mas "+o.b+" reembolsos falharam. Toca outra vez em Cancelar para repetir."
+p.a2(A.c4(null,null,null,null,null,B.x,null,A.f(l,null,null,null,null,null,null,null,null),null,B.W,null,null,null,null,null,null,null,null,null,null))
+q.gN().aa($.b2z().$1(d))
+r.push(7)
+w=6
+break
+case 5:t=4
+j=s.pop()
+if(A.aa(j) instanceof A.Do)p.a2(D.c4I)
+else throw j
+r.push(7)
+w=6
+break
+case 4:r=[2]
+case 6:t=2
+if(q.c!=null)q.m(new C.crR(q))
+w=r.pop()
+break
+case 7:l=q.gN()
+l.aa($.dgu().$1(d))
+l.aa($.dgV().$1(d))
+case 1:return A.l(u,v)
+case 2:return A.k(s.at(-1),v)}})
+return A.m($async$JM,v)},
+aac(d,e,f){var w=null,v=A.T(A.f(d,w,w,w,w,w,A.aH(w,w,f?B.z:B.a_,w,w,w,w,w,w,w,w,14,w,w,w,w,w,!0,w,w,w,w,w,w,w,w),w,w),1),u=f?17:14
+return new A.I(B.ju,A.z(A.a([v,A.f(e,w,w,w,w,w,A.aH(w,w,B.z,w,w,w,w,w,w,w,w,u,w,w,f?B.C:B.bm,w,w,!0,w,w,w,w,w,w,w,w),w,w)],x.p),B.r,w,B.h,B.i,0,w),w)},
+Nu(d,e){return this.aac(d,e,!1)},
+t(d){var w,v,u,t,s,r,q,p,o,n,m=this,l=null,k=m.gN(),j=k.E($.cN(),x.v).b,i=k.E($.vS(),x.I),h=i.gu(i),g=j==null
+if(g)w=l
+else{v=k.E($.dgV().$1(j.a),x.V)
+w=v.gu(v)}v=F.Er.D(0,new A.Z(0,A.aF(d,B.aI,x.w).w.r.b,0,0))
+u=A.pX(22)
+t=x.p
+s=A.a([D.ckh,B.av],t)
+if(i.gib()!=null&&h==null)s.push(D.c3n)
+else{r=h==null
+q=!r
+if(!q||!h.a)p="Ainda n\xe3o ativaste a venda de bilhetes."
+else if(h.c&&h.d)p="Ativo. Os bilhetes pagos entram na tua conta."
+else p=h.gHQ()?"Faltam alguns dados para a Stripe.":"A Stripe est\xe1 a verificar os teus dados."
+p=A.a([A.f(p,l,l,l,l,l,B.bY,l,l)],t)
+if((r?l:h.y)!=null)p.push(A.f("IBAN terminado em "+A.o(h.y),l,l,l,l,l,B.G,l,l))
+p.push(B.R)
+if(q)r=!(h.c&&h.d)
+else r=!0
+if(r){r=A.cb(B.P,l,l,l,l,l,l,l,l,l)
+p.push(new A.aq(A.bI(A.f(!q||!h.a?"Ativar venda de bilhetes":"Completar dados",l,l,l,l,l,l,l,l),new C.crX(d),r),l))}B.e.n(s,p)}u=A.a([D.bQJ,A.v(l,A.w(s,B.B,l,B.h,B.i),B.m,l,l,u,l,l,l,B.bq,l,l,l),B.aB],t)
+s=w!=null
+if(s){r=A.pX(22)
+q=A.a([A.f("VENDAS, "+j.gcz().toUpperCase(),l,l,l,l,l,B.qv,l,l),B.O,m.Nu("Bilhetes vendidos",""+w.a),m.Nu("Total pago pelos convidados",A.vM(w.b)),m.Nu("Taxa de servi\xe7o","\u2212 "+A.vM(w.c+w.d))],t)
+p=w.f
+if(p>0)q.push(m.Nu("Reembolsados ("+p+")",A.vM(w.r)+" devolvidos"))
+q.push(G.E2)
+q.push(m.aac("Recebes",A.vM(w.e),!0))
+u.push(A.v(l,A.w(q,B.B,l,B.h,B.i),B.m,l,l,r,l,l,l,B.bq,l,l,l))}g=!g
+if(g)B.e.n(u,A.a([B.aB,new C.aXz(j.a,new C.crY(m,j),l)],t))
+u.push(B.aB)
+if(h!=null&&h.a){r=A.pX(22)
+q=h.Q
+p=m.aac("Dispon\xedvel",A.vM(q/100),!0)
+o=m.Nu("A caminho (ainda em processamento)",A.vM(h.as/100))
+q=h.d&&q>0&&!m.w?m.gblD():l
+n=A.cb(B.P,l,l,l,l,l,l,l,l,l)
+u.push(A.v(l,A.w(A.a([D.coC,B.O,p,o,B.ag,new A.aq(A.bI(m.w?B.Am:D.cnA,q,n),l)],t),B.B,l,B.h,B.i),B.m,l,l,r,l,l,l,B.bq,l,l,l))}u.push(B.Z)
+u.push(D.cf_)
+r=!1
+if(g)if(s){k=k.E($.b2z().$1(j.a),x.e)
+k=k.gu(k)
+k=k===!0||w.a>0}else k=r
+else k=r
+if(k){k=m.x
+g=k?l:new C.crZ(m,j,w)
+k=k?D.c2s:D.aH9
+B.e.n(u,A.a([B.br,new A.aq(A.a95(k,D.cov,g,A.fp(l,l,l,l,l,l,l,l,l,D.apQ,l,B.Al,l,l,B.am,D.ai8,l,l,l,l)),l)],t))}return A.cx(l,B.bv,A.bN(!0,A.d5(u,l,v,l,!1,!1),l,B.a5,!1),!0,l)}}
+C.aXz.prototype={
+b8(d,e){var w,v,u,t,s,r,q,p,o,n,m=null,l=e.E($.dgu().$1(this.e),x.a),k=l.gu(l)
+if(k==null)k=D.Yw
+l=J.a7(k)
+if(l.ga1(k))return B.ac
+w=A.pX(22)
+v=x.p
+u=A.a([D.cqE,B.ak],v)
+for(l=l.gU(k);l.p();){t=l.gB(l)
+s=t.b
+r=t.e
+q=r?B.a_:B.z
+p=r?B.uj:m
+s=A.f(s,m,1,B.M,m,m,new A.Q(!0,q,m,m,m,m,14.5,B.C,m,m,m,m,m,m,m,m,m,p,m,m,m,m,m,m,m,m),m,m)
+q=t.c
+p=t.d
+if(p===B.j.dC(p))o=B.j.a7(p,0)
+else{p=B.j.a7(p,2)
+o=A.aN(p,".",",")}p=r?", reembolsado":""
+n=t.r
+n=n!=null?", entrou \xe0s "+B.f.aJ(B.k.k(A.f7(n)),2,"0")+":"+B.f.aJ(B.k.k(A.f3(n)),2,"0"):""
+n=A.a([new A.b8(1,B.ad,A.w(A.a([s,A.f(""+q+" \xd7, "+(o+" \u20ac")+p+n,m,m,m,m,m,B.jT,m,m)],v),B.A,m,B.h,B.i),m)],v)
+if(!r)n.push(new A.aq(A.d2(D.cg7,m,m,new C.cUP(this,t),m,m),m))
+u.push(new A.I(B.ju,A.z(n,B.r,m,B.h,B.i,0,m),m))}return A.v(m,A.w(u,B.B,m,B.h,B.i),B.m,m,m,w,m,m,m,D.avK,m,m,m)}}
+var z=a.updateTypes(["E<Il>(al,c)","E<q<yJ>>(al,c)","E<~>()","~(yJ)"])
+C.dfl.prototype={
+$2(d,e){return this.aNs(d,e)},
+aNs(d,e){var w=0,v=A.n(x.h),u,t=2,s=[],r,q,p,o,n,m,l,k,j,i,h,g,f
+var $async$$2=A.j(function(a0,a1){if(a0===1){s.push(a1)
+w=t}for(;;)switch(w){case 0:t=4
+o=$.O().b
+o===$&&A.b()
+n=x.N
+m=x.z
+f=x.j
+w=7
+return A.d(o.aD("event_ticket_summary",A.U(["p_wedding",e],n,m),m),$async$$2)
+case 7:r=f.a(a1)
+if(J.dj(r)){u=D.adR
+w=1
+break}q=J.hk(x.f.a(J.fs(r)),n,m)
+p=new C.dfm(q)
+o=A.aA(J.i(q,"sold"))
+o=o==null?null:B.j.H(o)
+if(o==null)o=0
+n=p.$1("gross")
+m=p.$1("platform_fee")
+l=p.$1("stripe_fee")
+k=p.$1("net")
+j=A.aA(J.i(q,"refunded"))
+j=j==null?null:B.j.H(j)
+if(j==null)j=0
+i=p.$1("refunded_amount")
+p.$1("refunded_fees")
+u=new C.Il(o,n,m,l,k,j,i)
+w=1
+break
+t=2
+w=6
+break
+case 4:t=3
+g=s.pop()
+if(A.aa(g) instanceof A.cP){u=D.adR
+w=1
+break}else throw g
+w=6
+break
+case 3:w=2
+break
+case 6:case 1:return A.l(u,v)
+case 2:return A.k(s.at(-1),v)}})
+return A.m($async$$2,v)},
+$S:z+0}
+C.dfm.prototype={
+$1(d){var w=A.aA(this.a.h(0,d))
+if(w==null)w=null
+return w==null?0:w},
+$S:525}
+C.d2O.prototype={
+$2(d,e){return this.aLn(d,e)},
+aLn(d,a0){var w=0,v=A.n(x.s),u,t=2,s=[],r,q,p,o,n,m,l,k,j,i,h,g,f,e
+var $async$$2=A.j(function(a1,a2){if(a1===1){s.push(a2)
+w=t}for(;;)switch(w){case 0:t=4
+o=$.O().b
+o===$&&A.b()
+n=x.z
+e=x.j
+w=7
+return A.d(o.aD("event_ticket_list",A.U(["p_wedding",a0],x.N,n),n),$async$$2)
+case 7:r=e.a(a2)
+q=A.a([],x.r)
+for(o=J.bc(r,x.P),n=A.x(o),o=new A.ad(o,o.gA(o),n.i("ad<Y.E>")),n=n.i("Y.E");o.p();){m=o.d
+p=m==null?n.a(m):m
+m=A.a1(J.i(p,"id"))
+l=A.y(J.i(p,"buyer_name"))
+if(l==null)l="Convidado"
+k=A.aA(J.i(p,"quantity"))
+k=k==null?null:B.j.H(k)
+if(k==null)k=1
+j=A.aA(J.i(p,"amount"))
+if(j==null)j=null
+if(j==null)j=0
+i=J.r(J.i(p,"status"),"refunded")
+h=J.i(p,"paid_at")
+h=A.cq(A.o(h==null?"":h))
+if(h!=null)h.c6()
+h=J.i(p,"checked_in_at")
+h=A.cq(A.o(h==null?"":h))
+h=h==null?null:h.c6()
+J.b4(q,new C.yJ(m,l,k,j,i,h))}u=q
+w=1
+break
+t=2
+w=6
+break
+case 4:t=3
+f=s.pop()
+u=D.Yw
+w=1
+break
+w=6
+break
+case 3:w=2
+break
+case 6:case 1:return A.l(u,v)
+case 2:return A.k(s.at(-1),v)}})
+return A.m($async$$2,v)},
+$S:z+1}
+C.cUQ.prototype={
+$0(){return this.a.w="paid"},
+$S:0}
+C.cUR.prototype={
+$0(){return this.a.w="pending"},
+$S:0}
+C.cUS.prototype={
+$0(){var w=this,v=w.b&&w.a.x!=null,u=w.c
+if(v){v=w.a.x
+v=A.ac(u).bO(0,"/guest-home/"+A.o(v),null)}else v=A.ac(u).bO(0,"/eventos",null)
+return v},
+$S:0}
+C.cs_.prototype={
+$0(){return this.a.gN().aa($.vS())},
+$S:0}
+C.crV.prototype={
+$0(){return this.a.w=!0},
+$S:0}
+C.crW.prototype={
+$0(){return this.a.w=!1},
+$S:0}
+C.crU.prototype={
+$1(d){var w=this,v=null,u=w.c,t=x.p
+return new A.fh(A.f(w.a,v,v,v,v,v,v,v,v),A.w(A.a([A.f(w.b,v,v,v,v,v,v,v,v),B.R,A.cv(v,B.ae,!1,v,!0,B.x,v,A.cz(),u,v,v,v,v,v,2,D.aJs,B.a3,!0,v,!0,v,!1,v,B.aF,v,v,v,v,v,v,300,v,1,v,v,!1,"\u2022",v,v,v,v,v,!1,v,v,!1,v,!0,v,B.ar,v,v,v,v,v,v,v,v,v,v,v,v,!0,B.aC,v,B.b3,v,v,v,v)],t),B.B,v,B.h,B.I),A.a([new A.aq(A.d2(B.AS,v,v,new C.crS(d),v,v),v),new A.aq(A.bI(A.f(w.d,v,v,v,v,v,v,v,v),new C.crT(d,u),v),v)],t),v)},
+$S:21}
+C.crS.prototype={
+$0(){return A.ah(this.a,!1).bd()},
+$S:0}
+C.crT.prototype={
+$0(){return A.ah(this.a,!1).ag(B.f.C(this.b.a.a))},
+$S:0}
+C.crQ.prototype={
+$0(){return this.a.x=!0},
+$S:0}
+C.crR.prototype={
+$0(){return this.a.x=!1},
+$S:0}
+C.crX.prototype={
+$0(){return A.ac(this.a).ah("/bilhetes/ativar",null,x.X)},
+$S:0}
+C.crY.prototype={
+$1(d){return this.a.MG(this.b.a,d)},
+$S:z+3}
+C.crZ.prototype={
+$0(){return this.a.JM(this.b.a,this.c)},
+$S:0}
+C.cUP.prototype={
+$0(){return this.a.f.$1(this.b)},
+$S:0};(function installTearOffs(){var w=a._instance_0u
+w(C.ajH.prototype,"gblD","Wn",2)})();(function inheritance(){var w=a.inheritMany,v=a.inherit
+w(A.P,[C.Il,C.yJ,C.aCR])
+w(A.ck,[C.dfl,C.d2O])
+w(A.bt,[C.dfm,C.crU,C.crY])
+w(A.dH,[C.Ik,C.a92])
+w(A.dB,[C.aXA,C.ajH])
+w(A.bO,[C.cUQ,C.cUR,C.cUS,C.cs_,C.crV,C.crW,C.crS,C.crT,C.crQ,C.crR,C.crX,C.crZ,C.cUP])
+v(C.aXz,A.ey)})()
+A.bu(b.typeUniverse,JSON.parse('{"a92":{"K":[],"e":[],"h":[]},"Ik":{"K":[],"e":[],"h":[]},"aXA":{"a0":["Ik"]},"ajH":{"a0":["a92"]},"aXz":{"K":[],"e":[],"h":[]}}'))
+var y={d:'Using "ref" when a widget is about to or has been unmounted is unsafe.\nRef relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.\nTo safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.'}
+var x=(function rtii(){var w=A.B
+return{I:w("as<mM>"),n:w("as<wh>"),a:w("as<q<yJ>>"),V:w("as<Il>"),e:w("as<C>"),v:w("eX"),r:w("p<yJ>"),p:w("p<e>"),s:w("q<yJ>"),j:w("q<@>"),P:w("a2<c,@>"),f:w("a2<@,@>"),w:w("dx"),g:w("+eventId,status(c?,c)"),M:w("aCR"),N:w("c"),h:w("Il"),q:w("di"),z:w("@"),Y:w("a2<@,@>?"),X:w("P?"),H:w("~")}})();(function constants(){var w=a.makeConstList
+D.ary=new A.a6(1,0.8980392156862745,0.7254901960784313,0.6823529411764706,B.J)
+D.ai8=new A.bg(D.ary,1,B.K,-1)
+D.apQ=new A.a6(1,0.7058823529411765,0.2627450980392157,0.1803921568627451,B.J)
+D.avK=new A.Z(16,14,8,8)
+D.aH9=new A.b0(B.hg,null,null,null,null,null)
+D.aJs=new A.dJ(null,null,null,"Motivo (opcional, quem comprou v\xea)",null,null,null,null,null,null,null,null,null,null,null,null,!0,!0,!1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,!0,null,null,null,null)
+D.Yw=w([],x.r)
+D.bQJ=new A.mY("Bilhetes",null,null,20,!0,null)
+D.c24=new A.ak(220,50)
+D.c2s=new A.bD(16,16,B.r8,null)
+D.c3n=new A.tn(2,B.er,null)
+D.ch3=new A.A("N\xe3o foi poss\xedvel cancelar. Tenta outra vez.",null,null,null,null,null,null,null,null,null)
+D.c4I=new A.bM(D.ch3,null,null,null,null,null,null,null,null,null,null,null,null,B.W,!1,null,null,null,B.x,null)
+D.cmR=new A.A("N\xe3o foi poss\xedvel reembolsar. Tenta outra vez.",null,null,null,null,null,null,null,null,null)
+D.c5c=new A.bM(D.cmR,null,null,null,null,null,null,null,null,null,null,null,null,B.W,!1,null,null,null,B.x,null)
+D.caV=new A.Q(!0,B.a_,null,null,null,null,12.5,null,null,null,null,null,1.45,null,null,null,null,null,null,null,null,null,null,null,null,null)
+D.cf_=new A.A("Quem compra paga s\xf3 o pre\xe7o do bilhete. Do que recebes descontamos a taxa de servi\xe7o. Se reembolsares um bilhete ou cancelares o evento, quem comprou recebe tudo de volta e a taxa de servi\xe7o n\xe3o \xe9 devolvida.",null,D.caV,null,null,null,null,null,null,null)
+D.cg7=new A.A("Reembolsar",null,null,null,null,null,null,null,null,null)
+D.ckh=new A.A("RECEBER PAGAMENTOS",null,B.qv,null,null,null,null,null,null,null)
+D.cnA=new A.A("Levantar para o IBAN",null,null,null,null,null,null,null,null,null)
+D.cov=new A.A("Cancelar evento e reembolsar",null,null,null,null,null,null,null,null,null)
+D.coC=new A.A("SALDO",null,B.qv,null,null,null,null,null,null,null)
+D.cqE=new A.A("BILHETES",null,B.qv,null,null,null,null,null,null,null)
+D.adR=new C.Il(0,0,0,0,0,0,0)})();(function lazyInitializers(){var w=a.lazyFinal
+w($,"erp","dgV",()=>B.by.$2$1(new C.dfl(),x.h,x.N))
+w($,"eov","dgu",()=>B.by.$2$1(new C.d2O(),x.s,x.N))})()};
+(a=>{a["oIBwjGtDrFW2Zkh+vwjZUxbeQ0M="]=a.current})($__dart_deferred_initializers__);
