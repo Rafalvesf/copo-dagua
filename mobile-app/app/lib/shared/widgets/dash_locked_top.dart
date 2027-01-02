@@ -610,51 +610,41 @@ class _DashMorphState extends State<_DashMorph> with SingleTickerProviderStateMi
   @override
   void dispose() {
     t.scroll.removeListener(_onScroll);
-    _pos?.isScrollingNotifier.removeListener(_onIdle);
     _lock.dispose();
     super.dispose();
   }
 
   /// Onde as abas ficam presas (o scroll em que chegam por baixo da caixa).
   double? _snapEnd;
-  ScrollPosition? _pos;
+  bool _auto = false;
 
-  void _attachPos() {
-    if (!t.scroll.hasClients) return;
-    final p = t.scroll.positions.last;
-    if (identical(p, _pos)) return;
-    _pos?.isScrollingNotifier.removeListener(_onIdle);
-    _pos = p;
-    p.isScrollingNotifier.addListener(_onIdle);
-  }
-
-  /// Quando o dedo larga: preso, desliza sozinho até as abas prenderem; aberto
-  /// a meio, volta sozinho ao topo (pedido 2027-01-02: «fazer lock quando
-  /// acaba a animação e bloquear nas abas»).
-  void _onIdle() {
-    final pos = _pos;
-    if (pos == null || !mounted || pos.isScrollingNotifier.value) return;
-    final off = pos.pixels;
-    final reduce = MediaQuery.of(context).disableAnimations;
-    Future<void> go(double to) => reduce
-        ? Future.sync(() => pos.jumpTo(to))
-        : pos.animateTo(to, duration: const Duration(milliseconds: 320), curve: Curves.easeInOutCubic);
-    if (_lock.value >= 0.5 || _lock.status == AnimationStatus.forward) {
-      final end = _snapEnd;
-      if (end != null && off < end - 1) go(math.min(end, pos.maxScrollExtent));
-    } else if (off > 0.5 && off < 40) {
-      go(0);
-    }
-  }
-
+  /// Lock-in (pedidos do Rafael, 2027-01-02): desce-se à vontade até meio do
+  /// caminho até às abas; aí a animação acontece sozinha e a página desliza
+  /// até as abas ficarem presas (puxa-as com ela, sem espaço em branco).
+  /// Preso, ao puxar para cima no topo da lista, volta logo à versão
+  /// detalhada.
   void _onScroll() {
-    if (!mounted) return;
-    final off = t.scroll.safeOffset;
+    if (!mounted || _auto || !t.scroll.hasClients) return;
+    final pos = t.scroll.positions.last;
+    final off = pos.pixels;
+    final end = math.min(_snapEnd ?? 120.0, pos.maxScrollExtent);
+    if (end < 40) return;
     final reduce = MediaQuery.of(context).disableAnimations;
-    if (off >= 40 && _lock.status != AnimationStatus.forward && _lock.value < 1) {
+    final locked = _lock.value >= 0.5 || _lock.status == AnimationStatus.forward;
+    void glide(double to) {
+      if (reduce) {
+        pos.jumpTo(to);
+        return;
+      }
+      _auto = true;
+      pos.animateTo(to, duration: const Duration(milliseconds: 320), curve: Curves.easeInOutCubic).whenComplete(() => _auto = false);
+    }
+    if (!locked && off >= end * 0.5) {
       reduce ? _lock.value = 1 : _lock.forward();
-    } else if (off < 16 && _lock.status != AnimationStatus.reverse && _lock.value > 0) {
+      if (off < end) glide(end);
+    } else if (locked && off < end - 8) {
       reduce ? _lock.value = 0 : _lock.reverse();
+      glide(0);
     }
   }
 
@@ -694,7 +684,6 @@ class _DashMorphState extends State<_DashMorph> with SingleTickerProviderStateMi
         builder: (context, _) {
           final off = t.scroll.safeOffset;
           _measure(off);
-          _attachPos();
           // As peças partem de onde estão agora (seguem o dedo) e vão sozinhas
           // até ao topo preso.
           final cur = {for (final e in _rest.entries) e.key: e.value.shift(Offset(0, -off))};

@@ -249,61 +249,52 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> with 
 
   double _morphNow() => Curves.easeInOutCubic.transform(_lock.value);
 
-  ScrollPosition? _pos;
-
-  void _attachPos() {
-    if (!_scroll.hasClients) return;
-    final p = _scroll.position;
-    if (identical(p, _pos)) return;
-    _pos?.isScrollingNotifier.removeListener(_onIdle);
-    _pos = p;
-    p.isScrollingNotifier.addListener(_onIdle);
-  }
-
-  /// Quando o dedo larga (pedido 2027-01-02: «fazer lock quando acaba a
-  /// animação e bloquear nas abas»): preso, desliza sozinho até as abas
-  /// prenderem (restaurantes) ou até ao fim da capa; aberto a meio, volta
-  /// sozinho ao topo.
-  void _onIdle() {
-    final pos = _pos;
-    if (pos == null || !mounted || pos.isScrollingNotifier.value) return;
-    final off = pos.pixels;
-    final topPad = MediaQuery.paddingOf(context).top;
-    final range = math.max(1.0, _kHeroHeight - (topPad + 68));
-    final lockAt = _menusOnlyNow ? 40.0 : math.max(40.0, range - 30);
-    final reduce = MediaQuery.of(context).disableAnimations;
-    Future<void> go(double to) => reduce
-        ? Future.sync(() => pos.jumpTo(to))
-        : pos.animateTo(to, duration: const Duration(milliseconds: 320), curve: Curves.easeInOutCubic);
-    if (_lock.value >= 0.5 || _lock.status == AnimationStatus.forward) {
-      double? end;
-      if (_menusOnlyNow) {
-        final tabsBox = _tabsKey.currentContext?.findRenderObject() as RenderBox?;
-        final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
-        if (tabsBox != null && stackBox != null && tabsBox.attached) {
-          end = tabsBox.localToGlobal(Offset.zero, ancestor: stackBox).dy + off - (topPad + 136);
-        }
-      } else {
-        end = range;
-      }
-      if (end != null && off < end - 1) go(math.min(end, pos.maxScrollExtent));
-    } else if (off > 0.5 && off < lockAt) {
-      go(0);
-    }
-  }
-
-  void _onScrollLock() {
-    _attachPos();
-    if (!_scroll.hasClients || !mounted) return;
+  /// A descida em que as abas chegam por baixo do topo preso (restaurantes)
+  /// ou em que a capa acaba (os outros), limitada ao que a página desce.
+  double? _lockEnd() {
+    if (!_scroll.hasClients) return null;
     final off = _scroll.offset;
     final topPad = MediaQuery.paddingOf(context).top;
     final range = math.max(1.0, _kHeroHeight - (topPad + 68));
-    final lockAt = _menusOnlyNow ? 40.0 : math.max(40.0, range - 30);
+    double end = range;
+    if (_menusOnlyNow) {
+      final tabsBox = _tabsKey.currentContext?.findRenderObject() as RenderBox?;
+      final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+      if (tabsBox == null || stackBox == null || !tabsBox.attached) return null;
+      end = tabsBox.localToGlobal(Offset.zero, ancestor: stackBox).dy + off - (topPad + 136);
+    }
+    return math.min(end, _scroll.position.maxScrollExtent);
+  }
+
+  bool _auto = false;
+
+  /// Lock-in (pedidos do Rafael, 2027-01-02): desce-se à vontade até meio do
+  /// caminho; aí a animação acontece sozinha e a página desliza até as abas
+  /// ficarem presas (puxa-as com ela, sem espaço em branco). Preso, ao
+  /// puxar para cima no topo da lista, volta logo à versão detalhada.
+  void _onScrollLock() {
+    if (!_scroll.hasClients || !mounted || _auto) return;
+    final off = _scroll.offset;
+    final end = _lockEnd();
+    if (end == null || end < 40) return;
     final reduce = MediaQuery.of(context).disableAnimations;
-    if (off >= lockAt && _lock.status != AnimationStatus.forward && _lock.value < 1) {
+    final locked = _lock.value >= 0.5 || _lock.status == AnimationStatus.forward;
+    void glide(double to) {
+      if (reduce) {
+        _scroll.jumpTo(to);
+        return;
+      }
+      _auto = true;
+      _scroll
+          .animateTo(to, duration: const Duration(milliseconds: 320), curve: Curves.easeInOutCubic)
+          .whenComplete(() => _auto = false);
+    }
+    if (!locked && off >= end * 0.5) {
       reduce ? _lock.value = 1 : _lock.forward();
-    } else if (off < lockAt - 24 && _lock.status != AnimationStatus.reverse && _lock.value > 0) {
+      if (off < end) glide(end);
+    } else if (locked && off < end - 8) {
       reduce ? _lock.value = 0 : _lock.reverse();
+      glide(0);
     }
   }
 
@@ -324,7 +315,6 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> with 
     _table?.removeListener(_tableChanged);
     _packageMessage.dispose();
     _scroll.removeListener(_onScrollLock);
-    _pos?.isScrollingNotifier.removeListener(_onIdle);
     _lock.dispose();
     _scroll.dispose();
     _layoutTick.dispose();
