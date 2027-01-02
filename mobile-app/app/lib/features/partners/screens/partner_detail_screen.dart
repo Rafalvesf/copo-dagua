@@ -1009,10 +1009,6 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     return const SizedBox.shrink();
                   }
                   final e = menusOnly ? t : Curves.easeOut.transform(t);
-                  assert(() {
-                    if (menusOnly) debugPrint('MORPHDBG off=$off t=$t end=${_morphEnd()} from=$fromLogo to=$toLogo');
-                    return true;
-                  }());
                   final logo = Rect.lerp(fromLogo, toLogo, e)!;
                   final name = Rect.lerp(fromName, toName, e)!;
                   final fs = 20 + (16 - 20) * e;
@@ -1873,12 +1869,14 @@ class _PartnerHero extends StatelessWidget {
               ),
               // Restaurantes: as conquistas na capa, em baixo à esquerda
               // (20 da esquerda, 12 de baixo); somem com a capa ao descer.
-              if (m != null && m < 1)
+              // Sempre no mesmo lugar da lista (senão os outros filhos
+              // mudam de sítio e o topo preso perde as medidas).
+              if (m != null)
                 Positioned(
                   left: AppTheme.screenMargin,
                   bottom: 12,
                   child: Opacity(
-                    opacity: 1 - m,
+                    opacity: m >= 1 ? 0 : 1 - m,
                     child: AchievementsCorner(partnerId: partner.id, partnerName: capFirst(partner.name), background: Colors.white),
                   ),
                 ),
