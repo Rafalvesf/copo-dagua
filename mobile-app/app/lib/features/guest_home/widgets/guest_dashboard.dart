@@ -16,6 +16,7 @@ import '../../../shared/widgets/page_kit.dart';
 import '../../../shared/widgets/sized_network_image.dart';
 import '../../../shared/widgets/snappy_tap.dart';
 import '../../../shared/widgets/v2_kit.dart' show V2Avatar, V2RoundButton;
+import '../../../shared/widgets/dash_locked_top.dart' show DashMorphKeys, DashPieces;
 import 'guest_home_sections.dart' show programMinutes;
 
 // Painel do convidado novo (mockups «Painel do convidado», 2026-11-21;
@@ -73,6 +74,12 @@ class DashCover extends StatelessWidget {
   /// O cartão do resumo entra 48 na capa (proposta A, pedido 2026-12-14):
   /// capa 280 reta, o nome sobe e a data/local passam para o cartão.
   final bool overlap;
+
+  /// O tipo e o nome (a animação do topo preso parte deles).
+  final DashMorphKeys? keys;
+
+  /// Só a foto e o véu, a encher o sítio (a animação do topo preso).
+  final bool bare;
   const DashCover({
     super.key,
     required this.event,
@@ -83,12 +90,33 @@ class DashCover extends StatelessWidget {
     this.onMap,
     this.groupUnread = 0,
     this.overlap = false,
+    this.keys,
+    this.bare = false,
   });
+
+  static const _veil = DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x26171713), Color(0x00171713), Color(0x8C171713)],
+        stops: [0, 0.35, 1],
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).top;
     final photo = event.coverPhotoUrl;
+    if (bare) {
+      return Stack(fit: StackFit.expand, children: [
+        photo == null
+            ? const ColoredBox(color: Color(0xFF8E7A62))
+            : SizedNetworkImage(photo, fit: BoxFit.cover, errorBuilder: (context, error, stack) => const ColoredBox(color: Color(0xFF8E7A62))),
+        _veil,
+      ]);
+    }
     return ClipRRect(
       borderRadius: overlap ? BorderRadius.zero : const BorderRadius.vertical(bottom: Radius.circular(40)),
       child: SizedBox(
@@ -130,9 +158,11 @@ class DashCover extends StatelessWidget {
             bottom: overlap ? 64 : 22,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(event.eventType.label.toUpperCase(),
+                  key: keys?.eyebrow,
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: Color(0xE6FFFFFF))),
               const SizedBox(height: 4),
               Text(title,
+                  key: keys?.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -234,8 +264,12 @@ class DashTopCard extends StatelessWidget {
   final VoidCallback? onChange;
   final String changeLabel;
   final bool changeFilled;
+
+  /// As peças (a animação do topo preso parte delas).
+  final DashMorphKeys? keys;
   const DashTopCard({
     super.key,
+    this.keys,
     required this.date,
     required this.time,
     required this.place,
@@ -257,6 +291,7 @@ class DashTopCard extends StatelessWidget {
     final whenLine = d == null
         ? 'Data por anunciar'
         : [_weekdays[d.weekday - 1], if (time?.isNotEmpty == true) time!].join(', ');
+    final k = keys;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -266,23 +301,10 @@ class DashTopCard extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: ShapeDecoration(color: AppTheme.action, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(6))),
-            child: d == null
-                ? const Icon(Hi.calendar, size: 24, color: Colors.white)
-                : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(monthNamesPt[d.month - 1].substring(0, 3).toUpperCase(),
-                        style: const TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w700, color: Colors.white)),
-                    Text('${d.day}',
-                        style: const TextStyle(
-                            fontSize: 22, height: 1, fontWeight: FontWeight.w700, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()])),
-                  ]),
-          ),
+          KeyedSubtree(key: k?.day, child: DashPieces.day(d)),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            child: Column(key: k?.when, crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(whenLine, maxLines: 1, overflow: TextOverflow.ellipsis, style: _title17),
               Text(place?.isNotEmpty == true ? place! : 'Local por definir',
                   maxLines: 2, overflow: TextOverflow.ellipsis, style: _meta),
@@ -290,37 +312,25 @@ class DashTopCard extends StatelessWidget {
           ),
           if (d != null) ...[
             const SizedBox(width: 10),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-              Text(label.toUpperCase(),
-                  style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w700, color: AppTheme.inkMuted)),
-              Text(big,
-                  style: const TextStyle(
-                      fontSize: 24, height: 1.1, fontWeight: FontWeight.w700, color: AppTheme.ink, fontFeatures: [FontFeature.tabularFigures()])),
-            ]),
+            KeyedSubtree(key: k?.faltam, child: DashPieces.faltam(label, big)),
           ],
         ]),
         if (who != null) ...[
           const SizedBox(height: 14),
-          const Divider(height: 1, thickness: 1, color: AppTheme.line),
+          Divider(key: k?.divider, height: 1, thickness: 1, color: AppTheme.line),
           const SizedBox(height: 14),
           Row(children: [
             if (whoNames.isNotEmpty) ...[
-              SizedBox(
-                width: 32.0 + 22 * (math.min(whoNames.length, 3) - 1).clamp(0, 2).toDouble(),
-                height: 32,
-                child: Stack(children: [
-                  for (final (i, n) in whoNames.take(3).indexed) Positioned(left: 22.0 * i, child: V2Avatar(n, size: 32)),
-                ]),
-              ),
+              KeyedSubtree(key: k?.faces, child: DashPieces.faces(whoNames)),
               const SizedBox(width: 10),
             ],
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: Column(key: k?.who, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(who!, style: _title17),
                 if (whoSub != null) Text(whoSub!, style: _meta),
               ]),
             ),
-            if (onChange != null) DashButton36(changeLabel, onTap: onChange!, outlined: !changeFilled),
+            if (onChange != null) KeyedSubtree(key: k?.button, child: DashButton36(changeLabel, onTap: onChange!, outlined: !changeFilled)),
           ]),
         ],
       ]),
