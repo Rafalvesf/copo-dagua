@@ -261,6 +261,10 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
 
   bool _menusOnlyNow = false;
 
+  /// Volta a medir as sobreposições (abas presas, subida) depois de cada
+  /// layout, não só ao fazer scroll — senão ficam com medidas antigas.
+  final _layoutTick = ValueNotifier<int>(0);
+
   /// Percentagem do sinal deste parceiro (`partner_deposit_pct`, 191): 100
   /// = sem sinal. Lida ao abrir «Reservar».
   double _depositPct = 30;
@@ -270,6 +274,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
     _table?.removeListener(_tableChanged);
     _packageMessage.dispose();
     _scroll.dispose();
+    _layoutTick.dispose();
     super.dispose();
   }
 
@@ -499,6 +504,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
     // escolhe o seu depois. No perfil os menus só se veem.
     final menusOnly = perPersonMenus && reserveKindFor(partner.primaryCategorySlug) == ReserveKind.mesa;
     _menusOnlyNow = menusOnly;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _layoutTick.value++;
+    });
     _eachChooses = menusOnly;
     final portfolio = ref
         .watch(partnerPortfolioForProvider(partner.id))
@@ -919,7 +927,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
           // Abas presas por baixo do topo reduzido ao descer (só restaurantes).
           if (menusOnly)
             AnimatedBuilder(
-              animation: _scroll,
+              animation: Listenable.merge([_scroll, _layoutTick]),
               builder: (context, _) {
                 final tabsBox = _tabsKey.currentContext?.findRenderObject() as RenderBox?;
                 final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
@@ -972,7 +980,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
           Positioned.fill(
             child: IgnorePointer(
               child: AnimatedBuilder(
-                animation: _scroll,
+                animation: Listenable.merge([_scroll, _layoutTick]),
                 builder: (context, _) {
                   final off = _scroll.hasClients ? math.max(0.0, _scroll.offset) : 0.0;
                   final t = _heroMorph(off, topPad, _morphEnd());
@@ -983,8 +991,12 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     if (b == null || stackBox == null || !b.attached || !b.hasSize) return null;
                     return b.localToGlobal(Offset.zero, ancestor: stackBox) & b.size;
                   }
-                  final fromLogo = rectOf(_headLogoKey), toLogo = rectOf(_lockLogoKey);
-                  final fromName = rectOf(_headNameKey), toName = rectOf(_lockNameKey);
+                  // Restaurantes: parte do sítio da cabeça com a página no
+                  // topo e vai direito ao lado da seta, ao ritmo da subida
+                  // (não ao do dedo, que passaria por cima do topo).
+                  final shift = menusOnly ? Offset(0, off) : Offset.zero;
+                  final fromLogo = rectOf(_headLogoKey)?.shift(shift), toLogo = rectOf(_lockLogoKey);
+                  final fromName = rectOf(_headNameKey)?.shift(shift), toName = rectOf(_lockNameKey);
                   if (fromLogo == null || toLogo == null || fromName == null || toName == null) {
                     return const SizedBox.shrink();
                   }
