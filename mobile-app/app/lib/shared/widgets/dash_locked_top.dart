@@ -581,11 +581,49 @@ class _DashMorph extends StatefulWidget {
   State<_DashMorph> createState() => _DashMorphState();
 }
 
-class _DashMorphState extends State<_DashMorph> {
+class _DashMorphState extends State<_DashMorph> with SingleTickerProviderStateMixin {
   final Map<String, Rect> _rest = {};
   double? _tabsRest;
 
+  /// Lock-in (pedido do Rafael, 2027-01-02): passado um ponto, vai sozinho
+  /// para o topo preso (320 ms); ao voltar para cima, volta sozinho.
+  late final AnimationController _lock = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
+  late final Listenable _anim = Listenable.merge([t.scroll, _lock]);
+
   DashLockedTop get t => widget.top;
+
+  @override
+  void initState() {
+    super.initState();
+    t.scroll.addListener(_onScroll);
+  }
+
+  @override
+  void didUpdateWidget(covariant _DashMorph old) {
+    super.didUpdateWidget(old);
+    if (old.top.scroll != t.scroll) {
+      old.top.scroll.removeListener(_onScroll);
+      t.scroll.addListener(_onScroll);
+    }
+  }
+
+  @override
+  void dispose() {
+    t.scroll.removeListener(_onScroll);
+    _lock.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!mounted) return;
+    final off = t.scroll.safeOffset;
+    final reduce = MediaQuery.of(context).disableAnimations;
+    if (off >= 40 && _lock.status != AnimationStatus.forward && _lock.value < 1) {
+      reduce ? _lock.value = 1 : _lock.forward();
+    } else if (off < 16 && _lock.status != AnimationStatus.reverse && _lock.value > 0) {
+      reduce ? _lock.value = 0 : _lock.reverse();
+    }
+  }
 
   Rect? _r(GlobalKey? k) => DashLockedTop._rect(k);
 
@@ -619,20 +657,21 @@ class _DashMorphState extends State<_DashMorph> {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: t.scroll,
+        animation: _anim,
         builder: (context, _) {
           final off = t.scroll.safeOffset;
           _measure(off);
-          final card = _rest['card'];
+          // As peças partem de onde estão agora (seguem o dedo) e vão sozinhas
+          // até ao topo preso.
+          final cur = {for (final e in _rest.entries) e.key: e.value.shift(Offset(0, -off))};
+          final card = cur['card'];
           if (card == null) return t._legacy(context);
           final mq = MediaQuery.of(context);
           final b = mq.padding.top;
           final w = mq.size.width;
           const pinGap = 8.0 + 52 + 12 + 56 + 12;
           final tabsRest = _tabsRest ?? (card.bottom + 24);
-          final end = math.max(1.0, tabsRest - (b + pinGap));
-          var p = _u(off / end);
-          if (mq.disableAnimations) p = p > 0.5 ? 1 : 0;
+          final p = Curves.easeInOutCubic.transform(_lock.value);
           if (p <= 0) return const SizedBox.shrink();
           final d = t.data;
           final locked = p >= 1;
@@ -657,8 +696,8 @@ class _DashMorphState extends State<_DashMorph> {
             kids.add(Positioned(
               left: 0,
               right: 0,
-              top: -120 * p,
-              height: card.top + 48,
+              top: card.top + 48 - (_rest['card']!.top + 48) - 120 * p,
+              height: _rest['card']!.top + 48,
               child: Opacity(opacity: 1 - p, child: d.cover),
             ));
           }
@@ -676,7 +715,7 @@ class _DashMorphState extends State<_DashMorph> {
             ),
           ));
           // O tipo sobe um pouco e desvanece.
-          final eyebrow = _rest['eyebrow'];
+          final eyebrow = cur['eyebrow'];
           if (eyebrow != null && d.eyebrow.isNotEmpty && p < 0.43) {
             at(eyebrow.shift(Offset(0, -50 * p)),
                 Opacity(
@@ -685,7 +724,7 @@ class _DashMorphState extends State<_DashMorph> {
                 ));
           }
           // O nome sai da capa e vai para o lado da seta.
-          final title = _rest['title'];
+          final title = cur['title'];
           if (title != null) {
             final fs = _l(28, 16, p);
             final c = _u((p - 0.5) / 0.36);
@@ -733,7 +772,7 @@ class _DashMorphState extends State<_DashMorph> {
             ));
           }
           // O dia: 56 → 40, para a caixa.
-          final day = _rest['day'];
+          final day = cur['day'];
           if (day != null) {
             final to = Offset(box.left + 8, box.top + 8);
             kids.add(Positioned(
@@ -743,7 +782,7 @@ class _DashMorphState extends State<_DashMorph> {
             ));
           }
           // «Sexta, 20:30» e, por baixo, o local dá lugar a «Faltam…».
-          final when = _rest['when'];
+          final when = cur['when'];
           if (when != null) {
             final toX = box.left + 8 + 40 + 12;
             final btnW = d.button != null ? 100.0 : 0.0;
@@ -768,7 +807,7 @@ class _DashMorphState extends State<_DashMorph> {
             ));
           }
           // «Faltam», a linha, as fotos e «6 vão» desvanecem.
-          final faltam = _rest['faltam'];
+          final faltam = cur['faltam'];
           if (faltam != null && d.bigLabel != null && d.big != null && p < 0.3) {
             kids.add(Positioned(
               right: w - faltam.right + 120 * p,
@@ -779,7 +818,7 @@ class _DashMorphState extends State<_DashMorph> {
               ),
             ));
           }
-          final divider = _rest['divider'];
+          final divider = cur['divider'];
           if (divider != null && p < 0.21) {
             kids.add(Positioned(
               left: divider.left,
@@ -788,12 +827,12 @@ class _DashMorphState extends State<_DashMorph> {
               child: Opacity(opacity: 1 - _u(p / 0.21), child: const SizedBox(height: 1, child: ColoredBox(color: AppTheme.line))),
             ));
           }
-          final faces = _rest['faces'];
+          final faces = cur['faces'];
           if (faces != null && d.whoNames.isNotEmpty && p < 0.32) {
             at(faces.shift(Offset(166 * p, -129 * p)),
                 Opacity(opacity: 1 - _u((p - 0.11) / 0.21), child: DashPieces.faces(d.whoNames)));
           }
-          final who = _rest['who'];
+          final who = cur['who'];
           if (who != null && d.who != null && p < 0.57) {
             at(
               who.shift(Offset(43 * p, -115 * p)),
@@ -808,7 +847,7 @@ class _DashMorphState extends State<_DashMorph> {
             );
           }
           // O botão («Lembrar», «Alterar») entra na caixa, à direita.
-          final button = _rest['button'];
+          final button = cur['button'];
           if (button != null && d.button != null) {
             final h = _l(36, 32, p);
             final padX = _l(16, 12, p);
@@ -845,7 +884,7 @@ class _DashMorphState extends State<_DashMorph> {
           if (t.onBack != null) {
             kids.add(Positioned(
               left: _l(AppTheme.screenMargin, 8, p),
-              top: _l(b + 12, barTop + 4, p),
+              top: _l(b + 12 - off, barTop + 4, p),
               child: SnappyTap(onTap: locked ? t.onBack : null, semanticLabel: 'Voltar', child: icon(Hi.chevronLeft, back: true)),
             ));
           }
@@ -855,7 +894,7 @@ class _DashMorphState extends State<_DashMorph> {
             final toRight = 8.0 + (n - 1 - i) * 44;
             kids.add(Positioned(
               right: _l(restRight, toRight, p),
-              top: _l(b + 12, barTop + 4, p),
+              top: _l(b + 12 - off, barTop + 4, p),
               child: WithCount(
                 count: a.count,
                 child: SnappyTap(onTap: locked ? a.onTap : null, semanticLabel: a.label, child: icon(a.icon)),
