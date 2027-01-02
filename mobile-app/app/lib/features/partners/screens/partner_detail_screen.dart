@@ -211,7 +211,7 @@ class PartnerDetailScreen extends ConsumerStatefulWidget {
       _PartnerDetailScreenState();
 }
 
-class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
+class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> with SingleTickerProviderStateMixin {
   bool _openingChat = false;
   bool _requestingQuote = false;
   /// Pacote escolhido no perfil (mockup «Perfis dos parceiros», 2026-11-15).
@@ -240,20 +240,27 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
   final _lockLogoKey = GlobalKey();
   final _lockNameKey = GlobalKey();
 
-  /// Até onde vai a subida nos restaurantes: as abas chegam por baixo da
-  /// caixa do topo preso (56 + 12 + 68). Nos outros, null (os 60 px).
-  double? _morphEnd() {
-    if (!_menusOnlyNow) return null;
+  /// O topo preso «lock-in» (pedido do Rafael, 2027-01-02: «ela apenas
+  /// mexe sozinha de um ponto para o outro»): passado um ponto, a capa, o
+  /// logótipo e o nome vão sozinhos para o topo preso (320 ms); ao voltar
+  /// para cima, voltam sozinhos.
+  late final AnimationController _lock = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
+  late final Listenable _morphAnim = Listenable.merge([_scroll, _lock]);
+
+  double _morphNow() => Curves.easeInOutCubic.transform(_lock.value);
+
+  void _onScrollLock() {
+    if (!_scroll.hasClients || !mounted) return;
+    final off = _scroll.offset;
     final topPad = MediaQuery.paddingOf(context).top;
     final range = math.max(1.0, _kHeroHeight - (topPad + 68));
-    final tabs = _restRect(_tabsKey);
-    if (tabs == null) return range + 200;
-    return math.max(range, tabs.top - (topPad + 136));
-  }
-
-  double _morphNow() {
-    final off = _scroll.hasClients ? math.max(0.0, _scroll.offset) : 0.0;
-    return _heroMorph(off, MediaQuery.paddingOf(context).top, _morphEnd());
+    final lockAt = _menusOnlyNow ? 40.0 : math.max(40.0, range - 30);
+    final reduce = MediaQuery.of(context).disableAnimations;
+    if (off >= lockAt && _lock.status != AnimationStatus.forward && _lock.value < 1) {
+      reduce ? _lock.value = 1 : _lock.forward();
+    } else if (off < lockAt - 24 && _lock.status != AnimationStatus.reverse && _lock.value > 0) {
+      reduce ? _lock.value = 0 : _lock.reverse();
+    }
   }
 
   bool _menusOnlyNow = false;
@@ -264,14 +271,6 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
   // O conteúdo da página: as medidas a partir dele não dependem do scroll.
   final _contentKey = GlobalKey();
 
-  /// Onde está [k] com a página no topo (relativo ao conteúdo).
-  Rect? _restRect(GlobalKey k) {
-    final b = k.currentContext?.findRenderObject() as RenderBox?;
-    final c = _contentKey.currentContext?.findRenderObject() as RenderBox?;
-    if (b == null || c == null || !b.attached || !c.attached || !b.hasSize) return null;
-    return b.localToGlobal(Offset.zero, ancestor: c) & b.size;
-  }
-
   /// Percentagem do sinal deste parceiro (`partner_deposit_pct`, 191): 100
   /// = sem sinal. Lida ao abrir «Reservar».
   double _depositPct = 30;
@@ -280,6 +279,8 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
   void dispose() {
     _table?.removeListener(_tableChanged);
     _packageMessage.dispose();
+    _scroll.removeListener(_onScrollLock);
+    _lock.dispose();
     _scroll.dispose();
     _layoutTick.dispose();
     super.dispose();
@@ -405,6 +406,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onScrollLock);
     Funnel.track('partner_view', ref: widget.partner.id);
     // Destaques personalizados (155): ver um parceiro = interesse na categoria.
     for (final slug in widget.partner.categorySlugs) {
@@ -851,6 +853,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                   child: _PartnerHeadCard(
                     partner: partner,
                     morphScroll: _scroll,
+                    morphAnim: _morphAnim,
                     morph: _morphNow,
                     fadeGroup: menusOnly,
                     showAchievements: !menusOnly,
@@ -908,7 +911,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                   // Com o topo preso, a lista desce até 40 abaixo das abas
                   // (por baixo do esbatido), animado com a subida.
                   AnimatedBuilder(
-                    animation: _scroll,
+                    animation: _morphAnim,
                     builder: (context, _) => SizedBox(height: 28 * _morphNow()),
                   ),
                   if (_infoTab == 0) ...menusTab,
@@ -974,7 +977,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
               overMap: widget.overMap,
               lockLogoKey: _lockLogoKey,
               lockNameKey: _lockNameKey,
-              morph: menusOnly ? _morphNow : null,
+              morph: _morphNow,
+              anim: _morphAnim,
+              achievementsOnCover: menusOnly,
               heartBelow: widget.overMap || menusOnly,
               ownerActions: widget.ownerView ? widget.ownerActions : null,
               onBack: () => Navigator.of(context).canPop() ? Navigator.of(context).pop() : context.go('/partners'),
@@ -988,10 +993,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
           Positioned.fill(
             child: IgnorePointer(
               child: AnimatedBuilder(
-                animation: Listenable.merge([_scroll, _layoutTick]),
+                animation: Listenable.merge([_scroll, _layoutTick, _lock]),
                 builder: (context, _) {
-                  final off = _scroll.hasClients ? math.max(0.0, _scroll.offset) : 0.0;
-                  final t = _heroMorph(off, topPad, _morphEnd());
+                  final t = _morphNow();
                   if (t <= 0) return const SizedBox.shrink();
                   final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
                   Rect? rectOf(GlobalKey k) {
@@ -1002,13 +1006,14 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                   // Restaurantes: parte do sítio da cabeça com a página no
                   // topo e vai direito ao lado da seta, ao ritmo da subida
                   // (não ao do dedo, que passaria por cima do topo).
-                  final fromLogo = menusOnly ? _restRect(_headLogoKey) : rectOf(_headLogoKey);
-                  final fromName = menusOnly ? _restRect(_headNameKey) : rectOf(_headNameKey);
+                  // Parte do sítio onde estão agora e vai sozinho até ao lado da seta.
+                  final fromLogo = rectOf(_headLogoKey);
+                  final fromName = rectOf(_headNameKey);
                   final toLogo = rectOf(_lockLogoKey), toName = rectOf(_lockNameKey);
                   if (fromLogo == null || toLogo == null || fromName == null || toName == null) {
                     return const SizedBox.shrink();
                   }
-                  final e = menusOnly ? t : Curves.easeOut.transform(t);
+                  final e = t;
                   final logo = Rect.lerp(fromLogo, toLogo, e)!;
                   final name = Rect.lerp(fromName, toName, e)!;
                   final fs = 20 + (16 - 20) * e;
@@ -1771,6 +1776,8 @@ class _PartnerHero extends StatelessWidget {
   final GlobalKey? lockNameKey;
   /// Restaurantes: a subida toda (0 → 1 até as abas prenderem).
   final double Function()? morph;
+  final Listenable? anim;
+  final bool achievementsOnCover;
   /// O coração vai na barra de baixo (mapa e restaurantes, como nos mockups).
   final bool heartBelow;
 
@@ -1792,6 +1799,8 @@ class _PartnerHero extends StatelessWidget {
     this.lockLogoKey,
     this.lockNameKey,
     this.morph,
+    this.anim,
+    this.achievementsOnCover = false,
     this.heartBelow = false,
     this.ownerActions,
     required this.onBack,
@@ -1804,12 +1813,15 @@ class _PartnerHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: scroll,
+        animation: anim ?? scroll,
         builder: (context, _) {
           final y = scroll.hasClients ? math.max(0.0, scroll.offset) : 0.0;
           final minH = topPad + 68;
           final range = math.max(1.0, _kHeroHeight - minH);
-          final h = math.max(minH, _kHeroHeight - y);
+          final mm = morph?.call();
+          // Lock-in: a capa encolhe sozinha até à barra (não ao ritmo do dedo).
+          final free = math.max(minH, _kHeroHeight - y);
+          final h = mm == null ? free : free + (minH - free) * mm;
           double unit(double v) => v.clamp(0.0, 1.0).toDouble();
           final m = morph?.call();
           // Restaurantes (mockup da animação): o branco entra ao longo da
@@ -1871,7 +1883,7 @@ class _PartnerHero extends StatelessWidget {
               // (20 da esquerda, 12 de baixo); somem com a capa ao descer.
               // Sempre no mesmo lugar da lista (senão os outros filhos
               // mudam de sítio e o topo preso perde as medidas).
-              if (m != null)
+              if (m != null && achievementsOnCover)
                 Positioned(
                   left: AppTheme.screenMargin,
                   bottom: 12,
@@ -2004,7 +2016,7 @@ class _PartnerHero extends StatelessWidget {
               ),
             // Presa: o esbatido por cima do que passa por baixo (2026-12-27).
             // Nos restaurantes o esbatido vai por baixo das abas presas.
-            if (collapsed && m == null) const TopFade(),
+            if (collapsed && !achievementsOnCover) const TopFade(),
           ]);
         },
       );
@@ -2035,6 +2047,7 @@ class _PartnerHeadCard extends ConsumerStatefulWidget {
 
   /// A subida do logótipo e do nome até ao topo preso.
   final ScrollController? morphScroll;
+  final Listenable? morphAnim;
   final double Function()? morph;
   /// Restaurantes: a nota, o horário, as fotos e os botões desvanecem no
   /// início da subida (mockup da animação).
@@ -2047,6 +2060,7 @@ class _PartnerHeadCard extends ConsumerStatefulWidget {
   const _PartnerHeadCard({
     required this.partner,
     this.morphScroll,
+    this.morphAnim,
     this.morph,
     this.fadeGroup = false,
     this.showAchievements = true,
@@ -2074,7 +2088,7 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
     if (sc == null) return child;
     final topPad = MediaQuery.paddingOf(context).top;
     return AnimatedBuilder(
-      animation: sc,
+      animation: widget.morphAnim ?? sc,
       child: child,
       builder: (context, c) {
         final off = sc.hasClients ? math.max(0.0, sc.offset) : 0.0;
@@ -2090,7 +2104,7 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
     if (sc == null) return child;
     final topPad = MediaQuery.paddingOf(context).top;
     return AnimatedBuilder(
-      animation: sc,
+      animation: widget.morphAnim ?? sc,
       child: child,
       builder: (context, c) {
         final off = sc.hasClients ? math.max(0.0, sc.offset) : 0.0;
@@ -2104,7 +2118,7 @@ class _PartnerHeadCardState extends ConsumerState<_PartnerHeadCard> {
     final sc = widget.morphScroll;
     if (sc == null || !widget.fadeGroup || widget.morph == null) return child;
     return AnimatedBuilder(
-      animation: sc,
+      animation: widget.morphAnim ?? sc,
       child: child,
       builder: (context, c) {
         final o = 1 - _unit(widget.morph!() / 0.25);
