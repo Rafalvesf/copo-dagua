@@ -1009,6 +1009,10 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                     return const SizedBox.shrink();
                   }
                   final e = menusOnly ? t : Curves.easeOut.transform(t);
+                  assert(() {
+                    if (menusOnly) debugPrint('MORPHDBG off=$off t=$t end=${_morphEnd()} from=$fromLogo to=$toLogo');
+                    return true;
+                  }());
                   final logo = Rect.lerp(fromLogo, toLogo, e)!;
                   final name = Rect.lerp(fromName, toName, e)!;
                   final fs = 20 + (16 - 20) * e;
