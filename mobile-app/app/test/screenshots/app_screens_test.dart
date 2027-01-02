@@ -222,6 +222,19 @@ final _partners = [
     ),
 ];
 
+// Restaurante com menus por pessoa (abas Menus / Sobre / Avaliações).
+const _tasca = Partner(
+  id: 'pt',
+  name: 'Tasca do Bairro',
+  categoryLabels: ['Restaurante'],
+  categorySlugs: ['restaurants'],
+  location: 'Lisboa',
+  rating: 4.8,
+  reviewCount: 32,
+  startingPrice: 9,
+  description: '',
+);
+
 final _reviews = [
   Review(
     id: 'r1',
@@ -463,7 +476,7 @@ List<Override> _overrides(AuthState auth) => [
       reviewForBookingProvider.overrideWith((ref, id) async => null),
       partnersProvider.overrideWith((ref, slug) async =>
           slug == null ? _partners : _partners.where((p) => p.categorySlugs.contains(slug)).toList()),
-      partnerByIdProvider.overrideWith((ref, id) async => _partners.firstWhere((p) => p.id == id, orElse: () => _partners.first)),
+      partnerByIdProvider.overrideWith((ref, id) async => id == 'pt' ? _tasca : _partners.firstWhere((p) => p.id == id, orElse: () => _partners.first)),
       partnerCategoryOptionsProvider.overrideWith((ref) async => const [
             PartnerCategoryOption(id: '1', label: 'Espaços', slug: 'venue'),
             PartnerCategoryOption(id: '2', label: 'Fotografia', slug: 'photography'),
@@ -471,10 +484,16 @@ List<Override> _overrides(AuthState auth) => [
             PartnerCategoryOption(id: '4', label: 'Música', slug: 'music'),
             PartnerCategoryOption(id: '5', label: 'Decoração', slug: 'decoration'),
           ]),
-      partnerPackagesForProvider.overrideWith((ref, id) async => const [
-            ServicePackage(id: 'sp1', partnerId: 'p0', name: 'Pacote Jardim', price: 8500, isStartingPrice: true),
-            ServicePackage(id: 'sp2', partnerId: 'p0', name: 'Pacote Clássico', price: 11000),
-          ]),
+      partnerPackagesForProvider.overrideWith((ref, id) async => id == 'pt'
+          ? const [
+              ServicePackage(id: 'tm1', partnerId: 'pt', name: 'Menu Tasca', price: 18, priceUnit: 'person', includes: ['Prato do dia', 'uma bebida', 'café']),
+              ServicePackage(id: 'tm2', partnerId: 'pt', name: 'Menu Petiscos', price: 22, priceUnit: 'person', includes: ['5 petiscos para partilhar e bebida'], position: 1),
+              ServicePackage(id: 'tm3', partnerId: 'pt', name: 'Menu Criança', price: 9, priceUnit: 'person', includes: ['Prato pequeno e sumo'], position: 2),
+            ]
+          : const [
+              ServicePackage(id: 'sp1', partnerId: 'p0', name: 'Pacote Jardim', price: 8500, isStartingPrice: true),
+              ServicePackage(id: 'sp2', partnerId: 'p0', name: 'Pacote Clássico', price: 11000),
+            ]),
       partnerVenueCapacityProvider.overrideWith((ref, id) async => 140),
       // Reservar mesa (17–20): os extras e o que vem incluído na Tasca.
       partnerExtrasForProvider.overrideWith((ref, id) async => const [
@@ -899,6 +918,9 @@ void main() {
   testWidgets('62a_painel_desce_meio', (t) => _shoot(t, '62a_painel_desce_meio', couple, '/evento', after: scrollBy(120), settle: false));
   testWidgets('62a2_painel_desce_caixa', (t) => _shoot(t, '62a2_painel_desce_caixa', couple, '/evento', after: scrollBy(215), settle: false));
   testWidgets('62b_painel_preso', (t) => _shoot(t, '62b_painel_preso', couple, '/evento', after: scrollBy(520), settle: false));
+  for (final (n, dy) in const [('0', 0.0), ('1', 90.0), ('2', 180.0), ('3', 270.0), ('4', 600.0)]) {
+    testWidgets('63${n}_restaurante_desce', (t) => _shoot(t, '63${n}_restaurante_desce', couple, '/parceiro/pt', extra: _tasca, after: scrollBy(dy), settle: false));
+  }
   testWidgets('62c0_parceiro_sobe_logo', (t) => _shoot(t, '62c0_parceiro_sobe_logo', couple, '/parceiro/${_partners.first.id}', extra: _partners.first, after: scrollBy(60), settle: false));
   testWidgets('62c1_parceiro_sobe_logo2', (t) => _shoot(t, '62c1_parceiro_sobe_logo2', couple, '/parceiro/${_partners.first.id}', extra: _partners.first, after: scrollBy(95), settle: false));
   testWidgets('62c_parceiro_desce_meio', (t) => _shoot(t, '62c_parceiro_desce_meio', couple, '/parceiro/${_partners.first.id}', extra: _partners.first, after: scrollBy(140), settle: false));
