@@ -268,6 +268,7 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                     selected: sel,
                     tabsKey: _locked.tabsKey,
                     cardKey: _locked.cardKey,
+                    morphKeys: layout == MenuLayout.classic ? _locked.morphKeys : null,
                     onSelect: (i) => _locked.select.value = i,
                     actions: [
                       DashLockedAction(Hi.share, 'Partilhar o convite', () => shareEventInvite(context, event)),
@@ -587,7 +588,7 @@ class _PageBody extends ConsumerWidget {
     }
     final children = <Widget>[
       if (classic)
-        _MinimalTop(event: event)
+        _MinimalTop(event: event, keys: locked?.morphKeys)
       else
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppTheme.screenMargin),
@@ -2251,7 +2252,8 @@ const _hairline = Color(0xFFDCD6C8);
 /// tipo do evento, nome, data e local, e a contagem decrescente.
 class _MinimalTop extends ConsumerStatefulWidget {
   final Event event;
-  const _MinimalTop({required this.event});
+  final DashMorphKeys? keys;
+  const _MinimalTop({required this.event, this.keys});
 
   @override
   ConsumerState<_MinimalTop> createState() => _MinimalTopState();
@@ -2371,9 +2373,11 @@ class _MinimalTopState extends ConsumerState<_MinimalTop> {
             child: IgnorePointer(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(w.typeLabel.toUpperCase(),
+                    key: widget.keys?.eyebrow,
                     style: TextStyle(fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700, color: Colors.white)),
                 const SizedBox(height: 4),
                 Text(capFirst(w.displayNames),
+                    key: widget.keys?.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w700, color: Colors.white, shadows: [Shadow(color: Color(0x40171713), blurRadius: 8)])),
@@ -2855,6 +2859,7 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
             KeyedSubtree(
               key: widget.locked?.cardKey,
               child: DashTopCard(
+              keys: widget.locked?.morphKeys,
               date: w.eventDate,
               time: info?.ceremonyTime,
               place: w.venue?.isNotEmpty == true ? w.venue : w.location,
@@ -2907,6 +2912,16 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
         ].join(', '),
         button: onChange == null ? null : change,
         onButton: onChange,
+        // As peças da capa e do cartão, para a animação do topo preso.
+        cover: _BareCover(url: w.coverPhotoUrlCacheBusted),
+        eyebrow: w.typeLabel.toUpperCase(),
+        titleShadow: true,
+        place: w.venue?.isNotEmpty == true ? w.venue : w.location,
+        bigLabel: label,
+        big: topBigLocked,
+        whoNames: [for (final g in going.take(3)) g.name.split(' ').first],
+        who: who,
+        whoSub: whoSub,
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -3688,4 +3703,38 @@ Future<void> _openEventGroup(BuildContext context, WidgetRef ref, String eventId
     );
   }
   ref.invalidate(eventGroupUnreadProvider(eventId));
+}
+
+
+/// Só a foto da capa com o véu (ou a capa cinzenta), para a animação do topo
+/// preso.
+class _BareCover extends StatelessWidget {
+  final String? url;
+  const _BareCover({required this.url});
+
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+        url != null
+            ? SizedNetworkImage(url!, fit: BoxFit.cover, errorBuilder: (context, error, stack) => const ColoredBox(color: Color(0xFF7E7E7B)))
+            : const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFB4B4B2), Color(0xFF7E7E7B)],
+                  ),
+                ),
+              ),
+        if (url != null)
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.35, 1],
+                colors: [Color(0x26171713), Color(0x00171713), Color(0x8C171713)],
+              ),
+            ),
+          ),
+      ]);
 }

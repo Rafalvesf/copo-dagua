@@ -887,6 +887,16 @@ void main() {
     return TableChooseArgs(draft: d, menus: menus);
   }
   testWidgets('60_mesa_menu', (t) => _shoot(t, '60_mesa_menu', couple, '/reservar-mesa', extra: tableArgs()));
+  Future<void> tapLabel(WidgetTester t, String label) async {
+    final f = find.bySemanticsLabel(label);
+    if (f.evaluate().isEmpty) return;
+    await t.tap(f.first, warnIfMissed: false);
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 120));
+    }
+  }
+  testWidgets('60e_mesa_sair', (t) => _shoot(t, '60e_mesa_sair', couple, '/reservar-mesa', extra: tableArgs(), after: (t) => tapLabel(t, 'Fechar')));
+  testWidgets('60f_mesa_info', (t) => _shoot(t, '60f_mesa_info', couple, '/reservar-mesa', extra: tableArgs(), after: (t) => tapLabel(t, 'Saber mais: Os extras de cada menu')));
   testWidgets('60b_mesa_dividir', (t) => _shoot(t, '60b_mesa_dividir', couple, '/reservar-mesa', extra: tableArgs(),
       after: (t) async {
         for (final x in ['Próximo menu', 'Próximo menu', 'Para dividir']) {
@@ -915,6 +925,8 @@ void main() {
           await t.pump(const Duration(milliseconds: 60));
         }
       };
+  testWidgets('62a0_painel_desce_40', (t) => _shoot(t, '62a0_painel_desce_40', couple, '/evento', after: scrollBy(58), settle: false));
+  testWidgets('62a1_painel_desce_80', (t) => _shoot(t, '62a1_painel_desce_80', couple, '/evento', after: scrollBy(98), settle: false));
   testWidgets('62a_painel_desce_meio', (t) => _shoot(t, '62a_painel_desce_meio', couple, '/evento', after: scrollBy(120), settle: false));
   testWidgets('62a2_painel_desce_caixa', (t) => _shoot(t, '62a2_painel_desce_caixa', couple, '/evento', after: scrollBy(215), settle: false));
   testWidgets('62b_painel_preso', (t) => _shoot(t, '62b_painel_preso', couple, '/evento', after: scrollBy(520), settle: false));

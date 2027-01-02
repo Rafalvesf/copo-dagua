@@ -1370,6 +1370,12 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> with 
   Future<void> _openTableChoose(TableDraft t, List<ServicePackage> menus) async {
     await context.push('/reservar-mesa', extra: TableChooseArgs(draft: t, menus: menus));
     if (!mounted) return;
+    // Saiu pelo «×» (17i): sem a caixa da reserva.
+    if (t.cancelled) {
+      t.removeListener(_tableChanged);
+      setState(() => _table = null);
+      return;
+    }
     // Reservada: a página volta ao normal (o estado vai na barra de baixo).
     if (t.result != null) {
       t.removeListener(_tableChanged);

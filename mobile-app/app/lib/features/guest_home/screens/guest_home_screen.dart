@@ -207,6 +207,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
   int _tab = 0;
   final _tabsKey = GlobalKey();
   final _cardKey = GlobalKey();
+  final _morphKeys = DashMorphKeys();
   final _todoKey = GlobalKey();
   final _tableKey = GlobalKey();
   final _programKey = GlobalKey();
@@ -357,6 +358,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       // presentes e anfitriões (mockup 2026-11-21).
       body.addAll([
         KeyedSubtree(key: _cardKey, child: DashTopCard(
+          keys: _morphKeys,
           date: date,
           time: event.ceremonyTime,
           place: place,
@@ -385,6 +387,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
         body.addAll([const KitCaps('Agora', top: 16, line: false), DashNow(program: program)]);
       } else {
         body.add(KeyedSubtree(key: _cardKey, child: DashTopCard(
+          keys: _morphKeys,
           date: date,
           time: event.ceremonyTime,
           place: place,
@@ -477,6 +480,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       padding: const EdgeInsets.only(bottom: 130),
       children: [
         DashCover(
+          keys: _morphKeys,
           overlap: overlap,
           event: event,
           title: title,
@@ -526,7 +530,17 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
             ].join(', '),
             button: declined ? 'Mudar' : (going ? 'Alterar' : null),
             onButton: declined || going ? editAnswer : null,
+            // As peças da capa e do cartão, para a animação.
+            cover: DashCover(event: event, title: '', meta: '', onExit: exit, overlap: true, bare: true),
+            eyebrow: event.eventType.label.toUpperCase(),
+            place: place,
+            bigLabel: label,
+            big: topBig,
+            whoNames: declined ? const [] : ['Tu', ...withNames],
+            who: declined ? 'Não vais' : who,
+            whoSub: declined ? 'Podes mudar a resposta' : whoSub,
           ),
+          morphKeys: _morphKeys,
           // As abas presas por baixo (mockup «Convidado, topo preso»).
           tabs: withTabs ? tabs : const [],
           tabsKey: withTabs ? _tabsKey : null,
