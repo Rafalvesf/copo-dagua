@@ -925,6 +925,7 @@ void main() {
           await t.pump(const Duration(milliseconds: 60));
         }
       };
+  testWidgets('60g_mesa_menu_preso', (t) => _shoot(t, '60g_mesa_menu_preso', couple, '/reservar-mesa', extra: tableArgs(), after: scrollBy(140), settle: false));
   testWidgets('62a0_painel_desce_40', (t) => _shoot(t, '62a0_painel_desce_40', couple, '/evento', after: scrollBy(58), settle: false));
   testWidgets('62a1_painel_desce_80', (t) => _shoot(t, '62a1_painel_desce_80', couple, '/evento', after: scrollBy(98), settle: false));
   testWidgets('62a_painel_desce_meio', (t) => _shoot(t, '62a_painel_desce_meio', couple, '/evento', after: scrollBy(120), settle: false));
