@@ -610,8 +610,41 @@ class _DashMorphState extends State<_DashMorph> with SingleTickerProviderStateMi
   @override
   void dispose() {
     t.scroll.removeListener(_onScroll);
+    _pos?.isScrollingNotifier.removeListener(_onIdle);
     _lock.dispose();
     super.dispose();
+  }
+
+  /// Onde as abas ficam presas (o scroll em que chegam por baixo da caixa).
+  double? _snapEnd;
+  ScrollPosition? _pos;
+
+  void _attachPos() {
+    if (!t.scroll.hasClients) return;
+    final p = t.scroll.positions.last;
+    if (identical(p, _pos)) return;
+    _pos?.isScrollingNotifier.removeListener(_onIdle);
+    _pos = p;
+    p.isScrollingNotifier.addListener(_onIdle);
+  }
+
+  /// Quando o dedo larga: preso, desliza sozinho até as abas prenderem; aberto
+  /// a meio, volta sozinho ao topo (pedido 2027-01-02: «fazer lock quando
+  /// acaba a animação e bloquear nas abas»).
+  void _onIdle() {
+    final pos = _pos;
+    if (pos == null || !mounted || pos.isScrollingNotifier.value) return;
+    final off = pos.pixels;
+    final reduce = MediaQuery.of(context).disableAnimations;
+    Future<void> go(double to) => reduce
+        ? Future.sync(() => pos.jumpTo(to))
+        : pos.animateTo(to, duration: const Duration(milliseconds: 320), curve: Curves.easeInOutCubic);
+    if (_lock.value >= 0.5 || _lock.status == AnimationStatus.forward) {
+      final end = _snapEnd;
+      if (end != null && off < end - 1) go(math.min(end, pos.maxScrollExtent));
+    } else if (off > 0.5 && off < 40) {
+      go(0);
+    }
   }
 
   void _onScroll() {
@@ -661,6 +694,7 @@ class _DashMorphState extends State<_DashMorph> with SingleTickerProviderStateMi
         builder: (context, _) {
           final off = t.scroll.safeOffset;
           _measure(off);
+          _attachPos();
           // As peças partem de onde estão agora (seguem o dedo) e vão sozinhas
           // até ao topo preso.
           final cur = {for (final e in _rest.entries) e.key: e.value.shift(Offset(0, -off))};
@@ -670,7 +704,8 @@ class _DashMorphState extends State<_DashMorph> with SingleTickerProviderStateMi
           final b = mq.padding.top;
           final w = mq.size.width;
           const pinGap = 8.0 + 52 + 12 + 56 + 12;
-          final tabsRest = _tabsRest ?? (card.bottom + 24);
+          final tabsRest = _tabsRest ?? (_rest['card']!.bottom + 24);
+          _snapEnd = t.tabs.isEmpty ? null : math.max(0.0, tabsRest - (b + pinGap));
           final p = Curves.easeInOutCubic.transform(_lock.value);
           if (p <= 0) return const SizedBox.shrink();
           final d = t.data;
