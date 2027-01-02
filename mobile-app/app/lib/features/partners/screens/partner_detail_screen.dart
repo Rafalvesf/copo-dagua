@@ -246,12 +246,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
     if (!_menusOnlyNow) return null;
     final topPad = MediaQuery.paddingOf(context).top;
     final range = math.max(1.0, _kHeroHeight - (topPad + 68));
-    final tabsBox = _tabsKey.currentContext?.findRenderObject() as RenderBox?;
-    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
-    if (tabsBox == null || stackBox == null || !tabsBox.attached || !stackBox.attached) return range + 200;
-    final off = _scroll.hasClients ? math.max(0.0, _scroll.offset) : 0.0;
-    final y0 = tabsBox.localToGlobal(Offset.zero, ancestor: stackBox).dy + off;
-    return math.max(range, y0 - (topPad + 136));
+    final tabs = _restRect(_tabsKey);
+    if (tabs == null) return range + 200;
+    return math.max(range, tabs.top - (topPad + 136));
   }
 
   double _morphNow() {
@@ -264,6 +261,16 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
   /// Volta a medir as sobreposições (abas presas, subida) depois de cada
   /// layout, não só ao fazer scroll — senão ficam com medidas antigas.
   final _layoutTick = ValueNotifier<int>(0);
+  // O conteúdo da página: as medidas a partir dele não dependem do scroll.
+  final _contentKey = GlobalKey();
+
+  /// Onde está [k] com a página no topo (relativo ao conteúdo).
+  Rect? _restRect(GlobalKey k) {
+    final b = k.currentContext?.findRenderObject() as RenderBox?;
+    final c = _contentKey.currentContext?.findRenderObject() as RenderBox?;
+    if (b == null || c == null || !b.attached || !c.attached || !b.hasSize) return null;
+    return b.localToGlobal(Offset.zero, ancestor: c) & b.size;
+  }
 
   /// Percentagem do sinal deste parceiro (`partner_deposit_pct`, 191): 100
   /// = sem sinal. Lida ao abrir «Reservar».
@@ -834,6 +841,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
             controller: _scroll,
             padding: EdgeInsets.only(bottom: bottomPad + 130),
             child: Column(
+              key: _contentKey,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Lugar da foto do topo (a foto está fixa por cima, no Stack).
@@ -994,9 +1002,9 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> {
                   // Restaurantes: parte do sítio da cabeça com a página no
                   // topo e vai direito ao lado da seta, ao ritmo da subida
                   // (não ao do dedo, que passaria por cima do topo).
-                  final shift = menusOnly ? Offset(0, off) : Offset.zero;
-                  final fromLogo = rectOf(_headLogoKey)?.shift(shift), toLogo = rectOf(_lockLogoKey);
-                  final fromName = rectOf(_headNameKey)?.shift(shift), toName = rectOf(_lockNameKey);
+                  final fromLogo = menusOnly ? _restRect(_headLogoKey) : rectOf(_headLogoKey);
+                  final fromName = menusOnly ? _restRect(_headNameKey) : rectOf(_headNameKey);
+                  final toLogo = rectOf(_lockLogoKey), toName = rectOf(_lockNameKey);
                   if (fromLogo == null || toLogo == null || fromName == null || toName == null) {
                     return const SizedBox.shrink();
                   }
