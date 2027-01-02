@@ -462,9 +462,10 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
     final extras = d.extrasCount;
     final leave = await showIslandSheet<bool>(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
         top: false,
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Center(child: EstrelaMascot(Estrela.triste, size: 96)),
