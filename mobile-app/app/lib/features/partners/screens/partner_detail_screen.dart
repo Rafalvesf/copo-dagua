@@ -842,7 +842,11 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> with 
           SingleChildScrollView(
             controller: _scroll,
             padding: EdgeInsets.only(bottom: bottomPad + 130),
-            child: Column(
+            // Abas curtas (Avaliações, Sobre): a página desce sempre o
+            // suficiente para as abas prenderem (pedido 2027-01-02).
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: menusOnly ? MediaQuery.sizeOf(context).height + 360 : 0),
+              child: Column(
               key: _contentKey,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -933,6 +937,7 @@ class _PartnerDetailScreenState extends ConsumerState<PartnerDetailScreen> with 
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.ownerFooter),
                   ),
               ],
+            ),
             ),
           ),
           // Abas presas por baixo do topo reduzido ao descer (só restaurantes).
