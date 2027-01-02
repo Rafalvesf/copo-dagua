@@ -411,7 +411,7 @@ class _GuestHomeBodyState extends ConsumerState<_GuestHomeBody> {
       // Abas (mockups 2026-12-27): Resumo, Quem vai e Programa.
       body.addAll([
         const SizedBox(height: 20),
-        KeyedSubtree(key: _tabsKey, child: LineTabs(accent: true, margin: 0, tabs: tabs, selected: tab, onSelect: (i) => setState(() => _tab = i))),
+        KeyedSubtree(key: _tabsKey, child: LineTabs(accent: false, margin: 0, tabs: tabs, selected: tab, onSelect: (i) => setState(() => _tab = i))),
       ]);
       if (tab == 1) {
         body.add(GuestGoingTab(eventId: id));
