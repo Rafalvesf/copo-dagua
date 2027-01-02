@@ -887,6 +887,16 @@ void main() {
     return TableChooseArgs(draft: d, menus: menus);
   }
   testWidgets('60_mesa_menu', (t) => _shoot(t, '60_mesa_menu', couple, '/reservar-mesa', extra: tableArgs()));
+  Future<void> tapLabel(WidgetTester t, String label) async {
+    final f = find.bySemanticsLabel(label);
+    if (f.evaluate().isEmpty) return;
+    await t.tap(f.first, warnIfMissed: false);
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 120));
+    }
+  }
+  testWidgets('60e_mesa_sair', (t) => _shoot(t, '60e_mesa_sair', couple, '/reservar-mesa', extra: tableArgs(), after: (t) => tapLabel(t, 'Fechar')));
+  testWidgets('60f_mesa_info', (t) => _shoot(t, '60f_mesa_info', couple, '/reservar-mesa', extra: tableArgs(), after: (t) => tapLabel(t, 'Saber mais: Os extras de cada menu')));
   testWidgets('60b_mesa_dividir', (t) => _shoot(t, '60b_mesa_dividir', couple, '/reservar-mesa', extra: tableArgs(),
       after: (t) async {
         for (final x in ['Próximo menu', 'Próximo menu', 'Para dividir']) {

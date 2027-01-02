@@ -203,7 +203,7 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
               ],
             ),
           ),
-          Positioned(left: 0, right: 0, top: 0, child: _RestLine(draft: d, onBack: _back, topPad: topPad)),
+          Positioned(left: 0, right: 0, top: 0, child: _RestLine(draft: d, onBack: _back, onClose: _askExit, topPad: topPad)),
           if (_step < 2)
             _CountBar(
               label: count,
@@ -236,8 +236,10 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
   }
 
   // ---------- passo Menus ----------
-  List<Widget> _menuStep(ServicePackage p, List<(String, List<ServiceExtra>)> sections, ExtraLayout layout, List<PackageLink> links) {
+  List<Widget> _menuStep(ServicePackage p, List<(String, List<ServiceExtra>)> allSections, ExtraLayout layout, List<PackageLink> links) {
     final chosen = _chosen;
+    // Com vários menus, as Entradas vêm para a mesa: só no passo «Dividir» (17g).
+    final sections = _single ? allSections : [for (final s in allSections) if (s.$1 != 'Entradas') s];
     final n = d.menus[p.id] ?? 0;
     final sec = sections.isEmpty ? null : sections[_section.clamp(0, sections.length - 1)];
     // Com um só menu, as Entradas abrem em «Para dividir» (o normal é partilhar).
@@ -245,7 +247,7 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
         child: Row(children: [
-          Expanded(
+          Flexible(
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(text: 'Menu ${_menu + 1} de ${chosen.length}', style: const TextStyle(fontWeight: FontWeight.w700, color: _ink)),
@@ -254,6 +256,25 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
               style: const TextStyle(fontSize: 13, color: _muted),
             ),
           ),
+          _InfoI(
+            label: 'Os extras de cada menu',
+            onTap: () => _info(
+              'Os extras de cada menu',
+              'Menu ${_menu + 1} de ${chosen.length}, ${p.name.replaceFirst(RegExp(r'^Menu\s+', caseSensitive: false), '')}',
+              _single
+                  ? const [
+                      'O que vem com o menu já está escolhido («Incluído»).',
+                      '«Para ti» é só teu.',
+                      '«Para dividir» vem para a mesa e divide-se por quem o escolher.',
+                    ]
+                  : const [
+                      'O que vem com o menu já está escolhido («Incluído»).',
+                      'As bebidas e sobremesas que juntas aqui são só deste menu.',
+                      'As entradas vêm para a mesa: escolhes no passo «Dividir», depois dos menus.',
+                    ],
+            ),
+          ),
+          const Spacer(),
           for (var i = 0; i < chosen.length; i++) ...[
             if (i > 0) const SizedBox(width: 6),
             Container(
@@ -308,15 +329,6 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
             for (final (i, e) in sec!.$2.indexed) _extraRow(e, i == 0, p, n, layout, links),
             const Divider(height: 1, thickness: 1, color: AppTheme.line),
           ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-          child: Text(
-            _single
-                ? 'O que vem com o menu já está escolhido. «Para ti» é só teu; «Para dividir» vem para a mesa e divide-se por quem o escolher.'
-                : 'O que vem com o menu já está escolhido. O resto juntas para este menu; o que é para a mesa juntas no passo «Dividir», depois dos menus.',
-            style: _meta13,
-          ),
         ),
       ],
       ..._allergies(),
@@ -380,7 +392,25 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       }
     }
     return [
-      const Padding(padding: EdgeInsets.fromLTRB(20, 24, 20, 4), child: Text('ALERGIAS OU INTOLERÂNCIAS', style: _caps)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+        child: Row(children: [
+          const Flexible(child: Text('ALERGIAS OU INTOLERÂNCIAS', style: _caps)),
+          _InfoI(
+            label: 'Alergias ou intolerâncias',
+            onTap: () => _info(
+              'Alergias ou intolerâncias',
+              'De cada menu',
+              [
+                'Vão com o pedido para a cozinha da ${d.partnerName}.',
+                'Toca numa linha para escrever, p.ex. sem glúten. «Nenhuma» fica por omissão.',
+                if (!d.eachPays && d.menuCount > 1) 'Quando os convidados entrarem, cada um vê o menu que lhe calhou, pode mudar e diz as suas.',
+              ],
+            ),
+          ),
+          const Spacer(),
+        ]),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(children: [
@@ -400,12 +430,85 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
             ),
         ]),
       ),
-      if (!d.eachPays && d.menuCount > 1)
-        const Padding(
-          padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
-          child: Text('Quando os convidados entrarem, cada um vê o menu que lhe calhou, pode mudar e diz as suas.', style: _meta13),
-        ),
     ];
+  }
+
+  /// O popup do ⓘ: o título 22, a meta 13, as frases 14 e «OK».
+  void _info(String title, String meta, List<String> lines) => showIslandSheet<void>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 26, 20, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _ink)),
+              const SizedBox(height: 4),
+              Text(meta, style: _meta13),
+              const SizedBox(height: 14),
+              for (final l in lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(l, style: const TextStyle(fontSize: 14, height: 1.4, color: _ink)),
+                ),
+              const SizedBox(height: 8),
+              _GreenBtn('OK', big: true, onTap: () => Navigator.of(ctx).pop()),
+            ]),
+          ),
+        ),
+      );
+
+  /// O «×» (17i): «Não queres continuar?» com o resumo, «Sair» e «Continuar».
+  Future<void> _askExit() async {
+    final extras = d.extrasCount;
+    final leave = await showIslandSheet<bool>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Center(child: EstrelaMascot(Estrela.triste, size: 96)),
+            const SizedBox(height: 12),
+            const Text('Não queres continuar?', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _ink)),
+            const SizedBox(height: 4),
+            const Text('A mesa ainda não está reservada. Se saíres, o que escolheste não fica guardado.',
+                textAlign: TextAlign.center, style: _meta13),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
+              child: Column(children: [
+                for (final (i, r) in [
+                  (d.partnerName, '${tableDay(d.date)} ${d.time}'),
+                  ('Pessoas', '${d.people}'),
+                  ('Menus escolhidos', '${d.menuCount} de ${d.people}'),
+                  ('Extras', '$extras'),
+                ].indexed)
+                  Container(
+                    height: 48,
+                    decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: AppTheme.line))),
+                    child: Row(children: [
+                      Expanded(child: Text(r.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: _meta13)),
+                      Text(r.$2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ink)),
+                    ]),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 18),
+            Row(children: [
+              Expanded(child: _ExitBtn(onTap: () => Navigator.of(ctx).pop(true))),
+              const SizedBox(width: 10),
+              Expanded(child: _GreenBtn('Continuar', big: true, onTap: () => Navigator.of(ctx).pop(false))),
+            ]),
+            const SizedBox(height: 12),
+            const Text('Puxar para baixo ou tocar fora também continua.', textAlign: TextAlign.center, style: _meta13),
+          ]),
+        ),
+      ),
+    );
+    if (leave != true || !mounted) return;
+    d.cancelled = true;
+    Navigator.of(context).pop();
   }
 
   Future<String?> _askAllergy(String title, String current) {
@@ -444,9 +547,20 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
   List<Widget> _splitStep(List<(String, List<ServiceExtra>)> sections) {
     final sec = sections.isEmpty ? null : sections[_section.clamp(0, sections.length - 1)];
     return [
-      const Padding(
-        padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
-        child: Text('Para dividir', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _ink)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+        child: Row(children: [
+          const Text('Para dividir', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _ink)),
+          _InfoI(
+            label: 'Para dividir',
+            onTap: () => _info('Para dividir', 'Entradas, bebidas e sobremesas para a mesa', const [
+              'Vem para a mesa e divide-se só por quem o escolher.',
+              'Quem pede fica com ele; quem o escolher depois divide contigo.',
+              'O que ninguém pagar até 2 dias antes sai da reserva, sem dívida de ninguém.',
+            ]),
+          ),
+          const Spacer(),
+        ]),
       ),
       const Padding(
         padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
@@ -474,10 +588,6 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
           ]),
         ),
       ],
-      const Padding(
-        padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
-        child: Text('Quem pede fica com ele; quem o escolher depois divide contigo.', style: _meta13),
-      ),
       ..._allergies(),
     ];
   }
@@ -1332,4 +1442,47 @@ class _PayBar extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// O ⓘ (Heroicons de traço, #57534E 20, área de toque 44).
+class _InfoI extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _InfoI({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Saber mais: $label',
+        child: SnappyTap(
+          onTap: onTap,
+          child: const SizedBox(width: 44, height: 44, child: Icon(Hi.informationCircleOutline, size: 20, color: _muted)),
+        ),
+      );
+}
+
+/// «Sair» do 17i: contorno e texto vermelho escuro.
+class _ExitBtn extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ExitBtn({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 52,
+        child: PressScale(
+          child: OutlinedButton(
+            onPressed: onTap,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF9A3B27),
+              side: const BorderSide(color: Color(0xFF9A3B27), width: 1.5),
+              minimumSize: const Size(0, 0),
+              shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(23)),
+              textStyle: const TextStyle(
+                  fontFamily: AppTheme.fontFamily, fontFamilyFallback: AppTheme.fontFamilyFallback, fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            child: const Text('Sair'),
+          ),
+        ),
+      );
 }

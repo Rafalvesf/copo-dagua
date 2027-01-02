@@ -32,6 +32,9 @@ class TableDraft extends ChangeNotifier {
   /// Depois de reservar (20): o que a `reserve_table` devolveu.
   TableReserveResult? result;
 
+  /// Saiu do fluxo pelo «×» (17i): a página do restaurante volta ao normal.
+  bool cancelled = false;
+
   /// Menus por quantidade, pela ordem dos menus do restaurante.
   final Map<String, int> menus = {};
 

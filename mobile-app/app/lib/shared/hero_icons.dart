@@ -90,6 +90,8 @@ class Hi {
   static const IconData inbox = IconData(0xE04A, fontFamily: 'HeroiconsSolid');
   static const IconData inboxOutline = IconData(0xE089, fontFamily: 'HeroiconsSolid');
   static const IconData informationCircle = IconData(0xE04B, fontFamily: 'HeroiconsSolid');
+  /// O ⓘ de traço (regra 2027-01-02: «ⓘ em vez de texto a mais»).
+  static const IconData informationCircleOutline = IconData(0xE095, fontFamily: 'HeroiconsSolid');
   static const IconData key = IconData(0xE04C, fontFamily: 'HeroiconsSolid');
   static const IconData language = IconData(0xE04D, fontFamily: 'HeroiconsSolid');
   static const IconData lifebuoy = IconData(0xE04E, fontFamily: 'HeroiconsSolid');
