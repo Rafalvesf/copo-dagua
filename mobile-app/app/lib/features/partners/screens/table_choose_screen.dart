@@ -542,13 +542,22 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
               Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _ink)),
               const SizedBox(height: 4),
               Text(meta, style: _meta13),
-              const SizedBox(height: 14),
-              for (final l in lines)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text(l, style: const TextStyle(fontSize: 14, height: 1.4, color: _ink)),
-                ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
+              // As frases numa caixa cinzenta, uma por linha (pedido 2027-01-02:
+              // «dentro de uma caixa cinza como o resto dos popups»).
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(color: AppTheme.inset, borderRadius: BorderRadius.circular(6)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final (i, l) in lines.indexed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: AppTheme.line))),
+                      child: Text(l, style: const TextStyle(fontSize: 14, height: 1.4, color: _ink)),
+                    ),
+                ]),
+              ),
+              const SizedBox(height: 18),
               _GreenBtn('OK', big: true, onTap: () => Navigator.of(ctx).pop()),
             ]),
           ),
