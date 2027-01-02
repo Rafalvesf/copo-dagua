@@ -353,6 +353,9 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       AnimatedCrossFade(
         duration: const Duration(milliseconds: 320),
         sizeCurve: Curves.easeInOutCubic,
+        // Um sai antes de o outro entrar (nada fica por cima de nada).
+        firstCurve: const Interval(0, 0.5, curve: Curves.easeOut),
+        secondCurve: const Interval(0.5, 1, curve: Curves.easeIn),
         crossFadeState: _compact ? CrossFadeState.showSecond : CrossFadeState.showFirst,
         // Reduzido (17k): a foto 40, o nome e o preço numa linha de 56.
         secondChild: Padding(
@@ -490,7 +493,7 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
         child: Row(children: [
-          const Flexible(child: Text('ALERGIAS OU INTOLERÂNCIAS', style: _caps)),
+          const Text('ALERGIAS OU INTOLERÂNCIAS', maxLines: 1, softWrap: false, style: _caps),
           _InfoI(
             label: 'Alergias ou intolerâncias',
             onTap: () => _info(
@@ -662,6 +665,9 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
       AnimatedCrossFade(
         duration: const Duration(milliseconds: 320),
         sizeCurve: Curves.easeInOutCubic,
+        // Um sai antes de o outro entrar (nada fica por cima de nada).
+        firstCurve: const Interval(0, 0.5, curve: Curves.easeOut),
+        secondCurve: const Interval(0.5, 1, curve: Curves.easeIn),
         crossFadeState: _compact ? CrossFadeState.showSecond : CrossFadeState.showFirst,
         firstChild: const Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
