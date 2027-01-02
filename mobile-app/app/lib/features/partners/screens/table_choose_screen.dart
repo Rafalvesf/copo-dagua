@@ -733,9 +733,24 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
     ];
     final splitTotal = splits.fold<double>(0, (a, s) => a + s.$1.price * s.$2);
     return [
+      // O ⓘ abre as condições da reserva (pedido 2027-01-02: em vez do texto).
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-        child: Text('Está tudo?', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: _ink)),
+        padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+        child: Row(children: [
+          const Text('Está tudo?', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: _ink)),
+          _InfoI(
+            label: 'Condições da reserva',
+            onTap: () => _info('Condições da reserva', '${d.partnerName}, ${tableDay(d.date)} ${d.time}', [
+              if (!_short) 'Podes mudar os menus até 12 h antes (${tableDay(_changeUntil)} ${_hm(_changeUntil)}).',
+              if (!_under24h) 'Depois de pagares, tens 48 h para cancelar e receber tudo de volta.',
+              if (!_under24h) 'Depois disso, se cancelares, 20 % ficam para ${d.partnerName} e a taxa de serviço não volta.',
+              'A menos de 24 h do jantar já não há reembolso.',
+              if (splits.isNotEmpty)
+                'O que é para dividir fica com quem o pede. Se ninguém o pagar ${_short ? 'até às ${_hm(_othersUntil)}' : 'até ${tableDay(_payUntil)}'}, sai da reserva e podem pedi-lo à mesa.',
+            ]),
+          ),
+          const Spacer(),
+        ]),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
@@ -783,23 +798,7 @@ class _TableChooseScreenState extends ConsumerState<TableChooseScreen> {
             _TotalLine(label: 'Total', amount: splitTotal),
           ]),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-          child: Text('Quem pede fica com ele. Se ninguém o pagar ${_short ? 'até às ${_hm(_othersUntil)}' : 'até ${tableDay(_payUntil)}'}, sai da reserva e podem pedi-lo à mesa.',
-              style: _meta13),
-        ),
       ],
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-        child: Text(
-          _short
-              ? (_under24h
-                  ? 'O jantar é daqui a menos de 24 h: depois de pagares, já não há reembolso.'
-                  : 'O jantar é daqui a menos de 48 h: se cancelares depois de pagar, 20 % ficam para ${d.partnerName}. A menos de 24 h já não há reembolso.')
-              : 'Podes mudar até 12 h antes (${tableDay(_changeUntil)} ${_hm(_changeUntil)}). Depois de pagares, tens 48 h para cancelar e receber tudo de volta. A menos de 24 h do jantar já não há reembolso.',
-          style: _meta13,
-        ),
-      ),
       if (_beforeOpen && !_pending)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),

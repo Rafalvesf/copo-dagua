@@ -933,7 +933,7 @@ class _DashMorphState extends State<_DashMorph> with SingleTickerProviderStateMi
               right: 0,
               top: b + pinGap,
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                ColoredBox(color: Colors.white, child: LineTabs(accent: true, tabs: t.tabs, selected: t.selected, onSelect: (i) => t.onSelect?.call(i))),
+                ColoredBox(color: Colors.white, child: LineTabs(accent: false, tabs: t.tabs, selected: t.selected, onSelect: (i) => t.onSelect?.call(i))),
                 const IgnorePointer(child: TopFade()),
               ]),
             ));

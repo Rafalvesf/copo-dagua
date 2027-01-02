@@ -2982,7 +2982,7 @@ class _OrgBodyState extends ConsumerState<_OrgBody> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         padded(summary),
         const SizedBox(height: 16),
-        KeyedSubtree(key: widget.locked?.tabsKey, child: LineTabs(accent: true, tabs: tabs, selected: tab, onSelect: (i) => setState(() => _tab = i))),
+        KeyedSubtree(key: widget.locked?.tabsKey, child: LineTabs(accent: false, tabs: tabs, selected: tab, onSelect: (i) => setState(() => _tab = i))),
         ...content,
       ]),
     );
